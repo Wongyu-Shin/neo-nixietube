@@ -1,0 +1,21 @@
+.plot {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 0 14px;
+  background: #0b0c0e;
+  border-radius: 8px;
+  font-size: 14px;
+  fill: #c2c8d0;
+  font-variant-numeric: tabular-nums;
+}
+.field {
+  flex-direction: column;
+  align-items: stretch !important;
+  margin-bottom: 18px;
+}
+.field input,
+.field textarea {
+  width: 100%;
+  resize: vertical;
+}

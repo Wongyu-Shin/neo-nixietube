@@ -58,7 +58,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
       <strong className="text-amber-200 font-semibold">{children}</strong>
     ),
     a: ({ children, href }) => (
-      <a href={href} className="text-amber-400 hover:text-amber-300 underline underline-offset-2">
+      <a href={href?.startsWith('/') && !href.startsWith('//') ? (process.env.NEXT_PUBLIC_BASE_PATH || '') + href : href} className="text-amber-400 hover:text-amber-300 underline underline-offset-2">
         {children}
       </a>
     ),

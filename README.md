@@ -1,125 +1,58 @@
-# neo-nixetube
+# Neo Nixie Lab
 
-50년간 발전이 멈춘 닉시관(Nixie Tube) 기술에 현대 과학/공학의 "연결되지 않은 지식"을 적용하여, 아마추어가 비용효율적으로 제조할 수 있는지 탐색하는 PoC 프로젝트.
+저전압 냉음극 숫자 방전관과 무수은 기압계 발광 조명을 연구한다. 2026년 12월 21일 기준으로 전극 형상, 수치 모델, 광선 추적 장면, 실험 도구를 만들었다. 물리 시편의 점화와 밝기, 수명, 안전성, 제조 단가는 아직 확인되지 않았다.
 
-## Background
+[연구 홈페이지](https://wongyu-shin.github.io/neo-nixietube/) · [3D 관찰실](https://wongyu-shin.github.io/neo-nixietube/viewer/) · [실행 계획](https://wongyu-shin.github.io/neo-nixietube/action-plan/) · [방전 원리](https://wongyu-shin.github.io/neo-nixietube/discharge/)
 
-닉시관은 1950-60년대 설계된 냉음극 가스방전 디스플레이로, 1980년대 이후 기술 발전이 사실상 멈췄다. 이 프로젝트는 그 사이 50년간 다른 분야에서 이루어진 발견 중 닉시관의 핵심 병목을 우회할 수 있는 "연결되지 않은 지식(disconnected knowledge)"을 탐색하고, 아마추어 환경에서 실증 가능한지 확인한다.
+## 처음 읽는 순서
 
-## 4대 병목과 발견된 해법
+1. 3D 관찰실에서 숫자 8과 3을 옆으로 돌려 보고 두 음극 사이 거리를 확인한다. 무수은 셀에서는 유리를 숨기고 구리 입자 세 곳의 빛 분포를 비교한다. 같은 Blender 장면에서 두 GLB와 총 72개 광선 추적 시점을 만들었다.
+2. 방전 원리에서 전자 한 개가 만드는 다음 세대를 계산한다. 순수 네온 국소장 모형에서 120 V에 필요한 유효 방출계수는 가장 유리한 조건에서도 약 0.197이다. 다른 기체와 열·광 전자원은 별도 가설로 검증한다.
+3. [시동 전극](https://wongyu-shin.github.io/neo-nixietube/nixie/#coupon)의 비교 시편 S0·S1을 확인한다. 시동용 돌출부와 이웃 탭을 함께 2.5 mm 올려 각 시동 간극 1.500 mm를 유지하면서 이웃 음극과의 최소 거리를 1.300 mm에서 2.302 mm로 늘렸다. 네 전극의 STEP을 다시 읽어 확인한 치수다. 실제 오점등 감소와 주 방전 전달이 다음 시험이다.
+4. 무수은 셀에서는 입자와 유리의 접촉, 외부 대전, 실제 섬광을 감지해 USB 잔광을 켜는 설계를 비교한다. 센서가 없을 때는 기울기만으로 동작을 먼저 시험한다.
+5. 실행 계획의 40회 판독 시험과 잔광 도구부터 사용한다. 이후 전문 시험용 무작위 점화 기록지 1,200행, 반전 기록지 180행을 만들고 결과를 브라우저에서 판정한다.
 
-| 병목 | 전통 방식 | 발견된 현대 해법 | 출처 분야 |
-|------|----------|----------------|----------|
-| 유리-금속 실링 | 토치 봉착 (800-1000°C) | **프릿 실링 (450°C)** / **부틸 상온 봉착** | PDP 산업 / 건축 IGU + 자동차 |
-| 전극 제조 | 수작업 커팅+조립 | **AAO 나노구조 전극** / **졸-겔 SiO₂ 코팅** | 나노기술 / 화학 |
-| 진공/가스 봉입 | 고진공 펌프 + 정밀 충전 | **마이크로 격벽 고압 방전** / **MAP 가스 플러싱** | MEMS / 식품 산업 |
-| 핀 관통 봉착 | 유리-금속 수작업 | **기밀 커넥터 (TO-8, MIL-spec)** | 우주/항공 |
+## 로컬에서 시작하기
 
-## 실증 경로
-
-### 경로 1: 프릿 실링 경로 (정확도 중시)
-- 프릿 실링 + AAO 나노구조 전극 + 전통 진공 충전
-- 비용: ~₩387-462K (접근+Round 3 전략) | ~~₩1,200K (구매 전제)~~ | 기간: 12주
-- 장비 접근: 전자레인지 미니가마+Arduino PID(자택, ₩71-101K), 네온사인 업체/대학(진공 펌프)
-
-### 경로 2: 상온 봉착 경로 (즉시 시작 가능)
-- 부틸+폴리설파이드 봉착 + 졸-겔 코팅 + 네온 플러싱
-- 비용: ~₩185,000 | 기간: 4주 | 장비: 없음
-- **장소/장비 미확보 상태에서 즉시 시작 가능한 유일한 경로**
-
-## Simulation
-
-Paschen 곡선 시뮬레이터 (LOOCV MAPE: 1.79%)와 글로우 방전 모델 (MAPE: 1.77%) 포함.
-
-```bash
-cd sim
-python3 paschen.py         # Paschen curve calculator
-python3 optimize.py        # 3 bridge 최적 조건 탐색
-python3 glow_model.py      # Bridge 3 글로우 가시성 분석
-python3 validate.py        # Paschen LOOCV validation
-python3 validate_glow.py   # Glow model validation
-python3 plot.py            # Paschen curve visualization
+```sh
+cd web
+npm ci
+npm run dev -- --hostname 127.0.0.1 --port 4176
 ```
 
-Requirements: Python 3.10+, numpy, scipy, matplotlib
+[홈](http://127.0.0.1:4176/)에서 표시 숫자와 광원을 바꾸고 관의 옆면을 볼 수 있다. [닉시관](http://127.0.0.1:4176/nixie/)은 전극 배치와 3D 분해도, [기압계 조명](http://127.0.0.1:4176/barometric/)은 구리 입자·외부 결합·기계식 조절기와 에너지 한계를 다룬다. [실험실](http://127.0.0.1:4176/lab/)에는 한국 원화 예산, 인쇄 도안, micro:bit 코드, 기기 안에서 처리하는 영상 분석기와 CSV 기록지가 있다. [설계 검토](http://127.0.0.1:4176/review/)와 [자료실](http://127.0.0.1:4176/library/)에서 이전 가설과 출처를 추적할 수 있다.
 
-## Project Structure
+가정 작업은 화면·투명 필름과 절연한 USB 보드의 동작 시험까지만 제안한다. 첫 시편의 임시 상한은 50,000원이며 기존 PC와 촬영 기기 보유를 전제로 한다. 예시 47,093원은 보드 27,500원, 케이블 2,750원, 배송 가정 2,700원, 부자재 가정 8,000원에 예비비 15%를 더한 값이다. 실제 방전 셀의 비용은 별도 견적이 필요하다. 고전압, 기체 충전, 진공, 가열 봉착과 유리 충격 시험은 전문 시설에서만 검토한다. 문의 초안은 [request.txt](web/public/lab/request.txt)에 있다.
 
+## 재검토로 바뀐 판단
+
+| 항목 | 결과와 한계 |
+|---|---|
+| 기존 비용과 압력 | 당시 설명의 185,000원과 달리 [CAD 명세](cad/path-2-room-temp/bom.yaml)의 수량별 합계는 217,500원이다. 대기압에서 열어 둔 출구로 가스를 바꿔도 15 Torr가 되지 않는다. |
+| 점화 | 이전 최소점 함수의 네온 90.96 V와 같은 위치의 표 보간 169.77 V가 달랐다. 표의 로그 스플라인에서 직접 구한 최소는 169.51 V다. 실제 네온 관의 보편적 한계로 해석할 수 없다. |
+| 검증 | 1.79%는 내부 표 복원 오차다. [외부 아르곤 연구 그림 4](https://arxiv.org/pdf/2511.23108v1#page=8)의 8점을 읽은 평균 절대 백분율 차이는 약 17.3%다. 전극 형상과 자료의 한계는 [검토 문서](web/app/review/page.tsx)에 있다. |
+| R1과 R2 | 기존 배선 6쌍의 충돌과 떨어진 탭을 수정했다. STEP 재검사 최소 간격은 전면 양극 R1 0.895 mm, 분할 양극 R2 0.822 mm다. 2차원 정전 결합의 최소/최대 비는 0.242에서 0.672로 개선됐다. 이 비율은 점화 전압이 아니다. |
+| R3와 R4 | [R3](web/public/lab/r3.svg)는 평면 도안이다. [R4](web/public/lab/electrodes-r4.step)는 망 폭과 탭을 바꾼 전극이다. 내벽 여유 1.098 mm, 전극 간격 0.822 mm다. 원통의 굴절을 넣은 일곱 시야각 중 최소 노출률은 +7.5°에서 8의 24.1%다. |
+| 망 비교 | 25개 각도로 확대하면 가장 가린 숫자가 −16.875°의 1로 바뀐다. [기본 망과 가로살 축소 망](web/public/lab/r4-ac.svg)의 최솟값은 17.5%와 20.2%다. [R4C](web/public/lab/electrodes-r4c.step)의 강성과 점화는 미검증이다. |
+| 무수은 조명 | 구리 한 알의 중력 에너지와 외부 대전 셀의 정전 에너지를 각각 계산한다. 일반 조명, 순간 섬광, USB 잔광 시험의 전원을 구분한다. 밝기와 무수은 공정은 실물 검증 전이다. |
+
+외부 USB 입력, 점화 전압, 유지 전압은 각기 다른 측정량이다. 제안한 1차 목표는 미점화 없이 가장 불리한 숫자의 점화 전압 95백분위를 기준보다 15% 낮추는 것이다. 120 V 이하와 승압 없는 24 V 이하는 별도 도전 목표다. 초기 기록은 웹의 /archive, NOTES.md, predict/, scenario/, reason/, harness/, loops/에 보존했다. 4월 문서에 남아 있는 자택 제작, 원가, 효율, 장기 점등 권고는 현행 기준에서 제외한다.
+
+## 계산과 렌더링 재현
+
+[REPRODUCE.md](REPRODUCE.md)에 의존성, 실행 순서, 물리적 가정과 각 산출물의 범위를 정리했다. 연구 코드 묶음은 `python3 scripts/research_bundle.py`로 갱신한다.
+
+## 검증 및 정적 배포본
+
+```sh
+python3 -m pytest tests -q
+cd web
+./node_modules/.bin/vitest run
+./node_modules/.bin/tsc --noEmit
+npm run build
+python3 -m http.server 4177 --bind 127.0.0.1 --directory out
 ```
-neo-nixetube/
-├── README.md                  # This file
-├── NOTES.md                   # Project notes & autoresearch guide
-├── sim/                       # Simulation code
-│   ├── paschen.py             # Paschen curve engine (spline + extrapolation)
-│   ├── nist_data.py           # NIST reference data (Ne, Ar, He)
-│   ├── glow_model.py          # Glow discharge spatial model
-│   ├── glow_reference_data.py # Glow reference data (high-pressure corrected)
-│   ├── validate.py            # Paschen LOOCV validation (MAPE 1.79%)
-│   ├── validate_glow.py       # Glow model validation (MAPE 1.77%)
-│   ├── optimize.py            # Bridge condition optimizer
-│   ├── fit_constants.py       # Gas constant fitting tool
-│   ├── fit_glow.py            # Glow parameter fitting tool
-│   ├── plot.py                # Visualization
-│   ├── paschen_curves.png     # Generated Paschen curve plot
-│   └── FINDINGS.md            # Simulation findings summary
-├── predict/                   # Feasibility analysis reports
-│   ├── 260406-nixie-feasibility/   # Traditional manufacturing analysis
-│   └── 260406-bridge-validation/   # 3 bridge technology validation
-├── reason/                    # Disconnected knowledge search
-│   ├── 260406-disconnected-knowledge/  # Round 1: PDP, nano, MEMS
-│   └── 260406-far-field-search/        # Round 2: IGU, MAP, sol-gel
-└── scenario/                  # Manufacturing scenario exploration
-    └── 260406-full-manufacturing/      # 50 scenarios, 3 CRITICAL safety
-```
 
-## Analysis Method
+기존 GitHub Pages 구성으로 빌드하려면 마지막 빌드 단계에 `NEXT_PUBLIC_BASE_PATH=/neo-nixietube`를 설정한다. 위 로컬 명령은 기본 경로를 사용한다. 웹에서는 서버로 실험 영상을 보내지 않는다. 기록은 브라우저의 해당 출처에 저장되며 브라우저 데이터 삭제 전에 CSV로 내보내야 한다.
 
-[autoresearch](https://github.com/uditgoenka/autoresearch) 플러그인을 사용한 체계적 분석:
-
-1. **predict** — 8 페르소나 적대적 분석 (타당성 검증)
-2. **scenario** — 50개 시나리오 탐색 (실패 모드, 안전 위험)
-3. **reason** — 7 판사 적대적 토론 (연결되지 않은 지식 도출)
-4. **autoresearch** — 메트릭 기반 시뮬레이터 반복 개선 (MAPE 147% → 1.79%)
-
-## Key Findings
-
-### Paschen Simulation
-
-![Paschen Curves](sim/paschen_curves.png)
-
-### Glow Visibility at High Pressure (Bridge 3)
-
-| Condition | Glow/Gap Ratio | Intensity vs Traditional | Verdict |
-|-----------|---------------|------------------------|---------|
-| Traditional (15 Torr, 1.5mm) | 0.33 | 1x | Baseline |
-| 1mm @ 100 Torr | 0.11 | 40x | Thin but bright |
-| 500μm @ 200 Torr | 0.15 | 180x | Thin but very bright |
-
-### Cost Comparison (접근 전략 적용)
-
-| Approach | Cost | Equipment | Timeline |
-|----------|------|-----------|----------|
-| Traditional | ₩2,500,000+ | Torch + furnace + vacuum (소유) | 6-12 months |
-| Frit path (구매 전제) | ~~₩1,200,000~~ | Furnace + vacuum (소유) | 12 weeks |
-| **Frit path (접근+Round 3)** | **₩387-462K** | **미니가마+Arduino + 업체/대학 펌프** | **12 weeks** |
-| Room-temp path | ₩185,000 | **None** (자택+메이커스페이스) | 4 weeks |
-
-## Status
-
-- [x] Feasibility analysis
-- [x] Scenario exploration (50 scenarios)
-- [x] Disconnected knowledge search (2 rounds, 8 bridges)
-- [x] Paschen curve simulator (MAPE 1.79%)
-- [x] Glow discharge model (MAPE 1.77%)
-- [ ] **Phase 0: 장소/장비 접근 확보** (미니가마+Arduino 구매, 메이커스페이스, 네온사인 업체, 대학)
-- [ ] Physical experiments — room-temp sealing validation
-- [ ] Physical experiments — frit sealing validation (장비 접근 확보 후)
-- [ ] PoC: first glow discharge in self-made tube
-
-## Author
-
-Seoul, South Korea — SWE with physics background exploring hardware PoC.
-
-## License
-
-MIT
+프로젝트 코드는 [MIT](LICENSE), 동봉한 Pretendard는 [SIL OFL](web/public/fonts/LICENSE.txt) 라이선스를 따른다.

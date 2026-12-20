@@ -1,0 +1,86 @@
+[
+  {
+    "slot": 0,
+    "name": "4",
+    "pin": 9,
+    "first": 0,
+    "count": 2466
+  },
+  {
+    "slot": 1,
+    "name": "3",
+    "pin": 8,
+    "first": 2466,
+    "count": 5304
+  },
+  {
+    "slot": 2,
+    "name": "A1",
+    "pin": 10,
+    "first": 7770,
+    "count": 5340
+  },
+  {
+    "slot": 3,
+    "name": "6",
+    "pin": 7,
+    "first": 13110,
+    "count": 4824
+  },
+  {
+    "slot": 4,
+    "name": "0",
+    "pin": 11,
+    "first": 17934,
+    "count": 3756
+  },
+  {
+    "slot": 5,
+    "name": "2",
+    "pin": 6,
+    "first": 21690,
+    "count": 3960
+  },
+  {
+    "slot": 6,
+    "name": "1",
+    "pin": 0,
+    "first": 25650,
+    "count": 2592
+  },
+  {
+    "slot": 7,
+    "name": "7",
+    "pin": 5,
+    "first": 28242,
+    "count": 2394
+  },
+  {
+    "slot": 8,
+    "name": "5",
+    "pin": 1,
+    "first": 30636,
+    "count": 4002
+  },
+  {
+    "slot": 9,
+    "name": "9",
+    "pin": 4,
+    "first": 34638,
+    "count": 4836
+  },
+  {
+    "slot": 10,
+    "name": "A2",
+    "pin": 2,
+    "first": 39474,
+    "count": 5364
+  },
+  {
+    "slot": 11,
+    "name": "8",
+    "pin": 3,
+    "first": 44838,
+    "count": 5082
+  }
+]

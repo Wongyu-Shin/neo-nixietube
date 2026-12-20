@@ -5,14 +5,14 @@ import { usePathname } from "next/navigation";
 import { NavDropdown, type DropdownItem } from "./NavDropdown";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Overview" },
+  { href: "/archive", label: "Overview" },
   { href: "/glossary", label: "Glossary" },
   { href: "/bridges", label: "Bridges" },
   { href: "/bootstrap", label: "Phase 0" },
   { href: "/path-frit", label: "Path 1: Frit" },
   { href: "/path-roomtemp", label: "Path 2: Room-Temp" },
   { href: "/simulation", label: "Simulation" },
-  { href: "/action-plan", label: "Action Plan" },
+  { href: "/archive-plan", label: "Action Plan" },
   { href: "/bom", label: "BOM" },
 ];
 
@@ -25,7 +25,7 @@ const HARNESS_DROPDOWN: DropdownItem = {
     {
       label: "Harness Docs",
       items: [
-        { href: "/harness", label: "Overview", hint: "axis matrix + 28 features" },
+        { href: "/harness", label: "Overview", hint: "axis matrix + 29 features" },
         { href: "/harness/constitution", label: "Constitution", hint: "9 Articles" },
         { href: "/harness/flow", label: "UX Flow", hint: "entry → completion" },
         { href: "/harness/wiki", label: "LLM-Wiki", hint: "keyword-triggered knowledge" },

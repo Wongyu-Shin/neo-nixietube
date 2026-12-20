@@ -217,7 +217,7 @@ def _extract_paschen_minimum_vb(tsx: str) -> float:
     r"""Extract the Paschen minimum Vb from PhysicsConstants.tsx.
 
     The CONSTANTS array has an entry like:
-      { name: "파셴 최소 (Ne)", value: "pd \u2248 1.5 Torr\u00b7cm", numeric: 91, unit: "V (Vb)", ... }
+      { name: "파셴 최소 (Ne)", value: "pd \u2248 1.5 Torr\u00b7cm", numeric: 169.5, unit: "V (Vb)", ... }
     """
     # Match the entry with unit containing "V" or "Vb" and name containing 파셴
     pattern = r'name:\s*"[^"]*파셴[^"]*".*?numeric:\s*([\d.]+)'
@@ -231,16 +231,16 @@ _PASCHEN_MIN_VB_WEB = _extract_paschen_minimum_vb(_PHYSICS_TSX)
 
 
 def test_physics_constants_paschen_minimum():
-    """Verify PhysicsConstants.tsx Paschen minimum Vb is approximately 91V (within 20%)."""
+    """Verify PhysicsConstants.tsx Paschen minimum Vb is the rounded interpolated minimum."""
     vb_web = _PASCHEN_MIN_VB_WEB
 
-    # Get the analytical Paschen minimum from the sim
+    # Get the interpolation minimum from the sim
     _pd_min, vb_sim = paschen_minimum(gas="Ne")
 
     rel_err = abs(vb_sim - vb_web) / vb_web
-    assert rel_err < 0.20, (
+    assert abs(vb_sim - vb_web) < .05, (
         f"Paschen minimum Vb: web={vb_web}V, sim={vb_sim:.1f}V, "
-        f"relative error={rel_err:.2%} exceeds 20%"
+        f"relative error={rel_err:.2%}"
     )
 
 

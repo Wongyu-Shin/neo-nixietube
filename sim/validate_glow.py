@@ -1,7 +1,7 @@
 """Validation script for glow discharge model.
 
 Compares cathode dark space thickness predictions against reference data
-using LOOCV (Leave-One-Out Cross Validation).
+using fixed coefficients fitted to the reference tables. This is in-sample error.
 
 This is the autoresearch Verify command for glow model improvement.
 Output: MAPE of dc (cathode dark space) prediction across all gases.
@@ -87,7 +87,7 @@ def validate_all(verbose: bool = False) -> float:
         dc_mapes.append(dc_mape)
 
         jn_mape = calculate_jn_mape(gas, verbose=verbose)
-        if jn_mape > 0:
+        if gas in JN_REFERENCE_DATA:
             jn_mapes.append(jn_mape)
 
     avg_dc_mape = np.mean(dc_mapes)

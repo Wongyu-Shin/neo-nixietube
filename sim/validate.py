@@ -2,7 +2,7 @@
 
 For each data point, removes it from the dataset, rebuilds the model with
 remaining points, and predicts the left-out point. Reports MAPE across all
-left-out predictions. This prevents overfitting to reference data.
+left-out predictions. This measures reconstruction within a table, not transfer to another geometry.
 
 Usage:
     python sim/validate.py

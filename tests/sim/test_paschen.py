@@ -137,12 +137,35 @@ class TestLOOCVValidation:
 # ---------------------------------------------------------------------------
 
 class TestPaschenMinimum:
-    """For Neon, the analytical Paschen minimum Vb should be between 80V and 120V.
-    Literature value is approximately 91V."""
+    @pytest.mark.parametrize("gas", ["Ne", "Ar", "He", "Air"])
+    def test_minimum_is_on_the_predicted_curve(self, gas):
+        pd, v = paschen_minimum(gas)
+        assert v == pytest.approx(breakdown_voltage(pd, 1, gas))
+        assert v < min(breakdown_voltage(pd * k, 1, gas) for k in (.99, 1.01))
 
-    def test_neon_paschen_minimum_in_range(self):
-        pd_min, v_min = paschen_minimum("Ne")
-        assert pd_min > 0, f"pd_min should be positive, got {pd_min}"
-        assert 80.0 <= v_min <= 120.0, (
-            f"Ne Paschen minimum Vb={v_min:.1f}V, expected between 80V and 120V"
-        )
+    def test_unachievable_voltage_has_no_solution(self):
+        from paschen import optimal_conditions
+        assert not optimal_conditions("Ne", 150)["feasible_conditions"]
+        assert not optimal_conditions("Ne", 10000)["feasible_conditions"]
+
+    @pytest.mark.parametrize("target", [None, 170, 180])
+    def test_solution_hits_requested_target(self, target):
+        from paschen import optimal_conditions
+        result = optimal_conditions("Ne", target)
+        assert result["feasible_conditions"]
+        for row in result["feasible_conditions"]:
+            assert row["Vb"] == pytest.approx(result["target_voltage"])
+
+    def test_left_branch_is_accessible_in_short_gaps(self):
+        from paschen import optimal_conditions
+        result = optimal_conditions("Ne", 180, (10,10), (.1,.1))
+        rows = result["feasible_conditions"]
+        assert len(rows)==1
+        assert rows[0]["pd"]==pytest.approx(1.)
+        assert rows[0]["Vb"]==pytest.approx(180.)
+
+    def test_both_branches_are_sampled(self):
+        from paschen import optimal_conditions
+        result=optimal_conditions("Ne", 180)
+        pd=np.array([r["pd"] for r in result["feasible_conditions"]])
+        assert min(pd)<result["paschen_minimum"]["pd"]<max(pd)

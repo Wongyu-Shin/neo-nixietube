@@ -16,10 +16,10 @@
   </div>
 </div>
 
-import NixieDiagram from './components/NixieDiagram'
-import BottleneckFlow from './components/BottleneckFlow'
-import CostComparison from './components/CostComparison'
-import ProjectStatus from './components/ProjectStatus'
+import NixieDiagram from '../components/NixieDiagram'
+import BottleneckFlow from '../components/BottleneckFlow'
+import CostComparison from '../components/CostComparison'
+import ProjectStatus from '../components/ProjectStatus'
 
 ## 프로젝트 동기
 
@@ -39,15 +39,15 @@ import ProjectStatus from './components/ProjectStatus'
 |------|----------|----------------------|----------------------|
 | **유리-금속 실링** | 토치 봉착 (800-1000°C) | PDP 프릿 실링 (450°C) | 부틸+Torr Seal 복합 실링 (상온) |
 | **전극 제조** | 수작업 커팅+조립 | AAO 나노구조 전극 | 졸-겔 SiO₂ 코팅 |
-| **진공/가스** | 고진공 펌프 (10⁻⁵ Torr) | 마이크로 격벽 고압 방전 | MAP 가스 플러싱 (진공 불필요) |
+| **진공/가스** | 고진공 펌프 (10⁻⁵ Torr) | 마이크로 격벽 고압 방전 | MAP 가스 치환 (압력 제어 미해결) |
 | **핀 관통** | 유리-금속 수작업 | TO-8 기밀 헤더 | MIL-spec 기밀 커넥터 |
 
 ## 현실: 장소도 장비도 없는 상태에서 시작
 
 <div className="rounded-xl border border-amber-400/20 bg-amber-400/[0.04] p-4 my-6 text-sm text-stone-300">
   전용 작업실도, 로터리 펌프도, 전기로도 없다. 그러나 서울에는 이미 <strong className="text-amber-300">접근 가능한 인프라</strong>가 존재한다:
-  전자레인지 미니가마+Arduino PID(프릿 소성, 자택), 메이커스페이스(레이저 커터), 네온사인 업체(진공 펌프+가스).
-  <strong className="text-amber-300">소유 대신 접근</strong>으로 비용을 절반 이하로 줄인다. → <a href="/bootstrap" className="text-amber-300 underline">Phase 0 상세</a>
+  미니가마 소성(가정안 철회), 메이커스페이스(레이저 커터), 네온사인 업체(진공 펌프+가스).
+  <strong className="text-amber-300">소유 대신 접근</strong>으로 비용을 절반 이하로 줄인다. → <a href={(process.env.NEXT_PUBLIC_BASE_PATH || "") + "/bootstrap/"} className="text-amber-300 underline">Phase 0 상세</a>
 </div>
 
 ## 2개 실증 경로
@@ -83,7 +83,7 @@ import ProjectStatus from './components/ProjectStatus'
       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#6BA368]/10 text-[#6BA368] border border-[#6BA368]/20">경로 2</span>
       <span className="text-sm font-bold text-[#6BA368]">상온 봉착 (즉시 시작 가능)</span>
     </div>
-    <p className="text-sm text-stone-400 mb-3">건축 IGU 부틸 실링 + 식품 MAP 가스 플러싱. 장비 불필요. 자택에서 시작.</p>
+    <p className="text-sm text-stone-400 mb-3">건축 IGU 부틸 실링 + 식품 MAP 가스 플러싱. 압력 제어와 기밀 검증이 빠져 보류.</p>
     <div className="grid grid-cols-3 gap-2 text-center">
       <div className="rounded-lg bg-white/[0.03] border border-white/[0.06] p-2">
         <div className="text-xs text-stone-500">비용</div>
@@ -96,7 +96,7 @@ import ProjectStatus from './components/ProjectStatus'
       <div className="rounded-lg bg-white/[0.03] border border-white/[0.06] p-2">
         <div className="text-xs text-stone-500">장비</div>
         <div className="text-sm font-bold text-[#6BA368]">없음</div>
-        <div className="text-[9px] text-stone-600">자택+메이커스페이스</div>
+        <div className="text-[9px] text-stone-600">기존 비용 추정</div>
       </div>
     </div>
   </div>

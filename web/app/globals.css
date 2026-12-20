@@ -44,3 +44,8 @@ body {
   background: rgba(212, 168, 83, 0.3);
   color: #fff;
 }
+
+:root {
+  --font-space-grotesk: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-jetbrains: "SFMono-Regular", Menlo, Consolas, monospace;
+}

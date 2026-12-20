@@ -1,0 +1,585 @@
+[
+  {
+    "locations": [
+      1,
+      8
+    ],
+    "ratio": 0.6708699885783219,
+    "weakest": 1.672817,
+    "meanScreens": 1.1
+  },
+  {
+    "locations": [
+      2,
+      9
+    ],
+    "ratio": 0.6708699885783219,
+    "weakest": 1.672817,
+    "meanScreens": 0.9
+  },
+  {
+    "locations": [
+      1,
+      9
+    ],
+    "ratio": 0.6660116394844517,
+    "weakest": 1.649539,
+    "meanScreens": 1.0
+  },
+  {
+    "locations": [
+      0,
+      8
+    ],
+    "ratio": 0.6659797751910786,
+    "weakest": 1.649538,
+    "meanScreens": 1.2
+  },
+  {
+    "locations": [
+      2,
+      10
+    ],
+    "ratio": 0.6659797751910786,
+    "weakest": 1.649538,
+    "meanScreens": 0.8
+  },
+  {
+    "locations": [
+      2,
+      8
+    ],
+    "ratio": 0.6652556525390303,
+    "weakest": 1.673102,
+    "meanScreens": 1.0
+  },
+  {
+    "locations": [
+      0,
+      9
+    ],
+    "ratio": 0.6277202096726595,
+    "weakest": 1.546363,
+    "meanScreens": 1.1
+  },
+  {
+    "locations": [
+      1,
+      10
+    ],
+    "ratio": 0.6277202096726595,
+    "weakest": 1.546363,
+    "meanScreens": 0.9
+  },
+  {
+    "locations": [
+      0,
+      10
+    ],
+    "ratio": 0.599760841362046,
+    "weakest": 1.470571,
+    "meanScreens": 1.0
+  },
+  {
+    "locations": [
+      0,
+      7
+    ],
+    "ratio": 0.5375242177433295,
+    "weakest": 1.340329,
+    "meanScreens": 1.3
+  },
+  {
+    "locations": [
+      3,
+      10
+    ],
+    "ratio": 0.5375242177433295,
+    "weakest": 1.340329,
+    "meanScreens": 0.7
+  },
+  {
+    "locations": [
+      1,
+      7
+    ],
+    "ratio": 0.5330076071691565,
+    "weakest": 1.340512,
+    "meanScreens": 1.2
+  },
+  {
+    "locations": [
+      3,
+      9
+    ],
+    "ratio": 0.5330076071691565,
+    "weakest": 1.340512,
+    "meanScreens": 0.8
+  },
+  {
+    "locations": [
+      2,
+      7
+    ],
+    "ratio": 0.527073016457076,
+    "weakest": 1.340752,
+    "meanScreens": 1.1
+  },
+  {
+    "locations": [
+      3,
+      8
+    ],
+    "ratio": 0.527073016457076,
+    "weakest": 1.340752,
+    "meanScreens": 0.9
+  },
+  {
+    "locations": [
+      3,
+      7
+    ],
+    "ratio": 0.5188987946110567,
+    "weakest": 1.341082,
+    "meanScreens": 1.0
+  },
+  {
+    "locations": [
+      0,
+      6
+    ],
+    "ratio": 0.44556558471792634,
+    "weakest": 1.120597,
+    "meanScreens": 1.4
+  },
+  {
+    "locations": [
+      4,
+      10
+    ],
+    "ratio": 0.44556558471792634,
+    "weakest": 1.120597,
+    "meanScreens": 0.6
+  },
+  {
+    "locations": [
+      1,
+      6
+    ],
+    "ratio": 0.4405921599891814,
+    "weakest": 1.120766,
+    "meanScreens": 1.3
+  },
+  {
+    "locations": [
+      4,
+      9
+    ],
+    "ratio": 0.4405921599891814,
+    "weakest": 1.120766,
+    "meanScreens": 0.7
+  },
+  {
+    "locations": [
+      2,
+      6
+    ],
+    "ratio": 0.4337414102643472,
+    "weakest": 1.120996,
+    "meanScreens": 1.2
+  },
+  {
+    "locations": [
+      4,
+      8
+    ],
+    "ratio": 0.4337414102643472,
+    "weakest": 1.120996,
+    "meanScreens": 0.8
+  },
+  {
+    "locations": [
+      3,
+      6
+    ],
+    "ratio": 0.4235545993249308,
+    "weakest": 1.121332,
+    "meanScreens": 1.1
+  },
+  {
+    "locations": [
+      4,
+      7
+    ],
+    "ratio": 0.4235545993249308,
+    "weakest": 1.121332,
+    "meanScreens": 0.9
+  },
+  {
+    "locations": [
+      5
+    ],
+    "ratio": 0.4102227918653596,
+    "weakest": 0.962107,
+    "meanScreens": 0.5
+  },
+  {
+    "locations": [
+      4,
+      6
+    ],
+    "ratio": 0.40597095185227533,
+    "weakest": 1.121865,
+    "meanScreens": 1.0
+  },
+  {
+    "locations": [
+      0,
+      5
+    ],
+    "ratio": 0.3785818854834474,
+    "weakest": 0.963026,
+    "meanScreens": 1.5
+  },
+  {
+    "locations": [
+      5,
+      10
+    ],
+    "ratio": 0.3785818854834474,
+    "weakest": 0.963026,
+    "meanScreens": 0.5
+  },
+  {
+    "locations": [
+      1,
+      5
+    ],
+    "ratio": 0.37268464062403267,
+    "weakest": 0.963196,
+    "meanScreens": 1.4
+  },
+  {
+    "locations": [
+      5,
+      9
+    ],
+    "ratio": 0.37268464062403267,
+    "weakest": 0.963196,
+    "meanScreens": 0.6
+  },
+  {
+    "locations": [
+      2,
+      5
+    ],
+    "ratio": 0.36391642920384737,
+    "weakest": 0.963444,
+    "meanScreens": 1.3
+  },
+  {
+    "locations": [
+      5,
+      8
+    ],
+    "ratio": 0.36391642920384737,
+    "weakest": 0.963444,
+    "meanScreens": 0.7
+  },
+  {
+    "locations": [
+      4
+    ],
+    "ratio": 0.35965414205775154,
+    "weakest": 0.843517,
+    "meanScreens": 0.6
+  },
+  {
+    "locations": [
+      6
+    ],
+    "ratio": 0.35965414205775154,
+    "weakest": 0.843517,
+    "meanScreens": 0.4
+  },
+  {
+    "locations": [
+      3,
+      5
+    ],
+    "ratio": 0.34878512505554726,
+    "weakest": 0.963837,
+    "meanScreens": 1.2
+  },
+  {
+    "locations": [
+      5,
+      7
+    ],
+    "ratio": 0.34878512505554726,
+    "weakest": 0.963837,
+    "meanScreens": 0.8
+  },
+  {
+    "locations": [
+      0,
+      4
+    ],
+    "ratio": 0.3267019490976515,
+    "weakest": 0.844354,
+    "meanScreens": 1.6
+  },
+  {
+    "locations": [
+      6,
+      10
+    ],
+    "ratio": 0.3267019490976515,
+    "weakest": 0.844354,
+    "meanScreens": 0.4
+  },
+  {
+    "locations": [
+      3
+    ],
+    "ratio": 0.32018608672961657,
+    "weakest": 0.750951,
+    "meanScreens": 0.7
+  },
+  {
+    "locations": [
+      7
+    ],
+    "ratio": 0.32018608672961657,
+    "weakest": 0.750951,
+    "meanScreens": 0.3
+  },
+  {
+    "locations": [
+      1,
+      4
+    ],
+    "ratio": 0.319005223934155,
+    "weakest": 0.844544,
+    "meanScreens": 1.5
+  },
+  {
+    "locations": [
+      6,
+      9
+    ],
+    "ratio": 0.319005223934155,
+    "weakest": 0.844544,
+    "meanScreens": 0.5
+  },
+  {
+    "locations": [
+      4,
+      5
+    ],
+    "ratio": 0.3127454063816197,
+    "weakest": 0.96456,
+    "meanScreens": 1.1
+  },
+  {
+    "locations": [
+      5,
+      6
+    ],
+    "ratio": 0.3127454063816197,
+    "weakest": 0.96456,
+    "meanScreens": 0.9
+  },
+  {
+    "locations": [
+      2,
+      4
+    ],
+    "ratio": 0.30572636913319745,
+    "weakest": 0.844847,
+    "meanScreens": 1.4
+  },
+  {
+    "locations": [
+      6,
+      8
+    ],
+    "ratio": 0.30572636913319745,
+    "weakest": 0.844847,
+    "meanScreens": 0.6
+  },
+  {
+    "locations": [
+      2
+    ],
+    "ratio": 0.288525511417951,
+    "weakest": 0.676691,
+    "meanScreens": 0.8
+  },
+  {
+    "locations": [
+      8
+    ],
+    "ratio": 0.288525511417951,
+    "weakest": 0.676691,
+    "meanScreens": 0.2
+  },
+  {
+    "locations": [
+      0,
+      3
+    ],
+    "ratio": 0.2839620097196736,
+    "weakest": 0.751765,
+    "meanScreens": 1.7
+  },
+  {
+    "locations": [
+      7,
+      10
+    ],
+    "ratio": 0.2839620097196736,
+    "weakest": 0.751765,
+    "meanScreens": 0.3
+  },
+  {
+    "locations": [
+      3,
+      4
+    ],
+    "ratio": 0.27411040780554613,
+    "weakest": 0.845402,
+    "meanScreens": 1.3
+  },
+  {
+    "locations": [
+      6,
+      7
+    ],
+    "ratio": 0.27411040780554613,
+    "weakest": 0.845402,
+    "meanScreens": 0.7
+  },
+  {
+    "locations": [
+      1,
+      3
+    ],
+    "ratio": 0.2721313314443492,
+    "weakest": 0.752005,
+    "meanScreens": 1.6
+  },
+  {
+    "locations": [
+      7,
+      9
+    ],
+    "ratio": 0.2721313314443492,
+    "weakest": 0.752005,
+    "meanScreens": 0.4
+  },
+  {
+    "locations": [
+      1
+    ],
+    "ratio": 0.2625724979724872,
+    "weakest": 0.615795,
+    "meanScreens": 0.9
+  },
+  {
+    "locations": [
+      9
+    ],
+    "ratio": 0.2625724979724872,
+    "weakest": 0.615795,
+    "meanScreens": 0.1
+  },
+  {
+    "locations": [
+      0,
+      2
+    ],
+    "ratio": 0.24519664340442288,
+    "weakest": 0.677546,
+    "meanScreens": 1.8
+  },
+  {
+    "locations": [
+      8,
+      10
+    ],
+    "ratio": 0.24519664340442288,
+    "weakest": 0.677546,
+    "meanScreens": 0.2
+  },
+  {
+    "locations": [
+      2,
+      3
+    ],
+    "ratio": 0.2439721504482769,
+    "weakest": 0.752445,
+    "meanScreens": 1.5
+  },
+  {
+    "locations": [
+      7,
+      8
+    ],
+    "ratio": 0.2439721504482769,
+    "weakest": 0.752445,
+    "meanScreens": 0.5
+  },
+  {
+    "locations": [
+      0
+    ],
+    "ratio": 0.2409580076225702,
+    "weakest": 0.564954,
+    "meanScreens": 1.0
+  },
+  {
+    "locations": [
+      10
+    ],
+    "ratio": 0.2409580076225702,
+    "weakest": 0.564954,
+    "meanScreens": 0.0
+  },
+  {
+    "locations": [
+      1,
+      2
+    ],
+    "ratio": 0.21981372850068076,
+    "weakest": 0.677904,
+    "meanScreens": 1.7
+  },
+  {
+    "locations": [
+      8,
+      9
+    ],
+    "ratio": 0.21981372850068076,
+    "weakest": 0.677904,
+    "meanScreens": 0.3
+  },
+  {
+    "locations": [
+      0,
+      1
+    ],
+    "ratio": 0.20005799355908221,
+    "weakest": 0.616799,
+    "meanScreens": 1.9
+  },
+  {
+    "locations": [
+      9,
+      10
+    ],
+    "ratio": 0.20005799355908221,
+    "weakest": 0.616799,
+    "meanScreens": 0.1
+  }
+]

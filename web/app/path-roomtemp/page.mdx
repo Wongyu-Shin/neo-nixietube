@@ -2,15 +2,10 @@ import { RoomTempProcessFlow } from '../components/ProcessFlow'
 import SealingDiagram from '../components/SealingDiagram'
 import CadBlueprint from '../components/CadBlueprint'
 import CadHero from '../components/CadHero'
-import SafetyChecklist from '../components/SafetyChecklist'
-import FailureModes from '../components/FailureModes'
 import ElectrodeFabDiagram from '../components/ElectrodeFabDiagram'
 import HeaderAssemblyDiagram from '../components/HeaderAssemblyDiagram'
-import GasFlushDiagram from '../components/GasFlushDiagram'
 import PinAssignment from '../components/PinAssignment'
 import ButylApplicationProcess from '../components/ButylApplicationProcess'
-import CircuitDiagram from '../components/CircuitDiagram'
-import AgingSetup from '../components/AgingSetup'
 import StickyProcessNav, { StepHeader, GoNoGo, ToolList, Reference, FailureRecovery, SafetyWarning } from '../components/StickyProcessNav'
 
 export const STEPS = [
@@ -40,27 +35,11 @@ export const STEPS = [
 
 <SealingDiagram />
 
-<div className="rounded-xl border border-[#6BA368]/20 bg-[#6BA368]/[0.04] p-5 my-6 text-sm text-stone-300 leading-relaxed">
-  <strong className="text-[#6BA368]">이 경로는 장소와 장비가 없는 상태에서 즉시 시작할 수 있는 유일한 경로다.</strong>
-  <div className="mt-2 text-stone-400">
-    진공 펌프, 전기로, 토치 모두 불필요. 자택 + 메이커스페이스(레이저 커터)만으로 전 공정 수행 가능.
-    건축 IGU(복층유리)의 부틸 실링 + 식품 MAP의 가스 플러싱 + 우주/항공의 기밀 커넥터를 조합.
-    PoC 목표: <strong className="text-[#6BA368]">100시간 연속 점등</strong>.
-  </div>
-  <div className="mt-3 text-stone-500 text-xs border-t border-[#6BA368]/10 pt-2">
-    <strong className="text-[#6BA368]/80">난이도 안내:</strong> 전 공정이 납땜, 테이프 부착, 가스 연결 수준. PCB 납땜 경험이 있다면 전극 제작은 익숙할 것이고, 나머지는 설명서대로 따라 하면 됩니다. 가장 까다로운 단계는 부틸 봉착의 균일 밀착(Step 3)이며, 실패해도 부틸을 재가열하여 재시도 가능합니다.
-  </div>
-</div>
+## 2026년 12월 재검토
 
-## 총 비용 및 난이도
+**가정에서 즉시 제작할 수 있다는 종전 판단을 철회했습니다.** 열린 배출구를 통해 공기를 네온으로 바꿔도 내부 압력은 대기압에 가깝습니다. 아래 사양에는 목표 절대압에 도달하는 검증된 공정이 없습니다. 전극 배선에도 간섭이 발견됐습니다.
 
-| 항목 | 값 |
-|------|---|
-| 총 비용 | **₩185,000** |
-| 기간 | 4주 (작업일 기준 3일 + 경화/관찰) |
-| 필요 장비 | **없음** (히트건, 납땜 인두만 — 메이커스페이스 또는 자가) |
-| 작업 장소 | 자택 (환기 확보) + 메이커스페이스 (레이저 커터) |
-| 난이도 | **저-중** |
+당시 문서의 185,000원과 달리 수량을 반영한 CAD 부품 명세는 217,500원입니다. 제작비, 기밀, 점화와 100시간 수명 모두 확인 전입니다. [검산과 판정 근거](/review#pressure) 및 [변경한 전극 배치](/nixie#r1)를 참조하세요.
 
 ## BOM (Bill of Materials)
 
@@ -81,7 +60,7 @@ export const STEPS = [
 
 ---
 
-## Step-by-Step Tutorial
+## 이전 작업 구상 · 가정 제작 보류
 
 <ElectrodeFabDiagram />
 
@@ -160,10 +139,10 @@ export const STEPS = [
 
 <PinAssignment />
 
-1. **핀 배치 확인** — 커스텀 12핀 기밀 헤더의 각 핀에 번호를 유성펜으로 표기. 핀 0-9: 숫자 음극, 핀 10: 양극 메쉬, 핀 11: 도트(선택). 핀 배치도를 인쇄하여 작업대에 비치.
+1. **핀 배치 확인** — 커스텀 12핀 기밀 헤더의 각 핀에 번호를 유성펜으로 표기. 초기 CAD에서 0번은 양극, 1번은 예비, 2~11번은 숫자 0~9입니다. R1·R2·R4는 각각 별도의 배선표를 사용합니다.
 2. **전극 리드선 납땜** — 각 숫자 전극의 리드선(0.3mm Ni 와이어, 길이 15-20mm)을 해당 핀에 납땜. **플럭스: 로진(RMA) 사용** — 산성 플럭스는 잔류물이 방전 시 오염 방출. 납땜 온도 350°C, 접촉 시간 3초 이내(과열 방지). 납땜 후 IPA로 플럭스 완전 세척.
 3. **마이카 스페이서 삽입** — 전극 간 0.5-1.0mm(±0.2mm) 간격 유지. 마이카 시트(두께 0.5mm, ₩5K)를 전극 크기에 맞게 가위로 커팅. 최전면에 양극 메쉬(Ni 메쉬 #100, 유효폭 13.1mm — 엔벨로프 내벽에 chord-clip). 전극 적층 순서: 양극 메쉬 → 마이카 → 숫자 0 → 마이카 → 숫자 1 → ... → 숫자 9.
-4. **절연 확인** — 멀티미터 저항 모드로 모든 핀 쌍(총 91쌍) 측정. 각 쌍에서 **> 1 MΩ** 이어야 함. kΩ 이하 → 납땜 브릿지 또는 마이카 오프셋. 특히 인접 핀 쌍에 집중.
+4. **절연 확인** — 멀티미터 저항 모드로 모든 핀 쌍(총 66쌍) 측정. 각 쌍에서 **> 1 MΩ** 이어야 함. kΩ 이하 → 납땜 브릿지 또는 마이카 오프셋. 특히 인접 핀 쌍에 집중.
 
 <ToolList tools={[
   { name: "납땜 인두", spec: "온도 조절형, 350°C", source: "메이커스페이스/₩20K" },
@@ -226,121 +205,27 @@ export const STEPS = [
   { mode: "3회 이상 부틸 재가열 후 접착력 저하", cause: "열이력(heat history)에 의한 부틸 열화", recovery: "기존 부틸 완전 제거(긁어내기) 후 새 부틸 테이프로 재시도" },
 ]} />
 
-<SafetyWarning>**Torr Seal 경화 후 사용 온도 한계: 120°C (연속), 200°C (단기).** 부틸 내층은 ~80°C까지 안정. 에이징(Step 6) 중 관 내부 발열(0.4W)로 봉착부 온도가 70°C 이상 상승할 수 있음. 에이징 시작 1시간 후 관 외벽 온도를 손으로 확인 — 뜨거우면(&gt;60°C 체감) 전류를 0.7mA로 낮출 것.</SafetyWarning>
+<SafetyWarning>**Torr Seal 경화 후 사용 온도 한계: 120°C (연속), 200°C (단기).** 부틸 내층은 ~80°C까지 안정. 에이징(Step 6) 중 관 내부 발열(0.4W)로 봉착부 온도가 70°C 이상 상승할 수 있음. 통전 중 접촉 금지. 열 시험은 전문 시설에서 절연과 차폐를 확보하고 온도계로 검증해야 합니다.</SafetyWarning>
 
 ---
 
-<GasFlushDiagram />
-
-<StepHeader id="step-4" step={4} day="Day 3" duration="약 15분" color="#7B9EB8">
-  가스 플러싱 (MAP 방식)
+<StepHeader id="step-4" step={4} day="보류" duration="압력 미확인" color="#7B9EB8">
+  가스 치환
 </StepHeader>
 
-<div className="rounded-lg border border-[#7B9EB8]/20 bg-[#7B9EB8]/[0.04] p-3 my-3 text-[11px] text-stone-400">
-  <strong className="text-[#7B9EB8]">선행 조건 체크:</strong>
-  <div className="mt-1 space-y-0.5">
-    <div>☐ Step 3(부틸 봉착)의 Torr Seal이 24시간 이상 경화 완료</div>
-    <div>☐ 하단 엔드캡의 fill stem (1/16" Cu capillary) 연결 확인</div>
-    <div>☐ 배출구(∅1-2mm) 확보 확인</div>
-    <div>☐ 네온 가스 실린더 + 레귤레이터 + 실리콘 호스(내경 5mm) 준비</div>
-    <div>☐ O₂ 센서 모듈 동작 확인 (Arduino 연결 테스트)</div>
-    <div>☐ 5분 경화 에폭시 개봉 준비 (밀봉용)</div>
-  </div>
-</div>
+잔존 산소 농도만으로 봉입 압력과 누설을 판정할 수 없습니다. 혼합비를 정해도 전극 상태와 간격이 다르면 점화 전압이 달라집니다. 종전의 무펌프 봉입 절차는 철회했습니다.
 
-식품 산업의 MAP(Modified Atmosphere Packaging) 원리를 적용하여 관 내부의 공기를 **Ne + 0.5% Ar (Penning mixture)**로 치환한다. Ar 0.5% 첨가로 점화 전압이 순수 Ne의 250V 이상에서 ~170V로 낮아져 표준 K155ID1/74141 드라이버 IC 호환. **진공 펌프 불필요.**
-
-1. **배기관에 네온 가스 레귤레이터 연결** — 실리콘 호스(내경 5mm)로 배기관과 레귤레이터 연결. 유량 0.5 L/min 설정. 네온은 공기보다 가벼우므로 위에서 아래로 유입이 효율적.
-2. **배출구 확보** — 돔 하단(부틸 봉착부)에 가는 구멍(∅1-2mm) 또는 2번째 유리 튜브를 미리 확보. 공기가 빠져나가는 경로.
-3. **O₂ 센서 배치** — 배출구에 전기화학식 O₂ 센서 모듈을 밀착 배치. Arduino에 연결하여 실시간 모니터링 (또는 센서 내장 디스플레이).
-4. **1차 플러싱** — 네온 0.5 L/min으로 3분 연속 플러싱. 관 체적 ~5-10mL이므로 30초면 이론적 3회 치환이지만, 잔류 공기 포켓을 위해 3분.
-5. **O₂ 확인** — 배출구 O₂ 농도 확인. 목표: < 0.5%. 미달 시 추가 2분 플러싱.
-6. **반복** — 총 3회 플러싱-퍼지 사이클. 각 사이클 사이에 10초 정지 → 잔류 공기 확산 → 재플러싱.
-7. **배출구 밀봉** — O₂ < 0.5% 확인 후 배출구를 에폭시로 즉시 밀봉. 5분 경화 에폭시 사용.
-8. **fill stem 크림핑** — 하단 엔드캡의 1/16" (1.5875mm OD) 구리 캐필러리 튜브를 주얼리 크림프 공구로 압착 밀봉. 크림프 후 Torr Seal로 크림프 부위를 덮어 2차 기밀 확보. 배기관(상단)도 에폭시로 밀봉.
-
-> **팁:** Ti 와이어 게터(₩5K)를 관 내부에 미리 배치하면 잔류 O₂/H₂O를 화학 흡착 → 가스 순도 추가 향상. 점등 후 전극 과열로 Ti가 700°C 도달 시 자동 활성화.
-
-<GoNoGo criteria={[
-  { check: "O₂ 농도", pass: "< 0.5% (3회 사이클 후)", fail: "> 0.5% → 추가 플러싱 또는 리크 확인" },
-  { check: "에폭시 밀봉 완전성", pass: "경화 후 가시적 간극 없음", fail: "기포/간극 → 에폭시 추가 도포" },
-]} />
-
-<SafetyWarning>네온 가스 자체는 무독성이나, 밀폐 공간에서 대량 방출 시 O₂ 치환(질식 위험). 반드시 환기된 공간에서 작업. 소형 실린더(1L)는 이 위험이 극히 낮으나 습관적 환기 권장.</SafetyWarning>
-
----
-
-<StepHeader id="step-5" step={5} day="Day 3" duration="약 10분" color="#ef8f44">
-  점등 테스트
+<StepHeader id="step-5" step={5} day="보류" duration="전문 시설" color="#ef8f44">
+  점화 시험
 </StepHeader>
 
-<div className="rounded-lg border border-[#ef8f44]/20 bg-[#ef8f44]/[0.04] p-3 my-3 text-[11px] text-stone-400">
-  <strong className="text-[#ef8f44]">선행 조건 체크:</strong>
-  <div className="mt-1 space-y-0.5">
-    <div>☐ Step 4(가스 플러싱) 완료, 에폭시 밀봉 경화 완료 (5분 에폭시: 최소 30분 대기)</div>
-    <div>☐ 절연 장갑(Class 0, 500V+) 착용</div>
-    <div>☐ 소화기 + 내화매트 작업대에 배치</div>
-    <div>☐ 부스트 컨버터 + 12V 어댑터 + 양극 저항(15-33kΩ, 2W) + 블리드 저항(1MΩ) 준비</div>
-    <div>☐ 작업대 주변 도전체/음료 제거</div>
-    <div>☐ 다른 사람에게 고전압 작업 중임을 고지</div>
-  </div>
-</div>
+점화 전압과 유지 전압이 혼용되어 기존 전류 계산과 부품 선택은 재사용할 수 없습니다. [전문 시험 설계](/nixie#trial)를 따릅니다.
 
-<SafetyWarning>**이 단계부터 300-500V DC 고전압.** 절연 장갑(Class 0, 500V+) 착용 필수. one-hand rule — 한 손만 사용하여 양손으로 회로 양단을 동시에 만지는 상황 방지. 블리드 저항(1MΩ)이 출력 캐패시터에 연결되어 있는지 반드시 확인. 전원 off 후 최소 5초 대기(RC 방전 시간상수 = 1MΩ × 1μF ≈ 1초, 5τ = 5초).</SafetyWarning>
-
-<CircuitDiagram />
-
-1. **부스트 컨버터 설정** — 입력: 12V DC 어댑터(2A+). 출력: **300V에서 시작** (경로 2는 상압~약감압이므로 전통 닉시관보다 높은 전압 필요). 파셴 시뮬레이터 사전 계산값 참조. 출력 캐패시터에 블리드 저항(1MΩ, 1/4W) 병렬 연결.
-2. **양극 저항 연결** — 15-33kΩ, 2W 저항을 양극(+)과 부스트 컨버터 출력 사이에 **직렬** 연결. 이것이 전류를 2-5mA로 제한. 전류 계산: I = (V_supply - V_breakdown) / R. 예: (400V - 350V) / 15kΩ = 3.3mA.
-3. **절연 장갑 착용** — Class 0 절연 장갑(500V+ 내전압). one-hand rule 숙지. 작업대 주변 도전체 제거.
-4. **전원 ON** — 가변 출력 부스트 컨버터: 300V부터 시작 → 50V 단위로 증가. 각 전압에서 5초 관찰. 고정 출력: 바로 설정 전압 인가.
-5. **글로우 확인** — 네온 오렌지-적색 글로우가 관찰되면 **성공!** 글로우가 숫자 형상을 따라 발광하는지 확인. 스마트폰으로 사진 촬영(플래시 off, ISO 고정).
-
-<GoNoGo criteria={[
-  { check: "글로우 발생", pass: "300-500V 범위에서 오렌지 글로우 관찰", fail: "글로우 없음 → 전압 증가(최대 600V) 또는 가스 순도 확인" },
-  { check: "글로우 색상", pass: "오렌지-적색 (Ne 스펙트럼)", fail: "보라/핑크 → 공기 리크. 파란 → Ar 과다" },
-  { check: "전류", pass: "1-5mA (양극 저항 양단 전압으로 확인)", fail: "> 10mA → 아킹. 즉시 전원 off" },
-]} />
-
-<FailureRecovery failures={[
-  { mode: "글로우 없음 (600V까지)", cause: "가스 순도 부족(O₂ > 1%), 전극 간격 과대, 리크", recovery: "O₂ 센서로 외부에서 리크 확인. 리크 있으면 에폭시 재도포. 가스 순도 문제면 재플러싱" },
-  { mode: "글로우가 숫자가 아닌 위치에서 발생", cause: "전극 간격 불균일 또는 마이카 오프셋", recovery: "분해(부틸 재가열로 돔 분리) → 전극 재배치 → 재봉착" },
-  { mode: "간헐적 아킹(스파크)", cause: "전극 에지 버(burr) 또는 이물질", recovery: "전원 off → 분해 → 전극 사포 재처리 + IPA 세척 → 재조립" },
-]} />
-
----
-
-<StepHeader id="step-6" step={6} day="Week 1-4" duration="100시간 연속" color="#C17B5E">
-  에이징 및 관찰
+<StepHeader id="step-6" step={6} day="보류" duration="검증 필요" color="#C17B5E">
+  수명 평가
 </StepHeader>
 
-글로우 안정화와 수명 데이터 수집을 위한 장기 점등 관찰.
-
-<AgingSetup />
-
-1. **1mA 연속 점등 시작** — 양극 저항을 조정하여 전류 1mA(±0.2mA) 설정. 멀티미터로 양극 저항 양단 전압을 측정하여 전류 확인(V/R = I). 안정적 글로우 유지 확인 후 스탠드에 고정.
-2. **매일 사진 촬영** — 스마트폰을 고정 스탠드(삼각대 + 폰 마운트, ₩10K)에 장착. 동일 각도/거리(30cm)/조명(암실 또는 차광)에서 촬영. 카메라 설정 고정: 수동 모드, ISO 400, 셔터 1/60s, WB 고정. 밝기·색상·흑화(blackening) 진행을 날짜별로 정량 비교.
-3. **주간 O₂ 확인** — O₂ 센서를 관 외벽에 테이프로 밀착 부착. 배경 O₂(20.9%)와 비교하여 누출 감지. 센서 수치가 배경보다 0.5% 이상 낮으면 관 내부 가스 누출 의심.
-4. **체크포인트:**
-   - **24시간** — 1차 사진 + O₂ 체크. 글로우 안정 여부 확인.
-   - **48시간** — 2차 사진. 흑화 진행 초기 확인.
-   - **100시간** — 최종 평가. 글로우 유지 + 전류 안정(±10%) + 흑화 면적 < 10% + 색상 오렌지 유지 → **PoC 성공.**
-
-<GoNoGo criteria={[
-  { check: "100시간 연속 점등", pass: "글로우 유지, 전류 안정 (±10%)", fail: "글로우 소멸 → 가스 리크 확인" },
-  { check: "흑화 진행", pass: "100시간 후 유리 내벽 흑화 면적 < 10%", fail: "> 30% → 전극 순도 문제 (스퍼터링 과다)" },
-  { check: "색상 변화", pass: "오렌지 유지", fail: "보라/핑크 전환 → 공기 유입 (리크)" },
-]} />
-
----
-
-## 안전 체크리스트
-
-<SafetyChecklist />
-
-## 예상 실패 모드와 대응
-
-<FailureModes />
+100시간은 계획한 관찰 시점입니다. 실제 통전 기록은 확인되지 않았습니다. 전문 시설에 흑화·누설·표면 온도와 전류 이력의 동시 측정을 요청합니다. [가정 실험 범위](/lab#rules)에서는 점화와 장시간 통전을 제외합니다.
 
 ## 참고 문헌
 

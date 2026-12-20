@@ -6,7 +6,7 @@ const CONSTANTS = [
   { name: "네온 원자 반경", value: "38 pm", numeric: 38, unit: "pm", color: "#6BA368", relevance: "가장 작은 비활성 기체 → 봉착 재료의 가스 투과율 결정에 핵심. 작은 원자 = 더 쉽게 투과." },
   { name: "네온 주 발광 파장", value: "585-640 nm", numeric: 612, unit: "nm", color: "#FF8C42", relevance: "닉시관의 '따뜻한 오렌지' 색상의 원인. 이 파장이 닉시관의 미학적 정체성." },
   { name: "대기압", value: "760 Torr", numeric: 760, unit: "Torr", color: "#7B9EB8", relevance: "진공/압력의 기준점. 닉시관은 15 Torr(전통)~200 Torr(마이크로격벽)에서 동작." },
-  { name: "파셴 최소 (Ne)", value: "pd ≈ 1.5 Torr·cm", numeric: 91, unit: "V (Vb)", color: "#D4A853", relevance: "최소 항복 전압 ~91V 발생 조건. 시뮬레이터로 산출. 모든 bridge 조건 최적화의 기준." },
+  { name: "파셴 최소 (Ne)", value: "pd ≈ 1.70 Torr·cm", numeric: 169.5, unit: "V (Vb)", color: "#D4A853", relevance: "저장소 네온 표의 보간 최솟값은 약 169.5 V입니다. 제작한 관의 점화 전압은 측정해야 합니다." },
 ];
 
 export default function PhysicsConstants() {

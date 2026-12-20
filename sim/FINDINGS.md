@@ -1,47 +1,17 @@
-# Simulation Findings — neo-nixetube
+# 방전 수치 검토
 
-## Paschen Curve Simulator (MAPE: 1.79%)
+2026년 12월 21일 기준이다. 계산 순서는 [재현 문서](../REPRODUCE.md)에 있다.
 
-- Cubic spline interpolation + power-law extrapolation in log-log space
-- LOOCV validated — no overfitting
-- 3 gases: Ne, Ar, He
+## 점화 전압
 
-### Bridge Optimal Conditions
+네온 17점, 아르곤 15점, 헬륨 9점은 원문 위치와 전극 조건의 행별 기록이 없다. NIST 측정 자료로 단정하지 않는다. 표 안의 로그 스플라인에서 직접 최소점을 구하고, 목표 전압을 만족하는 양쪽 가지에서 압력과 간격 범위가 허용하는 해만 반환한다. 해석식의 네온 90.96 V와 표의 최솟값 169.51 V는 같은 모형의 결과가 아니다. 현행 표의 최소점은 1.702 Torr·cm다. 물리적 하한으로 사용할 수 없다.
 
-| Bridge | Gas | p (Torr) | d (mm) | Vb (V) | p·d (Torr·cm) |
-|--------|-----|----------|--------|--------|----------------|
-| 1. Frit + Bulk Ni | Ne | 18 | 2.0 | 180 | 3.5 |
-| 2. Frit + AAO | Ne | 10 | 1.5 | 170 | 1.6 |
-| 3. Micro-barrier | Ne | 230 | 1.0 | 350 | 23 |
-| Alt: Argon | Ar | 11 | 1.9 | 207 | 2.1 |
+한 점을 빼고 나머지로 복원한 평균 절대 백분율 오차는 Ne 0.65%, Ar 1.82%, He 2.91%로 기체 평균 1.79%다. [아르곤 실험](https://arxiv.org/pdf/2511.23108v1#page=8)의 그림 4에서 간격 2 cm인 두 계열을 4점씩 읽어 비교하면 평균 차이는 17.3%다. 측정 원시 파일이 없고 판의 지름도 달라 전체 아르곤 또는 네온의 오차로 일반화할 수 없다.
 
-## Glow Discharge Model (MAPE: 1.77%)
+## 발광 범위와 광량
 
-- dc = dc_pd_0 * (1 + (p/p_ref)^α) / p — non-similarity correction for high pressure
-- Fitted to von Engel/Raizer/Lisovskiy data including >100 Torr regime
+기존 1.77%는 계수를 맞춘 암부 두께와 전류 밀도 표의 오차에 70%와 30%를 준 값이다. 독립 검증과 밝기 예측으로 인용하지 않는다. 코드의 glow_gap_ratio는 암부까지 포함한다. intensity_relative는 전류 밀도와 발광층 두께, 경험적인 압력 보정의 곱이다. 40~180배 밝다는 주장과 고압 격벽 제작 권고는 철회했다.
 
-### Bridge 3 Glow Visibility Analysis — CRITICAL FINDING
+## 후속 검증
 
-| Condition | dc (μm) | glow (μm) | glow/gap | intensity | Verdict |
-|-----------|---------|-----------|----------|-----------|---------|
-| **Traditional (15 Torr, 1.5mm)** | **291** | **204** | **0.33** | **0.04** | **Baseline** |
-| 1mm @ 100 Torr | 67 | 47 | 0.11 | 1.6 | ⚠️ Thin but 40x brighter |
-| 500μm @ 200 Torr | 45 | 32 | 0.15 | 7.2 | ⚠️ Thin but 180x brighter |
-| 1mm @ 300 Torr | 37 | 26 | 0.06 | 17.5 | ❌ Too thin |
-| 500μm @ 500 Torr | 30 | 21 | 0.10 | 52.4 | ⚠️ Very thin but 1300x brighter |
-
-### Interpretation
-
-**glow_gap_ratio < 0.33 (전통 닉시관 기준):**
-- 고압(200+ Torr)에서 음극 글로우는 전극 형상을 "감싸지" 않고 얇은 "테두리"만 형성
-- **숫자 전체가 빛나는 전통 닉시관 미학과 다름**
-- 그러나 발광 강도가 100-1000x 높으므로 **육안 가시성은 확보**
-- **"얇지만 밝은 윤곽선 발광"이라는 새로운 미학적 가능성**
-
-### Recommendation for Bridge 3
-
-최적 조건: **Ne, 100-200 Torr, 500μm-1mm gap**
-- glow_gap_ratio 0.11-0.15 → 전통 닉시관의 1/3~1/2
-- intensity 40-180x → 육안으로 충분히 밝음
-- Vb 250-350V → 부스트 컨버터로 대응 가능
-- **판정: 조건부 GO — 실험으로 시각적 특성 확인 필수**
+분할 양극의 2차원 정전 결합, 가장 가까운 망을 쓴 평면 점화 근사, 3차원 배선 간격, 숫자 획의 직접광 노출률은 서로 다른 평가량이다. [새 실험 설계](../web/app/nixie/page.tsx)에서는 오점등과 미점화, 점화와 유지 전압, 광량과 열화를 독립 기록한다. 이 저장소에는 제작한 관에서 측정한 값이 없다.

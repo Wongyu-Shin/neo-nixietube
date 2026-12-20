@@ -5,8 +5,7 @@ Bridge 2: AAO nano-electrode (Ne, 10-30 Torr, d=1-2mm, reduced Vb due to field e
 Bridge 3: Micro-barrier high-pressure (Ne, 100-500 Torr, d=0.05-0.1cm, target Vb ~200-500V)
 """
 
-import json
-from paschen import optimal_conditions, paschen_minimum, breakdown_voltage
+from paschen import optimal_conditions, paschen_minimum
 
 
 def analyze_bridges():
@@ -31,8 +30,7 @@ def analyze_bridges():
     for c in bridge1["feasible_conditions"][:5]:
         print(f"    p={c['p_torr']:.1f} Torr, d={c['d_cm']*10:.2f} mm, Vb={c['Vb']:.1f} V")
 
-    # Bridge 2: AAO nano-electrode (field enhancement factor reduces effective Vb)
-    # Model: Vb_eff = Vb_paschen / beta, where beta = field enhancement factor
+    # The table does not model any change in secondary emission from AAO.
     print(f"\n{'=' * 60}")
     print("Bridge 2: Frit-sealed + AAO nano-electrode")
     print("=" * 60)
@@ -43,12 +41,12 @@ def analyze_bridges():
         gap_range=(0.1, 0.2),
     )
     results["bridge2_aao"] = bridge2
-    print(f"  Target Vb (with AAO enhancement): {bridge2['target_voltage']}V")
+    print(f"  Target Vb (no AAO correction available): {bridge2['target_voltage']}V")
     print(f"  Feasible conditions:")
     for c in bridge2["feasible_conditions"][:5]:
         print(f"    p={c['p_torr']:.1f} Torr, d={c['d_cm']*10:.2f} mm, Vb={c['Vb']:.1f} V")
-    print(f"  Note: AAO field enhancement (β≈1.1-1.2) may reduce Vb by 5-15%")
-    print(f"        This is a hypothesis to be validated experimentally")
+    if not bridge2["feasible_conditions"]:
+        print("  No solution in the reference data. A new material requires measured data.")
 
     # Bridge 3: Micro-barrier high-pressure
     print(f"\n{'=' * 60}")

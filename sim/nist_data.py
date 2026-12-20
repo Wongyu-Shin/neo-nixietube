@@ -1,12 +1,12 @@
-"""NIST/literature reference data for gas discharge breakdown voltages.
+"""Legacy tabulation for gas discharge breakdown voltages.
 
 Sources:
 - Neon: Penning (1928), Schönhuber (1969), Auday et al. (2006)
 - Argon: Lisovskiy et al. (2000)
 - General: Lieberman & Lichtenberg, "Principles of Plasma Discharges"
 
-Note: These are experimentally measured breakdown voltages at various p*d values.
-Data points are curated from multiple sources for cross-validation.
+Individual rows lack source locators and electrode metadata. Treat these
+as historical interpolation fixtures, not traceable NIST measurements.
 """
 
 import numpy as np
@@ -76,7 +76,7 @@ REFERENCE_DATA = {
 
 
 def get_reference_data(gas: str) -> np.ndarray:
-    """Get NIST/literature reference data for a gas.
+    """Get Legacy tabulation for a gas.
 
     Returns:
         Nx2 array: column 0 = p*d (Torr·cm), column 1 = Vb (V)

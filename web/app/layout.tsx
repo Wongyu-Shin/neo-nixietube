@@ -1,60 +1,20 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import Nav from "./components/Nav";
-import ScrollToTop from "./components/ScrollToTop";
-
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains",
-  subsets: ["latin"],
-});
-
-import type { Viewport } from "next";
+import localFont from "next/font/local";
+const kr = localFont({ src: "../public/fonts/PretendardVariable.woff2", weight: "100 900", display: "swap" });
+import "./lab/lab.css";
+import Studio from "./lab/Studio";
 
 export const metadata: Metadata = {
-  title: "neo-nixietube",
-  description: "50년간 발전이 멈춘 닉시관에 현대 과학의 '연결되지 않은 지식'을 적용하는 PoC 프로젝트",
+  title: { default: "Neo Nixie Lab · 방전광 연구소", template: "%s · Neo Nixie Lab" },
+  description:
+    "저전압 닉시관과 무수은 기압계 발광을 연구합니다. 전극 설계, 물리 모델, 실험 기록과 원자료를 살펴보세요.",
 };
-
-export const viewport: Viewport = {
-  themeColor: "#0D0D0D",
-};
-
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="ko"
-      className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full bg-[#0D0D0D] text-stone-100 font-[family-name:var(--font-space-grotesk)]">
-        {/* Navigation — client component with active state */}
-        <Nav />
-        <ScrollToTop />
-
-        {/* Content */}
-        <main className="max-w-4xl mx-auto px-4 py-8">
-          {children}
-        </main>
-
-        {/* Footer */}
-        <footer className="border-t border-white/[0.06] mt-16">
-          <div className="max-w-4xl mx-auto px-4 py-8 text-center text-stone-600 text-sm">
-            <p className="font-[family-name:var(--font-space-grotesk)]">
-              neo-nixietube &mdash; Disconnected Knowledge for Nixie Tube Innovation
-            </p>
-            <p className="mt-1">Seoul, South Korea &middot; 2026</p>
-          </div>
-        </footer>
+    <html lang="ko" data-scroll-behavior="smooth">
+      <body className={kr.className}>
+        <Studio>{children}</Studio>
       </body>
     </html>
   );

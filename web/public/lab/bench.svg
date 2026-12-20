@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+ <style>text{font:3.7px monospace;fill:#111}path,rect,circle{stroke:#252525;stroke-width:.28;fill:none}.fold{stroke-dasharray:2 1}.tiny{font-size:3.1px}</style>
+ <text x="12" y="17" style="font-size:6px">NEO NIXIE LAB / MOTION CONTROL</text><text x="12" y="25">Print at 100%. Solid = cut. Dashed = fold or align.</text>
+ <path d="M12 36v-4m0 2h50m0-2v4"/><text x="66" y="35">50 mm</text>
+ <rect x="12" y="46" width="182" height="78"/><path class="fold" d="M24 46v78m70-78v78m50-78v78"/>
+ <text x="20" y="94" transform="rotate(-90 20 94)">TAPE</text>
+ <text x="29" y="54">01 / BASE 70</text><text x="98" y="54">02 / WALL</text><text x="148" y="54">03 / WALL</text>
+ <text x="29" y="85">OUTER FACE</text>
+ <text x="12" y="133">Fold the two 50 mm walls into a triangular prism.</text>
+ <text x="12" y="139">Tape the tab. Stand on the 70 mm base.</text>
+ <text x="12" y="145">Use a separate insulated board case, no exposed pins.</text>
+ <text x="12" y="151">Fix the case to one outer wall. Leave the USB lead slack.</text>
+ <text x="12" y="157">Tilt the base, not the circuit. Keep the board ventilated.</text>
+ <text x="12" y="173">Angle guide / compare the base with the horizontal.</text>
+ <path d="M15 225H195 M15 225 105 192.243 195 225 M15 225 105 183.032 195 225"/>
+ <text x="109" y="183">25 deg</text><text x="98" y="202">20 deg</text>
+ <text x="12" y="245">Reference silhouettes / placement check only</text>
+ <rect x="12" y="250" width="25" height="39"/><circle cx="24.5" cy="267" r="11"/><circle cx="24.5" cy="267" r="12.5"/>
+ <text x="44" y="263">Tube OD 25 / ID 22</text>
+ <circle cx="126" cy="264" r="1.4"/><circle cx="134" cy="264" r=".7"/><text x="140" y="265">2.8 / 1.4 mm</text>
+ <text x="44" y="276">Reference only. No glass, gas or high voltage.</text>
+ </svg>

@@ -11,20 +11,9 @@ type PinDef = {
 };
 
 const PINS: PinDef[] = [
-  { id: 0, label: "숫자 음극 0", assignment: "숫자 음극", wire: "숫자 '0' 전극 리드선 → 핀 0 납땜", color: "#ef8f44" },
-  { id: 1, label: "숫자 음극 1", assignment: "숫자 음극", wire: "숫자 '1' 전극 리드선 → 핀 1 납땜", color: "#ef8f44" },
-  { id: 2, label: "숫자 음극 2", assignment: "숫자 음극", wire: "숫자 '2' 전극 리드선 → 핀 2 납땜", color: "#ef8f44" },
-  { id: 3, label: "숫자 음극 3", assignment: "숫자 음극", wire: "숫자 '3' 전극 리드선 → 핀 3 납땜", color: "#ef8f44" },
-  { id: 4, label: "숫자 음극 4", assignment: "숫자 음극", wire: "숫자 '4' 전극 리드선 → 핀 4 납땜", color: "#ef8f44" },
-  { id: 5, label: "숫자 음극 5", assignment: "숫자 음극", wire: "숫자 '5' 전극 리드선 → 핀 5 납땜", color: "#ef8f44" },
-  { id: 6, label: "숫자 음극 6", assignment: "숫자 음극", wire: "숫자 '6' 전극 리드선 → 핀 6 납땜", color: "#ef8f44" },
-  { id: 7, label: "숫자 음극 7", assignment: "숫자 음극", wire: "숫자 '7' 전극 리드선 → 핀 7 납땜", color: "#ef8f44" },
-  { id: 8, label: "숫자 음극 8", assignment: "숫자 음극", wire: "숫자 '8' 전극 리드선 → 핀 8 납땜", color: "#ef8f44" },
-  { id: 9, label: "숫자 음극 9", assignment: "숫자 음극", wire: "숫자 '9' 전극 리드선 → 핀 9 납땜", color: "#ef8f44" },
-  { id: 10, label: "양극 메쉬", assignment: "양극", wire: "니켈 메쉬 양극 리드선 → 핀 10 납땜 (공통 +)", color: "#D4A853" },
-  { id: 11, label: "도트 (옵션)", assignment: "도트", wire: "소수점 전극 리드선 → 핀 11 납땜 (옵션)", color: "#B8A9C9" },
-  { id: 12, label: "예비 핀", assignment: "예비", wire: "미접속 — 향후 확장 또는 접지용 예약", color: "#666666" },
-  { id: 13, label: "예비 핀", assignment: "예비", wire: "미접속 — 향후 확장 또는 접지용 예약", color: "#666666" },
+  {id:0,label:"양극",assignment:"양극 망",wire:"초기 CAD의 공통 양극",color:"#D4A853"},
+  {id:1,label:"예비",assignment:"미사용",wire:"초기 CAD에서 비어 있는 핀",color:"#999999"},
+  ...Array.from({length:10},(_,i)=>({id:i+2,label:"숫자 "+i,assignment:"숫자 음극",wire:"초기 CAD의 숫자 "+i+" → 핀 "+(i+2),color:"#ef8f44"})),
 ];
 
 export default function PinAssignment() {
@@ -47,9 +36,9 @@ export default function PinAssignment() {
   const sideY = 50;
   const sideH = 230;
 
-  // Pin positions in circular layout (14 pins equally spaced, starting from top)
-  const pinPositions = Array.from({ length: 14 }, (_, i) => {
-    const angle = (i / 14) * Math.PI * 2 - Math.PI / 2;
+  // Pin positions in circular layout (12 pins, counter-clockwise from +X)
+  const pinPositions = Array.from({ length: PINS.length }, (_, i) => {
+    const angle = -(i / PINS.length) * Math.PI * 2;
     return {
       x: topCx + Math.cos(angle) * pinCircleR,
       y: topCy + Math.sin(angle) * pinCircleR,
@@ -119,10 +108,10 @@ export default function PinAssignment() {
 
         {/* Center label */}
         <text x={topCx} y={topCy - 4} fill="#6BA368" fontSize="7" fontWeight="bold" textAnchor="middle" opacity="0.8">
-          TO-8
+          커스텀
         </text>
         <text x={topCx} y={topCy + 6} fill="#6BA368" fontSize="6" textAnchor="middle" opacity="0.6">
-          14-Pin
+          12-Pin
         </text>
 
         {/* Pins in circular layout */}
@@ -158,13 +147,13 @@ export default function PinAssignment() {
                 {i}
               </text>
               {/* Pin number label outside (only show on hover or for key pins) */}
-              {(isHovered || i === 10 || i === 11) && (
+              {(isHovered || i < 2) && (
                 <text
                   x={pos.labelX} y={pos.labelY + 3}
                   fill={pin.color}
                   fontSize="6" textAnchor="middle" opacity={isHovered ? 1 : 0.6}
                 >
-                  {i === 10 ? "A+" : i === 11 ? "DOT" : `#${i}`}
+                  {i === 0 ? "A+" : i === 1 ? "NC" : `#${i}`}
                 </text>
               )}
             </g>
@@ -187,7 +176,7 @@ export default function PinAssignment() {
           fill="#6BA36818" stroke="#6BA36878" strokeWidth="0.8"
         />
         <text x={sideX + sideW / 2} y={sideY + 100} fill="#6BA368" fontSize="7" fontWeight="bold" textAnchor="middle" opacity="0.8">
-          TO-8 헤더 바디
+          커스텀 헤더 바디
         </text>
 
         {/* Glass-metal seal zone */}
@@ -275,10 +264,9 @@ export default function PinAssignment() {
 
         {/* ========== LEGEND ========== */}
         {[
-          { label: "숫자 음극 (0-9)", color: "#ef8f44" },
-          { label: "양극 메쉬 (10)", color: "#D4A853" },
-          { label: "도트 (11)", color: "#B8A9C9" },
-          { label: "예비 (12-13)", color: "#666" },
+          { label: "숫자 음극 (2–11)", color: "#ef8f44" },
+          { label: "양극 메쉬 (0)", color: "#D4A853" },
+          { label: "예비 (1)", color: "#666" },
         ].map((item, i) => {
           const lx = sideX + 10;
           const ly = sideY + 170 + i * 14;
@@ -298,7 +286,7 @@ export default function PinAssignment() {
           fill="#ef8f4410" stroke="#ef8f4430" strokeWidth="0.5"
         />
         <text x={svgW / 2} y={svgH - 17} fill="#ef8f44" fontSize="8" fontWeight="bold" textAnchor="middle" opacity="0.9">
-          핀 간 절연 확인: 모든 쌍 &gt; 1 M&#x2126;
+          초기 CAD에서 리드가 교차합니다. 결선용으로 사용하지 마세요.
         </text>
       </svg>
 
