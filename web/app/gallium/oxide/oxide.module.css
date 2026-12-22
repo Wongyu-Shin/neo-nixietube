@@ -1,0 +1,72 @@
+.diagram {
+  display: block;
+  width: 100%;
+  margin: 20px auto 12px;
+  font-variant-numeric: tabular-nums;
+}
+.switches {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.switches button[aria-pressed="true"] {
+  color: #ffd9b8;
+  border-color: #cd925e;
+  background: #352821;
+}
+.note {
+  display: flex;
+  gap: 6px 24px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--fine);
+  padding-top: 14px;
+  color: #d1e0e4;
+}
+.note b {
+  color: var(--pale);
+}
+@media (max-width: 540px) {
+  .diagram text {
+    font-size: 20px;
+  }
+  .switches button {
+    font-size: 13px;
+  }
+  .note {
+    font-size: 15px;
+  }
+}
+.input {
+  display: block;
+  width: 100%;
+  cursor: crosshair;
+  margin: 15px auto;
+}
+.upload {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 15px;
+  margin-top: 15px;
+}
+.upload label,
+.xy {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+  color: var(--pale);
+}
+.upload input {
+  display: block;
+  font-size: 13px;
+  width: 100%;
+}
+.xy {
+  grid-template-columns: 1.4rem minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+.xy input {
+  width: 100%;
+}

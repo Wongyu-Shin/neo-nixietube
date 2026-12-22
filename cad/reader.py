@@ -50,7 +50,10 @@ def stack(gap=5.0):
 
 
 def export(folder, gap=5.0, key="reader"):
-    plan = list(stack(gap))
+    write_stack(folder, key, list(stack(gap)))
+
+
+def write_stack(folder, key, plan):
     parts = [prism(g, z, h) for _, _, g, z, h in plan]
     path = str(OUT / f"metal-{key}.step")
     cq.exporters.export(cq.Compound.makeCompound(parts), path)
@@ -90,7 +93,7 @@ def export(folder, gap=5.0, key="reader"):
     (folder / f"{key}.json").write_text(
         json.dumps(packets, separators=(",", ":")) + "\n"
     )
-    print("pickup solids", len(parts), "pairs", len(parts) * (len(parts) - 1) // 2)
+    print(key, "solids", len(parts), "pairs", len(parts) * (len(parts) - 1) // 2)
 
 
 if __name__ == "__main__":

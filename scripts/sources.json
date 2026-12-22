@@ -2,6 +2,7 @@
   "nx-gassource.txt": "https://raw.githubusercontent.com/UTA-NURES/PyGasMix/5f056fe099fba1c25ba22d2aa8f88a93992c0231/PyGasMix/Gases/Setup_npy.py",
   "nx-lines.tsv": "https://physics.nist.gov/cgi-bin/ASD/lines1.pl?spectra=Ne+I&limits_type=0&low_w=525&upp_w=820&unit=1&de=0&format=3&line_out=0&remove_js=on&en_unit=1&output=0&bibrefs=1&page_size=1000&show_obs_wl=1&show_calc_wl=1&unc_out=1&order_out=0&show_av=2&tsb_value=0&A_out=0&intens_out=on&allowed_out=1&forbid_out=1&conf_out=on&term_out=on&enrg_out=on&J_out=on",
   "nx-cie.csv": "https://files.cie.co.at/Publications-datasets/CIE_sle_photopic.csv",
+  "nx-sco.csv": "https://files.cie.co.at/Publications-datasets/CIE_sle_scotopic.csv",
   "nx-xyz.csv": "https://files.cie.co.at/Publications-datasets/CIE_xyz_1931_2deg.csv",
   "artist_workshop_2k.hdr": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/artist_workshop_2k.hdr",
   "american_walnut_veneer_diff_2k.jpg": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/american_walnut_veneer/american_walnut_veneer_diff_2k.jpg",

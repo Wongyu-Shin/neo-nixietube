@@ -81,6 +81,7 @@ def execute(
     normals=None,
     spacing=0.4,
     exact=False,
+    double_wall=False,
 ):
     """Per-seed columns:
     anode, wall, side, ions, 3s, 3p, higher, elastic, timeout, failure,
@@ -106,7 +107,12 @@ def execute(
         phi, metal, gradient, wall, starts, h, groups = field
         nz, ny, nx = phi.shape
         assert metal.shape == phi.shape and gradient.shape == phi.shape + (3,)
-        assert wall.shape == ((ny, nx) if normals is None else (nz, ny, nx))
+        if double_wall:
+            assert normals is None and wall.shape == (2, ny, nx)
+            assert np.all((starts[:, 2] == 0) | (starts[:, 2] == gap))
+            assert phi.max() <= 1.0e-7 and phi.min() > -695
+        else:
+            assert wall.shape == ((ny, nx) if normals is None else (nz, ny, nx))
         assert starts.shape[1] == 3 and 0.01 < spacing < 1
         if normals is not None:
             assert normals.dtype == np.float64 and normals.flags.c_contiguous
@@ -161,7 +167,7 @@ def execute(
         ptr(cube),
         ptr(normals),
         spacing,
-        int(exact),
+        int(exact) + 2 * int(double_wall),
     )
     if error:
         raise ArithmeticError(f"avalanche code {error}")
@@ -316,9 +322,10 @@ def go(
     rows=3,
     cols=5,
     flip=False,
+    field_data=None,
     **options,
 ):
-    d = loaded(folder, key)
+    d = loaded(folder, key) if field_data is None else field_data
     h = d["x"][1] - d["x"][0]
     dz = d["z"][1]
     volts = d["gas"] * density

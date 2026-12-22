@@ -21,7 +21,7 @@ export default function Lab() {
         <div className="actions"><Link className="btn primary" href="/planar/bench">평면 숫자 판독</Link><Link href="/prism/bubble" className="btn">기포와 종이</Link><Link className="btn" href="/action-plan#flow">기포 관찰 기록</Link><Link href="/action-plan#budget" className="btn">시편별 통합 예산</Link></div>
         <p>
           처음이라면 <Link href="/action-plan">실행 계획</Link>에서 시편의 모양과 시험 순서를 먼저 확인하세요.
-          여기서는 예산과 촬영 영상을 처리하고 관찰 결과를 저장합니다.
+          여기서는 예산과 촬영 영상을 처리하고 관찰 결과를 저장합니다. 기관에서 받은 자료가 있다면 <Link href="/gallium#diagnosis">관찰한 현상으로 다음 시험을 찾거나</Link> <Link href="/gallium/oxide">표면 사진 세 장의 변화를 비교</Link>할 수 있습니다.
         </p>
         <p>
           서울의 일반 가정에서 전용 환기, 공작 기계, 가스 보관 설비를 쓰지 않는 조건을 잡았습니다. 가정용

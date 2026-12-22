@@ -14,7 +14,8 @@ from flare import conductor
 
 def make(api):
     i = api.state
-    x = (0, 0.4, 1, 2, 3, 4, 6, 8)[i // 2]
+    pulse = api.kind == "pulse"
+    x = 2 if pulse else (0, 0.4, 1, 2, 3, 4, 6, 8)[i // 2]
     assert 0 <= i < 16
     slide = api.surface("Contact glass", (0.988, 0.995, 0.998), 0, 0.012, 1.5255)
     api.box("Slide", (0, 0, -0.5), (36, 24, 1), slide, "floor", 0.065)
@@ -79,7 +80,7 @@ def make(api):
         api.camera((15, -64, 79), (0, 0, -3.5), 44, 1.58, 3)
         return
     if api.view != "dark":
-        with np.load(api.folder / f"patch-map-{i}.npz") as f:
+        with np.load(api.folder / f"{api.kind}-map-{i}.npz") as f:
             field = f["rgb"]
             metadata = json.loads(str(f["metadata"]))
         assert metadata["x"] == x and metadata["id"] == i
@@ -90,7 +91,7 @@ def make(api):
             field,
             (x0 + w / 2, y0 + h / 2, d / 2),
             metadata["extent"],
-            0.00037,
+            metadata["gain"] if pulse else 0.00037,
             panel=False,
         )
     if api.view == "side":

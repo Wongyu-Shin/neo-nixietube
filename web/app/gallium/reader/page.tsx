@@ -568,6 +568,7 @@ export default function Page() {
           <Download file="metal-protocol.txt">시험 범위 내려받기</Download>
           <Link href="/gallium/patch">빛과 이동 거리</Link>
           <Link href="/gallium/sign">전하 부호와 반대편 측정</Link>
+          <Link href="/gallium/induction">방전 중에 들어온 전하</Link>
           <Link href="/action-plan#metal">비용과 실행 순서</Link>
         </div>
       </Section>

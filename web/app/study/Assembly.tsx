@@ -3,11 +3,28 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { base, Icon } from "../lab/ui";
 import fusion from "../gallium/fusion.json";
+import PulseStrip from "./PulseStrip";
 import patchLight from "../gallium/patch-light.json";
 import type { Kind, Assembly as Api, Setting } from "./engine";
 import s from "./study.module.css";
 
 export const subjects = {
+  bridge: {
+    url: "/gallium/bridge",
+    name: "두 유리 사이",
+    image: "bridge-mask-3",
+    shots: [
+      "bridge-front-3",
+      "bridge-mask-3",
+      "bridge-open-3",
+      "bridge-rest-3",
+      "bridge-bare-3",
+      "bridge-side-3",
+      "bridge-macro-3",
+      "bridge-macro-9",
+    ],
+    steps: ["조립 상태", "관찰창", "층별 구조", "첫 자리", "경로", "옆면", "두 면 접촉", "한 면 접촉"],
+  },
   reader: {
     url: "/gallium/reader",
     name: "세 판으로 읽기",
@@ -45,6 +62,13 @@ export const subjects = {
       "bubble-white",
     ],
     steps: ["분해", "책상 위", "정면", "농도 조절", "두 줄", "금속 기준", "사선", "반사광만", "흰 면"],
+  },
+  pulse: {
+    url: "/gallium/pulse",
+    name: "한 번의 섬광",
+    image: "pulse-macro-5",
+    shots: ["pulse-macro-5", "pulse-side-5", "pulse-long-5"],
+    steps: ["시간별 광원", "측면 · 최댓값", "위쪽 · 최댓값"],
   },
   patch: {
     url: "/gallium/patch",
@@ -198,10 +222,12 @@ export function Subjects({ active }: { active: string }) {
 export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: number }) {
   const pressure = kind === "pressure",
     reader = kind === "reader",
+    bridge = kind === "bridge",
     opposed = kind === "mirror",
     bubble = kind === "bubble",
     flare = kind === "flare",
     patch = kind === "patch",
+    pulse = kind === "pulse",
     emission = kind === "emitter",
     panel = kind === "p10",
     metal = kind === "gallium",
@@ -212,8 +238,10 @@ export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: numb
     ...initial,
     digit,
     ...(patch ? { x: 2, focus: true } : {}),
+    ...(pulse ? { x: 2, focus: true, tick: 5 } : {}),
     ...(opposed ? { clear: true, expanded: 80 } : {}),
     ...(reader ? { clear: true, expanded: 52, x: 5 } : {}),
+    ...(bridge ? { x: 2, gap: 3 } : {}),
   };
   const [setting, set] = useState(start),
     [shot, pick] = useState(0),
@@ -248,10 +276,15 @@ export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: numb
       const [bundle, model, field, light] = await Promise.all([
         import("./engine"),
         load(url),
-        kind === "emitter" || kind === "flare" || kind === "gallium" || kind === "patch"
+        kind === "emitter" ||
+        kind === "flare" ||
+        kind === "gallium" ||
+        kind === "patch" ||
+        kind === "pulse" ||
+        kind === "bridge"
           ? load(base + "/optics/" + kind + ".bin")
           : undefined,
-        ["reader", "gallium", "flare", "patch", "pressure"].includes(kind)
+        ["reader", "gallium", "flare", "patch", "pulse", "pressure", "bridge"].includes(kind)
           ? load(base + "/optics/artist_workshop_2k.hdr").catch(() => undefined)
           : undefined,
       ]);
@@ -282,7 +315,12 @@ export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: numb
       api.current = null;
     };
   }, [url, kind, interactive]);
-  const image = panel && shot === 0 ? "p10-" + setting.digit : def.shots[shot];
+  const image =
+    pulse && shot === 0
+      ? "pulse-macro-" + (setting.tick ?? 5)
+      : panel && shot === 0
+        ? "p10-" + setting.digit
+        : def.shots[shot];
   return (
     <div className={s.viewer}>
       <div className={s.tools}>
@@ -340,6 +378,18 @@ export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: numb
         {interactive ? (
           <>
             <div className="picks">
+              {bridge &&
+                [-12, 2, 12].map((v, i) => (
+                  <button
+                    key={v}
+                    aria-pressed={setting.x === v && !setting.isolate}
+                    onClick={() =>
+                      update({ x: v, clear: i !== 1, expanded: 0, isolate: false, focus: false })
+                    }
+                  >
+                    {["첫 자리", "관찰창", "도착점"][i]}
+                  </button>
+                ))}
               {reader &&
                 [5, 2, 1, 0.4].map((v) => (
                   <button
@@ -361,47 +411,57 @@ export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: numb
                 </button>
               ))}
               <button aria-pressed={setting.clear} onClick={() => update({ clear: !setting.clear })}>
-                {pressure
-                  ? "누름대 숨기기"
-                  : reader
-                    ? "틀과 덮개 숨기기"
-                    : opposed
-                      ? "차폐판 숨기기"
-                      : bubble
-                        ? "병 숨기기"
-                        : patch
-                          ? "눈금 숨기기"
-                          : flare
-                            ? "윗유리 숨기기"
-                            : kind === "single"
-                              ? "프리즘 숨기기"
-                              : kind === "prism"
-                                ? "앞 프리즘 숨기기"
-                                : "덮개 숨기기"}
+                {bridge
+                  ? "가림판 숨기기"
+                  : pressure
+                    ? "누름대 숨기기"
+                    : reader
+                      ? "틀과 덮개 숨기기"
+                      : opposed
+                        ? "차폐판 숨기기"
+                        : bubble
+                          ? "병 숨기기"
+                          : patch || pulse
+                            ? "눈금 숨기기"
+                            : flare
+                              ? "윗유리 숨기기"
+                              : kind === "single"
+                                ? "프리즘 숨기기"
+                                : kind === "prism"
+                                  ? "앞 프리즘 숨기기"
+                                  : "덮개 숨기기"}
               </button>
               <button aria-pressed={setting.isolate} onClick={() => update({ isolate: !setting.isolate })}>
-                {pressure
-                  ? "막과 방울만"
-                  : reader
-                    ? "세 전극만"
-                    : opposed
-                      ? "신호 전극만"
-                      : bubble
-                        ? "기포만"
-                        : flare || patch
-                          ? "방울과 유리만"
-                          : bench
-                            ? "광로만"
-                            : panel || fit || emission
-                              ? "전극만"
-                              : metal
-                                ? "방울과 센서만"
-                                : kind === "single"
-                                  ? "방울만"
-                                  : "유로만"}
+                {bridge
+                  ? "방울만"
+                  : pressure
+                    ? "막과 방울만"
+                    : reader
+                      ? "세 전극만"
+                      : opposed
+                        ? "신호 전극만"
+                        : bubble
+                          ? "기포만"
+                          : flare || patch || pulse
+                            ? "방울과 유리만"
+                            : bench
+                              ? "광로만"
+                              : panel || fit || emission
+                                ? "전극만"
+                                : metal
+                                  ? "방울과 센서만"
+                                  : kind === "single"
+                                    ? "방울만"
+                                    : "유로만"}
               </button>
               <button aria-pressed={setting.focus} onClick={() => update({ focus: !setting.focus })}>
-                {bubble ? "기포 따라가기" : bench ? "귀환 프리즘" : metal ? "방울 따라가기" : "근접 보기"}
+                {bubble
+                  ? "기포 따라가기"
+                  : bench
+                    ? "귀환 프리즘"
+                    : metal || bridge
+                      ? "방울 따라가기"
+                      : "근접 보기"}
               </button>
             </div>
             {metal && (
@@ -443,6 +503,16 @@ export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: numb
                   </>
                 )}
               </>
+            )}
+            {bridge && (
+              <div className="picks">
+                <button aria-pressed={setting.gap !== 9} onClick={() => update({ gap: 3, expanded: 0 })}>
+                  위아래 접촉 · 3 mm
+                </button>
+                <button aria-pressed={setting.gap === 9} onClick={() => update({ gap: 9, expanded: 0 })}>
+                  아래만 · 9 mm
+                </button>
+              </div>
             )}
             {patch && (
               <>
@@ -508,6 +578,34 @@ export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: numb
                   onChange={(e) => update({ expanded: +e.target.value })}
                 />
               </label>
+              {bridge && (
+                <label>
+                  방울 중심 <output>{setting.x} mm</output>
+                  <input
+                    aria-label="조립 모형 방울 중심"
+                    type="range"
+                    min={-12}
+                    max={12}
+                    step={0.2}
+                    value={setting.x}
+                    onChange={(e) => update({ x: +e.target.value })}
+                  />
+                </label>
+              )}
+              {bridge && setting.gap !== 9 && (
+                <label>
+                  유리 사이 <output>{setting.gap} mm</output>
+                  <input
+                    aria-label="조립 모형 유리 간격"
+                    type="range"
+                    min={2}
+                    max={3.6}
+                    step={0.1}
+                    value={setting.gap ?? 3}
+                    onChange={(e) => update({ gap: +e.target.value })}
+                  />
+                </label>
+              )}
               {bubble && (
                 <label>
                   기포 높이 <output>{setting.x + 40} mm</output>
@@ -538,11 +636,34 @@ export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: numb
         ) : (
           <div className="picks">
             {def.steps.map((v, i) => (
-              <button key={i} onClick={() => pick(i)} aria-pressed={shot === i}>
+              <button
+                key={i}
+                onClick={() => {
+                  pick(i);
+                  if (pulse && i) update({ tick: 5 });
+                }}
+                aria-pressed={shot === i}
+              >
                 {v}
               </button>
             ))}
           </div>
+        )}
+        {pulse && (
+          <>
+            <PulseStrip
+              frame={setting.tick ?? 5}
+              locked={!interactive && shot > 0}
+              change={(tick) => {
+                pick(0);
+                update({ tick, expanded: 0, side: "top" });
+              }}
+            />
+            <p className="hint">
+              층을 벌리면 광원은 숨습니다. 자유 회전은 광원까지의 선을 따라 더한 값이며, 광선 추적에서는 금속
+              표면에 비친 빛과 유리도 계산합니다.
+            </p>
+          </>
         )}
         {((panel && (interactive || shot === 0)) || (emission && interactive)) && (
           <div className={s.numbers}>
@@ -552,6 +673,13 @@ export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: numb
               </button>
             ))}
           </div>
+        )}
+        {bridge && (
+          <p className="hint">
+            {interactive
+              ? "유리 사이의 거리를 바꾸면 부피와 접촉각을 유지해 새로 계산한 방울로 바뀝니다. 측면과 방울 따라가기에서는 옆 간격재를 숨깁니다. 가림판까지 숨기면 양쪽 끝이 보입니다. 분리도에서는 방울 모양을 고정합니다."
+              : "윗유리까지 닿으면 반사광의 가운데에 평평한 원이 생깁니다. 한 면 접촉과 두 면 접촉은 같은 크기의 방울에 같은 조명을 비춘 장면입니다."}
+          </p>
         )}
         {pressure && (
           <p className="hint">

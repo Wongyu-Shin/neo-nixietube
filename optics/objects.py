@@ -1,6 +1,6 @@
 """Blender 5 / Cycles one unit per mm, from STEP and the liquid solvers.
 blender -b --factory-startup --python-exit-code 1 -P optics/objects.py -- FOLDER p10 800 48 8 front
-Kinds reader, pressure, mirror, bench, p10, emitter, fixture, gallium, flare, patch, prism, single, bubble. Views front, side, macro, open, glb, film,
+Kinds pulse, bridge, reader, pressure, mirror, bench, p10, emitter, fixture, gallium, flare, patch, prism, single, bubble. Views front, side, macro, open, glb, film,
 room, close. Supply a CC0 map directory after room or close.
 """
 
@@ -55,7 +55,7 @@ background.inputs["Color"].default_value = (0.18, 0.205, 0.24, 1)
 background.inputs["Strength"].default_value = 0.7
 scene.render.film_transparent = True
 scene.render.image_settings.color_mode = "RGBA"
-if kind in ("p10", "emitter", "flare", "patch"):
+if kind in ("p10", "emitter", "flare", "patch", "pulse"):
     tree = bpy.data.node_groups.new("Lens", "CompositorNodeTree")
     scene.compositing_node_group = tree
     tree.interface.new_socket(
@@ -492,6 +492,10 @@ elif kind == "pressure":
     import pressure
 
     pressure.make(sys.modules[__name__])
+elif kind == "bridge":
+    import bridge
+
+    bridge.make(sys.modules[__name__])
 elif kind == "reader":
     import reader
 
@@ -510,7 +514,7 @@ elif kind == "fixture":
     fixture.make(sys.modules[__name__])
 elif kind == "gallium":
     gallium()
-elif kind == "patch":
+elif kind in ("patch", "pulse"):
     import patch
 
     patch.make(sys.modules[__name__])

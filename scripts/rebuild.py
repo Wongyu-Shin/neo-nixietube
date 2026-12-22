@@ -313,6 +313,50 @@ def build(work, steps, jobs, preview=False, models=()):
             module(
                 "sim.reader_design", gas, "moving", "medium", "near", "thin", "collect"
             )
+        if stage == "bridge":
+            module("sim.bridge")
+            module("cad.bridge", mesh)
+        if stage == "facing":
+            module("sim.facing", gas, "--jobs", jobs)
+            module("sim.facing_report", gas)
+        if stage == "liner":
+            for study in ("liner", "rear_gap", "dividers"):
+                module("sim." + study, gas, "--jobs", jobs)
+        if stage == "flex":
+            module("sim.liner_plate")
+            for study in ("liner_flex", "liner_contact"):
+                module("sim." + study, "--jobs", jobs)
+        if stage == "streak":
+            module("sim.residue", gas, "--jobs", jobs)
+        if stage == "kinetic":
+            for solver in ("pulse", "pulse_ray", "resonance", "guide"):
+                compile_native(solver, gas, solver)
+        if stage == "pulse":
+            module("sim.pulse_delay", gas, "--jobs", jobs)
+            for mode in ("seeds", "histories", "batch"):
+                module("sim.pulse_trials", gas, mode, "--jobs", jobs)
+            module("sim.pulse_report", gas, "first", "pulses")
+            module("sim.pulse_volume", gas)
+            move_volumes("pulse-map-*.npz")
+        if stage == "relay":
+            for mode in ("screen", "evolve"):
+                module("sim.pair_trials", gas, mode, "--jobs", jobs)
+            module("sim.pair_report", gas, "relay")
+        if stage == "recheck":
+            module("sim.screen_check", gas, "--jobs", jobs)
+            module("sim.pair_report", gas, "verify")
+        if stage == "flash":
+            module("sim.flash_report", gas)
+            module("sim.vision_spot", gas)
+        if stage == "uv":
+            module("sim.line_flight", gas, "--jobs", jobs)
+            module("sim.uv_report", gas)
+        if stage == "guide":
+            module("sim.guide", gas, "--jobs", jobs)
+            module("sim.guide_route", gas, "--jobs", jobs)
+        if stage == "induction":
+            module("sim.induction", gas, "--jobs", jobs)
+            module("sim.induction_report", gas)
         if stage == "render":
             for kind in models or KIND:
                 for v in VIEWS:
@@ -321,7 +365,8 @@ def build(work, steps, jobs, preview=False, models=()):
                     extra = (
                         [assets]
                         if v[4] in ("room", "close")
-                        or kind in ("pressure", "fixture", "patch", "reader")
+                        or kind
+                        in ("pressure", "fixture", "patch", "reader", "bridge", "pulse")
                         and v[4] != "glb"
                         else []
                     )
@@ -351,7 +396,7 @@ if __name__ == "__main__":
     p.add_argument(
         "steps",
         nargs="+",
-        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader render".split(),
+        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide render".split(),
     )
     p.add_argument("--jobs", type=int, default=3)
     p.add_argument(

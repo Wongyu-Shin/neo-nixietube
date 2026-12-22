@@ -1,4 +1,5 @@
 import * as T from "three";
+import { between } from "./bridge";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { airBoundary, polished, molten } from "./liquid";
 import { wakeLayer } from "./flare";
@@ -12,8 +13,10 @@ export type Kind =
   | "mirror"
   | "bubble"
   | "flare"
+  | "pulse"
   | "patch"
   | "reader"
+  | "bridge"
   | "emitter"
   | "gallium"
   | "p10"
@@ -22,6 +25,8 @@ export type Kind =
   | "fixture"
   | "bench";
 export type Setting = {
+  gap?: number;
+  tick?: number;
   fusion: number;
   digit: number;
   x: number;
@@ -54,10 +59,11 @@ export async function assembly(
   const materials = new Set<T.Material>();
   const metals = new Map<number, T.MeshStandardMaterial>();
   const emission = data && kind === "emitter" ? emissionLayer(data) : undefined;
-  const moving = kind === "patch";
-  const wake = data && (kind === "flare" || moving) ? wakeLayer(data, moving) : undefined;
+  const moving = kind === "patch" || kind === "pulse";
+  const wake = data && (kind === "flare" || moving) ? wakeLayer(data, moving, kind === "pulse") : undefined;
   const pressure = kind === "pressure",
     reader = kind === "reader",
+    bridge = kind === "bridge",
     opposed = kind === "mirror",
     bubble = kind === "bubble",
     orb = kind === "gallium" || kind === "flare" || moving,
@@ -76,7 +82,7 @@ export async function assembly(
     sky.generateMipmaps = true;
     sky.needsUpdate = true;
   }
-  const mirror = orb || pressure || reader ? polished(kind, sky) : undefined;
+  const mirror = orb || pressure || reader || bridge ? polished(kind, sky) : undefined;
   const air = bubble ? airBoundary() : undefined;
   const flow = kind === "gallium" && data && mirror ? molten(data, mirror) : undefined;
   const tint = new T.Color(0xff5c14);
@@ -196,41 +202,47 @@ export async function assembly(
         [0, 1, 0.001],
         [0.2, 0.2, 1],
       ]
-    : opposed || reader
+    : bridge
       ? [
-          [0.54, 0.55, 1],
+          [0.36, 0.89, 1],
           [0, 1, 0.001],
-          [0.23, 0.14, 1],
+          [0.17, 0.052, 1],
         ]
-      : bubble
+      : opposed || reader
         ? [
-            [0.28, 0.35, 1],
-            [0, 0, 1],
-            [1, 0.36, 0.67],
+            [0.54, 0.55, 1],
+            [0, 1, 0.001],
+            [0.23, 0.14, 1],
           ]
-        : bench
+        : bubble
           ? [
-              [-0.26, 0.45, 1],
+              [0.28, 0.35, 1],
               [0, 0, 1],
-              [1, 0.25, 0.17],
+              [1, 0.36, 0.67],
             ]
-          : single
+          : bench
             ? [
-                [1, 0.55, 1],
-                [0, 0.001, 1],
-                [1, 0.2, 0.23],
+                [-0.26, 0.45, 1],
+                [0, 0, 1],
+                [1, 0.25, 0.17],
               ]
-            : orb
+            : single
               ? [
-                  [-0.21, 1, 0.55],
-                  [0, 1, 0.0001],
-                  [0.7, 0.25, 1],
+                  [1, 0.55, 1],
+                  [0, 0.001, 1],
+                  [1, 0.2, 0.23],
                 ]
-              : [
-                  [-0.32, 0.29, 1],
-                  [0, 0, 1],
-                  [1, 0.23, 0.31],
-                ];
+              : orb
+                ? [
+                    [-0.21, 1, 0.55],
+                    [0, 1, 0.0001],
+                    [0.7, 0.25, 1],
+                  ]
+                : [
+                    [-0.32, 0.29, 1],
+                    [0, 0, 1],
+                    [1, 0.23, 0.31],
+                  ];
   let current: Setting | undefined,
     index = 0;
   const draw = () => {
@@ -238,104 +250,118 @@ export async function assembly(
   };
   const aim = () => {
     const close = !!current?.focus;
-    const centre = pressure
-      ? new T.Vector3(0, 1, 0)
-      : bubble
-        ? new T.Vector3(0, close ? 40 + (current?.x ?? 0) : 55, 0)
-        : moving
-          ? new T.Vector3(0, close ? 1.2 : -2, 0)
-          : wake
-            ? new T.Vector3(close ? -1.75 : 0, close ? 0.6 : -3, 0)
-            : emission && close
-              ? emission.mesh.position.clone()
-              : bench
-                ? close
-                  ? new T.Vector3(124, -25, 0)
-                  : new T.Vector3(12, -29, 0)
-                : orb
-                  ? new T.Vector3(current && close ? current.x : 0, 2, 0)
-                  : new T.Vector3();
+    const centre = bridge
+      ? new T.Vector3(
+          close ? (current?.x ?? 0) : 0,
+          close ? (current?.gap === 9 ? 1.8 : (current?.gap ?? 3) * 0.5) - (current?.expanded ?? 0) / 100 : 2,
+          0,
+        )
+      : pressure
+        ? new T.Vector3(0, 1, 0)
+        : bubble
+          ? new T.Vector3(0, close ? 40 + (current?.x ?? 0) : 55, 0)
+          : moving
+            ? new T.Vector3(0, close ? 1.2 : -2, 0)
+            : wake
+              ? new T.Vector3(close ? -1.75 : 0, close ? 0.6 : -3, 0)
+              : emission && close
+                ? emission.mesh.position.clone()
+                : bench
+                  ? close
+                    ? new T.Vector3(124, -25, 0)
+                    : new T.Vector3(12, -29, 0)
+                  : orb
+                    ? new T.Vector3(current && close ? current.x : 0, 2, 0)
+                    : new T.Vector3();
     const dir = new T.Vector3(...dirs[index]).normalize();
-    const vertical = pressure
+    const vertical = bridge
       ? close
-        ? 6
-        : 16
-      : reader
+        ? 12
+        : 48
+      : pressure
         ? close
-          ? 23
-          : 58
-        : opposed
+          ? 6
+          : 16
+        : reader
           ? close
-            ? 16
-            : 43
-          : bubble
+            ? 23
+            : 58
+          : opposed
             ? close
-              ? 10
-              : 177
-            : moving
+              ? 16
+              : 43
+            : bubble
               ? close
-                ? 13.5
-                : 37
-              : wake
+                ? 10
+                : 177
+              : moving
                 ? close
-                  ? 12
-                  : 56
-                : bench
+                  ? 13.5
+                  : 37
+                : wake
                   ? close
-                    ? 92
-                    : 201
-                  : close
-                    ? emission
-                      ? 21
-                      : single
-                        ? 8
-                        : orb
-                          ? 11
-                          : 43
-                    : orb
-                      ? 78
-                      : single
-                        ? 113
-                        : 94;
-    const horizontal = pressure
+                    ? 12
+                    : 56
+                  : bench
+                    ? close
+                      ? 92
+                      : 201
+                    : close
+                      ? emission
+                        ? 21
+                        : single
+                          ? 8
+                          : orb
+                            ? 11
+                            : 43
+                      : orb
+                        ? 78
+                        : single
+                          ? 113
+                          : 94;
+    const horizontal = bridge
       ? close
-        ? 8
-        : 17
-      : reader
+        ? 17
+        : 59
+      : pressure
         ? close
-          ? 23
-          : 58
-        : opposed
+          ? 8
+          : 17
+        : reader
           ? close
-            ? 22
-            : 46
-          : bubble
+            ? 23
+            : 58
+          : opposed
             ? close
-              ? 14
-              : 155
-            : moving
+              ? 22
+              : 46
+            : bubble
               ? close
-                ? 25
-                : 50
-              : wake
+                ? 14
+                : 155
+              : moving
                 ? close
-                  ? 18
-                  : 73
-                : bench
+                  ? 25
+                  : 50
+                : wake
                   ? close
-                    ? 113
-                    : 380
-                  : close
-                    ? emission
-                      ? 23
+                    ? 18
+                    : 73
+                  : bench
+                    ? close
+                      ? 113
+                      : 380
+                    : close
+                      ? emission
+                        ? 23
+                        : single
+                          ? 10
+                          : orb
+                            ? 15
+                            : 53
                       : single
-                        ? 10
-                        : orb
-                          ? 15
-                          : 53
-                    : single
-                      ? 157
-                      : 104;
+                        ? 157
+                        : 104;
     const d = Math.max(vertical, horizontal / camera.aspect) / 2 / Math.tan((camera.fov * Math.PI) / 360);
     camera.position.copy(centre).addScaledVector(dir, Math.min(d, bench ? 1190 : 500));
     control.target.copy(centre);
@@ -356,9 +382,11 @@ export async function assembly(
   const observer = new ResizeObserver(resize);
   observer.observe(host);
   resize();
+  let gap = 0;
   function change(s: Setting) {
     const move =
       !current ||
+      (bridge && (s.gap !== current.gap || (s.focus && s.expanded !== current.expanded))) ||
       current.focus !== s.focus ||
       (s.focus && !moving && (current.x !== s.x || current.digit !== s.digit));
     emission?.set(s.digit, s.expanded);
@@ -386,7 +414,41 @@ export async function assembly(
         );
       m.position.copy(origin);
       const d = s.expanded / 100000;
-      if (reader) {
+      if (bridge) {
+        m.visible = (!s.isolate || g === "drop") && !(s.clear && (g === "mask" || g === "index"));
+        // The opaque spacer conceals the full droplet at a grazing angle.
+        if (g === "lid" && (s.focus || index === 2)) m.visible = false;
+        const h = s.gap ?? 3;
+        if (g === "drop") {
+          if (h !== gap && data) {
+            m.geometry.dispose();
+            m.geometry = between(data, h);
+            gap = h;
+          }
+          m.scale.setScalar(0.001);
+          m.rotation.set(0, 0, 0);
+          m.position.set(s.x * 0.001, 0, 0);
+        }
+        if (g === "lid") m.scale.y = (m.scale.x * h) / 3;
+        if (["mask", "window", "index"].includes(g)) m.position.y += (h - 3) * 0.001;
+        m.position.y +=
+          (
+            {
+              foot: -9,
+              carrier: -7,
+              rail: -7,
+              screen: -7,
+              seat: -7,
+              floor: -1,
+              drop: -1,
+              lid: 5,
+              window: 11,
+              mask: 16,
+              index: 16,
+            } as Record<string, number>
+          )[g] * d || 0;
+        if (g === "lid") m.position.z -= 10 * d;
+      } else if (reader) {
         m.visible =
           (!s.isolate || ["via", "lower", "lead"].includes(g)) &&
           !(s.clear && ["rail", "lid", "window"].includes(g));
@@ -435,7 +497,7 @@ export async function assembly(
         if (g === "left" || g === "right") m.position.x += d * (g === "left" ? -40 : 40);
       } else if (moving) {
         m.visible = !(s.clear && g === "index") && (!s.isolate || g === "drop" || g === "floor");
-        if (g === "drop") m.position.x += s.x * 0.001;
+        if (g === "drop") m.position.x = s.x * 0.001;
         m.position.y += ({ drop: 7, index: -2, seat: -4, carrier: -6 } as Record<string, number>)[g] * d || 0;
       } else if (wake) {
         m.visible =
@@ -483,6 +545,7 @@ export async function assembly(
     change,
     look(n) {
       index = n;
+      if (bridge && current) change(current);
       aim();
     },
     zoom(f) {

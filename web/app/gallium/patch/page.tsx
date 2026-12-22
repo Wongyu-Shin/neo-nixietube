@@ -600,6 +600,8 @@ export default function Page() {
         <div className={s.rel}>
           <Link href="/gallium">갈륨 연구 개요</Link>
           <Link href="/gallium/timing">첫 계측 전의 소실</Link>
+          <Link href="/gallium/streak">자국이 금속과 이어진 경우</Link>
+          <Link href="/gallium/pulse">한 전자에서 시작한 320 µs</Link>
           <Link href="/gallium/pressure">방울의 무게로 마른 면 누르기</Link>
         </div>
       </Section>

@@ -88,6 +88,14 @@ export default function Home() {
             <Icon name="arrow" />
           </Link>
         </div>
+        <Link href="/gallium#diagnosis" className="work">
+          <Icon name="lab" size={30} />
+          <div>
+            <h3>갈륨 방울이 빛나지 않는 이유 좁히기</h3>
+            <p>자국이 남거나 전하가 작을 때, 광검출기에만 빛이 잡힐 때 필요한 대조를 고릅니다.</p>
+          </div>
+          <Icon name="arrow" size={24} />
+        </Link>
         <Link href="/gallium/measure" className="work">
           <Icon name="cube" size={30} />
           <div>

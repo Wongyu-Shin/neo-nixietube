@@ -1,0 +1,46 @@
+a,b,distance_mm,overlap_mm3
+foot,support,0.0,0.0
+foot,rim,1.2,0
+foot,witness,1.2,0
+foot,seat,1.2,0
+foot,lower window,3.2,0
+foot,spacer,4.2,0
+foot,upper window,7.2,0
+foot,removable aperture,8.2,0
+foot,reference line,8.6,0
+support,rim,0.0,0.0
+support,witness,0.0,0.0
+support,seat,0.0,0.0
+support,lower window,2.0,0
+support,spacer,3.0,0
+support,upper window,6.0,0
+support,removable aperture,7.0,0
+support,reference line,7.4,0
+rim,witness,2.55,0
+rim,seat,0.25,0
+rim,lower window,0.25,0
+rim,spacer,0.364005,0
+rim,upper window,3.110064,0
+rim,removable aperture,4.114912,0
+rim,reference line,10.107052,0
+witness,seat,0.3,0
+witness,lower window,1.75,0
+witness,spacer,2.766315,0
+witness,upper window,5.75,0
+witness,removable aperture,6.75,0
+witness,reference line,7.15,0
+seat,lower window,0.0,0.0
+seat,spacer,1.0,0
+seat,upper window,4.0,0
+seat,removable aperture,5.0,0
+seat,reference line,8.683317,0
+lower window,spacer,0.0,0.0
+lower window,upper window,3.0,0
+lower window,removable aperture,4.0,0
+lower window,reference line,4.4,0
+spacer,upper window,0.0,0.0
+spacer,removable aperture,1.0,0
+spacer,reference line,6.942622,0
+upper window,removable aperture,0.0,0.0
+upper window,reference line,0.4,0
+removable aperture,reference line,0.0,0.0

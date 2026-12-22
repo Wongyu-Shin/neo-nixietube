@@ -1,0 +1,119 @@
+.drawing {
+  display: block;
+  width: 100%;
+  margin: 16px auto 8px;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.heat {
+  overflow-x: auto;
+  margin: 14px 0 16px;
+}
+.heat table {
+  border-collapse: separate !important;
+  border-spacing: 4px;
+  width: 100%;
+  min-width: 0 !important;
+  table-layout: fixed;
+}
+.heat table th,
+.heat table td {
+  font-size: 14px !important;
+  text-align: center !important;
+  padding: 0 !important;
+  border: none !important;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+.heat th {
+  height: 30px;
+  background: transparent !important;
+  white-space: nowrap;
+  color: #aebfc9;
+}
+.heat td button {
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 1px;
+  border-radius: 6px;
+  color: #e5eff2;
+  font-weight: 600;
+  transition: box-shadow 0.1s;
+  cursor: pointer;
+  line-height: 1.2;
+  font-size: inherit;
+  border: none;
+}
+.heat td button:hover {
+  box-shadow: 0 0 0 1px #88b0c1 inset;
+}
+.heat td button[aria-pressed="true"],
+.heat td button:focus-visible {
+  outline: 2px solid #f9e5cf;
+  outline-offset: 0;
+}
+.info {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 14px;
+  color: #a8bcc8;
+}
+.info .pos {
+  color: #ffb57c;
+}
+.info .neg {
+  color: #84d4ef;
+}
+.note {
+  padding: 11px 16px;
+  border-left: 3px solid var(--pale);
+  background: #1b2932;
+}
+.plot {
+  position: relative;
+  isolation: isolate;
+}
+.field {
+  width: 100%;
+  display: block;
+  aspect-ratio: 17/3;
+  image-rendering: auto;
+  margin: 2px 0;
+}
+.tag {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  color: #8fc4da;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.36;
+}
+.tag span:last-child {
+  text-align: right;
+  color: #e3b895;
+}
+@media (max-width: 540px) {
+  .drawing {
+    font-size: 21px;
+  }
+  .heat {
+    margin-inline: -9px;
+  }
+  .heat table th,
+  .heat table td {
+    font-size: 12px !important;
+  }
+  .heat table {
+    border-spacing: 3px;
+  }
+  .heat td button {
+    min-height: 41px;
+  }
+  .tag {
+    font-size: 12px;
+  }
+}

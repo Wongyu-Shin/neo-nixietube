@@ -1,5 +1,6 @@
 import * as T from "three";
 import backing from "../gallium/flare.json";
+import pulse from "../gallium/pulse-light.json";
 import patch from "../gallium/patch-light.json";
 import shapes from "../gallium/profiles.json";
 import type { Setting } from "./engine";
@@ -24,8 +25,8 @@ function radii() {
   return { solid, radius, height };
 }
 
-export function wakeLayer(buffer: ArrayBuffer, moving = false) {
-  const sources = moving ? patch : backing;
+export function wakeLayer(buffer: ArrayBuffer, moving = false, transient = false) {
+  const sources = transient ? pulse : moving ? patch : backing;
   const width = moving ? 110 : 80;
   const depth = sources.reduce((n, item) => n + item.depth, 0);
   if (buffer.byteLength !== width * 60 * 2 * depth) throw Error("volume");
@@ -42,7 +43,7 @@ export function wakeLayer(buffer: ArrayBuffer, moving = false) {
   const uniforms = {
     field: { value: tex },
     dropX: { value: 0 },
-    exposure: { value: moving ? 0.00037 : 0.00055 },
+    exposure: { value: transient ? pulse[0].gain : moving ? 0.00037 : 0.00055 },
     surface: { value: solid },
     origin: { value: origin },
     size: { value: size },
@@ -97,9 +98,11 @@ export function wakeLayer(buffer: ArrayBuffer, moving = false) {
     set(s: Setting) {
       mesh.visible = s.side !== "off" && s.expanded === 0;
       if (!mesh.visible) return;
-      const item = moving
-        ? patch.find((p) => p.x === s.x && p.p === s.torr)
-        : backing[(s.far ? 2 : 0) + (s.side === "under" ? 1 : 0)];
+      const item = transient
+        ? pulse[s.tick ?? 5]
+        : moving
+          ? patch.find((p) => p.x === s.x && p.p === s.torr)
+          : backing[(s.far ? 2 : 0) + (s.side === "under" ? 1 : 0)];
       if (!item) throw Error("Missing transport run");
       uniforms.dropX.value = moving ? s.x : 0;
       const [x, y, h] = item.extent;

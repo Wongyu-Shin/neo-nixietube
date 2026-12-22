@@ -26,6 +26,25 @@ def assets(directory, kind):
                 "reflect",
             )
         ]
+    elif kind == "bridge":
+        photos = [
+            ("3", "front"),
+            ("3", "open"),
+            ("3", "macro"),
+            ("9", "macro"),
+            ("3", "side"),
+            ("3", "mask"),
+            ("3", "rest"),
+            ("3", "bare"),
+            ("3", "blank"),
+            ("3", "noise"),
+            ("3", "target"),
+            ("3", "zero"),
+            ("3", "faint"),
+            ("3", "resting"),
+        ]
+    elif kind == "pulse":
+        photos = [(str(i), "macro") for i in range(16)] + [("5", "side"), ("5", "long")]
     elif kind == "patch":
         photos = [
             ("0", "front"),
@@ -101,8 +120,8 @@ def assets(directory, kind):
             name = kind + "-" + view
         if kind == "emitter":
             name = kind + "-" + (num if view == "macro" else view)
-        if kind == "patch":
-            name = f"patch-{view}-{num}"
+        if kind in ("patch", "bridge", "pulse"):
+            name = f"{kind}-{view}-{num}"
         if kind == "flare":
             name = "flare-" + view + ("-" + num if view in ("macro", "side") else "")
         if kind == "single":
@@ -111,6 +130,12 @@ def assets(directory, kind):
             [
                 "cwebp",
                 "-quiet",
+                *(
+                    ["-lossless"]
+                    if kind == "bridge"
+                    and view in {"blank", "noise", "target", "zero", "faint", "resting"}
+                    else []
+                ),
                 "-q",
                 "95",
                 "-alpha_q",
@@ -141,6 +166,12 @@ def assets(directory, kind):
             [
                 "cwebp",
                 "-quiet",
+                *(
+                    ["-lossless"]
+                    if kind == "bridge"
+                    and view in {"blank", "noise", "target", "zero", "faint", "resting"}
+                    else []
+                ),
                 "-q",
                 "94",
                 src / "000.png",

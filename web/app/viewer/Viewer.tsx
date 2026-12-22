@@ -15,7 +15,7 @@ export default function Viewer() {
   const model = study === "baro" ? "baro" : "nixie";
   const n = q.get("digit");
   const initial = n && /^[0-9]$/.test(n) ? Number(n) : 8;
-  if (study==="reader"||study==="patch"||study==="pressure"||study==="mirror"||study==="bubble"||study==="flare"||study==="emitter"||study==="bench" || study==="fixture" || study==="gallium" || study==="p10" || study==="prism" || study==="single"){
+  if (study==="pulse"||study==="bridge"||study==="reader"||study==="patch"||study==="pressure"||study==="mirror"||study==="bubble"||study==="flare"||study==="emitter"||study==="bench" || study==="fixture" || study==="gallium" || study==="p10" || study==="prism" || study==="single"){
     const v=subjects[study];
     return <div className="scope limit">
       <header><div><span className="code">3D STUDY &nbsp; / &nbsp; {study.toUpperCase()}</span>

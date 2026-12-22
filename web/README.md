@@ -11,6 +11,7 @@ npm run dev -- --hostname 127.0.0.1 --port 4176
 - `public/lab`은 STEP·STL·CSV와 실험 파일, `public/optics`는 Blender 장면의 GLB와 광선 추적 WebP 파일이다. 도면을 갱신할 때 3D 뷰어의 parts.json도 다시 생성한다.
 - `app/viewer`는 관찰실이다. 적층형과 구리 셀은 각 36개 시점을 쓴다. `app/study`에서 새 모형 13종을 공유한다. WebGL 2로 회전·분리하거나 장면별 광선 추적 결과를 골라 볼 수 있다. GLB의 부품 그룹과 별도 바이너리의 단위는 `study/engine.ts`, `study/loft.ts`, `study/emission.ts`, `study/flare.ts`에 대응한다.
 - `app/planar`는 평면 숫자판의 가림, 고정구, 실물 크기 판독 시험, 열전자원 가설을 다룬다. `app/gallium`은 접촉과 대전, 광학 측정, 누설, 기체 증폭, 양면 판독과 건식 막을 다룬다. `gallium/patch`에서 짧은 자국을 떠난 뒤의 에너지와 전자 증폭, `gallium/reader`에서 전극 세 장으로 측정한 신호의 역산과 오차를 비교한다. `app/prism`은 집에서 기포와 물방울로 반사와 흐름을 시험하는 방법을 담았다.
+- `app/gallium/Diagnosis.tsx`는 관찰한 현상에 맞춰 실험을 안내한다. `oxide`에서 사진을 처리하고 `induction`에서 두 전극을 비교한다. `pulse`의 3D 구간별 광원은 `public/optics/pulse.bin`을 읽는다. `flash`의 입사량 분포는 `photons.bin`의 136개 화면과 `flash.json`의 축척을 함께 쓴다. 경로를 변경하면 기본 경로와 저장소 하위 경로에서 둘 다 확인한다.
 - 관찰 기록 파일과 광학 PGM은 브라우저에서 읽는다. 길이·순서·부호·결측·단위를 확인한다. 기포 기록은 내보내기 전에 페이지를 벗어나면 사라진다. `app/action-plan/kits.ts`에서 예산과 측정 기록의 입력 조건을 확인한다.
 - `app/discharge`는 기체 방전 계산, `app/nixie`는 S0·S1 탭과 전극 검토, `app/barometric`은 첫 방전과 광검출, `app/action-plan`은 단계별 시험표를 다룬다.
 - `app/archive`와 이전 MDX 경로는 4월 보관본이다. 이전 제작안의 권고와 12월 재검토가 충돌하면 후자를 따른다.

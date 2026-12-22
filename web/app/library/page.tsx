@@ -198,6 +198,17 @@ export default function Library() {
          ["/planar","평면 숫자 P10",["p10-print.svg","p10.step","p10-carrier.step","p10-cut.dxf","p10-request.txt"]],
          ["/prism/bubble","은빛 흐름 P0 · P1 · P2",["prism-bubble.svg","prism-print.svg","flow-print.svg","prism.step","prism-check.csv","prism-bubble.csv"]],
          ["/gallium","합금과 유리",["metal-protocol.txt","metal-cell.step","metal-fusion.csv","metal-loft.csv","metal-tracks.csv"]],
+         ["/gallium/bridge","두 유리 사이의 금속 방울",["metal-bridge.step","metal-bridge-free.step","metal-bridge.csv","metal-bridge-fit.csv","metal-bridge-parts.csv","metal-bridge-free-fit.csv","metal-bridge-free-parts.csv","metal-bridge.svg"]],
+         ["/gallium/facing","위아래 전하의 부호",["metal-facing.csv"]],
+         ["/gallium/liner","얇은 안판과 칸막이",["metal-liner.csv","metal-rear-gap.csv","metal-dividers.csv","metal-dividers-rear.csv"]],
+         ["/gallium/flex","안판의 휨",["metal-liner-plate.csv","metal-liner-flex.csv","metal-liner-convergence.csv","metal-liner-contact.csv"]],
+         ["/gallium/streak","남은 금속막의 전기적 연결",["metal-streak.csv"]],
+         ["/gallium/pulse","한 면의 섬광",["metal-pulse-ledger.csv","metal-pulse-clock.csv","metal-pulse-seeds.csv","metal-pulse-arrivals.csv","metal-pulse-mobility.csv"]],
+         ["/gallium/relay","양면의 섬광",["metal-relay-ledger.csv","metal-relay-seeds.csv","metal-relay-clock.csv","metal-relay-frames.csv","metal-screen-check.csv"]],
+         ["/gallium/induction","밖에서 읽는 전하와 섬광",["metal-induction.csv","metal-induction-cases.csv"]],
+         ["/gallium/flash","눈에 도착하는 광자",["metal-flash.csv","metal-flash-spot.csv","metal-flash-light.csv","metal-flash-lines.csv","metal-flash-control.csv"]],
+         ["/gallium/uv","진공 자외선과 형광",["metal-uv.csv","metal-uv-delay.csv","metal-uv-peaks.csv","metal-uv-cylinder.csv"]],
+         ["/gallium/guide","집광판과 통로",["metal-guide.csv","metal-guide-route.csv","metal-guide-bridge.csv","metal-guide-window.csv","metal-guide-repeat.csv"]],
          ["/gallium/measure","유도 센서와 전하 복원",["metal-window.csv","metal-ambiguity.csv","metal-design.csv"]],
          ["/gallium/pressure","막과 유리의 접촉",["metal-dry.step","metal-pin.step","metal-pore.step","metal-vents.csv","metal-squeeze.csv","metal-pressure-designs.csv","metal-pressure-post.csv","metal-pressure-ranges.csv","metal-pressure-finite.csv","metal-pressure-holdout.csv","metal-pressure-charge.csv","metal-pressure-mesh.csv"]],
          ["/gallium/timing","첫 측정과 역산 검증",["metal-timing.csv"]],
@@ -246,7 +257,7 @@ export default function Library() {
           부품 형상을 담습니다. 웹에서 추가한 발광 분포는 GLB와 분리해 불러옵니다. 발광 계산은 연구 코드 묶음의 셰이더에서 확인할 수 있습니다.
         </p>
         <div className="actions">
-          {Object.entries({gallium:"갈륨",bench:"편광 시험대",reader:"세 판 판독기",patch:"방울과 자국",mirror:"양면 판독",pressure:"막과 방울",flare:"유리 받침",p10:"평면 숫자",fixture:"고정구",emitter:"24 V 주입",bubble:"기포",single:"물방울",prism:"프리즘",nixie:"적층형",baro:"구리"}).map(([key, label]) => (
+          {Object.entries({gallium:"갈륨",bridge:"두 유리 사이 방울",pulse:"한 번의 섬광",bench:"편광 시험대",reader:"세 판 판독기",patch:"방울과 자국",mirror:"양면 판독",pressure:"막과 방울",flare:"유리 받침",p10:"평면 숫자",fixture:"고정구",emitter:"24 V 주입",bubble:"기포",single:"물방울",prism:"프리즘",nixie:"적층형",baro:"구리"}).map(([key, label]) => (
             <a key={key} className="btn" href={base + "/optics/" + key + ".glb"} download>
               <Icon name="download" />
               {label} GLB
@@ -334,6 +345,7 @@ export default function Library() {
         />
       </Section>
       <Section id="references" n="03 / 05" title="어떤 연구가 설계를 바꿨나">
+        <p><Link href="/gallium/oxide">산화막과 자국</Link>은 사진에서 달라진 면적을 측정합니다. <Link href="/gallium/induction">전하 변화를 읽은 시각</Link>과 <Link href="/gallium/flash">광량을 센 방향</Link>을 함께 남겨야 빛이 보이지 않은 원인을 판단할 수 있습니다.</p>
         <p>핵심 실험은 <Link href="/gallium#evidence">갈륨과 유리의 대전 근거표</Link>에서 재료, 기하와 측정값을 나란히 읽을 수 있습니다. <Link href="/gallium/avalanche">전자·이온 귀환</Link>과 <Link href="/planar/electrons#collisions">네온 충돌 자료</Link>는 각각 계산에 쓴 논문과 표를 해당 위치에 연결했습니다.</p>
         {papers.map(([title, rows]) => (
           <div key={title}>

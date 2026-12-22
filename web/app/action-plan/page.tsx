@@ -174,12 +174,14 @@ export default function ActionPlan() {
        ]}/>
        <figure className={study.paper}><div className="pair"><Figure name="bench-room" alt="유리 밑을 편광으로 관찰하는 시험대"/><Figure name="flare-open" alt="방울이 놓인 유리 아래의 빈 공간과 받침"/></div><figcaption>접촉을 읽는 광학계와 네온의 들뜸을 바꾸는 받침입니다. 두 시험에 같은 창을 썼더라도 아래 광학 부품과 금속판이 전기장을 바꿉니다.</figcaption></figure>
        <figure className={study.paper}><div className="pair"><Figure name="patch-macro-0" alt="네모가 드러난 직후 방울과 유리 사이의 들뜸 분포"/><Figure name="patch-macro-6" alt="더 이동한 방울과 자국 사이로 넓어진 빛의 분포"/></div><figcaption>전하가 있는 구역을 다 지나간 시점과 더 움직인 뒤의 계산입니다. 실제로 시험할 때는 카메라를 고정하고 같은 노출로 방울의 윤곽과 빛의 위치를 함께 기록합니다.</figcaption></figure>
+       <p>전하 측정 전에 <Link href="/gallium/oxide">산소에 노출된 순서와 접촉 흔적</Link>을 구분합니다. 자국이 보이면 <Link href="/gallium/streak">금속과 연결된 띠의 영향</Link>을 따로 확인합니다. 한 번의 이동 동안 <Link href="/gallium/induction">방울과 두 면의 전기 신호, 빛의 시각</Link>을 함께 기록합니다. 늦게 읽은 전하만으로 합금의 대전 성능을 판정하기 어렵습니다.</p>
        <p>방울이 돌아오는 길에 같은 자국을 덮으면 결과가 달라집니다. 첫 왕복부터 가는 길과 오는 길을 따로 저장합니다. 각 위치에서 얼마나 남을지 먼저 예측해 두고 다음 위치의 기록을 열어 봅니다. <Link href="/gallium/patch#mix">뒤쪽 유리에서도 전하가 생겼을 때</Link>의 예측이 틀리면 표면을 더 가공하기 전에 생성량과 누설을 다시 구분합니다.</p>
        <figure className={study.paper}><div className="pair"><Figure name="reader-open" alt="유리 시편과 아랫틀을 구리 전극 기판 위에서 벌린 조립도"/><Figure name="reader-macro" alt="유리 뒤의 구리판 세 장과 한가운데 방울"/></div><figcaption>세 판에 흐르는 전류를 적분해 처음 전기와 새로 생긴 전기를 나눕니다. 전극을 가까이 하면 신호는 커지고, 방울 중심의 위치를 잘못 읽었을 때의 오차도 커집니다.</figcaption></figure>
        <p><Link href="/gallium/reader#inverse">연습 기록으로 대전 비율을 복원</Link>한 뒤 <Link href="/gallium/reader#accuracy">0.2 mm 늦게 찍은 기록</Link>과 바꿔 봅니다. 출발 시점, 2 mm, 4 mm 기록이 같은 설명에 맞아도 1 mm 기록에서 틀릴 수 있습니다. 세 전극, 영상, 기록 시계의 동기화와 지연 보정을 먼저 의뢰합니다.</p>
        <p>합금이 깨끗이 이동하지만 이탈 직후의 대전량이 검출 한계 이하면, <Link href="/gallium/pressure#test">막의 아래쪽만 유리에 닿게 하는 실험</Link>을 분리해 검토합니다. 금속 없이도 눌렀다 놓았을 때 아랫면에 전하가 남는지 먼저 확인할 수 있습니다.</p>
        <p>늦게 잰 미검출을 근거로 유리를 포기하기 전에 <Link href="/gallium/timing#clock">첫 측정 시각과 평균 시간</Link>을 확인합니다. 가장 빠른 변화에 근거가 없다면 그 전에 사라진 전하의 상한을 열어 둡니다.</p>
        <p>양쪽 부호의 전하가 섞이면 큰 면적에서 읽은 합계만으로 대전 부족을 판단하기 어렵습니다. 이송보다 전하가 오래 남는 시편에서만 <Link href="/gallium/sign">양면 판독과 순전하 대조</Link>를 추가로 의뢰합니다.</p>
+       <p>기체 속에서 섬광을 확인한 다음에는 <Link href="/gallium/flash">각도와 시간에 따른 입사량</Link>을 확인합니다. <Link href="/gallium/guide">녹색 변환층과 집광판</Link>을 넣으면 금속과 벽이 같은 상태를 유지하는지부터 다시 검증합니다. 집에서 직접 만드는 단계의 비용과 분리합니다.</p>
        <p>첫 시험에 필요한 것은 <Link href="/gallium/measure#protocol">교정과 대조 기록</Link>입니다. 먼저 빈 셀과 접촉 없는 이동을 처리한 뒤 실제 기록을 같은 프로그램에 넣습니다. 불확도보다 작은 값을 0으로 반올림하지 않습니다. 대전량 자체가 작다면 아래 받침 실험을 미루고 <Link href="/gallium#texture">바닥 재질과 잔류물</Link>부터 바꿉니다.</p>
        <div className="actions"><Download file="metal-protocol.txt">기관별 검토 요청안</Download><Link href="/gallium/measure" className="btn">두 전극의 합성 기록</Link><Link href="/gallium/decay#fit" className="btn">누설 분석기</Link></div>
        <h3>섬광의 시각과 위치를 어떻게 비교할까</h3>

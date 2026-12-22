@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Download, Figure, Paper, Section, Grid, Icon } from "../lab/ui";
 import Assembly from "../study/Assembly";
 import s from "../study/study.module.css";
+import { Diagnosis } from "./Diagnosis";
 import { Fusion, Shape, Ridges } from "./Drop";
 import { Wake, SurfaceTest } from "./Wake";
 import fusion from "./fusion.json";
@@ -66,6 +67,14 @@ export default function Gallium() {
           필요합니다.
         </p>
         <p>
+          <a href="https://doi.org/10.1002/smll.74609">2026년 Kim 등의 실험 §2.2와 보충 그림 S5</a>에 중요한
+          단서가 있습니다. 공기 중에서 넣은 갈륨·인듐 방울을 산소가 극히 적은 질소에서 굴리면 처음 놓인 곳에만
+          자국이 남았습니다. 반대로 질소에서 넣고 공기에서 굴리면 길에도 새 자국이 생겼습니다. 주석이 든
+          합금의 마찰대전량을 측정한 결과는 아닙니다.{" "}
+          <Link href="/gallium/oxide">산소 노출 순서와 자국을 비교하고 직접 면적 재기</Link>에서 둘을
+          구별합니다.
+        </p>
+        <p>
           기압계 발광은 움직이는 수은과 유리 사이의 전기적 분리가 기체 속 섬광을 만드는 현상입니다. 그 효과를
           무수은으로 재현하려면 먼저 방울이 흘러야 하고, 금속과 벽에 전하가 분리된 채 남아야 하며, 기체에서
           전자가 충분히 늘어나고, 그 빛이 눈까지 도달해야 합니다. 앞의 어느 한 과정만 실패해도 어둡습니다.
@@ -95,23 +104,49 @@ export default function Gallium() {
           <b>같은 거리만큼 구른 직후 유리에 남은 총 전하와 그 위치, 수백 ms 동안 사라진 양</b>입니다. 수은
           대비 몇 배인지 한 숫자로 정하면 바꿔야 할 부품을 놓칠 수 있습니다.
         </p>
-        <div className={s.rel}>
-          <a href="#evidence">실제 문헌값</a>
-          <Link href="/gallium/pressure">방울의 무게로 마른 두 면 맞대기</Link>
-          <Link href="/gallium/sign">부호와 양면 판독 실험</Link>
-          <a href="#wake">전하가 남는 조건 계산</a>
-          <Link href="/gallium/optics">접촉 면적을 보는 광학계</Link>
-          <Link href="/gallium/slide">움직일 때의 전하 지도</Link>
-          <Link href="/gallium/measure">센서 기록 분석기</Link>
-          <Link href="/gallium/timing">첫 측정 전의 전하 범위</Link>
-          <Link href="/gallium/decay">분리 속도와 유리의 누설</Link>
-          <Link href="/gallium/layer">필름 안에서 빛을 낸다면</Link>
-          <Link href="/gallium/avalanche">전자와 이온이 돌아오는 곳</Link>
-          <Link href="/gallium/patch">전하를 남기고 2 mm 더 가면</Link>
-          <Link href="/gallium/reader">세 판으로 자국 읽기</Link>
-          <Link href="/gallium/back">유리 밑에 빈틈을 두는 실험</Link>
-          <a href="#model">3D 관찰</a>
-        </div>
+        <Diagnosis />
+        <details>
+          <summary>연구 노트 전체를 주제별로 보기</summary>
+          <h3>표면에서 일어나는 일</h3>
+          <div className={s.rel}>
+            <a href="#evidence">실제 문헌값</a>
+            <Link href="/gallium/oxide">산화와 자국 면적</Link>
+            <Link href="/gallium/streak">금속막이 이어졌을 때</Link>
+            <Link href="/gallium/pressure">방울의 무게로 마른 두 면 맞대기</Link>
+            <Link href="/gallium/sign">부호와 양면 판독 실험</Link>
+            <a href="#wake">전하가 남는 조건 계산</a>
+            <Link href="/gallium/optics">접촉 면적을 보는 광학계</Link>
+            <Link href="/gallium/slide">움직일 때의 전하 지도</Link>
+          </div>
+          <h3>전하가 생기고 사라지는 과정</h3>
+          <div className={s.rel}>
+            <Link href="/gallium/measure">센서 기록 분석기</Link>
+            <Link href="/gallium/timing">첫 측정 전의 전하 범위</Link>
+            <Link href="/gallium/decay">분리 속도와 유리의 누설</Link>
+            <Link href="/gallium/layer">필름 안에서 빛을 낸다면</Link>
+            <Link href="/gallium/induction">섬광과 전류를 같은 시각에 읽기</Link>
+            <Link href="/gallium/reader">세 판으로 자국 읽기</Link>
+          </div>
+          <h3>용기와 기체의 조건</h3>
+          <div className={s.rel}>
+            <Link href="/gallium/bridge">두 면을 잇는 금속 방울</Link>
+            <Link href="/gallium/facing">두 면에 남은 전하</Link>
+            <Link href="/gallium/liner">안판 앞뒤의 방전</Link>
+            <Link href="/gallium/flex">휨과 실제 간격</Link>
+            <Link href="/gallium/avalanche">전자와 이온이 돌아오는 곳</Link>
+            <Link href="/gallium/patch">전하를 남기고 2 mm 더 가면</Link>
+            <Link href="/gallium/back">유리 밑에 빈틈을 두는 실험</Link>
+            <a href="#model">3D 관찰</a>
+          </div>
+          <h3>전자 하나에서 실내의 눈까지</h3>
+          <div className={s.rel}>
+            <Link href="/gallium/pulse">한 면의 320 µs</Link>
+            <Link href="/gallium/relay">양면의 섬광과 소멸</Link>
+            <Link href="/gallium/flash">파장과 입사량 지도</Link>
+            <Link href="/gallium/uv">자외선과 형광</Link>
+            <Link href="/gallium/guide">집광판과 통로</Link>
+          </div>
+        </details>
       </Section>
       <Section id="fusion" n="02 / 09" title="두 개의 반사광이 하나가 되는 과정">
         <p>
@@ -287,10 +322,10 @@ export default function Gallium() {
             조건으로 옮기려면 분리 속도와 접촉선 모양을 같이 재야 합니다.
           </p>
           <p>
-            <a href="https://doi.org/10.1002/smll.74609">2026년 매몰 계면 연구</a>에서는 EGaIn이 유리 등
-            표면을 지나간 뒤에도 계면에 산화물이 있었고 흡착수와 수소 기포를 조사했습니다. 주입식 장치
-            결과여서 모든 자유 방울이 같은 기포를 만든다는 뜻은 아닙니다. 금속과 닿는 창에 수분을 넣는 방법을
-            가정용 해법으로 채택하지 않았습니다.
+            <a href="https://doi.org/10.1002/smll.74609">2026년 매몰 계면 연구</a>에서는 질화규소 창 아래에
+            묻힌 산화물을 분석하고, 별도 유리 실험에서 흡착수와 기포를 조사했습니다.{" "}
+            <Link href="/gallium/oxide#stock">작은 용기 속 산소와 유리에 붙은 물을 나눈 계산</Link>은 산소
+            농도 하나만으로 자국의 양을 정할 수 없는 이유를 보여 줍니다.
           </p>
         </details>
       </Section>
@@ -346,6 +381,12 @@ export default function Gallium() {
         </details>
       </Section>
       <Section id="texture" n="05 / 09" title="잘 구르면서 필요한 만큼은 닿게 하려면">
+        <p>
+          두 가지 구조를 비교합니다. <Link href="/gallium/bridge">두 판에 방울이 모두 닿는 관찰창</Link>은
+          출발점과 도착점을 감추고, <Link href="/gallium/facing">양쪽 유리의 전하가 반대인 경우</Link>에는
+          중간의 기체 안에 강한 전기장을 만들 수 있습니다. 남긴 전하의 절댓값 합을 똑같이 고정하면 오히려 한
+          면에 집중할 때의 증식 계수가 높았습니다. 실측 부호와 전하량이 설계를 가릅니다.
+        </p>
         <p>
           <b>관찰창과 접촉 바닥을 분리합니다.</b> 투명한 위쪽 창은 금속이 직접 지나가지 않는 곳에 둡니다.
           아래만 바꿀 수 있는 시편을 기관에 의뢰합니다. 이렇게 하면 접촉면의 광학 투명도와 대전 성능을 한
@@ -631,7 +672,12 @@ export default function Gallium() {
         </div>
       </Section>
       <Section id="decision" n="09 / 09" title="실내 오브제로 가져갈 수 있는 조건">
-        <p>전하는 생기지만 빛이 보이지 않을 때는 방울이 <b>떠난 뒤의 거리</b>도 변수입니다. <Link href="/gallium/patch">한 구역에 전하를 남기고 더 움직인 계산</Link>에서는 같은 95 pC로도 전자가 다음 세대에 줄어들던 조건이 늘어나는 쪽으로 바뀝니다. 실제 합금과 유리가 그 양과 분포를 만드는지가 첫 시험입니다.</p>
+        <p>
+          전하는 생기지만 빛이 보이지 않을 때는 방울이 <b>떠난 뒤의 거리</b>도 변수입니다.{" "}
+          <Link href="/gallium/patch">한 구역에 전하를 남기고 더 움직인 계산</Link>에서는 같은 95 pC로도
+          전자가 다음 세대에 줄어들던 조건이 늘어나는 쪽으로 바뀝니다. 실제 합금과 유리가 그 양과 분포를
+          만드는지가 첫 시험입니다.
+        </p>
         <p>
           <b>무수은이라는 말만으로 인체 무해 판정을 내릴 수 없습니다.</b> 예를 들어{" "}
           <a href="https://www.sigmaaldrich.com/US/en/sds/aldrich/495425?userType=anonymous">

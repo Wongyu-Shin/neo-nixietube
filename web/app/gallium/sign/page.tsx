@@ -438,6 +438,12 @@ export default function Page() {
         </p>
         <div className="actions">
           <Download file="metal-protocol.txt">기관 검토 의뢰서</Download>
+          <Link className="btn" href="/gallium/facing">
+            두 면을 맞댄 전기장
+          </Link>
+          <Link className="btn" href="/gallium/relay">
+            양면의 전하 이동과 섬광
+          </Link>
           <Link className="btn" href="/gallium#decision">
             오브제의 조건
           </Link>

@@ -32,6 +32,11 @@ def solve_volume(model, labels, scaled):
     i, j, k = labels.T
     b[k, i, j] = scaled
     b[k, i, model.ny - j] = scaled
+    return solve_box(model, b)
+
+
+def solve_box(model, b):
+    """Replace node charges divided by ε₀ by the 3-D potential. Zero exterior."""
     rhs = dstn(b[1:-1, 1:-1, 1:-1], type=1, axes=(1, 2), overwrite_x=False)
     for k, w in enumerate(model.links):
         rhs[k + 1] += w * rhs[k] / model.pivots[k]

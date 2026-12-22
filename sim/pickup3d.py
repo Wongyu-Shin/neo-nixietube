@@ -21,7 +21,16 @@ else:
 
 
 class Window:
-    def __init__(self, step=0.5, side=16.0, stack=Stack(), backing=None):
+    def __init__(
+        self,
+        step=0.5,
+        side=16.0,
+        stack=Stack(),
+        backing=None,
+        roof=None,
+        cap=None,
+        dividers=(),
+    ):
         self.stack = stack
         self.step = step
         # Odd interval count puts the midline between nodes. Each conductor
@@ -47,13 +56,56 @@ class Window:
             below = np.r_[
                 levels(-stack.below, bottom), levels(bottom, top), levels(top, plate)
             ]
+        gas = levels(0, stack.above)
+        if roof is not None:
+            start, thick, rel = roof
+            assert 0.0 < start < start + thick < stack.above and rel >= 1.0
+            gas = np.r_[
+                levels(0, start),
+                levels(start, start + thick),
+                levels(start + thick, stack.above),
+            ]
+        if cap is not None:
+            if roof is None:
+                raise ValueError("second dielectric requires an upper face")
+            gap2, thick2, rel2 = cap
+            start2 = start + thick + gap2
+            if not (
+                thick2 > 0 and gap2 >= 0 and start2 + thick2 < stack.above and rel2 >= 1
+            ):
+                raise ValueError("upper backing")
+            gas = np.r_[
+                levels(0, start),
+                levels(start, start + thick),
+                levels(start + thick, start2),
+                levels(start2, start2 + thick2),
+                levels(start2 + thick2, stack.above),
+            ]
         z = np.r_[
             below,
             levels(plate, -stack.film),
             levels(-stack.film, 0),
-            levels(0, stack.above),
+            gas,
             stack.above,
         ]
+        if dividers:
+            # Plate offsets are specified from the inner liner's rear face.
+            # Rebuild equal-z intervals *inside each pocket*, not inside
+            # the contact gap or either solid wall.
+            if backing is None or cap is None or backing[0] != cap[0]:
+                raise ValueError("matched rear spaces required")
+            edges = [0.0, *(v for a, b, _ in dividers for v in (a, b)), backing[0]]
+            if min(np.diff(edges)) < 1e-7 or any(e < 1 for _, _, e in dividers):
+                raise ValueError("divider ordering")
+            for coords in (
+                plate - np.array(edges[::-1]),
+                start + thick + np.array(edges),
+            ):
+                inner = [levels(a, b) for a, b in zip(coords, coords[1:])]
+                z = np.concatenate(
+                    [z[z < coords[0] - 1e-9], *inner, z[z > coords[-1] - 1e-9]]
+                )
+            assert np.min(np.diff(z)) > 1e-8
         self.z = z
         self.pad = int(np.argmin(abs(z - plate)))
         self.wall = int(np.argmin(abs(z)))
@@ -70,6 +122,16 @@ class Window:
         )
         if backing is not None:
             eps[(mid > bottom) & (mid < top)] = permittivity
+        if roof is not None:
+            eps[(mid > start) & (mid < start + thick)] = rel
+        if cap is not None:
+            eps[(mid > start2) & (mid < start2 + thick2)] = rel2
+        for a, b, e in dividers:
+            for coords in (plate - mid, mid - start - thick):
+                selected = (coords > a) & (coords < b)
+                assert abs(dz[selected].sum() - (b - a)) < 1e-8
+                eps[selected] = e
+        self.interval_epsilon = eps
         vertical = step**2 * eps / dz
         lateral = (eps[1:] * dz[1:] + eps[:-1] * dz[:-1]) / 2
 
@@ -102,7 +164,7 @@ class Window:
             )
         return self.cache[(a, b)]
 
-    def block(self, a, b):
+    def block(self, a, b, *, mirrored=True):
         x, y, z = a.T
         X, Y, Z = b.T
         if not (np.all(z == z[0]) and np.all(Z == Z[0])):
@@ -117,7 +179,7 @@ class Window:
         # Half-domain symmetry. A fixed wall patch is represented by a
         # symmetric pair of sample points at equal x on both sides of y=0.
         result = 0
-        for t in (Y, self.ny - Y):
+        for t in (Y, self.ny - Y) if mirrored else (Y,):
             m, p = indices(y, t, self.ny)
             result = result + K[minus, m] - K[plus, m] - K[minus, p] + K[plus, p]
         return result

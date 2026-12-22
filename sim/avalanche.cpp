@@ -1,119 +1,10 @@
 // First-generation electron avalanche with fixed neutral density.
 // All primaries and ionisation descendants are transported independently.
 // No photon, metastable or cathode feedback is propagated here.
-#include "transport.hpp"
-#include <vector>
+#include "collisions.hpp"
 
 namespace {
 using namespace neon;
-constexpr int channels = 50, max_bin = 70000;
-constexpr double dens_per_torr =
-    133.32236842105263 * 1.e-23 / (1.380649e-23 * 293.15);
-
-struct Particle {
-  Vec pos, vel;
-};
-
-Vec isotropic(Random &rng, double energy) {
-  const double mu = 2 * rng.u() - 1, phi = 2 * pi * rng.u();
-  const double tr = std::sqrt(energy * (1 - mu * mu));
-  return {tr * std::cos(phi), tr * std::sin(phi), mu * std::sqrt(energy)};
-}
-
-struct Buffer {
-  std::vector<Particle> stack;
-  // Per-primary totals. Each ion or excitation belongs to one such family.
-  double *record;
-  double *returns;
-  double *light;
-  double *ion;
-  int nx, nz, ny;
-  std::uint32_t *cube;
-  void image(double *map, const Vec &pos, double inc) const {
-    if (!map)
-      return;
-    const int i = int(pos[0]), k = int(pos[2]);
-    if (i >= 0 && i < nx && k >= 0 && k < nz)
-      map[k * nx + i] += inc;
-  }
-};
-
-struct Gas {
-  const double *sigma;
-  const double *energies;
-  double density;
-  int mode;
-  int share;
-  double global = 0;
-  void bound() {
-    for (int j = 0; j <= max_bin; ++j) {
-      auto table = sigma + j * channels;
-      double s = table[mode];
-      for (int k = 2; k < channels; ++k)
-        s += table[k];
-      global = std::max(global, s * std::sqrt(.01 * (1 + j)) * density);
-    }
-    global *= 1.00001;
-  }
-
-  // Returned integer is the number of extra electrons. Zero includes
-  // elastic scattering, null collisions and all nonionising excitations.
-  int collision(Vec &v, const Vec &r, Random &rng, Buffer &family,
-                double &loss) const {
-    const double E = norm2(v);
-    if (!(E >= 0 && E < 700.))
-      return -1;
-    if (E <= 1.e-16)
-      return 0;
-    const auto row = sigma + channels * int(100 * E);
-    double residual = rng.u() * global / (density * std::sqrt(E));
-    if ((residual -= row[mode]) < 0) {
-      scatter(v, mode ? 0. : 1. - row[1] / row[0], rng);
-      loss += E - norm2(v);
-      ++family.record[7];
-      return 0;
-    }
-    int ch = 2;
-    while (ch < channels && (residual -= row[ch]) > 0)
-      ++ch;
-    if (ch >= channels)
-      return 0;
-    const double spare = std::max(0., E - energies[ch - 2]);
-    if (ch < 47) {
-      if (ch < 6)
-        ++family.record[4];
-      else if (ch < 16) {
-        ++family.record[5];
-        ++family.record[16 + ch - 6];
-        if (family.cube)
-          family.record[27] = ch - 6;
-      } else
-        ++family.record[6];
-      v = isotropic(rng, spare);
-      loss += E - norm2(v);
-      return 0;
-    }
-    // Ion charge states +1 to +3. Test an Opal-shaped energy split,
-    // equipartition or nearly cold secondaries. The rare multi-electron
-    // events share the available kinetic energy equally.
-    const int extra = ch - 46;
-    double child = spare / (extra + 1);
-    if (extra == 1) {
-      if (share == 0)
-        child = 17.4 * std::tan(rng.u() * std::atan(child / 17.4));
-      if (share == 2)
-        child = std::min(.1, child);
-    }
-    v = isotropic(rng, spare - extra * child);
-    for (int k = 0; k < extra; ++k)
-      family.stack.push_back({r, isotropic(rng, child)});
-    family.record[3] += extra;
-    ++family.record[12 + extra];
-    loss += E - norm2(v);
-    return extra;
-  }
-};
-
 struct Domain {
   Field field;
   const Vec *gradient;
@@ -123,6 +14,7 @@ struct Domain {
   bool reverse;
   double spacing;
   bool exact;
+  bool double_wall;
   int flat(Vec r) const {
     const int i = int(std::floor(r[0] / field.h + .5)),
               j = int(std::floor(r[1] / field.h + .5));
@@ -177,6 +69,12 @@ struct Domain {
           category = wall[index];
         break;
       }
+      if (double_wall && d[2] > 0 && field.gap - r[2] <= d[2] * ds) {
+        int index = flat(r + d * ((field.gap - r[2]) / d[2]));
+        if (index >= 0)
+          category = wall[index + field.nx * field.ny];
+        break;
+      }
       if (norm2(d) < .5)
         break;
       r = r + d * ds;
@@ -223,7 +121,7 @@ int transport(const Domain &domain, const Gas &gas, Particle electron,
     }
     if (!step)
       energy -= piece.phi;
-    // The maximum gas potential in the neutral drop geometry is zero.
+    // All supplied volume fields are shifted to have maximum zero.
     // At stationary neutrals the total mechanical energy only decreases.
     if (!plane && energy - loss < gas.energies[0] - 1.e-7)
       return 12;
@@ -280,11 +178,13 @@ extern "C" int neon_avalanche_v2(
     const int *wall, int groups, int nx, int ny, int nz, double h, double gap,
     double volts, const Vec *starts, int size, double cutoff, double *output,
     double *back, double *glow, double *ions, std::uint32_t *cube,
-    const Vec *normals, double spacing, int exact) {
+    const Vec *normals, double spacing, int flags) {
   static_assert(sizeof(Vec) == 3 * sizeof(double));
   if (mode < 0 || mode > 1 || share < 0 || share > 2 || torr <= 0 || kt <= 0 ||
       kt > 5. || !sigma || (potential && (!metal || !starts || !size)))
     return -1;
+  if ((flags & 2) && (normals || !potential || !wall || !gradient))
+    return -3;
   Domain domain{{nx, ny, nz, h, gap / (nz - 1), gap, volts, potential, metal},
                 gradient,
                 wall,
@@ -292,7 +192,8 @@ extern "C" int neon_avalanche_v2(
                 cutoff,
                 normals != nullptr,
                 spacing,
-                exact != 0};
+                (flags & 1) != 0,
+                (flags & 2) != 0};
   Gas gas{sigma, energies, dens_per_torr * torr, mode, share};
   gas.bound();
   Random rng{seed};
@@ -301,13 +202,9 @@ extern "C" int neon_avalanche_v2(
     b.record = output + 28 * i;
     b.returns = back ? back + groups * i : nullptr;
     const Vec pos = potential ? starts[i % size] : Vec{0., 0., gap};
-    double e;
-    do {
-      e = -kt * std::log(rng.u() * rng.u());
-    } while (e > 5.);
-    const double u = rng.u(), tr = std::sqrt(e * u), az = 2 * pi * rng.u();
-    Vec vel = {tr * std::cos(az), tr * std::sin(az),
-               (potential ? 1. : -1.) * std::sqrt(e * (1 - u))};
+    Vec vel = launch(rng, kt, potential != nullptr);
+    if (domain.double_wall && pos[2] > .5 * gap)
+      vel[2] = -vel[2];
     if (normals) {
       const Vec n = normals[i % size];
       auto a = cross(n, std::abs(n[2]) > .85 ? Vec{0, 1, 0} : Vec{0, 0, 1});
