@@ -183,3 +183,10 @@ split 890 158 12 track
 split 890 158 20 track
 split 890 158 28 track
 split 520 4 28 glb
+bounce 540 4 20 glb
+bounce 1380 234 20 macro
+bounce 1410 224 20 front
+bounce 1360 222 20 open
+bounce 1280 220 20 inside
+bounce 1300 242 20 near
+bounce 1280 201 320 side

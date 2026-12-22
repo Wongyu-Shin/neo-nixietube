@@ -8,7 +8,7 @@ const vertexShader = `
     vec4 p=modelMatrix*vec4(position,1.);
     where=p.xyz;
     center=modelMatrix[3].xyz;
-    up=normalize(mat3(modelMatrix)*normal);
+    up=normalize(transpose(inverse(mat3(modelMatrix)))*normal);
     gl_Position=projectionMatrix*viewMatrix*p;
  }
 `;
@@ -92,6 +92,29 @@ const alloy = `
       l+=vec3(8.,11.,14.)*top(r,vec3(0,10.81,-9.65),vec2(27.5,.325),.215)*strips;
       l+=vec3(14.,6.,2.5)*top(r,vec3(0,10.81,9.65),vec2(27.5,.325),.215)*strips;
     }
+    if(electrode>2.5){
+      // First hit of the reflected ray with the floor or the concentric glass.
+      // Only the static reference geometry casts these highlights.
+      l=sky + vec3(.028);
+      float b=dot(where.xz,r.xz), a=max(1.e-7,dot(r.xz,r.xz));
+      float t=(-b+sqrt(max(0.,b*b+a*(16.-dot(where.xz,where.xz)))))/a;
+      vec3 hit=where+r*t;
+      float height=hit.y;
+      if(height>=0. && height<=37. && showPads>.5 && separated<.001){
+        vec3 axis=normalize(vec3(hit.x,0.,hit.z));
+        vec3 glassRay=refract(r,-axis,1./1.5255);
+        float A=max(1.e-6,dot(glassRay.xz,glassRay.xz)),B=dot(hit.xz,glassRay.xz);
+        float end=height+glassRay.y*(sqrt(B*B+9.*A)-B)/A;
+        float gold=band(end-5.85,1.85,.08)+band(end-10.85,2.85,.08)+band(end-18.85,4.85,.08);
+        l=mix(l,vec3(1.,.64,.23)*(.285+sky*.45),clamp(gold,0.,1.));
+      }else if(height<0. && r.y<-.0001 && separated<.001){
+        float rr=length(where.xz+r.xz*(where.y/-r.y+1./sqrt(1.5255*1.5255-1.+r.y*r.y)));
+        float inside=band(rr,1.9,.045)+band(rr-3.525,1.325,.05);
+        l*=.35+inside*vec3(.8,.48,.18);
+      }
+      l+=vec3(1.,.83,.63)*top(r,vec3(-6,12.,16),vec2(.7,12),.4);
+      l+=vec3(.76,.89,1.)*top(r,vec3(8,30.,30.),vec2(1.5,24),.6);
+    }
     gl_FragColor=vec4(exposure*l*reflection(clamp(dot(eye,n),0.,1.)),1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -103,7 +126,7 @@ export function polished(kind: Kind, sky?: T.DataTexture) {
   const dark = kind === "flare" || kind === "patch" || kind === "pulse";
   return new T.ShaderMaterial({
     uniforms: {
-      electrode: { value: diagnostic ? 2 : kind === "gallium" ? 1 : 0 },
+      electrode: { value: kind === "bounce" ? 3 : diagnostic ? 2 : kind === "gallium" ? 1 : 0 },
       twins: { value: kind === "split" ? 1 : 0 },
       strips: { value: kind === "gallium" ? 1 : 0 },
       exposure: { value: dark ? 0.52 : diagnostic ? 0.96 : 1.1 },
@@ -111,13 +134,15 @@ export function polished(kind: Kind, sky?: T.DataTexture) {
       hasSky: { value: !!sky },
       heading: {
         value:
-          ((diagnostic
-            ? 36
-            : kind === "split"
-              ? 143
-              : kind === "bridge" || kind === "rings" || kind === "board"
-                ? 63
-                : 87) *
+          ((kind === "bounce"
+            ? 57
+            : diagnostic
+              ? 36
+              : kind === "split"
+                ? 143
+                : kind === "bridge" || kind === "rings" || kind === "board"
+                  ? 63
+                  : 87) *
             Math.PI) /
           180,
       },

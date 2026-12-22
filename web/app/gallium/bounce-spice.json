@@ -1,0 +1,1 @@
+[{"name":"noStep","points":111157,"error_mV":2.649352e-05,"error_node_uV":3.6349294e-08,"spice_min_mV":-11.570708},{"name":"pulse","points":111169,"error_mV":2.6808127e-05,"error_node_uV":3.6780192e-08,"spice_min_mV":-14.894166},{"name":"prior","points":113483,"error_mV":6.9715496e-05,"error_node_uV":9.9062113e-08,"spice_min_mV":-440.02484}]

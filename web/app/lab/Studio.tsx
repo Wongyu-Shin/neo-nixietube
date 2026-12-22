@@ -7,6 +7,9 @@ import { Icon, Brand, nav, archive } from "./ui";
 const directory = [
   ...nav.slice(1),
   ["/gallium/glass","갈륨은 유리에서 덜 대전될까 · 수은 · 갈린스탄 · 접촉 대전량 · 필름 · 마찰전기 · Kapton · FEP · 산화막"],
+  ["/gallium/bounce","방울이 유리에 튄 뒤 · 갈륨 · 산화막 · 반발 · 전하 · 물층 · 유도 전극"],
+  ["/gallium/catch","낙하 중과 반발 후 전압을 전하로 · 전류 적분 · CSV · 판독 오차"],
+  ["/viewer?model=bounce","유리관과 옆면 전극 · 방울 높이 · 3D 관찰실 · GLB"],
   ["/gallium/split","외부 전극으로 액체금속 두 방울의 전하 나누기 · 5 V · 518 V · 정전유도 · 전위차 · 분리"],
   ["/viewer?model=split","전극 네 장과 두 방울 · 분리 · 갈륨 · 3D 관찰실 · GLB"],
   ["/gallium/posts","갈륨 · 유리판을 받치는 위치 · 조립 틈 · 금속과 받침 · 휨"],

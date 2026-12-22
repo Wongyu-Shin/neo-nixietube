@@ -153,6 +153,8 @@ export default function Gallium() {
           </div>
           <h3>접촉대전 없이 금속에 전하를 나누는 실험</h3>
           <div className={s.rel}>
+            <Link href="/gallium/bounce">갈륨 방울의 충돌 전후 비교</Link>
+            <Link href="/gallium/catch">파형에서 남은 전하 읽기</Link>
             <Link href="/gallium/split">외부 전극과 두 방울</Link>
             <Link href="/gallium/posts">얇은 창과 받침의 위치</Link>
             <Link href="/gallium/ammeter">분리 중의 전류</Link>

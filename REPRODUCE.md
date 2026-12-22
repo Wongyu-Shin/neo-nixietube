@@ -20,7 +20,7 @@ python -m pip install numpy==2.4.3 scipy==1.17.1 pillow==12.1.1 cadquery==2.7.0 
 work="$(mktemp -d)"
 echo "$work"
 python scripts/rebuild.py "$work" check
-python scripts/rebuild.py "$work" sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split render --preview
+python scripts/rebuild.py "$work" sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split bounce render --preview
 ```
 
 `check`는 계산식의 해석해, 대칭, 힘과 전하 보존, 오차, 파일 인터페이스와 C++ 연산을 단위 시험한다. C++17 컴파일러가 없으면 해당 검사를 건너뛴다. `--preview`는 실행할 명령을 출력할 뿐이다. 셸을 바꾸면 방금 출력한 경로를 다시 `work`로 지정한다.
@@ -63,6 +63,7 @@ python scripts/rebuild.py "$work" induction flash uv guide --jobs 2
 | `rim` | 접촉선 감도와 초기 소실, 구분할 수 없는 관측, 기체 전위와 계측되지 않은 에너지의 상한을 검산한다. 외부 충돌 자료 없이 독립 실행한다. 수명별 응답을 `$work/gas/rim*`에 만들고 요약표와 세 전위 지도를 내보낸다. |
 | `rings` | 두 판 사이에 고정됐다 움직이는 접촉선을 따른다. `metal-rings-matrix.csv`의 감도와 유도 용량, `metal-rings-design*.csv`의 두 유전율 비교, `metal-rings-flex.csv`의 휨을 검산한다. `metal-rings-signals.csv`의 합성 신호로 `metal-rings-clock.csv`의 구간을 다시 푼다. STEP과 DXF 4종은 기관용 치수 검토용이다. |
 | `split` | `sources neon` 뒤에 두 금속과 네 전극의 유도 전하·기체·압력·접촉·계측·조립을 계산한다. `meter`도 한 번 실행한다. |
+| `bounce` | 단일 충돌의 전극·궤적·계측과 관 조립을 다시 계산한다. 기체 충돌 자료와 렌더러 없이 실행할 수 있다. |
 | `meter` | ZIP의 `split.json`에서 50 mV 진단과 주기 끝 보정을 재현한다. 별도의 충돌 자료나 Blender가 필요 없다. |
 | `ratio` | 기판 두 장의 교류 응답에서 이동 거리와 무신호의 상한을 구한다. 7,776개 시점 쌍과 1,862개 기판 조건을 다시 풀며 계산된 외부 입력 파일은 필요 없다. |
 | `edge` | 커버 유리 옆면에서 들어온 빛으로 방울 가장자리를 추적한다. 광선, 다층 반사, 휨, 편광의 허용 구간, 집광과 노출 시간을 계산한다. 배포본 안의 `board` 계산표 두 개를 읽는다. |
@@ -96,6 +97,18 @@ P2만 재시작할 때 `python -m sim.compare_flow "$work" --cases 13 14 --jobs 
 - `cad.board_cam`은 제조 ZIP 두 개를 만든다. `cad.board_check`는 Gerbonara 1.6.3으로 압축 안의 구리, 보호막 개구, 문자, 외곽과 구멍을 해석한다. 연결과 간격을 확인한 결과가 `rim-board-drc.json`과 `rim-board-a2-drc.json`이다. 이 검사는 Python의 assert를 쓰므로 최적화 모드를 끈다. `cad.board_sheet`는 A4 용지 모형이다.
 - `cad.board`는 A1의 도체·절연체·유리·받침 40개를 STEP으로 내보내 다시 읽는다. 780쌍의 겹침과 접촉을 확인한다. 마감층·배선·조임 압력과 글자 두께는 조립 치수에서 빠진다. 다른 설계의 CAD와 마찬가지로 내보낸 날짜나 DXF의 식별자는 재실행할 때 달라질 수 있다.
 - `sources`와 `board` 다음 `NX_CPU=1 python scripts/rebuild.py "$work" render --models board`로 관찰실의 GLB와 5개 시점을 만든다. 상태 108은 간격 1.08 mm다. 단면은 중력과 표면장력으로 구하고 금과 합금의 반사율은 복소 굴절률로 그린다. 기판 색과 거칠기, 표면 미세 요철 및 조명은 예시다. 광선 추적 결과로 칩의 전기 성능을 판정하지 않는다.
+
+### 갈륨 방울 하나가 유리에서 튄 직후
+
+```sh
+python scripts/rebuild.py "$work" bounce --jobs 4
+NX_CPU=1 python scripts/rebuild.py "$work" render --models bounce
+```
+
+- `sim/bounce_sweep.py`가 2,430개 자세와 별도 검산용 900개를 계산한다. `bounce_report.py`는 세로 단면과 비축 3차원 모형의 감도, 432가지 전극 조합, 전하 분리 에너지를 저장한다. `bounce.json`의 d는 중심 높이 mm, energy는 ±1 pC 쌍의 에너지 pJ다.
+- `sim/bounce_meter.py`에서 열한 입력을 792조건으로 계산한다. `bounce` 뒤에 `--spice "$(command -v ngspice)"`를 주면 3종 회로를 별도로 확인한다. 설치 정보는 아래의 두 방울 실험과 같다. `metal-bounce-input-*.csv`의 열은 ms, 기준 전압을 뺀 mV, 빈 시험의 mV다. 반면 `metal-bounce-wave.csv`의 out_V는 V다.
+- `cad/bounce.py`는 지름 8 mm인 빈 공간에 둘러친 13개 고체와 시험 구의 형상을 구분한다. STEP에 액체가 없고 GLB에 움직일 수 있는 금속 방울이 있다. `render`에는 공통 광학 자료와 Blender가 필요하다.
+- `tests/sim/test_bounce.py`는 전하·에너지 보존, 각도 해와 회로를, `tests/web/bounce.test.ts`는 결합 운동, 부호와 오차 범위, CSV의 두 시간 구간을 확인한다. 이 시험은 계산의 일관성을 다룬다. 합금이 실제로 얼마나 튀고 대전될지는 직접 측정해야 한다.
 
 ### 유리에 전하가 생기지 않는 대조 실험
 

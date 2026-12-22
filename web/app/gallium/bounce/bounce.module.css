@@ -1,0 +1,147 @@
+.pair {
+  display: grid;
+  grid-template-columns: 0.94fr 1.06fr;
+  gap: 12px 22px;
+  align-items: center;
+}
+.pair > * {
+  min-width: 0;
+}
+.sketch {
+  display: block;
+  width: 100%;
+  max-height: 440px;
+  color: #cfdae6;
+}
+.sketch text {
+  fill: currentColor;
+  font: 500 13px var(--mono);
+}
+.sketch .body {
+  font: 500 13px var(--sans, sans-serif);
+}
+.sketch .picked {
+  fill: #ffad79;
+}
+.readers {
+  font-variant-numeric: tabular-nums;
+}
+.readers b {
+  color: #91e4e9;
+}
+.small {
+  font-size: 0.86em;
+  color: #b7c2d1;
+  line-height: 1.65;
+}
+.track {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0 14px;
+}
+.track > div {
+  display: grid;
+  grid-template-columns: 7em minmax(30px, 1fr) 5.3em;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.track span {
+  display: block;
+  border-radius: 2px;
+  background: #29313a;
+  height: 8px;
+}
+.track i {
+  display: block;
+  border-radius: 2px;
+  height: 100%;
+  background: var(--pale);
+}
+.track output {
+  text-align: right;
+  color: #e9eef6;
+}
+.result {
+  padding: 20px 18px;
+  background: #182029;
+  border-left: 3px solid var(--pale);
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+.result b {
+  font-weight: 600;
+  color: var(--pale);
+  font-variant-numeric: tabular-nums;
+}
+.result[data-stop="true"] {
+  border-color: #ff9955;
+  background: #211d19;
+}
+.result[data-stop="true"] b {
+  color: #ffb380;
+}
+.result strong {
+  font-size: clamp(17px, 3vw, 25px);
+  line-height: 1.65;
+  display: block;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.actions button,
+.file {
+  background: #171d23;
+  color: #dae2ed;
+  cursor: pointer;
+  border: 1px solid #3e4957;
+  border-radius: 6px;
+  padding: 8px 11px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.actions button[aria-pressed="true"],
+.actions button:hover,
+.file:hover {
+  color: #fed7bf;
+  border-color: #ef9960;
+  background: #241f1c;
+}
+.inputs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+.inputs input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.inputs label {
+  color: #c5ceda;
+  font-size: 0.9em;
+  line-height: 1.6;
+}
+@media (max-width: 635px) {
+  .pair {
+    grid-template-columns: 1fr;
+  }
+  .sketch {
+    max-height: 375px;
+  }
+  .inputs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .track > div {
+    font-size: 12px;
+    gap: 4px;
+    grid-template-columns: 6.2em 1fr 5em;
+  }
+}
