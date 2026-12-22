@@ -435,7 +435,7 @@ function Measurements({ tube, stats }: { tube: boolean; stats: Exclude<Assessmen
       <p className="hint">
         {tube
           ? "숫자별 점화 전압 95백분위(V)입니다. 주황색은 120 V를 넘은 값입니다."
-          : "왼쪽부터 반전 1~20회입니다. 주황색 1은 섬광 후보, 0은 미검출입니다."}
+          : "왼쪽부터 시험 1~20회입니다. 주황색 1은 섬광 후보, 0은 미검출입니다."}
       </p>
       <div tabIndex={0} role="region" aria-label={tube ? "관별 점화 전압" : "반전별 섬광 후보"}>
         <table>
@@ -469,12 +469,12 @@ function Measurements({ tube, stats }: { tube: boolean; stats: Exclude<Assessmen
 
 export function LabSheet({ kind }: { kind: Protocol }) {
   const [verdict, show] = useState<Assessment>("");
-  const tube = kind === "strike";
+  const tube = kind === "strike" || kind==="planar";
   return (
     <div className="instrument">
       <div className={styles.kicker}>
-        <span>{tube ? "R1 ↔ R2" : "Cu / Glass / Empty"}</span>
-        <span>{tube ? "1,200" : "180"}회</span>
+        <span>{kind==="planar"?"R1 ↔ P10":kind==="alloy"?"Mobile / Fixed / Empty / Sham":tube ? "R1 ↔ R2" : "Cu / Glass / Empty"}</span>
+        <span>{tube ? "1,200" : kind==="alloy"?"240":"180"}회</span>
       </div>
       <h3>{tube ? "점화 시험표와 최악값 계산" : "반전 시험표와 대조군 판정"}</h3>
       <p>
@@ -484,7 +484,7 @@ export function LabSheet({ kind }: { kind: Protocol }) {
       <p className="hint">
         {tube
           ? "status에 정상 OK, 미점화 MISS, 다른 숫자 동시 점등 GHOST를 씁니다. OK일 때만 strike_V에 단위 없이 V 수치를 적습니다."
-          : "event에는 시간 조건을 만족한 섬광 후보가 있으면 1, 없으면 0을 적습니다. Glass는 같은 지름의 유리, Empty는 빈 셀입니다."}{" "}
+          : kind==="alloy"?"event에 광학 후보가 있으면 1, 없으면 0을 적습니다. Mobile은 이동 합금, Fixed는 고정 합금, Empty는 빈 셀, Sham은 합금까지 움직이되 검출기 앞을 가린 전기 잡음 대조입니다.": "event에는 시간 조건을 만족한 섬광 후보가 있으면 1, 없으면 0을 적습니다. Glass는 같은 지름의 유리, Empty는 빈 셀입니다."}{" "}
         중단한 행은 STOP으로 표시합니다. 영상·파형과 시험 조건은 같은 시편 ID와 회차로 별도 보관하세요.
       </p>
       <div className="actions">

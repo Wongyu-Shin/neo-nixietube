@@ -1,0 +1,95 @@
+.map {
+  display: grid;
+  grid-template-columns: 54px repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  text-align: center;
+  align-items: stretch;
+  margin: 12px 0;
+  line-height: 1.45;
+}
+.map span,
+.axis {
+  font-size: 14px;
+  color: #adb9c3;
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.map button {
+  min-height: 63px;
+  padding: 4px 0;
+  color: #fff;
+  font-size: 15px;
+  font-family: var(--mono);
+  border-radius: 5px;
+  border: 2px solid transparent;
+  font-variant-numeric: tabular-nums;
+}
+.map button[aria-pressed="true"] {
+  border-color: #ffdbaf;
+}
+.map button:hover {
+  outline: 1px solid #fff;
+}
+.axis {
+  justify-content: space-between;
+  gap: 8px;
+}
+.axis i {
+  flex: 1;
+  background: #69737b;
+  height: 1px;
+}
+.grid {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 40px 1fr 57px;
+  align-items: center;
+  font: 14px var(--mono);
+  margin-top: 16px;
+}
+.grid span {
+  color: #c9d9de;
+  text-align: right;
+}
+.grid i {
+  height: 14px;
+  background: #9ddbe3;
+  align-self: center;
+  max-width: 100%;
+  border-radius: 2px;
+}
+.grid b {
+  font-weight: 400;
+  text-align: right;
+}
+.inside {
+  background: #0d1014;
+  border-radius: 10px;
+  padding: 16px;
+  margin: 16px 0;
+}
+.extra {
+  font: 12px var(--mono);
+  color: #abc5d5;
+}
+@media (max-width: 570px) {
+  .map {
+    gap: 3px;
+    grid-template-columns: 36px repeat(5, minmax(0, 1fr));
+  }
+  .map button {
+    font-size: 11px;
+    letter-spacing: -0.045em;
+    min-height: 47px;
+  }
+  .map span,
+  .axis {
+    font-size: 12px;
+  }
+  .inside {
+    margin: 14px -9px;
+    padding: 13px 8px;
+  }
+}

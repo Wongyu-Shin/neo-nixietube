@@ -33,13 +33,9 @@
   display: block;
   width: 100%;
   height: clamp(150px, 19vw, 238px);
-  object-fit: contain;
-  mix-blend-mode: screen;
-  transform: rotate(23deg) scale(1.28);
+  mix-blend-mode: normal;
+  object-fit:cover;
   pointer-events: none;
-}
-.routes a:last-child img {
-  transform: rotate(54deg) scale(1.38);
 }
 .routes a span {
   position: relative;
@@ -192,10 +188,7 @@
   .routes a img {
     width: 29%;
     height: 130px;
-    transform: rotate(18deg) scale(1.05);
-  }
-  .routes a:last-child img {
-    transform: rotate(23deg) scale(1.12);
+    object-fit:cover;
   }
   .routes a span {
     flex: 1;

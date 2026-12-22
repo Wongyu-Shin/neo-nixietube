@@ -189,10 +189,31 @@ export default function Library() {
     <Paper
       index="05  /  LIBRARY"
       title="자료실"
-      summary="도면과 계산 파일을 내려받고, 각 판단을 뒷받침하는 논문·제작 기록·사양서를 확인하세요. 문헌과 판매 정보는 2026년 12월 20~21일에 검토했습니다."
+      summary="도면과 계산 파일을 내려받고, 각 판단을 뒷받침하는 논문·제작 기록·사양서를 확인하세요. 문헌과 판매 정보는 2026년 12월 20~22일에 검토했습니다."
       sections={toc}
     >
       <Section id="files" n="01 / 05" title="다시 계산할 수 있는 파일">
+        <p>집에서 쓰는 것은 첫 행과 두 번째 행의 인쇄물입니다. 금속·광학 시험용 STEP은 전문 기관과 치수를 검토하는 용도입니다. 감압 용기나 밀봉 제작 사양으로 사용할 수 없습니다.</p>
+        {[
+         ["/planar","평면 숫자 P10",["p10-print.svg","p10.step","p10-carrier.step","p10-cut.dxf","p10-request.txt"]],
+         ["/prism/bubble","은빛 흐름 P0 · P1 · P2",["prism-bubble.svg","prism-print.svg","flow-print.svg","prism.step","prism-check.csv","prism-bubble.csv"]],
+         ["/gallium","합금과 유리",["metal-protocol.txt","metal-cell.step","metal-fusion.csv","metal-loft.csv","metal-tracks.csv"]],
+         ["/gallium/measure","유도 센서와 전하 복원",["metal-window.csv","metal-ambiguity.csv","metal-design.csv"]],
+         ["/gallium/pressure","막과 유리의 접촉",["metal-dry.step","metal-pin.step","metal-pore.step","metal-vents.csv","metal-squeeze.csv","metal-pressure-designs.csv","metal-pressure-post.csv","metal-pressure-ranges.csv","metal-pressure-finite.csv","metal-pressure-holdout.csv","metal-pressure-charge.csv","metal-pressure-mesh.csv"]],
+         ["/gallium/timing","첫 측정과 역산 검증",["metal-timing.csv"]],
+         ["/gallium/sign","전하 부호와 양면 판독",["metal-mirror.step","metal-mirror-fit.csv","metal-mirror.csv","metal-mirror-check.csv","metal-mirror-3d.csv"]],
+         ["/gallium/optics","광학 접촉 측정",["metal-porro.step","metal-polar-bounds.csv","metal-porro-search.csv"]],
+         ["/gallium/slide","이동 중의 전하",["metal-retention.csv","metal-slide.csv","metal-bands.csv"]],
+         ["/gallium/layer","형광층과 가려진 전기장",["metal-modes.csv","metal-grains.csv","metal-layer-check.csv"]],
+         ["/gallium/avalanche","양이온 귀환과 부호",["metal-feedback.csv","metal-polarity.csv","metal-partitions.csv"]],
+         ["/gallium/reader","세 판의 신호로 대전 밀도 읽기",["metal-reader.step","metal-reader-parts.csv","metal-reader-fit.csv","metal-reader.csv","metal-reader-check.csv","metal-reader-distance.csv","metal-reader-audit.csv",...["medium","near","thin"].flatMap(k=>[".step","-parts.csv","-fit.csv"].map(z=>"metal-reader-"+k+z))]],
+         ["/gallium/patch","전하 자국과 방울 사이의 거리",["metal-patch-work.csv","metal-patch-moving.csv","metal-patch-speed.csv","metal-patch-gas.csv"]],
+         ["/gallium/back","유리 아래 간격",["metal-back-near.step","metal-back-far.step","metal-backing.csv","metal-cycle.csv"]],
+         ["/planar/fixture","무전원 고정구",["p10-jig.step","p10-fit.step","p10-witness.dxf","p10-stiffness.csv"]],
+         ["/planar/electrons","평면판과 네온",["p10-gain.csv","p10-events.csv","p10-lines.csv","p10-capacitance.csv"]]
+        ].map(([url,name,items])=><div key={String(url)}><h3><Link href={String(url)}>{name} ↗</Link></h3><div className="actions">{(items as string[]).map(v=><Download key={v} file={v}>{v}</Download>)}</div></div>)}
+        <p><Link href="/prism/lens">물방울용 프리즘 한 개</Link>와 <Link href="/prism">흐름 관찰용 두 개</Link>의 광학 조건과 도면은 서로 다릅니다. 기록의 열 이름과 단위, 해석 범위는 각 문서의 계산 설명을 보세요.</p>
+        <h3>이전 적층형과 보조 방전 대조</h3>
         <p>
           STEP은 설계용 입체 형상, STL은 표면을 삼각형으로 나눈 파일, CSV는 R 계열에서 전극별 핀과 리드선 양
           끝의 좌표를, S 계열에서 네 전극 사이의 여섯 거리를 기록합니다. 치수는 mm입니다. 도면에는 전극만 들어
@@ -222,13 +243,13 @@ export default function Library() {
         <h3>3차원 광학 모형</h3>
         <p>
           <Link href="/viewer">3D 관찰실</Link>과 같은 입체 형상을 담은 GLB입니다. 길이 단위는 m입니다. 재질과
-          전하 위치를 포함합니다. 웹의 발광 계산은 연구 코드 묶음의 셰이더에서 확인할 수 있습니다.
+          부품 형상을 담습니다. 웹에서 추가한 발광 분포는 GLB와 분리해 불러옵니다. 발광 계산은 연구 코드 묶음의 셰이더에서 확인할 수 있습니다.
         </p>
         <div className="actions">
-          {["nixie", "baro"].map((key, i) => (
+          {Object.entries({gallium:"갈륨",bench:"편광 시험대",reader:"세 판 판독기",patch:"방울과 자국",mirror:"양면 판독",pressure:"막과 방울",flare:"유리 받침",p10:"평면 숫자",fixture:"고정구",emitter:"24 V 주입",bubble:"기포",single:"물방울",prism:"프리즘",nixie:"적층형",baro:"구리"}).map(([key, label]) => (
             <a key={key} className="btn" href={base + "/optics/" + key + ".glb"} download>
               <Icon name="download" />
-              {i ? "무수은 셀" : "닉시관"} GLB
+              {label} GLB
             </a>
           ))}
         </div>
@@ -244,7 +265,8 @@ export default function Library() {
         </div>
         <p>
           ZIP에는 수치 생성 코드, 파셴 표와 외부 대조점, 광선 추적 장면, CAD 작성 코드와 재실행 순서가 들어
-          있습니다. 생성된 대용량 도면은 위에서 따로 받을 수 있습니다. 사용한 글꼴과 광학 재료에 따라 다시
+          있습니다. 압축을 풀고 REPRODUCE.md의 실행 환경부터 확인하세요. 단계별 명령을 보여 주는 scripts/rebuild.py와
+          장면별 카메라 선택·샘플 수가 기록된 optics/views.txt도 포함합니다. 생성된 대용량 도면은 위에서 따로 받을 수 있습니다. 사용한 글꼴과 광학 재료에 따라 다시
           만든 결과는 조금 달라질 수 있습니다.
         </p>
       </Section>
@@ -312,6 +334,7 @@ export default function Library() {
         />
       </Section>
       <Section id="references" n="03 / 05" title="어떤 연구가 설계를 바꿨나">
+        <p>핵심 실험은 <Link href="/gallium#evidence">갈륨과 유리의 대전 근거표</Link>에서 재료, 기하와 측정값을 나란히 읽을 수 있습니다. <Link href="/gallium/avalanche">전자·이온 귀환</Link>과 <Link href="/planar/electrons#collisions">네온 충돌 자료</Link>는 각각 계산에 쓴 논문과 표를 해당 위치에 연결했습니다.</p>
         {papers.map(([title, rows]) => (
           <div key={title}>
             <h3>{title}</h3>

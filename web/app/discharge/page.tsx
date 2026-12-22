@@ -23,6 +23,7 @@ export default function Discharge() {
       sections={toc}
     >
       <Section id="avalanche" n="01 / 06" title="전자 한 개가 다음 한 개를 만들 수 있을까">
+        <p className="call">균일한 간격의 설명부터 시작합니다. 실제 형상에서 <Link href="/gallium/avalanche">갈륨 방울과 유리 사이를 오가는 전자와 이온</Link>, <Link href="/planar/electrons">24 V에서 외부 전자를 받아 빛나는 평면 숫자</Link>는 각각 위치별로 추적했습니다. 두 번째 구조에는 자기유지 조건을 그대로 적용하지 않습니다.</p>
         <p>
           숫자 모양의 금속판이 전자를 내보내는 쪽인 음극입니다. 전자는 전기장에 끌려 반대편 양극 망을 향해
           움직입니다. 빠른 전자가 네온 원자와 부딪히면 두 가지 일이 생길 수 있습니다.

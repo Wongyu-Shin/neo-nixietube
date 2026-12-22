@@ -5,27 +5,27 @@ import { base, Icon } from "./ui";
 
 const slides = [
   {
-    name: "저전압 닉시관",
-    title: "NIXIE TUBE",
-    url: "/nixie",
-    copy: "열 개의 숫자 전극을 감싸는 오렌지빛. 전극 사이 거리와 배선을 다시 설계해, 가장 켜기 어려운 숫자의 점화 전압을 낮추는 실험입니다.",
-    labels: ["벌집형 양극", "숫자 음극"],
-    notes: [
-      "가느다란 육각형 금속망이 전자를 받아들입니다. 망의 굵기와 보는 각도에 따라 숫자가 가려집니다.",
-      "음극 근처에서 들뜬 네온 원자가 빛을 냅니다. 숫자를 바꾸면 빛나는 전극의 깊이도 바뀝니다.",
-    ],
+    name:"평면 닉시관",
+    title:"PLANAR NIXIE",
+    url:"/planar",
+    copy:"한 장의 금속판에서 0부터 9까지의 전극을 꺼냅니다. 숫자를 포개는 수고를 덜고, 한자리씩 이동하는 네온빛을 새로운 표시 방식으로 씁니다.",
+    labels:["기울인 양극","숫자 음극"],
+    notes:[
+      "전자를 받아들이는 앞쪽 금속망입니다. 세로획과 망이 계속 겹치지 않도록 가느다란 살을 17도 기울였습니다.",
+      "숫자 열 개가 한 평면에 있습니다. 아래에서 숫자를 바꾸면 발광하는 것으로 가정한 전극의 위치를 확인할 수 있습니다."
+    ]
   },
   {
-    name: "무수은 조명",
-    title: "BAROMETRIC LIGHT",
-    url: "/barometric",
-    copy: "기압계 속에서 우연히 발견된 작은 섬광. 수은 없이 구리 입자와 유리의 접촉만으로 빛을 되살릴 수 있을지 연구합니다.",
-    labels: ["유리 외피", "구리 입자"],
-    notes: [
-      "유리벽에 남은 전하와 움직이는 입자 사이에 전기장이 생깁니다. 이 벽은 전하를 저장하는 유전체이기도 합니다.",
-      "구리와 유리가 떨어질 때 남은 전하가 기체를 이온화할 수 있습니다. 입자의 움직임과 섬광이 겹치는 시간을 영상으로 측정합니다.",
-    ],
-  },
+    name:"무수은 조명",
+    title:"LIQUID METAL",
+    url:"/gallium",
+    copy:"갈륨 합금 방울이 구르며 만드는 은빛 흐름을 연구합니다. 금속이 유리에 남긴 전하가 네온을 켤 수 있을지, 방울이 떠난 자국에서 단서를 찾습니다.",
+    labels:["관찰창","합금 방울"],
+    notes:[
+     "위쪽 창은 방울을 비추고 보는 곳입니다. 아래쪽은 합금과 직접 닿는 시험 바닥이라 재질을 따로 고를 수 있습니다.",
+     "0.5 g 방울의 표면은 중력과 표면장력으로 계산했습니다. 보이는 빛은 외부 조명의 반사입니다. 아래 구리판은 유도를 측정합니다."
+    ]
+  }
 ];
 export default function Hero() {
   const [track, setTrack] = useState(0),
@@ -41,17 +41,10 @@ export default function Hero() {
     setNote(-1);
     setDigit(8);
   };
-  const src =
-    base +
-    "/optics/" +
-    (track ? "baro" : "nixie") +
-    "-" +
-    (on ? digit : -1) +
-    "-" +
-    (side ? 62 : 8) +
-    ".webp";
+  const kind=track?"gallium":"p10";
+  const src=base+"/optics/"+kind+"-"+(side?"side":on?(track?"1":digit):"off")+".webp";
   return (
-    <section className={"hero" + (track ? " violet" : "")} aria-label="연구 주제">
+    <section className={"hero" + (track ? " silver" : " planar")} aria-label="연구 주제">
       <div className="limit stage">
         <div className="intro">
           <div className="code">
@@ -66,7 +59,7 @@ export default function Hero() {
             <Link className="btn primary" href={current.url}>
               연구 살펴보기 <Icon name="arrow" size={19} />
             </Link>
-            <Link className="btn" href={"/viewer?model=" + (track ? "baro" : "nixie") + "&digit=" + digit}>
+            <Link className="btn" href={"/viewer?model=" + kind + "&digit=" + digit}>
               <Icon name="cube" />
               3D 관찰실
             </Link>
@@ -83,7 +76,7 @@ export default function Hero() {
               className="bulb"
               fetchPriority="high"
               src={src}
-              alt={current.name + (on ? (track ? " 입자 발광" : " 숫자 " + digit) : " 소등")}
+              alt={current.name + (on ? (track ? " 갈륨계 방울과 반사광" : " 숫자 " + digit) : " 장치 광원 끔")}
             />
             {!side &&
               current.labels.map((label, i) => (
@@ -136,9 +129,10 @@ export default function Hero() {
                 onClick={() => {
                   setOn(!on);
                   setSide(false);
+                  setNote(-1);
                 }}
               >
-                {on ? "발광 전 보기" : "섬광 보기"}
+                {on ? "보조광 끄기" : "보조광 켜기"}
               </button>
             )}
             <button

@@ -1,0 +1,506 @@
+import * as T from "three";
+import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
+import { airBoundary, polished, molten } from "./liquid";
+import { wakeLayer } from "./flare";
+import { emissionLayer } from "./emission";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+
+export type Kind =
+  | "pressure"
+  | "mirror"
+  | "bubble"
+  | "flare"
+  | "patch"
+  | "reader"
+  | "emitter"
+  | "gallium"
+  | "p10"
+  | "prism"
+  | "single"
+  | "fixture"
+  | "bench";
+export type Setting = {
+  fusion: number;
+  digit: number;
+  x: number;
+  expanded: number;
+  clear: boolean;
+  focus: boolean;
+  isolate: boolean;
+  far: boolean;
+  torr: 20 | 40;
+  side: "top" | "under" | "off";
+};
+export type Assembly = {
+  dispose: () => void;
+  change: (s: Setting) => void;
+  look: (pos: number) => void;
+  zoom: (f: number) => void;
+};
+
+export async function assembly(
+  host: HTMLDivElement,
+  kind: Kind,
+  buffer: ArrayBuffer,
+  abort: AbortSignal,
+  fail: () => void,
+  data?: ArrayBuffer,
+  probe?: ArrayBuffer,
+): Promise<Assembly | undefined> {
+  const geometry = (await new GLTFLoader().parseAsync(buffer, "")).scene;
+  const parts: { mesh: T.Mesh; origin: T.Vector3; group: string }[] = [];
+  const materials = new Set<T.Material>();
+  const metals = new Map<number, T.MeshStandardMaterial>();
+  const emission = data && kind === "emitter" ? emissionLayer(data) : undefined;
+  const moving = kind === "patch";
+  const wake = data && (kind === "flare" || moving) ? wakeLayer(data, moving) : undefined;
+  const pressure = kind === "pressure",
+    reader = kind === "reader",
+    opposed = kind === "mirror",
+    bubble = kind === "bubble",
+    orb = kind === "gallium" || kind === "flare" || moving,
+    panel = kind === "p10" || kind === "fixture" || kind === "emitter",
+    single = kind === "single",
+    bench = kind === "bench";
+  let sky: T.DataTexture | undefined;
+  if (probe && !abort.aborted) {
+    const hdr = new HDRLoader().setDataType(T.HalfFloatType).parse(probe);
+    sky = new T.DataTexture(hdr.data, hdr.width, hdr.height, T.RGBAFormat, T.HalfFloatType);
+    sky.colorSpace = T.LinearSRGBColorSpace;
+    sky.flipY = true;
+    sky.wrapS = T.RepeatWrapping;
+    sky.magFilter = T.LinearFilter;
+    sky.minFilter = T.LinearMipMapLinearFilter;
+    sky.generateMipmaps = true;
+    sky.needsUpdate = true;
+  }
+  const mirror = orb || pressure || reader ? polished(kind, sky) : undefined;
+  const air = bubble ? airBoundary() : undefined;
+  const flow = kind === "gallium" && data && mirror ? molten(data, mirror) : undefined;
+  const tint = new T.Color(0xff5c14);
+  geometry.traverse((o) => {
+    if (!(o instanceof T.Mesh)) return;
+    const group: string = o.userData.group;
+    const old = o.material as T.MeshStandardMaterial;
+    materials.add(old);
+    if (group === "digit" && kind === "p10") {
+      const m = old.clone();
+      o.material = m;
+      materials.add(m);
+      metals.set(o.userData.digit, m);
+    } else if (
+      group === "membrane" ||
+      group === "liquid" ||
+      group === "window" ||
+      group === "floor" ||
+      group === "back"
+    ) {
+      const m = new T.MeshStandardMaterial({
+        color: 0xaacef6,
+        roughness: 0.16,
+        metalness: 0.5,
+        transparent: true,
+        opacity:
+          group === "membrane"
+            ? 0.097
+            : group === "back"
+              ? 0.15
+              : group === "floor" && orb
+                ? 0.09
+                : bubble
+                  ? 0.025
+                  : 0.044,
+        depthWrite: false,
+        side: T.DoubleSide,
+      });
+      o.material = m;
+      materials.add(m);
+      o.renderOrder = group === "floor" ? 1 : 2;
+    } else if (group === "drop" && (air || mirror)) {
+      const material = (air ?? mirror)!;
+      o.material = material;
+      materials.add(material);
+    } else if (group === "drop" && !orb) {
+      const m = new T.MeshStandardMaterial({
+        color: 0xe5f2fc,
+        roughness: 0.14,
+        metalness: 0.62,
+        side: T.DoubleSide,
+      });
+      o.material = m;
+      materials.add(m);
+    } else if (group === "light") {
+      old.emissiveIntensity = 1.3;
+    }
+    parts.push({ mesh: o, origin: o.position.clone(), group });
+  });
+  function release() {
+    sky?.dispose();
+    wake?.dispose();
+    emission?.dispose();
+    flow?.dispose();
+    parts.forEach(({ mesh }) => mesh.geometry.dispose());
+    const textures = new Set<T.Texture>();
+    materials.forEach((m) => {
+      for (const param of Object.values(m)) if (param instanceof T.Texture) textures.add(param);
+      m.dispose();
+    });
+    textures.forEach((t) => t.dispose());
+  }
+  if (abort.aborted) {
+    release();
+    return;
+  }
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("aria-label", "드래그로 회전하는 조립 모형");
+  const gl = canvas.getContext("webgl2", { antialias: true });
+  if (!gl) {
+    release();
+    throw Error("WebGL2");
+  }
+  const renderer = new T.WebGLRenderer({ canvas, context: gl, antialias: true });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.toneMapping = T.AgXToneMapping;
+  renderer.toneMappingExposure = 1.04;
+  const scene = new T.Scene();
+  const environment = new RoomEnvironment();
+  const pmrem = new T.PMREMGenerator(renderer);
+  const target = sky ? pmrem.fromEquirectangular(sky) : pmrem.fromScene(environment, 0.028);
+  scene.environment = target.texture;
+  scene.environmentIntensity = sky ? 0.53 : panel || orb ? 0.36 : 0.49;
+  if (sky) scene.environmentRotation.y = mirror!.uniforms.heading.value;
+  environment.dispose();
+  pmrem.dispose();
+  scene.background = new T.Color(0x0a0c10);
+  geometry.scale.setScalar(1000);
+  scene.add(geometry);
+  if (emission) scene.add(emission.mesh);
+  if (flow) scene.add(flow.mesh);
+  if (wake) scene.add(wake.mesh);
+  const key = new T.DirectionalLight(0xffe1c6, 1.17);
+  key.position.set(-42, 34, 69);
+  const edge = new T.DirectionalLight(0xb5d9ff, 1.28);
+  edge.position.set(36, 27, -12);
+  scene.add(key, edge);
+  const camera = new T.PerspectiveCamera(25, 1, 0.2, 1800);
+  const control = new OrbitControls(camera, canvas);
+  control.enablePan = false;
+  control.rotateSpeed = 0.67;
+  control.minDistance = 11;
+  control.maxDistance = bench ? 1200 : 520;
+  const dirs = pressure
+    ? [
+        [0.43, 0.7, 1],
+        [0, 1, 0.001],
+        [0.2, 0.2, 1],
+      ]
+    : opposed || reader
+      ? [
+          [0.54, 0.55, 1],
+          [0, 1, 0.001],
+          [0.23, 0.14, 1],
+        ]
+      : bubble
+        ? [
+            [0.28, 0.35, 1],
+            [0, 0, 1],
+            [1, 0.36, 0.67],
+          ]
+        : bench
+          ? [
+              [-0.26, 0.45, 1],
+              [0, 0, 1],
+              [1, 0.25, 0.17],
+            ]
+          : single
+            ? [
+                [1, 0.55, 1],
+                [0, 0.001, 1],
+                [1, 0.2, 0.23],
+              ]
+            : orb
+              ? [
+                  [-0.21, 1, 0.55],
+                  [0, 1, 0.0001],
+                  [0.7, 0.25, 1],
+                ]
+              : [
+                  [-0.32, 0.29, 1],
+                  [0, 0, 1],
+                  [1, 0.23, 0.31],
+                ];
+  let current: Setting | undefined,
+    index = 0;
+  const draw = () => {
+    if (!abort.aborted) renderer.render(scene, camera);
+  };
+  const aim = () => {
+    const close = !!current?.focus;
+    const centre = pressure
+      ? new T.Vector3(0, 1, 0)
+      : bubble
+        ? new T.Vector3(0, close ? 40 + (current?.x ?? 0) : 55, 0)
+        : moving
+          ? new T.Vector3(0, close ? 1.2 : -2, 0)
+          : wake
+            ? new T.Vector3(close ? -1.75 : 0, close ? 0.6 : -3, 0)
+            : emission && close
+              ? emission.mesh.position.clone()
+              : bench
+                ? close
+                  ? new T.Vector3(124, -25, 0)
+                  : new T.Vector3(12, -29, 0)
+                : orb
+                  ? new T.Vector3(current && close ? current.x : 0, 2, 0)
+                  : new T.Vector3();
+    const dir = new T.Vector3(...dirs[index]).normalize();
+    const vertical = pressure
+      ? close
+        ? 6
+        : 16
+      : reader
+        ? close
+          ? 23
+          : 58
+        : opposed
+          ? close
+            ? 16
+            : 43
+          : bubble
+            ? close
+              ? 10
+              : 177
+            : moving
+              ? close
+                ? 13.5
+                : 37
+              : wake
+                ? close
+                  ? 12
+                  : 56
+                : bench
+                  ? close
+                    ? 92
+                    : 201
+                  : close
+                    ? emission
+                      ? 21
+                      : single
+                        ? 8
+                        : orb
+                          ? 11
+                          : 43
+                    : orb
+                      ? 78
+                      : single
+                        ? 113
+                        : 94;
+    const horizontal = pressure
+      ? close
+        ? 8
+        : 17
+      : reader
+        ? close
+          ? 23
+          : 58
+        : opposed
+          ? close
+            ? 22
+            : 46
+          : bubble
+            ? close
+              ? 14
+              : 155
+            : moving
+              ? close
+                ? 25
+                : 50
+              : wake
+                ? close
+                  ? 18
+                  : 73
+                : bench
+                  ? close
+                    ? 113
+                    : 380
+                  : close
+                    ? emission
+                      ? 23
+                      : single
+                        ? 10
+                        : orb
+                          ? 15
+                          : 53
+                    : single
+                      ? 157
+                      : 104;
+    const d = Math.max(vertical, horizontal / camera.aspect) / 2 / Math.tan((camera.fov * Math.PI) / 360);
+    camera.position.copy(centre).addScaledVector(dir, Math.min(d, bench ? 1190 : 500));
+    control.target.copy(centre);
+    control.update();
+    draw();
+  };
+  let disposed = false;
+  host.appendChild(canvas);
+  const resize = () => {
+    if (!host.clientWidth || !host.clientHeight || disposed) return;
+    renderer.setSize(host.clientWidth, host.clientHeight);
+    camera.aspect = host.clientWidth / host.clientHeight;
+    camera.updateProjectionMatrix();
+    aim();
+  };
+  canvas.addEventListener("webglcontextlost", fail);
+  control.addEventListener("change", draw);
+  const observer = new ResizeObserver(resize);
+  observer.observe(host);
+  resize();
+  function change(s: Setting) {
+    const move =
+      !current ||
+      current.focus !== s.focus ||
+      (s.focus && !moving && (current.x !== s.x || current.digit !== s.digit));
+    emission?.set(s.digit, s.expanded);
+    wake?.set(s);
+    flow?.set(s);
+    if (mirror) {
+      mirror.uniforms.depth.value = reader ? s.x : 0;
+      mirror.uniforms.separated.value = s.expanded / 100;
+      mirror.uniforms.showPads.value = s.isolate ? 0 : 1;
+    }
+    if (air) air.uniforms.gap.value = s.expanded * 0.4;
+    current = s;
+    for (const { mesh: m, origin, group: g } of parts) {
+      m.visible =
+        !((g === "window" || g === "lid") && s.clear) &&
+        !(
+          s.isolate &&
+          (bench
+            ? g !== "trace" && g !== "floor" && g !== "drop"
+            : panel
+              ? g !== "digit" && g !== "screen"
+              : orb
+                ? g !== "drop" && g !== "pad"
+                : g !== "drop" && g !== "post" && g !== "clamp")
+        );
+      m.position.copy(origin);
+      const d = s.expanded / 100000;
+      if (reader) {
+        m.visible =
+          (!s.isolate || ["via", "lower", "lead"].includes(g)) &&
+          !(s.clear && ["rail", "lid", "window"].includes(g));
+        if (["lower", "lowerguard", "case", "lead", "via"].includes(g)) m.position.y += (5 - s.x) * 0.001;
+        if (g === "rail" && m.name.startsWith("lower")) {
+          // Frame spans z=-6 to -1 mm in a mesh local to the assembly origin.
+          const scale = s.x / 5;
+          m.scale.y = m.scale.x * scale;
+          m.position.y -= (1 - scale) * 0.001;
+        }
+        m.position.y +=
+          (
+            {
+              window: 17,
+              lid: 11,
+              floor: 4,
+              drop: 4,
+              rail: -3,
+              lower: -10,
+              lowerguard: -10,
+              case: -10,
+              lead: -10,
+              via: -10,
+            } as Record<string, number>
+          )[g] * d || 0;
+      } else if (opposed) {
+        m.visible =
+          !(s.isolate && g !== "upper" && g !== "lower") && !(s.clear && (g === "case" || g === "lid"));
+        m.position.y +=
+          (
+            { case: -9, lower: -4, lowerguard: -4, upper: 5, upperguard: 5, window: 7.5, lid: 10 } as Record<
+              string,
+              number
+            >
+          )[g] * d || 0;
+        if (g === "rail") m.position.x += d * (m.name.endsWith("1") ? -2.5 : 2.5);
+      } else if (pressure) {
+        m.visible = !(s.isolate && !["membrane", "drop"].includes(g)) && !(s.clear && g === "lid");
+        m.position.y +=
+          ({ floor: -3.02, rail: -1.72, lid: 1.62, drop: 3.7 } as Record<string, number>)[g] * d || 0;
+      } else if (bubble) {
+        if (g === "drop") m.position.y += s.x * 0.001;
+        if (g === "liquid" && s.clear) m.visible = false;
+        if (g === "case") m.position.y -= d * 16;
+        if (g === "card") m.position.z -= d * 34;
+        if (g === "left" || g === "right") m.position.x += d * (g === "left" ? -40 : 40);
+      } else if (moving) {
+        m.visible = !(s.clear && g === "index") && (!s.isolate || g === "drop" || g === "floor");
+        if (g === "drop") m.position.x += s.x * 0.001;
+        m.position.y += ({ drop: 7, index: -2, seat: -4, carrier: -6 } as Record<string, number>)[g] * d || 0;
+      } else if (wake) {
+        m.visible =
+          !(s.isolate && !["drop", "floor", "back"].includes(g)) &&
+          !(s.clear && g === "floor") &&
+          !(g === "stop" && !s.far);
+        m.position.y +=
+          ({ floor: 13, drop: 13, clamp: 5, back: 1, stop: -4, carrier: -11 } as Record<string, number>)[g] *
+            d || 0;
+        if (!s.far && (g === "back" || g === "carrier")) m.position.y += 0.00155;
+      } else if (bench) {
+        m.position.y += ({ window: 42, lid: 17, case: -25 } as Record<string, number>)[g] * d || 0;
+      } else if (panel) {
+        m.position.z +=
+          (
+            { window: 30, lid: 26, screen: 15, rail: 8, digit: 2, clamp: 5, case: -9 } as Record<
+              string,
+              number
+            >
+          )[g] * d || 0;
+      } else if (orb) {
+        if (g === "drop") {
+          m.position.x += s.x * 0.001;
+          if (flow && s.fusion >= 0) m.visible = false;
+        }
+        m.position.y +=
+          ({ window: 20, clamp: 7, case: -12, pad: -5, light: 21 } as Record<string, number>)[g] * d || 0;
+      } else if (single) {
+        m.position.y += ({ window: 4, drop: 24, case: -16 } as Record<string, number>)[g] * d || 0;
+        if (g === "card") m.position.z -= d * 19;
+      } else {
+        const offset = ({ window: -19, floor: 19, light: 23, case: -8 } as Record<string, number>)[g] || 0;
+        m.position.x += offset * d;
+        m.position.z -= offset * d;
+      }
+    }
+    metals.forEach((m, i) => {
+      m.emissive.copy(tint);
+      m.emissiveIntensity = i === s.digit ? 3.1 : 0;
+    });
+    if (move) aim();
+    else draw();
+  }
+  return {
+    change,
+    look(n) {
+      index = n;
+      aim();
+    },
+    zoom(f) {
+      const dir = camera.position.clone().sub(control.target);
+      camera.position.copy(control.target).add(dir.multiplyScalar(f));
+      control.update();
+      draw();
+    },
+    dispose() {
+      disposed = true;
+      observer.disconnect();
+      canvas.removeEventListener("webglcontextlost", fail);
+      control.removeEventListener("change", draw);
+      control.dispose();
+      release();
+      target.dispose();
+      renderer.dispose();
+      canvas.remove();
+    },
+  };
+}

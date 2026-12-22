@@ -4,15 +4,26 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import type { Viewer as Controller } from "./scene";
 import { base, Icon } from "../lab/ui";
+import Assembly,{Subjects,subjects} from "../study/Assembly";
 
 const files = base + "/optics/";
 const order = [8, 1, 0, 4, 7, 2, 5, 6, 9, 3];
 
 export default function Viewer() {
   const q = useSearchParams();
-  const model = q.get("model") === "baro" ? "baro" : "nixie";
+  const study=q.get("model")??"gallium";
+  const model = study === "baro" ? "baro" : "nixie";
   const n = q.get("digit");
   const initial = n && /^[0-9]$/.test(n) ? Number(n) : 8;
+  if (study==="reader"||study==="patch"||study==="pressure"||study==="mirror"||study==="bubble"||study==="flare"||study==="emitter"||study==="bench" || study==="fixture" || study==="gallium" || study==="p10" || study==="prism" || study==="single"){
+    const v=subjects[study];
+    return <div className="scope limit">
+      <header><div><span className="code">3D STUDY &nbsp; / &nbsp; {study.toUpperCase()}</span>
+        <h1>3D 관찰실</h1></div><Link className="btn" href={v.url}>{v.name} 연구 <Icon name="arrow"/></Link></header>
+      <Subjects active={study}/>
+      <Assembly key={study+initial} kind={study} digit={initial}/>
+    </div>;
+  }
   return <Scope key={model + initial} model={model} initial={initial} />;
 }
 function Scope({ model, initial }: { model: "nixie" | "baro"; initial: number }) {
@@ -76,7 +87,7 @@ function Scope({ model, initial }: { model: "nixie" | "baro"; initial: number })
       photo.src = files + "orbit/" + model + "-" + ((step + 36 + k) % 36) + ".webp";
     }
   }, [live, step, model]);
-  const screen = baro ? "무수은 셀" : "저전압 닉시관";
+  const screen = baro ? "구리 비교군" : "적층 닉시관";
   const frame = files + "orbit/" + model + "-" + step + ".webp";
   return (
     <div className={"scope limit" + (baro ? " violet" : "")}>
@@ -85,15 +96,8 @@ function Scope({ model, initial }: { model: "nixie" | "baro"; initial: number })
           <span className="code">OPTICAL STUDY &nbsp; / &nbsp; {baro ? "02" : "01"}</span>
           <h1>3D 관찰실</h1>
         </div>
-        <div className="choice">
-          <Link href="/viewer?model=nixie" aria-current={baro ? undefined : "page"}>
-            닉시관
-          </Link>
-          <Link href="/viewer?model=baro" aria-current={baro ? "page" : undefined}>
-            무수은 셀
-          </Link>
-        </div>
-      </header>
+        <Link className="btn" href={baro?"/barometric":"/nixie"}>비교 설계 <Icon name="arrow"/></Link>
+      </header><Subjects active={model}/>
       <div className="desk">
         <div className="viewport">
           <div className="readout">

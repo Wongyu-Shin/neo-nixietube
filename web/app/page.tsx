@@ -1,35 +1,6 @@
 import Link from "next/link";
 import Hero from "./lab/Hero";
 import { Figure, Icon } from "./lab/ui";
-import evidence from "./lab/evidence.json";
-
-function Curve() {
-  const line = evidence.gases.Ne.raw.map(([p, v]) => [31 + Math.log(p / 0.3) * 49, 166 - (v - 140) * 0.22]);
-  return (
-    <svg className="trace" viewBox="0 0 345 203" aria-label="네온의 압력과 간격에 따른 점화 전압">
-      <defs>
-        <pattern id="lattice" width="29" height="29" patternUnits="userSpaceOnUse">
-          <path d="M29 0H0V29" fill="none" stroke="#ffffff20" />
-        </pattern>
-      </defs>
-      <rect width="345" height="203" fill="url(#lattice)" />
-      <path d={"M" + line.map((x) => x.join(",")).join(" L")} stroke="#ff783c" strokeWidth="2" fill="none" />
-      {line.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r="3" fill="#161615" stroke="#ff8247" strokeWidth="1.6" />
-      ))}
-      <text x="26" y="34" fill="#aeaeae" fontSize="11">
-        Vᵦ / V
-      </text>
-      <text x="234" y="184" fontSize="11" fill="#aeaeae">
-        p·d / Torr·cm
-      </text>
-      <path d="M116 157V97h37" fill="none" stroke="#ff8548" strokeDasharray="2 3" />
-      <text x="157" y="101" fill="#ff935c" fontSize="12">
-        169.5 V
-      </text>
-    </svg>
-  );
-}
 export default function Home() {
   return (
     <>
@@ -41,28 +12,49 @@ export default function Home() {
             전체 자료 <Icon name="arrow" />
           </Link>
         </header>
-        <div className="tiles">
+        <div className="tiles designs">
           {[
             [
-              "/nixie#r1",
-              "01   /   HARDWARE",
-              "열 개의 숫자, 엉키지 않는 배선",
-              "전극 11개의 간격을 다시 설계하고 STEP 파일에서 확인했습니다.",
-              <Figure key="i" name="insert-8-49" alt="R1 전극 적층과 배선" />,
+              "/gallium#evidence",
+              "01   /   CONTACT CHARGING",
+              "갈륨이 유리에 남긴 흔적",
+              "전하가 적게 생기는지, 금속막으로 빠져나가는지 구분합니다.",
+              <Figure key="g" name="gallium-macro" alt="유리 아래의 두 전극과 표면에 놓인 갈륨 합금 방울" />,
             ],
             [
-              "/review#data",
-              "02   /   PHYSICS",
-              "91 V와 170 V, 왜 달랐을까?",
-              "같은 조건에 두 답을 낸 계산식을 고치고 외부 실험과 대조했습니다.",
-              <Curve key="c" />,
+              "/planar#carrier",
+              "02   /   MANUFACTURING",
+              "열 개의 전극을 한 번에 맞추는 법",
+              "반도체 조립에 쓰는 임시 테두리를 닉시관 전극에 적용했습니다.",
+              <Figure key="p" name="p10-open" alt="전극 열 개를 테두리에 붙여 정렬한 평면 전극판" />,
             ],
             [
-              "/barometric#copper",
-              "03   /   MATERIALS",
-              "수은을 뺀 자리에 구리를 넣으면",
-              "액체 금속이 하던 일을 접촉, 이동, 발광으로 나누어 봅니다.",
-              <Figure key="b" name="baro-8-62" alt="기체 속 구리 입자와 국소 발광" />,
+              "/prism",
+              "03   /   HOME OPTICS",
+              "투명한 액체에서 은빛이 흐릅니다",
+              "프리즘 두 개와 글리세린으로 방울이 갈라지고 합쳐지는 장면을 만듭니다.",
+              <Figure key="b" name="prism-78" alt="전반사가 풀리는 곳에 밝은 무늬가 드러난 두 프리즘" />,
+            ],
+            [
+              "/gallium/patch",
+              "04   /   CHARGE TRAIL",
+              "방울이 2 mm 더 가면",
+              "유리에 전하를 조금 남긴 뒤 방울을 더 굴리면, 네온이 빛날 기회가 생길까요?",
+              <Figure key="f" name="patch-macro-6" alt="은빛 방울이 지나간 자리에 생긴 주황색 발광 영역" />,
+            ],
+            [
+              "/planar/electrons",
+              "05   /   ELECTRON TRANSPORT",
+              "24 V로 숫자를 그리는 조건",
+              "네온에 외부 전자를 공급하면 어디가 빛나고 어디가 비는지 계산했습니다.",
+              <Figure key="e" name="emitter-room" alt="숫자 8에 모인 전자가 네온을 들뜨게 하는 장면" />,
+            ],
+            [
+              "/prism/bubble",
+              "06   /   PAPER OPTICS",
+              "공기 방울에 비친 은빛",
+              "사각 병과 종이 한 장으로 곡면의 빛이 움직이는 모습을 비교하세요.",
+              <Figure key="a" name="bubble-macro" alt="가느다란 띠가 양옆에 비친 기포" />,
             ],
           ].map(([url, tag, title, body, pic]) => (
             <Link key={String(url)} href={String(url)}>
@@ -79,11 +71,11 @@ export default function Home() {
           ))}
         </div>
         <div className="studyLinks">
-          <Link href="/discharge#avalanche" className="work">
+          <Link href="/gallium/avalanche" className="work">
             <Icon name="book" size={27} />
             <div>
               <h3>전자 한 개부터 시작하기</h3>
-              <p>전자 수를 한 세대씩 계산해 방전이 이어지는 조건을 찾습니다.</p>
+              <p>유리에 남은 전하가 섬광을 만들 수 있는지 충돌과 이온 귀환을 추적합니다.</p>
             </div>
             <Icon name="arrow" />
           </Link>
@@ -91,16 +83,16 @@ export default function Home() {
             <Icon name="lab" size={27} />
             <div>
               <h3>두 연구의 실행 계획</h3>
-              <p>첫 필름부터 외주 시편까지 단계별 도면과 시험표를 엽니다.</p>
+              <p>가정용 도안, 국내 비용표와 전문 시설용 시험표를 엽니다.</p>
             </div>
             <Icon name="arrow" />
           </Link>
         </div>
-        <Link href="/nixie#coupon" className="work">
+        <Link href="/gallium/measure" className="work">
           <Icon name="cube" size={30} />
           <div>
-            <h3>새 설계 · 시동 전극과 이웃 탭</h3>
-            <p>간격을 좁히지 않고 탭을 엇갈리게 놓았습니다. 두 도면을 돌려 보고 제작 오차를 바꿔 보세요.</p>
+            <h3>센서 기록으로 새로 생긴 전하 찾기</h3>
+            <p>센서 두 개의 기록을 대조합니다. 합성 신호와 측정 CSV로 세 가지 추정법을 시험하세요.</p>
           </div>
           <Icon name="arrow" size={24} />
         </Link>
@@ -108,7 +100,7 @@ export default function Home() {
           <Icon name="lab" size={30} />
           <div>
             <h3>집에서 시작하는 광학 실험</h3>
-            <p>예산을 바꾸고, 실물 크기 도면과 구동 코드를 내려받아 결과를 기록하세요.</p>
+            <p>화면에서 닉시관을 읽고 종이와 투명한 액체로 움직이는 빛을 관찰합니다.</p>
           </div>
           <Icon name="arrow" size={24} />
         </Link>

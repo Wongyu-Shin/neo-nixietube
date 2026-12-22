@@ -22,6 +22,11 @@ export default function Review() {
     >
       <Section id="timeline" n="01 / 06" title="어디까지 만들어졌나">
         <p>
+          다시 검토하면서 두 가지를 바꿨습니다. <Link href="/planar">숫자 열 장을 한 판에 놓으면</Link> 깊이에
+          따른 가림과 정렬은 줄지만 읽는 위치가 달라집니다. <Link href="/gallium">액체 금속</Link>은 움직임과
+          반사를 살리되 대전과 섬광은 따로 검증합니다. 구리 충돌과 적층형의 결과는 비교용으로 남겼습니다.
+        </p>
+        <p>
           검토 기준은 2026년 4월 30일의 로컬 저장소 버전 022ab13입니다. 공개 기준본 660f5ad 이후의 연구 자동화
           관련 변경 25건까지 검토했습니다. 이전 커밋 219개와 추적 파일 429개의 목록을 바탕으로 설계 문서, 실험
           이력, 프로그램과 도면의 연결을 확인했습니다. 이 자료에서 시편별 전압 파형, 압력 로그, 교정한 밝기나
@@ -195,6 +200,30 @@ export default function Review() {
       <Section id="optics" n="05 / 06" title="빛은 어디까지 계산했나">
         <div className="pair">
           <figure>
+            <Figure name="emitter-4" alt="네 줄의 전자원이 비추는 숫자 8의 빛 분포" />
+            <figcaption>평면 숫자판 · 외부 주입 · 24 V</figcaption>
+          </figure>
+          <figure>
+            <Figure name="patch-macro-6" alt="방울의 왼쪽 자국과 금속 표면 사이의 주황색 빛 분포" />
+            <figcaption>금속 방울 · 네온 20 Torr · 추가 이동 2 mm</figcaption>
+          </figure>
+        </div>
+        <p>
+          위 두 장면은 전자가 네온과 충돌해 들뜬 좌표를 모은 결과입니다.{" "}
+          <Link href="/planar/electrons#collisions">준위별 전이와 파장</Link>을 적용한 뒤{" "}
+          <Link href="/gallium/patch#view">조명과 카메라가 같은 두 장면</Link>에서 압력과 거리의 영향을
+          비교합니다. 시작 전자가 실제로 얼마나 공급되는지 알아야 관찰자가 볼 밝기를 정할 수 있습니다.
+        </p>
+        <p>
+          실시간 금속 방울은 보는 각도와 표면에 수직인 방향으로 반사 광선을 구합니다.{" "}
+          <a href="https://polyhaven.com/a/artist_workshop">Artist Workshop</a>의 HDR 환경광과 측면 광원에 세
+          파장의 금속 반사율을 곱합니다. <Link href="/gallium/reader#cad">세 판의 거리 조절</Link>에서는 유리
+          속으로 꺾이는 광선의 경로와 구리판의 위치도 바뀝니다. 광선 추적 장면에서는 여러 번 튕기거나 굴절하는
+          경로를 함께 계산합니다.
+        </p>
+        <h3>초기 적층형과 구리 셀의 비교 기준</h3>
+        <div className="pair">
+          <figure>
             <Figure name="nixie-8-62" alt="옆에서 본 열 장의 전극" />
             <figcaption>8을 맨 앞에 둔 기준 형상 · 62°</figcaption>
           </figure>
@@ -263,6 +292,20 @@ export default function Review() {
         <Download file="research.zip">계산·도면·광학 소스</Download>
       </Section>
       <Section id="decision" n="06 / 06" title="어떤 결과가 결정을 바꾸나">
+        <ol>
+          <li>
+            <Link href="/planar/bench">평면판을 실제 크기로 읽는 시험</Link>에서 위치가 바뀔 때 오독이 많으면
+            금속 가공을 보류합니다. 네온을 스스로 켜는 방식과 외부에서 전자를 넣는 방식의 전압과 소비 전력을
+            따로 기록합니다.
+          </li>
+          <li>
+            <Link href="/gallium">합금과 유리</Link>는 흐름이 멈추는 원인부터 확인합니다.{" "}
+            <Link href="/gallium/reader">작게 잡힌 유도 신호</Link>가 낮은 대전량을 뜻하는지, 시점이나 전극의
+            문제인지 분리합니다. 발광 전에 먼저 <Link href="/prism/bubble">집에서 할 수 있는 반사 시험</Link>
+            으로 오브제의 움직임을 고릅니다.
+          </li>
+        </ol>
+        <h3>적층형과 구리 셀을 비교할 때</h3>
         <ol>
           <li>
             필름에서 숫자를 구분하지 못하면 망 위치와 숫자 순서부터 수정합니다. 유리와 가스 구매를 미룹니다.

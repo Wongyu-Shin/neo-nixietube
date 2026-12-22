@@ -1,0 +1,184 @@
+"""Encode ray-traced images for the static site. Requires cwebp and ffmpeg."""
+
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+
+def assets(directory, kind):
+    dest = Path("web/public/optics")
+    dest.mkdir(parents=True, exist_ok=True)
+    main = "8" if kind == "p10" else "1"
+    if kind == "bubble":
+        photos = [
+            ("40", view)
+            for view in (
+                "room",
+                "open",
+                "front",
+                "slot",
+                "macro",
+                "white",
+                "bands",
+                "metal",
+                "edge",
+                "reflect",
+            )
+        ]
+    elif kind == "patch":
+        photos = [
+            ("0", "front"),
+            ("0", "dark"),
+            ("0", "macro"),
+            ("6", "macro"),
+            ("7", "macro"),
+            ("6", "side"),
+            ("10", "long"),
+            ("14", "long"),
+        ]
+    elif kind == "flare":
+        photos = [(str(n), "macro") for n in (1, 6, 11, 16)]
+        photos.extend(
+            [
+                ("6", "front"),
+                ("6", "open"),
+                ("6", "dark"),
+                ("6", "side"),
+                ("16", "side"),
+            ]
+        )
+    elif kind == "emitter":
+        photos = [(str(n), "macro") for n in (1, 3, 4, 6, 20, 30)] + [
+            ("4", v) for v in ("front", "close", "room")
+        ]
+    elif kind == "pressure":
+        photos = [("1", v) for v in ("open", "front", "macro", "side", "slot")]
+    elif kind == "reader":
+        photos = [("1", v) for v in ("open", "front", "macro", "pads")]
+    elif kind == "mirror":
+        photos = [("1", v) for v in ("open", "front", "macro", "side")]
+    elif kind == "bench":
+        photos = [("1", v) for v in ("front", "side", "macro", "room")]
+    elif kind == "fixture":
+        photos = [(str(i), "front") for i in range(7)] + [("4", "macro")]
+    elif kind == "single":
+        photos = [("6", v) for v in ("front", "side", "dry")]
+        photos.extend(
+            (str(v), view) for v in range(0, 19, 3) for view in ("macro", "plain")
+        )
+    elif kind == "prism":
+        photos = [("78", "front"), ("-1", "front"), ("125", "macro"), ("112", "side")]
+    else:
+        photos = [(main, v) for v in ("front", "side", "macro", "open")] + [
+            ("-1", "front")
+        ]
+        if kind == "p10":
+            photos.extend((str(i), "front") for i in range(10) if str(i) != main)
+        if kind == "gallium":
+            photos.append(("12", "join"))
+    if kind in ("p10", "prism", "gallium"):
+        photos.extend(
+            [
+                ("78" if kind == "prism" else main, "room"),
+                ("125" if kind == "prism" else main, "close"),
+            ]
+        )
+    for num, view in photos:
+        src = directory / f"{kind}-{num}-{view}.png"
+        name = (
+            kind
+            + "-"
+            + (
+                num
+                if view == "front" and num != "-1"
+                else "off"
+                if num == "-1"
+                else view
+            )
+        )
+        if kind == "bubble":
+            name = kind + "-" + view
+        if kind == "emitter":
+            name = kind + "-" + (num if view == "macro" else view)
+        if kind == "patch":
+            name = f"patch-{view}-{num}"
+        if kind == "flare":
+            name = "flare-" + view + ("-" + num if view in ("macro", "side") else "")
+        if kind == "single":
+            name = "single-" + view + ("-" + num if view in ("macro", "plain") else "")
+        subprocess.run(
+            [
+                "cwebp",
+                "-quiet",
+                "-q",
+                "95",
+                "-alpha_q",
+                "100",
+                src,
+                "-o",
+                dest / (name + ".webp"),
+            ],
+            check=True,
+        )
+    if kind in ("gallium", "prism", "bubble"):
+        metal = kind == "gallium"
+        src = directory / (
+            "motion" if metal else "rise" if kind == "bubble" else "frames"
+        )
+        filename = (
+            "gallium/fusion"
+            if metal
+            else "prism/bubble"
+            if kind == "bubble"
+            else "prism/flow"
+        )
+        table = json.loads(Path("web/app/" + filename + ".json").read_text())
+        rate = 20 if metal else 12 if kind == "bubble" else int(table["fps"])
+        expected = 91 if kind == "bubble" else len(table["frames"])
+        assert all((src / f"{i:03d}.png").is_file() for i in range(expected))
+        subprocess.run(
+            [
+                "cwebp",
+                "-quiet",
+                "-q",
+                "94",
+                src / "000.png",
+                "-o",
+                dest / (kind + "-start.webp"),
+            ],
+            check=True,
+        )
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-hide_banner",
+                "-y",
+                "-loglevel",
+                "error",
+                "-framerate",
+                str(rate),
+                "-i",
+                src / "%03d.png",
+                "-frames:v",
+                str(expected),
+                "-an",
+                "-c:v",
+                "libx264",
+                "-preset",
+                "slow",
+                "-crf",
+                "16",
+                "-pix_fmt",
+                "yuv420p",
+                "-movflags",
+                "+faststart",
+                dest / (kind + "-flow.mp4"),
+            ],
+            check=True,
+        )
+
+
+if __name__ == "__main__":
+    for k in sys.argv[2:] or ("p10", "prism", "gallium"):
+        assets(Path(sys.argv[1]), k)

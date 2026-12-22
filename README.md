@@ -1,16 +1,20 @@
 # Neo Nixie Lab
 
-저전압 냉음극 숫자 방전관과 무수은 기압계 발광 조명을 연구한다. 2026년 12월 21일 기준으로 전극 형상, 수치 모델, 광선 추적 장면, 실험 도구를 만들었다. 물리 시편의 점화와 밝기, 수명, 안전성, 제조 단가는 아직 확인되지 않았다.
+[연구 홈페이지](https://wongyu-shin.github.io/neo-nixietube/) · [실행 계획](https://wongyu-shin.github.io/neo-nixietube/action-plan/) · [3D 관찰실](https://wongyu-shin.github.io/neo-nixietube/viewer/) · [설계 재검토](https://wongyu-shin.github.io/neo-nixietube/review/) · [자료실](https://wongyu-shin.github.io/neo-nixietube/library/)
 
-[연구 홈페이지](https://wongyu-shin.github.io/neo-nixietube/) · [3D 관찰실](https://wongyu-shin.github.io/neo-nixietube/viewer/) · [실행 계획](https://wongyu-shin.github.io/neo-nixietube/action-plan/) · [방전 원리](https://wongyu-shin.github.io/neo-nixietube/discharge/)
+두 가지 실내 오브제를 연구한다. 하나는 한 장에서 열 개의 숫자를 잘라내는 평면 가스 표시판이다. 다른 하나는 은빛 방울이 갈라지고 합쳐지는 움직임을 보여 주는 무수은 조명이다. 집에서 할 수 있는 첫 시험과 전문 제작이 필요한 단계, 문헌 관측과 수치 예측을 구분한다.
+
+[![두 줄에 0부터 9까지 배치한 평면 전극](web/public/optics/p10-room.webp)](https://wongyu-shin.github.io/neo-nixietube/planar/)
 
 ## 처음 읽는 순서
 
-1. 3D 관찰실에서 숫자 8과 3을 옆으로 돌려 보고 두 음극 사이 거리를 확인한다. 무수은 셀에서는 유리를 숨기고 구리 입자 세 곳의 빛 분포를 비교한다. 같은 Blender 장면에서 두 GLB와 총 72개 광선 추적 시점을 만들었다.
-2. 방전 원리에서 전자 한 개가 만드는 다음 세대를 계산한다. 순수 네온 국소장 모형에서 120 V에 필요한 유효 방출계수는 가장 유리한 조건에서도 약 0.197이다. 다른 기체와 열·광 전자원은 별도 가설로 검증한다.
-3. [시동 전극](https://wongyu-shin.github.io/neo-nixietube/nixie/#coupon)의 비교 시편 S0·S1을 확인한다. 시동용 돌출부와 이웃 탭을 함께 2.5 mm 올려 각 시동 간극 1.500 mm를 유지하면서 이웃 음극과의 최소 거리를 1.300 mm에서 2.302 mm로 늘렸다. 네 전극의 STEP을 다시 읽어 확인한 치수다. 실제 오점등 감소와 주 방전 전달이 다음 시험이다.
-4. 무수은 셀에서는 입자와 유리의 접촉, 외부 대전, 실제 섬광을 감지해 USB 잔광을 켜는 설계를 비교한다. 센서가 없을 때는 기울기만으로 동작을 먼저 시험한다.
-5. 실행 계획의 40회 판독 시험과 잔광 도구부터 사용한다. 이후 전문 시험용 무작위 점화 기록지 1,200행, 반전 기록지 180행을 만들고 결과를 브라우저에서 판정한다.
+1. [평면 숫자판](https://wongyu-shin.github.io/neo-nixietube/planar/)에서 지름이 작은 원통에 전극을 포개야 한다는 제약을 풀었다. 선택한 숫자에 따라 빛나는 위치가 달라진다. [실제 크기 판독 시험](https://wongyu-shin.github.io/neo-nixietube/planar/bench/)으로 읽기 편한지 확인한 뒤에만 [고정구와 절단](https://wongyu-shin.github.io/neo-nixietube/planar/fixture/)을 검토한다.
+2. [방전 원리](https://wongyu-shin.github.io/neo-nixietube/discharge/)에서 방전이 스스로 유지되는 조건을 확인한다. [24 V 외부 전자원](https://wongyu-shin.github.io/neo-nixietube/planar/electrons/)은 다른 방식으로, 전자를 별도로 공급했을 때의 네온 들뜸과 공간 분포를 계산했다. 숫자 전극의 극성도 달라진다. 저전압 냉음극 점화, 가열을 포함한 전체 소비전력, 실제 조도와 수명은 시편으로 판정한다.
+3. [갈륨 합금과 유리](https://wongyu-shin.github.io/neo-nixietube/gallium/)에서는 합금이 흐르는지, 자국을 남기는지, 전하가 생기고 떨어져 남는지, 그 전하가 빛을 내는지 따로 검토한다. 수은과 같은 조건의 맨유리 비교값이 부족하다. 고분자 필름에서 얻은 값을 옮겨 쓰면 안 된다.
+4. [접촉 면적의 상하한](https://wongyu-shin.github.io/neo-nixietube/gallium/optics/), [움직이는 방울의 신호](https://wongyu-shin.github.io/neo-nixietube/gallium/measure/), [양면 판독과 전하 부호](https://wongyu-shin.github.io/neo-nixietube/gallium/sign/), [첫 측정 시각과 전하 범위](https://wongyu-shin.github.io/neo-nixietube/gallium/timing/), [표면 누설](https://wongyu-shin.github.io/neo-nixietube/gallium/decay/), [이동 중 재결합](https://wongyu-shin.github.io/neo-nixietube/gallium/slide/), [세 판으로 전하 역산](https://wongyu-shin.github.io/neo-nixietube/gallium/reader/) 순으로 원인을 좁힌다. [기체 증폭](https://wongyu-shin.github.io/neo-nixietube/gallium/avalanche/)과 [유리 뒤 공간](https://wongyu-shin.github.io/neo-nixietube/gallium/back/), [방울이 더 움직인 거리](https://wongyu-shin.github.io/neo-nixietube/gallium/patch/)를 바꿔 보는 계산은 실제 대전량을 넣기 전의 가설 시험이다. 대전이 약하면 [방울의 무게로 마른 두 면을 접촉시키는 방법](https://wongyu-shin.github.io/neo-nixietube/gallium/pressure/)도 비교한다.
+5. 가정에서는 [기포와 종이 가림판](https://wongyu-shin.github.io/neo-nixietube/prism/bubble/), [물방울과 줄무늬](https://wongyu-shin.github.io/neo-nixietube/prism/lens/), [두 프리즘 사이의 흐름](https://wongyu-shin.github.io/neo-nixietube/prism/)으로 미감을 따로 평가한다. 부품 공유와 배송을 반영하는 [예산표와 관찰 CSV](https://wongyu-shin.github.io/neo-nixietube/action-plan/#budget)가 있다. 실제 합금의 취급, 밀봉, 기체, 통전 시험은 전문 기관 의뢰 범위다. 수은은 쓰지 않는다.
+
+[![유리 위 갈륨 합금과 양쪽의 가느다란 조명](web/public/optics/gallium-room.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/)
 
 ## 로컬에서 시작하기
 
@@ -20,11 +24,11 @@ npm ci
 npm run dev -- --hostname 127.0.0.1 --port 4176
 ```
 
-[홈](http://127.0.0.1:4176/)에서 표시 숫자와 광원을 바꾸고 관의 옆면을 볼 수 있다. [닉시관](http://127.0.0.1:4176/nixie/)은 전극 배치와 3D 분해도, [기압계 조명](http://127.0.0.1:4176/barometric/)은 구리 입자·외부 결합·기계식 조절기와 에너지 한계를 다룬다. [실험실](http://127.0.0.1:4176/lab/)에는 한국 원화 예산, 인쇄 도안, micro:bit 코드, 기기 안에서 처리하는 영상 분석기와 CSV 기록지가 있다. [설계 검토](http://127.0.0.1:4176/review/)와 [자료실](http://127.0.0.1:4176/library/)에서 이전 가설과 출처를 추적할 수 있다.
+[홈](http://127.0.0.1:4176/)에서 숫자와 조명을 바꿔 본다. [평면판](http://127.0.0.1:4176/planar/)과 [액체 금속](http://127.0.0.1:4176/gallium/)이 주 경로다. [적층형](http://127.0.0.1:4176/nixie/)과 [고체 구리](http://127.0.0.1:4176/barometric/)는 비교군이다. [실험실](http://127.0.0.1:4176/lab/)에 예산, 인쇄 도안, micro:bit 코드, 기기 안에서 처리하는 영상 분석기와 CSV 기록지가 있다.
 
-가정 작업은 화면·투명 필름과 절연한 USB 보드의 동작 시험까지만 제안한다. 첫 시편의 임시 상한은 50,000원이며 기존 PC와 촬영 기기 보유를 전제로 한다. 예시 47,093원은 보드 27,500원, 케이블 2,750원, 배송 가정 2,700원, 부자재 가정 8,000원에 예비비 15%를 더한 값이다. 실제 방전 셀의 비용은 별도 견적이 필요하다. 고전압, 기체 충전, 진공, 가열 봉착과 유리 충격 시험은 전문 시설에서만 검토한다. 문의 초안은 [request.txt](web/public/lab/request.txt)에 있다.
+가정 시험 예산은 PC와 촬영 기기를 보유했다고 가정해 우선 50,000원으로 잡았다. 예비비 15%를 포함한 P0 기포 실험 15,433원, P1 물방울 17,020원, P2 프리즘 49,795원은 각각 따로 시작할 때의 예시다. P1→P2 순서로 프리즘을 두 번 주문하면 54,855원이 된다. 부품과 배송비는 [실행 계획](http://127.0.0.1:4176/action-plan/#budget)에서 바꿀 수 있다. 금속 가공·합금·기체·밀봉 견적은 포함하지 않는다. P10은 종이와 필름 판독부터, 실제 합금은 [기관 검토 의뢰](web/public/lab/metal-protocol.txt)부터 시작한다.
 
-## 재검토로 바뀐 판단
+## 이전 적층형과 고체 구리 비교군을 다시 본 결과
 
 | 항목 | 결과와 한계 |
 |---|---|
@@ -53,6 +57,8 @@ npm run build
 python3 -m http.server 4177 --bind 127.0.0.1 --directory out
 ```
 
-기존 GitHub Pages 구성으로 빌드하려면 마지막 빌드 단계에 `NEXT_PUBLIC_BASE_PATH=/neo-nixietube`를 설정한다. 위 로컬 명령은 기본 경로를 사용한다. 웹에서는 서버로 실험 영상을 보내지 않는다. 기록은 브라우저의 해당 출처에 저장되며 브라우저 데이터 삭제 전에 CSV로 내보내야 한다.
+기존 GitHub Pages 구성으로 빌드하려면 마지막 빌드 단계에 `NEXT_PUBLIC_BASE_PATH=/neo-nixietube`를 설정한다. 위 로컬 명령은 기본 경로를 사용한다. 웹에서는 서버로 실험 영상을 보내지 않는다. 저장 방식은 시험마다 다르다. 기포 관찰 기록은 해당 탭의 메모리에만 남으므로 탭을 닫기 전에 CSV로 내보낸다.
+
+새 장면의 작업실 조명과 목재는 Poly Haven의 [Artist Workshop](https://polyhaven.com/a/artist_workshop)과 [American Walnut Veneer](https://polyhaven.com/a/american_walnut_veneer) CC0 자료를 사용했다. 렌더링에 쓴 그 밖의 카메라·재료·가정은 [재현 문서](REPRODUCE.md)에서 확인한다.
 
 프로젝트 코드는 [MIT](LICENSE), 동봉한 Pretendard는 [SIL OFL](web/public/fonts/LICENSE.txt) 라이선스를 따른다.

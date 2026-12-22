@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+<path fill="white" d="M0 0H210V297H0Z"/>
+<g font-family="sans-serif" font-size="3.5" fill="#1c252f">
+<text x="15" y="17" font-size="6" font-weight="bold">FLOW   /   OPTICAL MOCK-UPS</text>
+<text x="15" y="25">A4 · 100% scale · mm · use paper and light for alignment · no pressure or live electrodes</text>
+<path d="M145 18h50m-50-2v4m50-4v4" stroke-width=".25" fill="none" stroke="#172125"/>
+<text x="165" y="15">50 mm</text>
+<text x="15" y="36">01   METAL CELL  /  dry template only</text>
+<text x="111" y="36">02   PICKUP  /  bottom view through floor</text>
+<g stroke="#243240" stroke-width=".16" fill="none">
+<path transform="translate(53 55)" d="M-38,13 -38,-13 38,-13 38,13ZM-24,-8 -25.0442,-7.93156 -26.0706,-7.72741 -27.0615,-7.39104 -28,-6.9282 -28.8701,-6.34683 -29.6569,-5.65685 -30.3468,-4.87009 -30.9282,-4 -31.391,-3.06147 -31.7274,-2.07055 -31.9316,-1.04421 -32,-0 -31.9316,1.04421 -31.7274,2.07055 -31.391,3.06147 -30.9282,4 -30.3468,4.87009 -29.6569,5.65685 -28.8701,6.34683 -28,6.9282 -27.0615,7.39104 -26.0706,7.72741 -25.0442,7.93156 -24,8 24,8 25.0442,7.93156 26.0706,7.72741 27.0615,7.39104 28,6.9282 28.8701,6.34683 29.6569,5.65685 30.3468,4.87009 30.9282,4 31.391,3.06147 31.7274,2.07055 31.9316,1.04421 32,-0 31.9316,-1.04421 31.7274,-2.07055 31.391,-3.06147 30.9282,-4 30.3468,-4.87009 29.6569,-5.65685 28.8701,-6.34683 28,-6.9282 27.0615,-7.39104 26.0706,-7.72741 25.0442,-7.93156 24,-8Z"/>
+<path transform="translate(151 55)" d="M38,13 38,-13 -38,-13 -38,13Z"/>
+<path d="M23 55h60m-30-11v22M119 55h64m-32-11v22" stroke="#7e8992" stroke-dasharray=".7 .6"/>
+</g>
+<path transform="translate(151 55)" fill="#bc571f" d="M-0.5,3 -0.5,-3 -5,-3 -5,3ZM5,3 5,-3 0.5,-3 0.5,3Z"/>
+<g fill="none" stroke="#222" stroke-width=".2"><path d="M141 50v10m20-10v10M135 51v8"/></g>
+<text x="121" y="65">−16</text><text x="137" y="65">−10</text><text x="158" y="65">+10</text>
+<text x="15" y="76">Seal and metal supplied by a facility only.</text>
+<text x="111" y="76">Trace coordinate x from left to right.</text>
+<text x="15" y="91">03   PRISM  /  optional centre post</text>
+<text x="111" y="91">04   PRISM  /  control with no post</text>
+<g stroke="#172125" stroke-width=".18" fill="none" fill-rule="evenodd">
+<path transform="translate(53 123)" d="M-34,24 -34,-24 34,-24 34,24ZM-20,-7 -20,7 -6,21 6,21 20,7 20,-7 6,-21 -6,-21ZM4,-0 3.99144,0.261613 3.96578,0.522105 3.92314,0.780361 3.8637,1.03528 3.78772,1.28576 3.69552,1.53073 3.58749,1.76915 3.4641,2 3.32588,2.22228 3.17341,2.43505 3.00736,2.63738 2.82843,2.82843 2.63738,3.00736 2.43505,3.17341 2.22228,3.32588 2,3.4641 1.76915,3.58749 1.53073,3.69552 1.28576,3.78772 1.03528,3.8637 0.780361,3.92314 0.522105,3.96578 0.261613,3.99144 0,4 -0.261613,3.99144 -0.522105,3.96578 -0.780361,3.92314 -1.03528,3.8637 -1.28576,3.78772 -1.53073,3.69552 -1.76915,3.58749 -2,3.4641 -2.22228,3.32588 -2.43505,3.17341 -2.63738,3.00736 -2.82843,2.82843 -3.00736,2.63738 -3.17341,2.43505 -3.32588,2.22228 -3.4641,2 -3.58749,1.76915 -3.69552,1.53073 -3.78772,1.28576 -3.8637,1.03528 -3.92314,0.780361 -3.96578,0.522105 -3.99144,0.261613 -4,-0 -3.99144,-0.261613 -3.96578,-0.522105 -3.92314,-0.780361 -3.8637,-1.03528 -3.78772,-1.28576 -3.69552,-1.53073 -3.58749,-1.76915 -3.4641,-2 -3.32588,-2.22228 -3.17341,-2.43505 -3.00736,-2.63738 -2.82843,-2.82843 -2.63738,-3.00736 -2.43505,-3.17341 -2.22228,-3.32588 -2,-3.4641 -1.76915,-3.58749 -1.53073,-3.69552 -1.28576,-3.78772 -1.03528,-3.8637 -0.780361,-3.92314 -0.522105,-3.96578 -0.261613,-3.99144 0,-4 0.261613,-3.99144 0.522105,-3.96578 0.780361,-3.92314 1.03528,-3.8637 1.28576,-3.78772 1.53073,-3.69552 1.76915,-3.58749 2,-3.4641 2.22228,-3.32588 2.43505,-3.17341 2.63738,-3.00736 2.82843,-2.82843 3.00736,-2.63738 3.17341,-2.43505 3.32588,-2.22228 3.4641,-2 3.58749,-1.76915 3.69552,-1.53073 3.78772,-1.28576 3.8637,-1.03528 3.92314,-0.780361 3.96578,-0.522105 3.99144,-0.261613Z"/>
+<path transform="translate(151 123)" d="M-34,24 -34,-24 34,-24 34,24ZM-20,-7 -20,7 -6,21 6,21 20,7 20,-7 6,-21 -6,-21Z"/>
+<path d="M53 116v14m-7-7h14" stroke-dasharray=".65 .55"/>
+<g stroke="#ab421e">
+<path d="M53 108v5m-2.5-2.5h5M151 108v5m-2.5-2.5h5" stroke-width=".29"/>
+<circle cx="53" cy="110.5" r="7.1365" stroke-dasharray=".7 .9"/>
+<circle cx="151" cy="110.5" r="7.1365" stroke-dasharray=".7 .9"/>
+</g>
+</g>
+<text x="15" y="155">Frame 68 × 48 · target gap 2.0</text><text x="111" y="155">Cavity 40 × 42 · post diameter 8</text>
+<text x="15" y="161" fill="#ab421e">+  Start 8.5 mm below the cavity top · dashed circle shows 320 µL at a 2 mm gap</text>
+<text x="15" y="167">05   LIGHT TEST  /  stand behind rear prism facing the viewing direction</text>
+<defs><linearGradient id="silver" x2=".81" y2=".54">
+<stop stop-color="#111822"/><stop offset=".21" stop-color="#d8dde1"/><stop offset=".25" stop-color="white"/>
+<stop offset=".28" stop-color="#545b66"/><stop offset=".45" stop-color="#12171c"/>
+<stop offset=".48" stop-color="#fafafa"/><stop offset=".74" stop-color="#515b68"/><stop offset=".80" stop-color="#eee"/>
+<stop offset="1" stop-color="#252c33"/></linearGradient></defs>
+<path d="M28 173h50v50H28Z" fill="url(#silver)"/><path d="M126 173h50v50h-50Z" fill="#101012"/>
+<text x="15" y="231">Rear pattern · 50 × 50</text><text x="111" y="231">Side light trap · 50 × 50</text>
+<text x="15" y="245">Use the dry control first. The rear pattern must disappear at the viewing angle.</text>
+<text x="15" y="253">Test on a tray. Use a small amount of glycerol only in the prism cell. Stop at any leak.</text>
+<text x="15" y="261">Do not mix the materials or procedures of the two assemblies. Never open a metal capsule.</text>
+<text x="15" y="280">Neo Nixie Lab  /  G · projected footprint   +   P · passive prism</text></g></svg>

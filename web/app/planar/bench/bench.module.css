@@ -1,0 +1,56 @@
+.scale,
+.stage {
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  justify-content: safe center;
+}
+.scale {
+  margin: 18px 0;
+}
+.scale div {
+  height: 22px;
+  border-inline: 1px solid #eeb78c;
+  position: relative;
+}
+.scale div:after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  left: 0;
+  top: 10px;
+  height: 1px;
+  background: #eeb78c;
+}
+.stage {
+  background: #08090a;
+  height: clamp(192px, 36vh, 398px);
+  margin: 18px 0;
+  border-radius: 12px;
+}
+.clip {
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  flex-shrink: 0;
+}
+.keys {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.keys legend {
+  font-size: 14px;
+}
+.keyboard button {
+  touch-action: manipulation;
+}
+.keyboard button:disabled {
+  opacity: 0.6;
+}
+@media (max-width: 620px) {
+  .keys > div:first-of-type {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}

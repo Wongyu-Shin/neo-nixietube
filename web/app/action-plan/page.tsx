@@ -1,17 +1,22 @@
 import Link from "next/link";
 import { Download, Figure, Grid, Icon, Paper, Section } from "../lab/ui";
-import { budget } from "../lab/model";
+import { Basket,Notebook } from "./First";
+import study from "../study/study.module.css";
 import { FilmKit, LabSheet, ReadDeck, TiltPreview } from "./Instruments";
 import styles from "./plan.module.css";
 
 export const metadata = { title: "실행 계획" };
 const toc = [
   ["start", "첫 실험 고르기"],
-  ["film", "숫자 판독 시험"],
-  ["motion", "기울기와 잔광"],
+  ["budget", "구매 예산"],
+  ["flat", "평면 표시판"],
+  ["flow", "기포 관찰 기록"],
+  ["metal", "실제 합금의 검증"],
+  ["film", "적층형 판독 대조"],
+  ["motion", "보드 비교 실험"],
   ["quote", "제작 의뢰 준비"],
-  ["strike", "점화 전압 비교"],
-  ["flash", "섬광의 원인 확인"],
+  ["strike", "적층형 점화 비교"],
+  ["flash", "구리 섬광 대조"],
   ["finish", "완성 판정"],
 ];
 
@@ -99,59 +104,91 @@ function Cameras() {
 export default function ActionPlan() {
   return (
     <Paper
-      index="FIELD GUIDE  /  01 — 07"
+      index="FIELD GUIDE  /  01 — 11"
       title="첫 시편부터 실물 검증까지"
-      summary="집에서 숫자를 읽어 보고, 기울기에 따라 빛이 사라지는 시간을 정합니다. 그다음에는 어떤 실물 시험에 비용을 들일지 결정합니다. 두 실험은 따로 시작해도 됩니다."
+      summary="숫자를 한 판에 늘어놓고 읽어 봅니다. 기포와 프리즘으로 금속이 흐르는 인상을 먼저 확인합니다. 비용, 관찰 기록과 전문 시설에서만 확인할 항목을 순서대로 정리했습니다."
       sections={toc}
     >
-      <Section id="start" n="01 / 07" title="오늘 확인할 질문을 고르세요">
+      <Section id="start" n="01 / 11" title="오늘 확인할 질문을 고르세요">
         <div className={styles.routes}>
-          <a className="btn" href="#film">
-            <Figure name="r4c-8-8" alt="R4C 전극 사이에서 보이는 숫자 8" />
-            <span>
-              <small>01　NIXIE</small>
-              <b>뒤쪽 숫자도 읽힐까?</b>화면 판독 → 필름 → 관 양단 전압 <Icon name="arrow" />
-            </span>
+          <a className="btn" href="#flat">
+            <Figure name="p10-room" alt="숫자 8 주변의 네온빛을 가정한 평면 표시판" />
+            <span><small>01　PLANAR NIXIE</small><b>숫자가 자리를 옮겨도 읽힐까?</b>화면 → 종이 → 무전원 조립 <Icon name="arrow" /></span>
           </a>
-          <a className="btn" href="#motion">
-            <Figure name="baro-8-8" alt="구리와 관벽 사이의 발광 분포 가설" />
-            <span>
-              <small>02　BAROMETRIC</small>
-              <b>언제 빛이 보여야 할까?</b>기울기 → 촬영 → 기체 발광 <Icon name="arrow" />
-            </span>
+          <a className="btn" href="#flow">
+            <Figure name="bubble-macro" alt="기포에 비친 두 가닥의 은빛 반사광" />
+            <span><small>02　LIQUID REFLECTION</small><b>휘고 움직이는 빛이 아름다울까?</b>종이 → 기포 → 갈라지는 흐름 <Icon name="arrow" /></span>
           </a>
         </div>
-        <p>
-          두 경우 모두 브라우저에서 0원으로 시작합니다. 숫자를 가리는 위치와 잔광이 시작되는 순간을 먼저
-          확인하세요. 화면에서 답이 나오지 않으면 도안을 고치거나 움직임을 바꿔 곧바로 다시 시험할 수
-          있습니다.
-        </p>
-        <Grid
-          heads={["준비할 것", "비용 기준", "남겨야 할 결과"]}
-          rows={[
-            ["화면과 자", "기기 보유 시 0원", "망별 답안 파일 또는 기울기별 예상 반응"],
-            ["필름과 종이", "부자재 8,000원 가정", "50 mm 눈금 사진, 층 순서와 오독 기록"],
-            [
-              "USB 보드까지",
-              "예비비 포함 " + budget(true, true, 8000, 2700, 15).toLocaleString("ko-KR") + "원",
-              "반전과 정지 영상, 20회씩의 결과",
-            ],
-            ["전문 시험", "항목별 별도 견적", "시편 이력, 측정 조건, 원본 영상과 파형"],
-          ]}
-        />
-        <p>
-          첫 지출 한도는 <b>5만 원</b>을 제안합니다. PC, USB-A 포트와 스마트폰을 보유한 경우입니다. 보드
-          27,500원, 데이터 케이블 2,750원, 배송 2,700원, 앞의 부자재를 한 번만 더하고 예비비 15%를 넣었습니다.
-          인쇄 대행과 변환 어댑터까지 넣어 한도를 넘으면 화면과 필름부터 진행하세요.{" "}
-          <Link href="/lab#cost">가격 출처와 비용 다시 계산하기</Link>
-        </p>
-        <p className="call">
-          집에서는 종이와 필름, 절연 케이스에 넣은 USB 보드까지만 다룹니다. 실제 기체 방전에는 전압과 감압
-          유리의 파손 위험이 있습니다. 유리 가공부터 전기 시험과 회수까지 시설에 맡기고 처음에는 기록만
-          받습니다.
-        </p>
+        <p>첫 질문에는 자와 화면이 있으면 됩니다. 두 번째 질문은 <Link href="/gallium#fusion">합금 두 방울이 합쳐지는 영상</Link>과 <Link href="/prism/bubble#move">기포의 반사광</Link>을 같은 크기로 보고 시작합니다. 거울 같은 표면을 원하는지, 갈라졌다 합쳐지는 동작이 더 중요한지 먼저 정합니다. 지출은 그다음입니다.</p>
+        <p className="call">금속을 직접 만지거나 압력을 낮추는 일, 유리 가공과 기체 방전은 전문 시설에서 검토합니다. 가정용 첫 시험에는 금속 합금, 유리 용기, 전극 전원과 코팅제가 필요 없습니다. <Link href="/lab#rules">작업 장소와 중단 조건</Link></p>
+        <div className="actions"><Link className="btn primary" href="/planar/bench">판독 시험 열기</Link><a href="#budget" className="btn">재료비 계산</a><a href="#metal" className="btn">갈륨과 유리의 실험 순서</a></div>
       </Section>
-      <Section id="film" n="02 / 07" title="닉시관 · 맨 뒤의 8이 얼마나 가려질까">
+      <Section id="budget" n="02 / 11" title="국내에서 첫 시편을 사는 비용">
+       <p>처음 한 번의 지출에 5만 원을 제안합니다. 시험마다 선택을 더하거나 뺄 수 있습니다. 한도를 넘으면 만들기 쉬운 실험부터 하나씩 진행합니다. 이 금액에 전문 제작과 시험 비용은 포함하지 않았습니다.</p>
+       <Grid heads={["선택","단독 구매 · 15% 여유 포함","한 가지만 판정한다면"]} rows={[
+        [<Link key="p10" href="/planar#film">P10 · 종이와 투명 필름</Link>,"9,200원 · 부자재 8천 원 가정","뒤에 겹친 전극 없이 읽히는가"],
+        [<Link key="p0" href="/prism/bubble#build">P0 · 기포와 가림판</Link>,"15,433원","실제 움직이는 곡면에서 은빛이 느껴지는가"],
+        [<Link key="p1" href="/prism/lens">P1 · 물과 프리즘 한 개</Link>,"17,020원","고정한 방울에 비친 띠가 시선에 따라 휘는가"],
+        [<Link key="p2" href="/prism#cost">P2 · 프리즘 두 개</Link>,"49,795원 · 시트와 부자재 추정","한 방울이 둘로 갈라졌다 다시 만나는가"]
+       ]}/>
+       <Basket/>
+       <p>예를 들어 P1과 P2를 따로 주문해도 프리즘은 두 개면 됩니다. 다만 두 번째 배송비 4,400원이 추가돼 여유분을 포함해 54,855원이 됩니다. P0와 P1은 서로 다른 광학 시험입니다. 두 시험을 다 사기 전에 어떤 움직임을 볼지 결정하세요. 비교용 <Link href="/lab#cost">USB 보드</Link>는 이 장바구니에서 뺐습니다.</p>
+      </Section>
+      <Section id="flat" n="03 / 11" title="P10 · 열 장의 숫자를 한 판으로 옮기기">
+       <figure className={study.paper}><div className="pair"><Figure name="p10-open" alt="숫자와 두 줄의 바깥 테두리"/><Figure name="fixture-4" alt="숫자의 연결부를 양쪽에서 잡은 고정구"/></div><figcaption>왼쪽에서는 금속판의 테두리가 열 숫자의 상대 위치를 잡습니다. 오른쪽에서는 위아래 고정대가 그 일을 넘겨받습니다. 집에서는 종이 도안으로 순서를 확인합니다.</figcaption></figure>
+       <ol>
+         <li><b>실제 크기로 맞춥니다.</b> <Link href="/planar/bench">판독 시험</Link>에서 자를 대고 50 mm를 맞춥니다. 화면에서 50 cm 떨어져 망 없음·세로·17° 기울임을 섞은 두 세트 60회를 답합니다. 중간에 화면을 떠났다면 표시된 회차를 확인하고 따로 반복합니다.</li>
+         <li><b>위치 단서를 없앱니다.</b> <Download file="p10-print.svg">실물 도안</Download>을 맞춤 없이 출력합니다. 50 mm 기준선을 잰 뒤 창으로 숫자 하나씩만 드러냅니다. 전체 판에서는 읽히는데 창 안에서는 틀린다면 획을 바꿉니다. 망을 얹을 때만 가려진다면 <Link href="/planar#screen">망의 방향과 간격</Link>을 바꿉니다.</li>
+         <li><b>가공 전에 멈출 기준을 정합니다.</b> 17° 조건에서 20회 중 18회 이상을 맞혀도 같은 글자를 두 번 틀리면 보류합니다. 다른 날이나 다른 관찰자로 반복합니다. 모든 글자가 같은 자리에서 켜져야 한다면 이 판의 절감 효과와 <a href="#film">적층형 판독 시험</a>을 비교합니다.</li>
+         <li><b>고정부터 검토합니다.</b> <Link href="/planar/fixture#dry">여섯 단계 조립도</Link>로 어떤 발이 먼저 풀리는지 확인합니다. 제작사에 무전원 고정구와 휨 확인용 작은 시험편까지 분리 견적을 요청합니다. 이때 밀봉이나 통전은 포함하지 않습니다.</li>
+       </ol>
+       <div className="actions"><Link href="/viewer?model=fixture" className="btn">고정구 분해</Link><Download file="p10-request.txt">가공 검토 요청안</Download><Link href="/planar#cost" className="btn">금속 가공 비용 판정</Link></div>
+       <h3>첫 방전 시험을 고르는 기준</h3>
+       <figure className={study.paper}><div className="pair"><Figure name="emitter-1" alt="얇은 전자원 한 줄에 몰린 네온 원자의 들뜸"/><Figure name="emitter-4" alt="같은 주입량을 네 줄에서 공급할 때의 계산"/></div><figcaption>24 V 전자 주입을 가정한 숫자 8. 같은 전류를 한 줄과 네 줄에 나눈 경우의 들뜸 분포를 비교합니다. 주입 전류가 확보되는지도 실물에서 확인해야 합니다.</figcaption></figure>
+       <p>자기유지 방전에서는 숫자가 전자를 내보냅니다. 아래 시험표는 기준 적층형 R1과 평면 P10을 같은 기체, 같은 압력, 같은 재료와 같은 외부 구동 조건에서 비교하는 용도입니다. 각기 세 셀, 열 숫자, 스무 번씩 시험합니다. 구조 전체의 차이를 평가하므로 망 각도 하나만의 효과로 해석하지 않습니다. <a href="#strike">전압 집계 규칙</a>을 먼저 확인하세요.</p>
+       <LabSheet kind="planar"/>
+       <p><Link href="/planar/electrons#handoff">전자를 외부에서 공급하는 24 V 구조</Link>에서는 숫자가 전자를 받습니다. 이 방식은 별도 장치입니다. 전자원 전원까지 포함한 전력, 총 전류, 선택한 획의 면적과 이웃 숫자의 빛을 함께 측정합니다. 전자원을 껐을 때 빛이 사라지면 직접 점화 기록에 넣지 않습니다.</p>
+      </Section>
+      <Section id="flow" n="04 / 11" title="빛의 모양과 액체의 흐름 따로 보기">
+       <figure className={study.paper}><div className="pair"><Figure name="bubble-room" alt="책상 위 작은 병에 놓인 기포 장면"/><Figure name="bubble-open" alt="앞과 옆의 종이 면을 벌린 배치"/></div><figcaption>병의 앞면에 시선을 맞추고 양옆의 빛을 바꿉니다. 카메라를 옮기면 반사광 자체가 바뀝니다. 같은 위치에서 한 번에 한 조건만 바꿉니다.</figcaption></figure>
+       <ol>
+        <li><b>움직이는 거울.</b> <Link href="/prism/bubble#build">뚜껑 없는 PET 병에 가림판을 씌우는 순서</Link>를 따라갑니다. 처음에는 30 cm 앞에서 기포 하나를 관찰합니다. 반사 띠가 보이면 1 m로 물러서서 맨눈으로도 보이는지 살핍니다. 양쪽 가림판을 같은 조명에서 번갈아 봅니다.</li>
+        <li><b>한 방울의 곡률.</b> 기포 가운데의 투명함이 먼저 눈에 띄면 <Link href="/prism/lens#setup">한 개짜리 프리즘과 물</Link>로 넘어갑니다. 종이만 바꾸고 밝은 띠가 움직이는 방향을 비교합니다. 물이 흘러내리면 쟁반에서 닦고 프리즘과 가림판이 마른 뒤 다시 봅니다.</li>
+        <li><b>분리와 합류.</b> 가장 중요한 것이 덩어리의 흐름이라면 <Link href="/prism#home">프리즘 두 개 사이의 간격</Link>을 확인합니다. 액체를 넣기 전에 윤곽과 기둥 위치를 확인합니다. 한 번이라도 새면 중단합니다. 10번 중 8번 이상 갈라졌다가 합쳐지는 것을 첫 목표로 잡습니다.</li>
+       </ol>
+       <figure className={study.paper}><div className="pair"><Figure name="single-macro-6" alt="물방울에 맺힌 종이 무늬"/><Figure name="prism-close" alt="투명 액체가 기둥 양옆을 감싸는 형태"/></div><figcaption>물방울에 비친 띠와 기둥에서 갈라지는 흐름입니다. 두 실험에 금속이나 기체 방전은 쓰지 않습니다.</figcaption></figure>
+       <div className="actions"><Download file="prism-bubble.svg">P0 가림판</Download><Download file="prism-print.svg">P1 무늬</Download><Download file="flow-print.svg">P2 배치도</Download></div>
+       <Notebook/>
+      </Section>
+      <Section id="metal" n="05 / 11" title="갈륨이 유리에 남긴 전하를 추적하는 순서">
+       <figure className={study.paper}><div className="pair"><Figure name="gallium-join" alt="은빛 방울 두 개의 합류"/><Figure name="gallium-open" alt="관찰창과 접촉 바닥, 아래의 전하 감지 전극을 분리한 형상"/></div><figcaption>같은 외관을 얻더라도 합금의 반사광과 기체에서 나온 섬광을 구별해야 합니다. 관찰용 빛을 켜는 실험과 모든 외부광을 끄는 실험을 분리합니다.</figcaption></figure>
+       <p>이 절은 <b>전문 시설에 의뢰할 때 확인할 항목</b>입니다. 수은과의 대조는 문헌으로만 합니다. 독립된 셋 이상의 셀로 조성·산화 이력, 유리 종류, 습도와 온도를 기록합니다. 시편 견적을 받기 전에 <Link href="/gallium#decision">합금별 안전자료와 조성 불일치</Link>부터 대조합니다.</p>
+       <Grid heads={["순서","보관할 기록","다음 단계로 갈 조건"]} rows={[
+        [<Link key="a" href="/gallium#wetting">1 · 움직임</Link>,"유리와 평탄한 FEP 한 장에서 같은 방울 질량으로 이동 거리, 각도, 전후 모습, 붙잡힌 횟수","여러 번 지나도 구르며 투과광에서 창이 가려지지 않음"],
+        [<Link key="b" href="/gallium/optics">2 · 닿았던 자리</Link>,"위에서 찍은 윤곽과 아래에서 본 간격. 필요할 때만 편광 시험대 의뢰","가까워진 면적과 새로 드러난 영역, 잔류막의 연결을 구분"],
+        [<Link key="c" href="/gallium/measure#analyzer">3 · 전하가 생겼나</Link>,"빈 셀, 정지, 미리 대전된 비접촉 대조와 이동 방울의 두 센서 기록","가짜 신호보다 큰 차이가 나며 수집한 양과 벽·방울·외부 누설의 수지가 일치"],
+        [<Link key="d" href="/gallium/slide#trial">4 · 어떻게 사라지나</Link>,"분리 직후부터 같은 위치의 감쇠, 판 저항, 움직이는 동안의 흡수량","속도에 따라 생성량이 달라지는 경우와 누설을 분리"],
+        [<Link key="e" href="/gallium/back#trial">5 · 같은 양으로 어디가 빛나나</Link>,"고정된 좁은 받침과 넓은 받침을 비교. 전하량·분포·시작 전자·이온 귀환","전하 감소를 포함해도 이득이 남는지 확인. 아래쪽 섬광을 위쪽으로 세지 않음"],
+        [<Link key="f" href="/gallium/patch#decision">6 · 한 곳에 남길 수 있나</Link>,"방울 중심이 0, 2, 4 mm 지점을 지날 때 유리 전체와 처음 4 × 4 mm의 전하를 동시에 기록","뒤에서 새로 생긴 전하, 옆으로 퍼진 전하와 사라진 전하를 구분할 수 있는지 확인"]
+       ]}/>
+       <figure className={study.paper}><div className="pair"><Figure name="bench-room" alt="유리 밑을 편광으로 관찰하는 시험대"/><Figure name="flare-open" alt="방울이 놓인 유리 아래의 빈 공간과 받침"/></div><figcaption>접촉을 읽는 광학계와 네온의 들뜸을 바꾸는 받침입니다. 두 시험에 같은 창을 썼더라도 아래 광학 부품과 금속판이 전기장을 바꿉니다.</figcaption></figure>
+       <figure className={study.paper}><div className="pair"><Figure name="patch-macro-0" alt="네모가 드러난 직후 방울과 유리 사이의 들뜸 분포"/><Figure name="patch-macro-6" alt="더 이동한 방울과 자국 사이로 넓어진 빛의 분포"/></div><figcaption>전하가 있는 구역을 다 지나간 시점과 더 움직인 뒤의 계산입니다. 실제로 시험할 때는 카메라를 고정하고 같은 노출로 방울의 윤곽과 빛의 위치를 함께 기록합니다.</figcaption></figure>
+       <p>방울이 돌아오는 길에 같은 자국을 덮으면 결과가 달라집니다. 첫 왕복부터 가는 길과 오는 길을 따로 저장합니다. 각 위치에서 얼마나 남을지 먼저 예측해 두고 다음 위치의 기록을 열어 봅니다. <Link href="/gallium/patch#mix">뒤쪽 유리에서도 전하가 생겼을 때</Link>의 예측이 틀리면 표면을 더 가공하기 전에 생성량과 누설을 다시 구분합니다.</p>
+       <figure className={study.paper}><div className="pair"><Figure name="reader-open" alt="유리 시편과 아랫틀을 구리 전극 기판 위에서 벌린 조립도"/><Figure name="reader-macro" alt="유리 뒤의 구리판 세 장과 한가운데 방울"/></div><figcaption>세 판에 흐르는 전류를 적분해 처음 전기와 새로 생긴 전기를 나눕니다. 전극을 가까이 하면 신호는 커지고, 방울 중심의 위치를 잘못 읽었을 때의 오차도 커집니다.</figcaption></figure>
+       <p><Link href="/gallium/reader#inverse">연습 기록으로 대전 비율을 복원</Link>한 뒤 <Link href="/gallium/reader#accuracy">0.2 mm 늦게 찍은 기록</Link>과 바꿔 봅니다. 출발 시점, 2 mm, 4 mm 기록이 같은 설명에 맞아도 1 mm 기록에서 틀릴 수 있습니다. 세 전극, 영상, 기록 시계의 동기화와 지연 보정을 먼저 의뢰합니다.</p>
+       <p>합금이 깨끗이 이동하지만 이탈 직후의 대전량이 검출 한계 이하면, <Link href="/gallium/pressure#test">막의 아래쪽만 유리에 닿게 하는 실험</Link>을 분리해 검토합니다. 금속 없이도 눌렀다 놓았을 때 아랫면에 전하가 남는지 먼저 확인할 수 있습니다.</p>
+       <p>늦게 잰 미검출을 근거로 유리를 포기하기 전에 <Link href="/gallium/timing#clock">첫 측정 시각과 평균 시간</Link>을 확인합니다. 가장 빠른 변화에 근거가 없다면 그 전에 사라진 전하의 상한을 열어 둡니다.</p>
+       <p>양쪽 부호의 전하가 섞이면 큰 면적에서 읽은 합계만으로 대전 부족을 판단하기 어렵습니다. 이송보다 전하가 오래 남는 시편에서만 <Link href="/gallium/sign">양면 판독과 순전하 대조</Link>를 추가로 의뢰합니다.</p>
+       <p>첫 시험에 필요한 것은 <Link href="/gallium/measure#protocol">교정과 대조 기록</Link>입니다. 먼저 빈 셀과 접촉 없는 이동을 처리한 뒤 실제 기록을 같은 프로그램에 넣습니다. 불확도보다 작은 값을 0으로 반올림하지 않습니다. 대전량 자체가 작다면 아래 받침 실험을 미루고 <Link href="/gallium#texture">바닥 재질과 잔류물</Link>부터 바꿉니다.</p>
+       <div className="actions"><Download file="metal-protocol.txt">기관별 검토 요청안</Download><Link href="/gallium/measure" className="btn">두 전극의 합성 기록</Link><Link href="/gallium/decay#fit" className="btn">누설 분석기</Link></div>
+       <h3>섬광의 시각과 위치를 어떻게 비교할까</h3>
+       <p>아래 표는 전하량을 먼저 확인한 뒤 독립된 광학 시험에 씁니다. 외부 조명과 셀의 전기 구동은 모두 끕니다. 미리 고정한 검출 시각 범위, 위치, 암계수 한계를 넘는 후보가 하나라도 있으면 해당 회차에 1을 씁니다. 방울이 움직이지 않아도 움직인 것처럼 시간을 부여하는 대조도 필요합니다.</p>
+       <p>합금이 움직이는 셀, 합금이 고정된 셀, 빈 셀의 세 종류를 각각 세 개씩 준비합니다. 검출기만 차광하는 대조는 이동 셀을 다시 씁니다. 같은 번호끼리 짝지어 20회씩 총 240회입니다. 이동 셀마다 16회 이상, 각 대조에서 1회 이하를 <b>후속 시험에 쓸 임시 기준</b>으로 둡니다. 반복 횟수가 독립 셀의 수를 대신할 수 없습니다. 차광 대조에서 사건이 잡히면 빛과 전기 잡음부터 분리합니다.</p>
+       <LabSheet kind="alloy"/>
+       <p>후보가 충분하면 <a href="#flash">두 방향의 위치와 분광 대조</a>로 넘어갑니다. 스펙트럼은 빛을 파장별로 나눈 기록입니다. 네온의 선들이 맞아도 위쪽 셀인지 아래쪽 틈인지 확인해야 합니다. 반사형 오브제에는 무전원 직접 발광 목표를 적용하지 않습니다.</p>
+      </Section>
+      <Section id="film" n="06 / 11" title="적층형 대조 · 맨 뒤의 8이 얼마나 가려질까">
         <p>
           관 안에는 숫자 모양의 금속판 열 장이 있습니다. 선택한 숫자의 주변 기체만 빛나도 앞에 있는 금속은
           그대로 남습니다. 전자를 받는 망 두 장의 가로살을 줄이면 뒤의 획이 더 보일까요? 망을 바꿔 같은 숫자를
@@ -203,7 +240,8 @@ export default function ActionPlan() {
           구조와 유리 반사를 관찰할 수 있습니다.
         </p>
       </Section>
-      <Section id="motion" n="03 / 07" title="무수은 조명 · 움직임과 빛의 시점을 맞추기">
+      <Section id="motion" n="07 / 11" title="보드 대조 · 움직임과 빛의 시점을 맞추기">
+        <p>별도 조명이 움직임에 반응하는 경우를 위한 선택 시험입니다. 갈륨이 유리에 남기는 전하와 액체의 미감을 이 보드로 판정하지 않습니다. 액체 시험과 작업대를 분리합니다.</p>
         <p>
           먼저 기울기를 읽는 작은 컴퓨터 micro:bit V2로 움직임을 연습합니다. 보드는 한쪽 방향을 기억한 뒤
           반대편으로 충분히 넘어갈 때만 LED를 켭니다. 최대 각도를 18°와 25°로 바꾸고 시간 막대를 움직여
@@ -263,7 +301,7 @@ export default function ActionPlan() {
           과 <Link href="/lab#bench">설치 방법</Link>을 확인하세요.
         </p>
       </Section>
-      <Section id="quote" n="04 / 07" title="발주 전에 실패 비용부터 나누기">
+      <Section id="quote" n="08 / 11" title="발주 전에 실패 비용부터 나누기">
         <p>
           시편은 같은 조건으로 만든 시험용 물건입니다. 한 개를 20번 켰을 때는 그 한 개의 반복성을, 따로 만든
           세 개를 비교할 때는 제작 편차를 볼 수 있습니다. 먼저 제작 가능 여부와 최소 시험의 가격을 묻고,
@@ -279,12 +317,12 @@ export default function ActionPlan() {
             ],
             [
               "최소 시험",
-              "닉시관은 단일 숫자 한 개, 조명은 입자 충격을 견디는 고정 시험대 검토",
+              "닉시관은 단일 숫자 한 개, 조명은 반복 이동과 유리의 잔류막 확인",
               "누설·균열·흑화가 생기면 공정 검토로 복귀",
             ],
             [
               "비교 견적",
-              "닉시관은 2종 × 3개, 조명은 3종 × 3개. 준비비와 단가, 시험·차폐·세금·운송비",
+              "닉시관은 2종 × 3개, 조명은 한 재질당 3종 × 3개. 준비비와 단가, 시험·차폐·세금·운송비",
               "항목이 빠지면 총액 판정 보류",
             ],
             [
@@ -300,13 +338,13 @@ export default function ActionPlan() {
           시편마다 요청합니다. 받은 견적은 가정용 5만 원과 별도 예산으로 판단하세요.
         </p>
         <div className="actions">
-          <Download file="request.txt">제작·시험 문의서</Download>
+          <Download file="p10-request.txt">평면 가공 검토</Download><Download file="metal-protocol.txt">합금 시험 검토</Download><Download file="request.txt">적층형과 구리 대조</Download>
           <Link className="btn" href="/nixie#r1">
             전극 도면 고르기 <Icon name="arrow" />
           </Link>
         </div>
       </Section>
-      <Section id="strike" n="05 / 07" title="전문 시험 A · 가장 켜기 힘든 숫자를 찾습니다">
+      <Section id="strike" n="09 / 11" title="적층형 대조 · 가장 켜기 힘든 숫자">
         <p>
           점화 전압은 꺼진 관에서 방전이 처음 시작될 때 양단에 걸린 전압입니다. 유지 전압은 그 뒤 빛이
           안정됐을 때 잽니다. USB 입력과 관 양단 사이에 전압을 높이는 회로가 있으면 양쪽 수치가 다릅니다.{" "}
@@ -355,7 +393,8 @@ export default function ActionPlan() {
           분리해 봅니다. <Link href="/nixie#trial">후속 비교와 기각 조건</Link>
         </p>
       </Section>
-      <Section id="flash" n="06 / 07" title="전문 시험 B · 빛이 관 안에서 났는지 확인합니다">
+      <Section id="flash" n="10 / 11" title="구리 대조 · 빛이 관 안에서 났는지 확인하기">
+        <p>다음은 고체 구슬용 비교 시험입니다. 두 방향에서 위치를 확인하는 원칙을 합금에도 적용합니다. 고체 입자에서 섬광이 검출돼도 액체가 흐르는 오브제의 검증은 별도로 진행합니다.</p>
         <p>
           기체만 넣은 빈 셀이 움직일 때도 카메라에 반짝임이 잡힐 수 있습니다. 빈 셀은 배경 반사를, 같은 지름의
           유리 구슬은 입자 움직임만으로 생길 수 있는 효과를 확인합니다. 세 번째 조건이 지름 2.8 mm의 매끈한
@@ -410,17 +449,21 @@ export default function ActionPlan() {
           </p>
         </details>
       </Section>
-      <Section id="finish" n="07 / 07" title="어디까지 성공했는지 남겨 두세요">
+      <Section id="finish" n="11 / 11" title="어디까지 성공했는지 남겨 두세요">
         <Grid
           heads={["말할 수 있는 결과", "필요한 증거", "다음 확인"]}
           rows={[
+            ["평면판 판독","17°에서 18/20 이상, 같은 글자의 반복 오독 없음","위치 단서를 뺀 종이 대조와 실제 조립 시간"],
+            ["반사형 장식 효과","목표 거리에서 움직이는 반사광이 보이고 같은 크기의 방울에서 반복","흐름의 연속성, 누설과 다시 작동시키는 방법"],
+            ["합금이 유리에 남긴 전하","비접촉 대조·전하 수지·노출 면적·감쇠 시각·오차","기체 쪽 분포와 독립된 광검출"],
+            ["24 V 주입식의 가능성","전극간 전압, 주입원 전력, 10개 숫자의 실제 빛과 오독률","부품 수, 수명과 열화까지 포함한 비용 비교"],
             [
-              "집에서 판독·동작 확인",
+              "기존 필름과 보드의 비교 시험",
               "필름 판독과 USB 반전 각각 18/20 이상, 대조 오인 1/20 이하",
               "날짜·관찰자가 달라도 같은지 반복",
             ],
             [
-              "관 양단 점화 개선",
+              "적층형 관 양단 점화 개선",
               "미점화·오점등 없이 R2의 최악값 15% 이상 감소, 판독률 유지",
               "120 V 이하 목표와 승압 없는 24 V 직접 점화를 각각 기록",
             ],
@@ -453,7 +496,7 @@ export default function ActionPlan() {
         </p>
         <div className="actions">
           <Link className="btn primary" href="/lab#log">
-            가정 시험 기록하기 <Icon name="arrow" />
+            비교용 필름과 보드 기록 <Icon name="arrow" />
           </Link>
           <Link className="btn" href="/library#files">
             도면과 연구 자료

@@ -1,0 +1,366 @@
+"""Rebuild numerical data and images in a separate checkout. Run from its root."""
+
+from pathlib import Path
+import argparse
+import os
+import json
+import shlex
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCES = json.loads((ROOT / "scripts/sources.json").read_text())
+VIEWS = [
+    s.split() for s in (ROOT / "optics/views.txt").read_text().splitlines() if s.strip()
+]
+KIND = list(dict.fromkeys(v[0] for v in VIEWS))
+
+
+def build(work, steps, jobs, preview=False, models=()):
+    work = work.resolve()
+    assets, gas, mesh = work / "inputs", work / "gas", work / "geometry"
+    env = os.environ.copy()
+    for key in [
+        "OPENBLAS_NUM_THREADS",
+        "MKL_NUM_THREADS",
+        "VECLIB_MAXIMUM_THREADS",
+        "OMP_NUM_THREADS",
+    ]:
+        env[key] = "1"
+
+    def run(*args):
+        print("+", shlex.join(map(str, args)), flush=True)
+        if not preview:
+            subprocess.run(args, cwd=ROOT, check=True, env=env)
+
+    def module(name, *args):
+        run(sys.executable, "-m", name, *map(str, args))
+
+    def compile_native(name, folder, output):
+        run(
+            os.environ.get("CXX", "c++"),
+            "-std=c++17",
+            "-O3",
+            "-fPIC",
+            "-shared",
+            f"sim/{name}.cpp",
+            "-o",
+            folder / (output + ".so"),
+        )
+
+    def move_volumes(pattern):
+        found = list(gas.glob(pattern))
+        if not preview and not found:
+            raise FileNotFoundError(pattern)
+        for src in found:
+            print(src.name, "→", mesh)
+            if not preview:
+                shutil.copyfile(src, mesh / src.name)
+
+    if not preview:
+        for p in (
+            assets,
+            gas,
+            mesh,
+            work / "pressure",
+            work / "bubble",
+            ROOT / "web/public/optics",
+            ROOT / "web/public/lab",
+        ):
+            p.mkdir(parents=True, exist_ok=True)
+
+    for stage in steps:
+        print("==", stage, flush=True)
+        if stage == "sources":
+            for key, url in SOURCES.items():
+                run(
+                    "curl",
+                    "--fail",
+                    "--location",
+                    "--retry",
+                    "2",
+                    "--output",
+                    assets / key,
+                    url,
+                )
+            if not preview:
+                key = "artist_workshop_2k.hdr"
+                shutil.copyfile(assets / key, ROOT / "web/public/optics" / key)
+        if stage == "check":
+            run(sys.executable, "-m", "pytest", "tests/sim", "-q")
+        if stage == "geometry":
+            module("cad.folio")
+            module("cad.cassettes")
+            module("cad.for_render", mesh)
+            module("cad.fixture", mesh)
+            module("cad.curl_coupon")
+            module("cad.shutter", mesh)
+            module("cad.mirror", mesh)
+            module("cad.reader", mesh)
+            module("cad.diaphragm", mesh)
+            module("sim.elastic", work / "flex")
+        if stage == "planar":
+            module("sim.panel_gain", work / "gain", "--compute")
+        if stage == "metal":
+            for f in [
+                "gallium",
+                "pickup3d",
+                "identify",
+                "paired",
+                "contact",
+                "contact3d",
+                "tracks",
+                "layer",
+                "retention",
+                "timing",
+                "mirror",
+                "mirror3d",
+            ]:
+                module("sim." + f)
+            module("sim.pad_search", work / "pads", "--search")
+            module("sim.grains", work / "grains")
+        if stage == "sensing":
+            for f in [
+                "sim.interface",
+                "sim.porro",
+                "cad.porro",
+                "sim.optical_bounds",
+                "sim.footprint",
+            ]:
+                module(f)
+        if stage == "sliding":
+            stripe = work / "stripe"
+            module("sim.sliding", work / "sliding")
+            module("sim.striped", stripe)
+            for dx in [0.25, 0.20]:
+                module("sim.striped", stripe, "--check", dx)
+            module("sim.striped", stripe, "--publish")
+            for dx in [0.2, 0.125, 0.1]:
+                module("sim.crosscheck", stripe, "--step", dx)
+            module("sim.crosscheck", stripe)
+        if stage == "pressure":
+            p = work / "pressure"
+            for phase in ["search", "ranges"]:
+                module("sim.diaphragm_study", p, phase, "--jobs", jobs)
+            module("sim.pressure_rank", p, "--jobs", jobs)
+            module("sim.pressure_rank", p, "--jobs", jobs, "--validate")
+            module("sim.pressure_report", p, "--jobs", jobs)
+            module("sim.squeeze", "--jobs", jobs)
+            module("sim.ports")
+        if stage == "merge":
+            paths = []
+            for name, dx, n, m in [
+                ("fine", 0.075, 27000, 151),
+                ("middle", 0.1, 15200, 80),
+                ("coarse", 0.125, 9728, 65),
+            ]:
+                paths.append(work / name)
+                module("sim.fusion", paths[-1], "--dx", dx, "--steps", n, "--frames", m)
+            module("cad.fluid_mesh", mesh, *paths)
+            module("cad.loft", mesh)
+        if stage == "prism":
+            module("sim.prism_drop", mesh)
+            module("sim.prism_card", mesh)
+            module("sim.compare_flow", work, "--compute", "--jobs", jobs)
+            module("cad.for_render", mesh, work / "p13")
+        if stage == "bubble":
+            compile_native("bubble", work / "bubble", "bubble")
+            module("sim.bubble", work / "bubble")
+            module("sim.highlights", work / "bubble")
+            module("cad.bubble")
+        if stage == "neon":
+            compile_native("neon", gas, "trace")
+            compile_native("avalanche", gas, "avalanche")
+            module("sim.neon_data", assets, gas)
+        if stage == "emission":
+            module("sim.emission", gas)
+            module("sim.emission", gas, "--h", 0.1, "--rows", 0, 1, 4, 6)
+            module(
+                "sim.emission",
+                gas,
+                "--digits",
+                *range(10),
+                "--guard",
+                0,
+                "--rows",
+                3,
+                4,
+                6,
+                0,
+            )
+            module(
+                "sim.electron_survey",
+                gas,
+                "screening",
+                "checks",
+                "planes",
+                "driven",
+                "comparison",
+                "response",
+                "labels",
+                "sheet",
+                "residence",
+                "--jobs",
+                jobs,
+            )
+            module("sim.electron_report", gas)
+            module("sim.radiance", assets, gas)
+            move_volumes("emission-8-*.npz")
+        if stage == "feedback":
+            module("sim.backing", gas)
+            for variant in [[], ["--panels", 24], ["--step", 0.25], ["--step", 0.125]]:
+                module("sim.shutter", gas, *variant)
+            module(
+                "sim.feedback",
+                gas,
+                "sweep",
+                "materials",
+                "cross",
+                "pressures",
+                "late",
+                "backing",
+                "support_check",
+                "cycle",
+                "resolution",
+                "matching",
+                "trade",
+                "--jobs",
+                jobs,
+            )
+            run(
+                sys.executable,
+                "-c",
+                "from pathlib import Path; import sys; from sim.distribution import benchmark; benchmark(Path(sys.argv[1]),int(sys.argv[2]),6000)",
+                gas,
+                str(jobs),
+            )
+            module("sim.feedback_report", gas)
+            module("sim.backfield")
+            module("sim.sag")
+            module("sim.polarity", gas, "--jobs", jobs)
+            module("sim.rebin", gas, "--jobs", jobs)
+            module("sim.flare", assets, gas, gas)
+            move_volumes("radiance-*.npz")
+        if stage == "patch":
+            module(
+                "sim.patch",
+                gas,
+                "base",
+                "large",
+                "fine",
+                "finer",
+                "short",
+                "long",
+                "af",
+                "near",
+                "far",
+            )
+            module("sim.patch_slide", gas, "moving", "refined", "expanded")
+            module(
+                "sim.patch_rate",
+                gas,
+                "glass",
+                "bare16",
+                "film",
+                "fouled",
+                "thick",
+                "narrow",
+                "mesh",
+                "spec",
+            )
+            module(
+                "sim.patch_gas",
+                gas,
+                "screen",
+                "matched",
+                "loss",
+                "fair",
+                "controls",
+                "opposite",
+                "leak",
+                "runoff",
+                "contrast",
+                "extended",
+                "pace",
+                "--jobs",
+                jobs,
+            )
+            module("sim.patch_report", gas)
+            move_volumes("patch-map-*.npz")
+        if stage == "reader":
+            if not all(
+                (gas / f"patch-{key}.json").is_file()
+                for key in ("moving", "refined", "expanded")
+            ):
+                module("sim.patch_slide", gas, "moving", "refined", "expanded")
+            module(
+                "sim.track_reader",
+                gas,
+                "moving",
+                "near",
+                "medium",
+                "thin",
+                "refined",
+                "expanded",
+                "between",
+                "collect",
+            )
+            module("sim.reader_check")
+            module("sim.reader_audit", gas, "scan")
+            module("sim.reader_audit", gas, "resolution")
+            module("sim.reader_audit", gas, "collect")
+            module(
+                "sim.reader_design", gas, "moving", "medium", "near", "thin", "collect"
+            )
+        if stage == "render":
+            for kind in models or KIND:
+                for v in VIEWS:
+                    if v[0] != kind:
+                        continue
+                    extra = (
+                        [assets]
+                        if v[4] in ("room", "close")
+                        or kind in ("pressure", "fixture", "patch", "reader")
+                        and v[4] != "glb"
+                        else []
+                    )
+                    run(
+                        "blender",
+                        "-b",
+                        "--factory-startup",
+                        "--python-exit-code",
+                        "1",
+                        "-P",
+                        "optics/objects.py",
+                        "--",
+                        mesh,
+                        *v,
+                        *extra,
+                    )
+                run(sys.executable, "optics/media.py", mesh, kind)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument(
+        "work",
+        type=Path,
+        help="Private scratch directory, outside the published web tree",
+    )
+    p.add_argument(
+        "steps",
+        nargs="+",
+        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader render".split(),
+    )
+    p.add_argument("--jobs", type=int, default=3)
+    p.add_argument(
+        "--preview", action="store_true", help="Print commands without executing them"
+    )
+    p.add_argument("--models", nargs="+", choices=KIND)
+    args = p.parse_args()
+    if args.jobs < 1:
+        p.error("jobs must be positive")
+    if args.work.resolve().is_relative_to(ROOT / "web"):
+        p.error("Use a scratch directory outside web.")
+    build(**vars(args))

@@ -2,8 +2,8 @@ import Link from "next/link";
 export const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 export const nav = [
   ["/", "홈"],
-  ["/nixie", "저전압 닉시관"],
-  ["/barometric", "무수은 조명"],
+  ["/planar", "평면 닉시관"],
+  ["/gallium", "무수은 조명"],
   ["/discharge", "방전 원리"],
   ["/viewer", "3D 관찰실"],
   ["/action-plan", "실행 계획"],
@@ -110,7 +110,7 @@ export function Paper({
           <b>이 페이지에서</b>
           {sections.map(([id, name], i) => (
             <a key={id} href={"#" + id}>
-              <small>0{i + 1}</small>
+              <small>{String(i+1).padStart(2,"0")}</small>
               {name}
             </a>
           ))}

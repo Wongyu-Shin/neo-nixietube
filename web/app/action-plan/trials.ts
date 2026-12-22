@@ -34,17 +34,25 @@ export function motionTrace(amplitude: number) {
   });
 }
 
-export type Protocol = "strike" | "flash";
+export type Protocol = "strike" | "flash" | "planar" | "alloy";
+export const isTube = (k: Protocol) => k === "strike" || k === "planar";
+export const arms = {
+  strike: ["R1", "R2"],
+  planar: ["R1", "P10"],
+  flash: ["Cu", "Glass", "Empty"],
+  alloy: ["Mobile", "Fixed", "Empty", "Sham"],
+};
 const columns = {
+  planar: ["tube", "digit", "repeat", "status", "strike_V"],
+  alloy: ["cell", "repeat", "event"],
   strike: ["tube", "digit", "repeat", "status", "strike_V"],
   flash: ["cell", "repeat", "event"],
 };
 function series(kind: Protocol) {
-  const arms = kind === "strike" ? ["R1", "R2"] : ["Cu", "Glass", "Empty"];
-  return arms.flatMap((arm) =>
+  return arms[kind].flatMap((arm) =>
     [1, 2, 3].flatMap((id) => {
       const name = arm + "-" + id;
-      return kind === "strike" ? digits.map((d) => name + "\t" + d) : [name];
+      return isTube(kind) ? digits.map((d) => name + "\t" + d) : [name];
     }),
   );
 }
@@ -52,7 +60,7 @@ function series(kind: Protocol) {
 export function template(kind: Protocol) {
   const groups = series(kind);
   const rows = Array.from({ length: 20 }, (_, i) =>
-    shuffle(groups).map((key) => key + "\t" + (i + 1) + (kind === "strike" ? "\t\t" : "\t")),
+    shuffle(groups).map((key) => key + "\t" + (i + 1) + (isTube(kind) ? "\t\t" : "\t")),
   );
   return [columns[kind].join("\t"), ...rows.flat()].join("\r\n");
 }
@@ -67,7 +75,7 @@ export function assess(kind: Protocol, contents: string) {
     return "첫 줄과 탭 구분을 확인하세요. 이 시험의 원본 양식이 필요합니다.";
   const groups = series(kind);
   const buckets = new Map(groups.map((key) => [key, new Map<number, number>()]));
-  const strike = kind === "strike";
+  const strike = isTube(kind);
   let failed = 0;
   for (const [i, line] of lines.entries()) {
     const cells = line.split("\t").map((cell) => cell.trim());
@@ -113,8 +121,8 @@ export function assess(kind: Protocol, contents: string) {
   if (strike) {
     const worst = (arm: string) =>
       stats.filter((x) => x.key.startsWith(arm)).sort((a, b) => b.value - a.value)[0];
-    const a = worst("R1"),
-      b = worst("R2");
+    const a = worst(arms[kind][0]),
+      b = worst(arms[kind][1]);
     const change = (a.value - b.value) / a.value;
     const summary = [
       a.key + "에서 최악값 " + a.value + " V",
@@ -125,13 +133,15 @@ export function assess(kind: Protocol, contents: string) {
         (b.value <= a.value * 0.85 ? "달성" : "미달") +
         " · 120 V 목표 " +
         (b.value <= 120 ? "달성" : "미달"),
-      "전압만 집계했습니다. 비교 조건과 두 망 전류, 숫자 판독률, 열화를 별도로 확인하세요.",
+      kind === "planar"
+        ? "전압만 집계했습니다. 위치 변화와 판독성, 표면 상태, 열화와 제작비를 별도로 확인하세요."
+        : "전압만 집계했습니다. 비교 조건과 두 망 전류, 숫자 판독률, 열화를 별도로 확인하세요.",
     ].join("\n");
     return { summary, stats };
   }
-  const pass = stats.every(({ key, value }) => (key.startsWith("Cu") ? value >= 16 : value <= 1));
+  const pass = stats.every(({ key, value }) => (key.startsWith(arms[kind][0]) ? value >= 16 : value <= 1));
   const summary = [
-    ...["Cu", "Glass", "Empty"].map(
+    ...arms[kind].map(
       (arm) =>
         arm +
         " 1·2·3번  " +
@@ -143,7 +153,9 @@ export function assess(kind: Protocol, contents: string) {
     ),
     pass
       ? "횟수 기준을 충족합니다. 두 방향 위치와 분광, 관찰자 시험을 진행하세요."
-      : "구리만의 효과를 분리하지 못했습니다. 대조군과 영상 원본을 검토하세요.",
+      : kind === "alloy"
+        ? "금속 이동에 따른 빛을 분리하지 못했습니다. 자국, 누설과 대조 기록을 다시 확인하세요."
+        : "구리만의 효과를 분리하지 못했습니다. 대조군과 영상 원본을 검토하세요.",
   ].join("\n");
   return { summary, stats };
 }

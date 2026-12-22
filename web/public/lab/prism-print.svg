@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+<defs><linearGradient id="mirror" gradientUnits="userSpaceOnUse" spreadMethod="repeat" x1="56" y1="103.125" x2="56.91687041564792" y2="97.0125305623472"><stop offset="0.000000" stop-color="#f8f8f8"/><stop offset="0.015625" stop-color="#f7f7f7"/><stop offset="0.031250" stop-color="#f5f5f5"/><stop offset="0.046875" stop-color="#f1f1f1"/><stop offset="0.062500" stop-color="#ececec"/><stop offset="0.078125" stop-color="#e5e5e5"/><stop offset="0.093750" stop-color="#dddddd"/><stop offset="0.109375" stop-color="#d5d5d5"/><stop offset="0.125000" stop-color="#cbcbcb"/><stop offset="0.140625" stop-color="#c0c0c0"/><stop offset="0.156250" stop-color="#b4b4b4"/><stop offset="0.171875" stop-color="#a8a8a8"/><stop offset="0.187500" stop-color="#9c9c9c"/><stop offset="0.203125" stop-color="#8f8f8f"/><stop offset="0.218750" stop-color="#838383"/><stop offset="0.234375" stop-color="#777777"/><stop offset="0.250000" stop-color="#6b6b6b"/><stop offset="0.265625" stop-color="#606060"/><stop offset="0.281250" stop-color="#565656"/><stop offset="0.296875" stop-color="#4e4e4e"/><stop offset="0.312500" stop-color="#464646"/><stop offset="0.328125" stop-color="#404040"/><stop offset="0.343750" stop-color="#3c3c3c"/><stop offset="0.359375" stop-color="#393939"/><stop offset="0.375000" stop-color="#373737"/><stop offset="0.390625" stop-color="#363636"/><stop offset="0.406250" stop-color="#353535"/><stop offset="0.421875" stop-color="#353535"/><stop offset="0.437500" stop-color="#353535"/><stop offset="0.453125" stop-color="#353535"/><stop offset="0.468750" stop-color="#353535"/><stop offset="0.484375" stop-color="#353535"/><stop offset="0.500000" stop-color="#353535"/><stop offset="0.515625" stop-color="#353535"/><stop offset="0.531250" stop-color="#353535"/><stop offset="0.546875" stop-color="#353535"/><stop offset="0.562500" stop-color="#353535"/><stop offset="0.578125" stop-color="#353535"/><stop offset="0.593750" stop-color="#353535"/><stop offset="0.609375" stop-color="#363636"/><stop offset="0.625000" stop-color="#373737"/><stop offset="0.640625" stop-color="#393939"/><stop offset="0.656250" stop-color="#3c3c3c"/><stop offset="0.671875" stop-color="#404040"/><stop offset="0.687500" stop-color="#464646"/><stop offset="0.703125" stop-color="#4e4e4e"/><stop offset="0.718750" stop-color="#565656"/><stop offset="0.734375" stop-color="#606060"/><stop offset="0.750000" stop-color="#6b6b6b"/><stop offset="0.765625" stop-color="#777777"/><stop offset="0.781250" stop-color="#838383"/><stop offset="0.796875" stop-color="#8f8f8f"/><stop offset="0.812500" stop-color="#9c9c9c"/><stop offset="0.828125" stop-color="#a8a8a8"/><stop offset="0.843750" stop-color="#b4b4b4"/><stop offset="0.859375" stop-color="#c0c0c0"/><stop offset="0.875000" stop-color="#cbcbcb"/><stop offset="0.890625" stop-color="#d5d5d5"/><stop offset="0.906250" stop-color="#dddddd"/><stop offset="0.921875" stop-color="#e5e5e5"/><stop offset="0.937500" stop-color="#ececec"/><stop offset="0.953125" stop-color="#f1f1f1"/><stop offset="0.968750" stop-color="#f5f5f5"/><stop offset="0.984375" stop-color="#f7f7f7"/><stop offset="1.000000" stop-color="#f8f8f8"/></linearGradient></defs>
+<rect width="210" height="297" fill="white"/>
+<g font-family="sans-serif" font-size="3.5" fill="#182028">
+<text x="14" y="15" font-size="6" font-weight="bold">ONE PRISM  /  GLINT TEST</text>
+<text x="14" y="23">100% scale · A4 · all lengths in mm</text>
+<path d="M144 18h50m0-2v4m-50-4v4" fill="none" stroke="#252a31" stroke-width=".22"/>
+<text x="162" y="24">50 mm</text>
+<text x="14" y="33">A  /  reflected stripes · 84 x 64</text>
+<rect x="14" y="36" width="84" height="64" fill="url(#mirror)"/>
+<path d="M14 100h84v16h-84zM56 101v5" stroke="#363636" fill="none" stroke-dasharray="1 1" stroke-width=".2"/>
+<text x="20" y="111">FOLD BACK  /  support on the dry side</text>
+<text x="112" y="33">B  /  unprinted white control</text>
+<rect x="112" y="36" width="84" height="64" fill="none" stroke="#464646" stroke-width=".15"/>
+<path d="M112 100h84v16h-84zM154 101v5" stroke="#363636" fill="none" stroke-dasharray="1 1" stroke-width=".2"/>
+<text x="118" y="111">FOLD BACK  /  support on the dry side</text>
+<text x="14" y="129">C  /  black floor</text>
+<rect x="14" y="133" width="60" height="55" fill="#0a0b0d"/>
+<text x="88" y="129">D  /  water footprint guide</text>
+<g fill="none" stroke-width=".12" stroke="#15171a">
+<circle cx="94" cy="142" r="1.0"/><circle cx="108" cy="142" r="1.2"/><circle cx="122" cy="142" r="1.4"/><circle cx="136" cy="142" r="1.6"/><circle cx="150" cy="142" r="1.8"/><circle cx="164" cy="142" r="2.0"/><circle cx="178" cy="142" r="2.2"/>
+</g>
+<text x="94" text-anchor="middle" y="151">2.0</text><text x="108" text-anchor="middle" y="151">2.4</text><text x="122" text-anchor="middle" y="151">2.8</text><text x="136" text-anchor="middle" y="151">3.2</text><text x="150" text-anchor="middle" y="151">3.6</text><text x="164" text-anchor="middle" y="151">4.0</text><text x="178" text-anchor="middle" y="151">4.4</text>
+<text x="88" y="164">Compare from the normal to the sloping face.</text>
+<text x="88" y="172">Keep the guide dry. Water only on the prism.</text>
+<text x="88" y="180">Use room light away from direct sunlight.</text>
+<text x="14" y="203">E  /  side profile at full scale</text>
+<path d="M22 263V213l50 50zM17 263h60M77 263v-64" fill="none" stroke="#212629" stroke-width=".4"/>
+<circle cx="47" cy="238" r="1.4" fill="#208299"/>
+<path d="M47 238v36m30-11v11M47 271h30" fill="none" stroke="#364141" stroke-width=".17" stroke-dasharray=".7 .7"/>
+<text x="51" y="277">30 mm</text><text transform="translate(83 249) rotate(-90)">CARD</text>
+<text x="97" y="220">1. Black floor under the square base.</text>
+<text x="97" y="230">2. Vertical print faces the prism.</text>
+<text x="97" y="240">3. Use a tray and a tiny water bead.</text>
+<text x="97" y="250">4. Look through the vertical face.</text>
+<text x="97" y="260">5. Compare A and B without moving the prism.</text>
+<text x="97" y="271">Dry parts before storage. No power required.</text>
+<text x="14" y="287">NEO NIXIE LAB   /   SINGLE PRISM · P1</text></g></svg>

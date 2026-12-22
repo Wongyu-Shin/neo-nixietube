@@ -1,0 +1,125 @@
+.images {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.images figure,
+.images img,
+.plate img,
+.gallery img {
+  width: 100%;
+  margin: 0 !important;
+  display: block;
+  mix-blend-mode: normal !important;
+}
+.images figure {
+  background: #101316;
+  border-radius: 9px;
+  border: 1px solid #303740;
+  overflow: hidden;
+}
+.images figcaption {
+  font-size: 14px;
+  line-height: 1.55;
+  padding: 10px 15px;
+  color: #ced4dd;
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+  margin: 16px 0;
+}
+.gallery button {
+  display: block;
+  background: #080c10;
+  border-radius: 8px;
+  overflow: hidden;
+  padding: 0 0 8px;
+  border: 1px solid #31363d;
+  font: 15px var(--mono);
+  color: #cdd6df;
+}
+.gallery button[aria-pressed="true"] {
+  border-color: #ff924e;
+  color: #ff924e;
+}
+.plate {
+  background: #080c10;
+  border: 1px solid #2e363e;
+  border-radius: 11px;
+  overflow: hidden;
+  margin: 18px 0;
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  align-items: center;
+}
+.plate img {
+  max-height: 248px;
+  object-fit: contain;
+  image-rendering: auto;
+}
+.plate p {
+  font-size: 14px;
+  padding: 0 19px 0 5px;
+}
+.leg {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 3px 20px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.leg span:nth-child(3n + 2),
+.leg span:nth-child(3n) {
+  font-family: var(--mono);
+  text-align: right;
+}
+.leg i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  margin-right: 8px;
+}
+.bar {
+  display: flex;
+  height: 27px;
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 19px 0 14px;
+}
+.step {
+  padding: 6px 12px;
+  border: 1px solid #353a40;
+  border-radius: 8px;
+}
+@media (max-width: 640px) {
+  .images {
+    grid-template-columns: 1fr;
+  }
+  .gallery {
+    gap: 4px;
+  }
+  .gallery button {
+    font-size: 13px;
+  }
+  .leg {
+    font-size: 12px;
+    gap: 6px 10px;
+  }
+  .leg i {
+    width: 6px;
+    margin-right: 5px;
+  }
+  .plate {
+    grid-template-columns: 1fr;
+  }
+  .plate p {
+    padding: 0 18px 13px;
+  }
+  .plate img {
+    max-height: 190px;
+  }
+}

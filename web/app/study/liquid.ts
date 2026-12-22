@@ -1,0 +1,217 @@
+import * as T from "three";
+import { surface, indices, vertexCount } from "./loft";
+import data from "../prism/bubble.json";
+import type { Setting, Kind } from "./engine";
+const vertexShader = `
+ varying vec3 where,up,center;
+ void main() {
+    vec4 p=modelMatrix*vec4(position,1.);
+    where=p.xyz;
+    center=modelMatrix[3].xyz;
+    up=normalize(mat3(modelMatrix)*normal);
+    gl_Position=projectionMatrix*viewMatrix*p;
+ }
+`;
+
+// Unpolarised Fresnel reflectance of an absorbing medium (n + i k).
+// RGB values use the same 630/550/460 nm Drude proxy as the offline model.
+const alloy = `
+ varying vec3 where,up,center;
+ uniform float strips,exposure,electrode,heading,depth,separated,showPads;
+ uniform bool hasSky;
+ uniform sampler2D studio;
+ vec3 reflectedRoom(vec3 r) {
+    // Signed latitude and azimuth in Three's +Y-up coordinate system.
+    float u=atan(r.z,r.x)*.15915494309+.5+heading*.15915494309;
+    float v=asin(clamp(r.y,-1.,1.))*.318309886+.5;
+    vec2 grad=vec2(length(dFdx(r)),length(dFdy(r)));
+    float lod=log2(max(2.4, max(grad.x,grad.y)*325.95));
+    return hasSky ? max(vec3(0.),textureLod(studio,vec2(u,v),lod).rgb) : vec3(.14,.16,.18);
+ }
+ // Unpolarised Fresnel reflection from air onto glass. The ray that
+ // passes through the slab emerges parallel, with a lateral offset.
+ float dielectric(float c) {
+    float n=1.5255, t=sqrt(n*n-1.+c*c);
+    float p=(n*n*c-t)/(n*n*c+t),s=(c-t)/(c+t);
+    return .5*(p*p+s*s);
+ }
+ vec3 reflection(float c){
+    vec3 n=vec3(1.583936,1.253868,.914204),k=vec3(6.169122,5.473805,4.640827);
+    float s=1.-c*c;
+    vec3 t=n*n-k*k-s;
+    vec3 ab=sqrt(t*t+4.*n*n*k*k);
+    vec3 a=sqrt(max(.5*(ab+t),vec3(0.)));
+    vec3 rs=(ab+c*c-2.*a*c)/(ab+c*c+2.*a*c);
+    vec3 rp=rs*(ab*c*c+s*s-2.*a*c*s)/(ab*c*c+s*s+2.*a*c*s);
+    return .5*(rs+rp);
+ }
+ float band(float x,float w,float softness){
+    float d=min(w*.95,softness);
+    return 1.-smoothstep(w-d,w+d,abs(x));
+ }
+ float top(vec3 ray,vec3 box,vec2 hw,float blur){
+    if(ray.y<1e-5)return 0.;
+    float t=(box.y-where.y)/ray.y;
+    vec2 p=where.xz+ray.xz*t-box.xz;
+    return step(0.,t)*band(p.x,hw.x,blur)*band(p.y,hw.y,blur);
+ }
+ void main(){
+    vec3 n=normalize(up);
+    vec3 eye=normalize(cameraPosition-where);
+    vec3 r=reflect(-eye,n);
+    vec3 sky=reflectedRoom(vec3(r.x,abs(r.y),r.z));
+    vec3 l=vec3(.017,.02,.025);
+    if(r.y<-.0001){
+      float c=-r.y;
+      float glass=1./sqrt(1.5255*1.5255-1.+c*c);
+      vec2 hit=where.xz+r.xz*where.y/c;
+      float inside=band(hit.x,electrode>1.5?14.9:26.,.48)*band(hit.y,13.,.38);
+      vec2 q=where.xz+r.xz*(max(0.,where.y+depth+10.*separated)/c+glass);
+      float copper;
+      if(electrode>1.5) {
+        copper=min(1.,band(q.x+5.,3.,.23)+band(q.x-1.4,3.,.23)+band(q.x-7.8,3.,.23))*band(q.y,6.,.20);
+      }else{
+        copper=band(abs(q.x)-2.75,2.25,.24)*band(q.y,3.,.2);
+      }
+      float F=dielectric(c);
+      vec3 base=vec3(.048,.056,.066)+vec3(.34,.16,.049)*copper*step(.5,electrode)*showPads;
+      vec3 window=sky*(F+.35*F*(1.-F)*(1.-F))+base*(1.-F)*(1.-F);
+      l+=mix(.47*sky,window,inside);
+    }else{
+      l+=sky;
+      l+=vec3(.7,.79,.94)*top(r,vec3(0,51,-37),vec2(44,10),2.);
+      l+=vec3(.47,.53,.68)*top(r,vec3(-37,30,12),vec2(5,27),2.);
+      l+=vec3(1.,.90,.76)*top(r,vec3(28,18,22),vec2(12,2),1.5);
+      l+=vec3(8.,11.,14.)*top(r,vec3(0,10.81,-9.65),vec2(27.5,.325),.215)*strips;
+      l+=vec3(14.,6.,2.5)*top(r,vec3(0,10.81,9.65),vec2(27.5,.325),.215)*strips;
+    }
+    gl_FragColor=vec4(exposure*l*reflection(clamp(dot(eye,n),0.,1.)),1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+ }
+`;
+
+export function polished(kind: Kind, sky?: T.DataTexture) {
+  const diagnostic = kind === "reader";
+  const dark = kind === "flare" || kind === "patch";
+  return new T.ShaderMaterial({
+    uniforms: {
+      electrode: { value: diagnostic ? 2 : kind === "gallium" ? 1 : 0 },
+      strips: { value: kind === "gallium" ? 1 : 0 },
+      exposure: { value: dark ? 0.52 : diagnostic ? 0.96 : 1.1 },
+      studio: { value: sky ?? null },
+      hasSky: { value: !!sky },
+      heading: { value: ((diagnostic ? 36 : 87) * Math.PI) / 180 },
+      depth: { value: diagnostic ? 5 : 0 },
+      separated: { value: 0 },
+      showPads: { value: 1 },
+    },
+    vertexShader,
+    fragmentShader: alloy,
+  });
+}
+
+export function molten(buffer: ArrayBuffer, material: T.ShaderMaterial) {
+  const data = new Uint16Array(buffer);
+  const geo = new T.BufferGeometry();
+  const positions = new T.BufferAttribute(new Float32Array(3 * vertexCount), 3);
+  positions.setUsage(T.DynamicDrawUsage);
+  geo.setAttribute("position", positions);
+  geo.setIndex(new T.BufferAttribute(indices(), 1));
+  const mesh = new T.Mesh(geo, material);
+  let last = -1;
+  return {
+    mesh,
+    set(s: Setting) {
+      mesh.visible = s.fusion >= 0;
+      if (mesh.visible && s.fusion !== last) {
+        surface(data, s.fusion, positions.array as Float32Array);
+        positions.needsUpdate = true;
+        geo.computeVertexNormals();
+        geo.computeBoundingSphere();
+        last = s.fusion;
+      }
+      material.uniforms.strips.value = s.isolate || s.expanded ? 0 : 1;
+      mesh.position.set(s.x, 0.001, 0);
+    },
+    dispose() {
+      geo.dispose();
+    },
+  };
+}
+// Virtual observer in glycerol. Outgoing rays meet the liquid/air boundary
+// of a square cell, including up to five total internal reflections.
+// The PET slab and polarisation history are included only in the offline study.
+const gas = `
+ varying vec3 where,up,center;
+ uniform float tone[50];
+ uniform float gap;
+ const float n=1.4746;
+ float fresnel(float c,float eta){
+    float s=eta*eta*max(0.,1.-c*c);
+    if(s>=1.)return 1.;
+    float t=sqrt(1.-s);
+    float a=(eta*c-t)/(eta*c+t);
+    float b=(c-eta*t)/(c+eta*t);
+    return .5*(a*a+b*b);
+ }
+ float sampleCard(vec3 p,vec3 d){
+   vec2 end=sign(d.xz)*vec2(25.+gap,25.);
+   vec2 dist=(end-p.xz)/(d.xz+vec2(1.e-8));
+   if(abs(d.x)<1.e-7)dist.x=1.e8;
+   if(abs(d.z)<1.e-7)dist.y=1.e8;
+   vec3 hit=p+d*min(dist.x,dist.y);
+   if(hit.y<0.||hit.y>90.)return .15;
+   if(dist.x>dist.y)return hit.z>0.&&abs(hit.x)<12.+gap?.15:.035;
+   int k=int(floor((25.-hit.z+.3*(hit.y-40.))/2.));
+   if(k<0||k>=25)return .035;
+   return .035+.885*tone[k+(hit.x>0.?25:0)];
+ }
+ float source(vec3 p,vec3 d){
+   float energy=1.,power=0.;
+   for(int i=0;i<6;i++){
+     vec3 vmax=mix(vec3(-16.75,0.,-16.75),vec3(16.75,80.,16.75),step(0.,d));
+     vec3 time=(vmax-p)/(d+vec3(1.e-8));
+     if(abs(d.x)<1.e-7)time.x=1.e8;
+     if(abs(d.y)<1.e-7)time.y=1.e8;
+     if(abs(d.z)<1.e-7)time.z=1.e8;
+     float t=min(min(time.x,time.y),time.z);
+     p+=d*t;
+     if(time.y<=t){ power+=.15*energy;break; }
+     vec3 face=time.x<time.z?vec3(-sign(d.x),0.,0.):vec3(0.,0.,-sign(d.z));
+     float f=fresnel(clamp(-dot(face,d),0.,1.),n);
+     if(f<1.)power+=energy*(1.-f)*sampleCard(p,refract(d,face,n));
+     energy*=f;
+     if(energy<.001)break;
+     d=reflect(d,face);
+   }
+   return power;
+ }
+ void main(){
+    vec3 N=normalize(where-center);
+    vec3 d=normalize(where-cameraPosition);
+    float kr=fresnel(clamp(-dot(d,N),0.,1.),n);
+    float l=source(where,reflect(d,N))*kr;
+    if(kr<.99999){
+       vec3 v=refract(d,N,n);
+       vec3 q=where-2.*dot(where-center,v)*v;
+       vec3 inward=normalize(center-q);
+       vec3 back=refract(v,inward,1./n);
+       l+=source(q,back)*(1.-kr)*(1.-kr);
+       v=reflect(v,inward);
+       q-=2.*dot(q-center,v)*v;
+       l+=source(q,refract(v,normalize(center-q),1./n))*(1.-kr)*(1.-kr)*kr;
+    }
+    gl_FragColor=vec4(vec3(1.,.99,.965)*l*3.2,1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+ }
+`;
+export function airBoundary() {
+  return new T.ShaderMaterial({
+    uniforms: { tone: { value: data.levels }, gap: { value: 0 } },
+    vertexShader,
+    fragmentShader: gas,
+    side: T.BackSide,
+  });
+}

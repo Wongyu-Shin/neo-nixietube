@@ -17,11 +17,12 @@ export default function Barometric() {
   return (
     <Paper
       index="02  /  BAROMETRIC LIGHT"
-      title="무수은 기압계 조명"
+      title="구리 입자의 섬광과 잔광"
       summary="기울이면 짧게 빛나고, 다시 세우면 어두워지는 탁상 조명. 기계적 움직임이 직접 기체를 빛나게 할 수 있는지, 그 빛이 사람 눈에 얼마나 오래 남는지 따로 시험합니다."
       sections={toc}
     >
       <Section id="effect" n="01 / 07" title="유리와 금속이 떨어지는 순간">
+        <p className="call"><b>고체 입자를 이용한 비교 실험입니다.</b> 섬광이 생기는 순간과 측정법을 확인하는 용도로 유지합니다. 움직이는 은빛 표면이 목표라면 <Link href="/gallium">갈륨 합금과 유리</Link>에서 시작하세요. <Link href="/prism/bubble">기포</Link>와 <Link href="/prism">두 프리즘</Link>은 금속 노출 없이 반사와 흐름을 볼 수 있는 후보입니다.</p>
         <div className="pair">
           <figure>
             <Figure name="baro-8-8" alt="구리 구슬과 관벽 근처의 국소 발광" />
@@ -76,11 +77,11 @@ export default function Barometric() {
                 28:00 ↗
               </a>,
               "PTFE의 섬광은 약했고 네 후보 중 구리가 가장 나았음",
-              "구리를 우선하되 개수와 표면 산화 상태를 기록",
+              "고체 대조군으로 구리를 쓰고 개수·산화 상태를 기록",
             ],
             [
-              <a key="29" href="https://www.youtube.com/watch?v=0Y-9GbsS9Fg&t=1740s">
-                29:00 ↗
+              <a key="29" href="https://www.youtube.com/watch?v=0Y-9GbsS9Fg&t=1759s">
+                29:19 ↗
               </a>,
               "갈륨계 액체 금속이 유리벽에 묻어 남음",
               "금속막은 시야를 가리고 전하를 우회시킬 수 있음",

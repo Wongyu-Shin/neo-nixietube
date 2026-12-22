@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+<title>기포의 은빛 반사 시험 · 50 mm 정사각형 가림판 A와 B</title>
+<rect width="210" height="297" fill="white"/>
+<g font-family="Apple SD Gothic Neo,Malgun Gothic,sans-serif" fill="#222">
+<text x="17" y="14" font-weight="700" font-size="5">P0   /   기포에 맺히는 빛</text>
+<text x="17" y="21" font-weight="400" font-size="3">A4 · 배율 100% · 맞춤 해제     오른쪽 선이 50 mm인지 확인하세요.</text>
+<path d="M143,15 L193,15" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M143,13.5 L143,16.5" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M193,13.5 L193,16.5" fill="none" stroke="#111" stroke-width=".2" />
+<text x="17" y="29" font-weight="700" font-size="3.7">A   /   농도 25칸 × 2면</text>
+<text x="92" y="29" font-weight="600" font-size="3">뒤쪽</text>
+<text x="176" y="29" font-weight="400" font-size="3">위 ↑</text>
+<rect x="17" y="36" width="176" height="90" fill="black" />
+<polygon points="68.00000,126.00000 70.00000,126.00000 43.00000,36.00000 41.00000,36.00000" fill="#7e7e7e"/>
+<polygon points="70.00000,126.00000 72.00000,126.00000 45.00000,36.00000 43.00000,36.00000" fill="#c2c2c2"/>
+<polygon points="72.00000,126.00000 74.00000,126.00000 47.00000,36.00000 45.00000,36.00000" fill="#fbfbfb"/>
+<polygon points="74.00000,126.00000 76.00000,126.00000 49.00000,36.00000 47.00000,36.00000" fill="#ffffff"/>
+<polygon points="76.00000,126.00000 78.00000,126.00000 51.00000,36.00000 49.00000,36.00000" fill="#ffffff"/>
+<polygon points="78.00000,126.00000 80.00000,126.00000 53.00000,36.00000 51.00000,36.00000" fill="#dedede"/>
+<polygon points="80.00000,126.00000 80.00000,119.33333 55.00000,36.00000 53.00000,36.00000" fill="#a8a8a8"/>
+<polygon points="80.00000,92.66667 80.00000,86.00000 65.00000,36.00000 63.00000,36.00000" fill="#535353"/>
+<polygon points="140.00000,126.00000 138.00000,126.00000 165.00000,36.00000 167.00000,36.00000" fill="#4d4d4d"/>
+<polygon points="138.00000,126.00000 136.00000,126.00000 163.00000,36.00000 165.00000,36.00000" fill="#b9b9b9"/>
+<polygon points="136.00000,126.00000 134.00000,126.00000 161.00000,36.00000 163.00000,36.00000" fill="#c8c8c8"/>
+<polygon points="134.00000,126.00000 132.00000,126.00000 159.00000,36.00000 161.00000,36.00000" fill="#cccccc"/>
+<polygon points="132.00000,126.00000 130.00000,126.00000 157.00000,36.00000 159.00000,36.00000" fill="#7c7c7c"/>
+<polygon points="130.00000,126.00000 130.00000,119.33333 155.00000,36.00000 157.00000,36.00000" fill="#454545"/>
+<polygon points="130.00000,92.66667 130.00000,86.00000 145.00000,36.00000 147.00000,36.00000" fill="#141414"/>
+<path d="M30,32 L30,36" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M30,126 L30,130" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M80,32 L80,36" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M80,126 L80,130" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M130,32 L130,36" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M130,126 L130,130" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M180,32 L180,36" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M180,126 L180,130" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M194,126 L196,126" fill="none" stroke="#111" stroke-width=".2" />
+<text x="197" y="126.9" font-weight="400" font-size="2.6">0</text>
+<path d="M194,121 L195,121" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M194,116 L196,116" fill="none" stroke="#111" stroke-width=".2" />
+<text x="197" y="116.9" font-weight="400" font-size="2.6">10</text>
+<path d="M194,111 L195,111" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M194,106 L196,106" fill="none" stroke="#111" stroke-width=".2" />
+<text x="197" y="106.9" font-weight="400" font-size="2.6">20</text>
+<path d="M194,101 L195,101" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M194,96 L196,96" fill="none" stroke="#111" stroke-width=".2" />
+<text x="197" y="96.9" font-weight="400" font-size="2.6">30</text>
+<path d="M194,91 L195,91" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M194,86 L196,86" fill="none" stroke="#111" stroke-width=".2" />
+<text x="197" y="86.9" font-weight="400" font-size="2.6">40</text>
+<path d="M194,81 L195,81" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M194,76 L196,76" fill="none" stroke="#111" stroke-width=".2" />
+<text x="197" y="76.9" font-weight="400" font-size="2.6">50</text>
+<path d="M194,71 L195,71" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M194,66 L196,66" fill="none" stroke="#111" stroke-width=".2" />
+<text x="197" y="66.9" font-weight="400" font-size="2.6">60</text>
+<path d="M194,61 L195,61" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M194,56 L196,56" fill="none" stroke="#111" stroke-width=".2" />
+<text x="197" y="56.9" font-weight="400" font-size="2.6">70</text>
+<path d="M194,51 L195,51" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M194,46 L196,46" fill="none" stroke="#111" stroke-width=".2" />
+<text x="197" y="46.9" font-weight="400" font-size="2.6">80</text>
+<path d="M194,41 L195,41" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M194,36 L196,36" fill="none" stroke="#111" stroke-width=".2" />
+<text x="197" y="36.9" font-weight="400" font-size="2.6">90</text>
+<text x="17" y="135" font-weight="400" font-size="2.65">앞날개 13</text>
+<text x="44" y="135" font-weight="400" font-size="2.65">왼쪽 50</text>
+<text x="91" y="135" font-weight="400" font-size="2.65">뒤쪽 50</text>
+<text x="142" y="135" font-weight="400" font-size="2.65">오른쪽 50</text>
+<text x="179" y="135" font-weight="400" font-size="2.65">앞날개 13</text>
+<text x="17" y="144" font-weight="700" font-size="3.7">B   /   흰색 두 줄 대조군</text>
+<text x="92" y="144" font-weight="600" font-size="3">뒤쪽</text>
+<text x="176" y="144" font-weight="400" font-size="3">위 ↑</text>
+<rect x="17" y="151" width="176" height="90" fill="black" />
+<polygon points="68.00000,241.00000 70.00000,241.00000 43.00000,151.00000 41.00000,151.00000" fill="#ffffff"/>
+<polygon points="70.00000,241.00000 72.00000,241.00000 45.00000,151.00000 43.00000,151.00000" fill="#ffffff"/>
+<polygon points="72.00000,241.00000 74.00000,241.00000 47.00000,151.00000 45.00000,151.00000" fill="#ffffff"/>
+<polygon points="74.00000,241.00000 76.00000,241.00000 49.00000,151.00000 47.00000,151.00000" fill="#ffffff"/>
+<polygon points="76.00000,241.00000 78.00000,241.00000 51.00000,151.00000 49.00000,151.00000" fill="#ffffff"/>
+<polygon points="78.00000,241.00000 80.00000,241.00000 53.00000,151.00000 51.00000,151.00000" fill="#ffffff"/>
+<polygon points="80.00000,241.00000 80.00000,234.33333 55.00000,151.00000 53.00000,151.00000" fill="#ffffff"/>
+<polygon points="138.00000,241.00000 136.00000,241.00000 163.00000,151.00000 165.00000,151.00000" fill="#ffffff"/>
+<polygon points="136.00000,241.00000 134.00000,241.00000 161.00000,151.00000 163.00000,151.00000" fill="#ffffff"/>
+<polygon points="134.00000,241.00000 132.00000,241.00000 159.00000,151.00000 161.00000,151.00000" fill="#ffffff"/>
+<path d="M30,147 L30,151" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M30,241 L30,245" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M80,147 L80,151" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M80,241 L80,245" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M130,147 L130,151" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M130,241 L130,245" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M180,147 L180,151" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M180,241 L180,245" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M194,241 L196,241" fill="none" stroke="#111" stroke-width=".2" />
+<text x="197" y="241.9" font-weight="400" font-size="2.6">0</text>
+<path d="M194,236 L195,236" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M194,231 L196,231" fill="none" stroke="#111" stroke-width=".2" />
+<text x="197" y="231.9" font-weight="400" font-size="2.6">10</text>
+<path d="M194,226 L195,226" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M194,221 L196,221" fill="none" stroke="#111" stroke-width=".2" />
+<text x="197" y="221.9" font-weight="400" font-size="2.6">20</text>
+<path d="M194,216 L195,216" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M194,211 L196,211" fill="none" stroke="#111" stroke-width=".2" />
+<text x="197" y="211.9" font-weight="400" font-size="2.6">30</text>
+<path d="M194,206 L195,206" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M194,201 L196,201" fill="none" stroke="#111" stroke-width=".2" />
+<text x="197" y="201.9" font-weight="400" font-size="2.6">40</text>
+<path d="M194,196 L195,196" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M194,191 L196,191" fill="none" stroke="#111" stroke-width=".2" />
+<text x="197" y="191.9" font-weight="400" font-size="2.6">50</text>
+<path d="M194,186 L195,186" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M194,181 L196,181" fill="none" stroke="#111" stroke-width=".2" />
+<text x="197" y="181.9" font-weight="400" font-size="2.6">60</text>
+<path d="M194,176 L195,176" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M194,171 L196,171" fill="none" stroke="#111" stroke-width=".2" />
+<text x="197" y="171.9" font-weight="400" font-size="2.6">70</text>
+<path d="M194,166 L195,166" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M194,161 L196,161" fill="none" stroke="#111" stroke-width=".2" />
+<text x="197" y="161.9" font-weight="400" font-size="2.6">80</text>
+<path d="M194,156 L195,156" fill="none" stroke="#111" stroke-width=".2" />
+<path d="M194,151 L196,151" fill="none" stroke="#111" stroke-width=".2" />
+<text x="197" y="151.9" font-weight="400" font-size="2.6">90</text>
+<text x="17" y="250" font-weight="400" font-size="2.65">앞날개 13</text>
+<text x="44" y="250" font-weight="400" font-size="2.65">왼쪽 50</text>
+<text x="91" y="250" font-weight="400" font-size="2.65">뒤쪽 50</text>
+<text x="142" y="250" font-weight="400" font-size="2.65">오른쪽 50</text>
+<text x="179" y="250" font-weight="400" font-size="2.65">앞날개 13</text>
+<text x="17" y="262" font-weight="400" font-size="3.2">1     검은 직사각형의 위아래 표시 네 쌍에 맞춰 먼저 접고 바깥 둘레를 오리세요.</text>
+<text x="17" y="269" font-weight="400" font-size="3.2">2     인쇄한 면이 안쪽입니다. 모서리는 직각, 앞쪽 틈은 24 mm로 맞추세요.</text>
+<text x="17" y="276" font-weight="400" font-size="3.2">3     받침 위에 병을 세우고 가운데에 고정하세요. 빛의 방향과 거리는 그대로 두고 A와 B를 바꿔 보세요.</text>
+<text x="17" y="284" font-weight="400" font-size="2.8">NEO   /   P0   •   176 × 90 mm   •   y + 0.30 (z − 40)   •   무광 흑백</text>
+</g></svg>

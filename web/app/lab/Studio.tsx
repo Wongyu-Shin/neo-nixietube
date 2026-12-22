@@ -6,10 +6,48 @@ import Nav from "../components/Nav";
 import { Icon, Brand, nav, archive } from "./ui";
 const directory = [
   ...nav.slice(1),
+  ["/gallium#evidence","갈륨 · 갈린스탄 · 액체 금속 · 유리의 마찰전기 · 논문 대조"],
+  ["/gallium#wetting","산화막 · 미끄럼 · 접촉각 · 표면장력 · 젖음"],
+  ["/gallium#texture","FEP · PTFE · 접촉 면적 · 갈륨 이동 경로"],
+  ["/gallium#wake","기압계 발광 · 잔류막 · 유리와 금속의 전하 밀도 · 네온"],
+  ["/gallium/avalanche","마찰전기 · 네온 · 전자 충돌 · 양이온 귀환 · 부호 · 섬광"],
+  ["/gallium/reader","세 판의 신호 · 구리판 · 전하 역산 · 정렬 · 초기 전하 · 위치 보정 · 검산"],
+  ["/gallium/patch","짧은 전하 자국 · 이동 거리 · 2 mm · 20 Torr · 속도 · 분리 · 전기장 에너지"],
+  ["/gallium/back","유리 뒤 간격 · 받침 · 빈틈 · 감압 진공 방호 · 100 pC"],
+  ["/planar/electrons","열전자 · 24 V 저전압 닉시관 · 실제 숫자 형상 · 광량 · 스펙트럼"],
+  ["/prism/bubble","공기 방울 · 기포 · 은빛 거울 · PET · 글리세린 · 조명"],
+  ["/action-plan#budget","금액 · 원화 · 주문 · 배송비 · 5만 원 · 통합 예산"],
+  ["/action-plan#flow","A4 · 첫 실험 · 기포 · 관찰 기록 · 원본 CSV"],
+  ["/action-plan#metal","기관 · 갈륨 합금 · 유리 표면 · 의뢰 순서"],
+  ["/gallium#fusion","금속 방울 합류 · 3차원 유체 · 표면 에너지"],
+  ["/gallium/optics","실제 접촉 면적 · 전반사 · 편광 · 포로 프리즘 · 반사광 원본 분석"],
+  ["/gallium/slide","흐르는 갈륨 · 수평 이동 · 가장자리 전류 · 저항 띠 · 누설"],
+  ["/gallium/timing","첫 측정 · 시간 평균 · 초기 전하 · 미검출 · 시정수 · 상한과 하한"],
+  ["/gallium/decay","누설 · 습도 · 유리 면저항 · 분리 속도 · 시간별 전위 분석기"],
+  ["/planar/fixture","STEP · 처짐 · 망 가공과 고정구 · 조립 순서 · 평탄도"],
+  ["/gallium/layer","금속 · 유리 · 국소 전하 · 형광층 · 황화아연 · 마찰 전계발광 · FEP"],
+  ["/gallium/pressure","갈륨 방울의 무게 · 유리 · 공기층 · 마찰전기 · FEP · 막 두께 · 분리 에너지"],
+  ["/gallium/pressure#hole","구멍 지름과 통로 · 막이 유리에 닿는 시간"],
+  ["/gallium/sign","대전 부호 · 질소 · 산소 · 산화막 · 양면 전극 · 쌍극자 · 순전하"],
+  ["/gallium/sign#bounds","두 부호 · 전하 하한 · 좌우 상쇄 · 양면 CSV 분석"],
+  ["/gallium/measure","유도 전하 · 센서 보정 · 방울 대전량 분석 · CSV"],
+  ["/prism/lens","저가 물방울 렌즈 · 프리즘 한 개 · A4 광학 시험"],
+  ["/prism","프리즘 · 무수은 조명 · 글리세린 · 전반사 · 한국 가정"],
+  ["/planar/bench","실물 크기 · P10 판독 시험 · 오독 · 눈금"],
+  ["/planar#gain","닉시관 저전압 · 네온과 제논 · 2차 방출 계수 · 전자 증폭"],
+  ["/planar#carrier","P10 · 전극 절단 · 금속판 · 절단선 · DXF"],
+  ["/planar#screen","평면 전극 · 양극 · 그릴 · 시야각"],
+  ["/action-plan#start","첫 실험 · 원화 예산 · 인쇄 도안 · 가정용"],
+  ["/nixie","적층형 저전압 닉시관 · 이전 전극"],
+  ["/barometric","구리 입자 · 기압계 발광 비교 연구"],
   ["/discharge#bound", "타운젠드 이온화 · 24 V · 120 V · 기체 증폭"],
   ["/discharge#surface", "음극 재료 · 2차 전자 방출"],
   ["/discharge#wiring", "공간전하 · 배선과 시동"],
   ["/discharge#starter", "보조 방전 · 시동 전극"],
+  ["/viewer?model=gallium","갈륨 합금 방울 · 자유 회전 · 3D · GLB"],
+  ["/viewer?model=flare","기체 들뜸 · 앞면과 뒷면 · 유리 받침 · 3D · GLB"],
+  ["/viewer?model=p10","평면 닉시관 · 숫자 선택 · 3D · GLB"],
+  ["/viewer?model=emitter","24 V · 3차원 들뜸 · 3D · GLB"],
   ["/viewer?model=baro", "유리 셀 · 구리 입자 · 3D 관찰실 · GLB"],
   ["/viewer?model=nixie", "닉시관 · 자유 회전 · Cycles · GLB"],
   ["/action-plan#film", "판독 시험 · 40회 · 인쇄 필름"],
@@ -40,7 +78,9 @@ const directory = [
 ];
 export default function Studio({ children }: { children: React.ReactNode }) {
   const path = usePathname().replace(/\/$/, "") || "/";
-  const old = !nav.some(([url]) => url === path);
+  const root="/"+path.split("/")[1];
+  const active=({"/nixie":"/planar","/barometric":"/gallium","/prism":"/gallium"} as Record<string,string>)[root]??(root==="/planar"||root==="/gallium"?root:path);
+  const old = !nav.some(([url]) => url === active);
   const [menu, setMenu] = useState(false);
   const [query, setQuery] = useState("");
   const search = useRef<HTMLDialogElement>(null);
@@ -73,7 +113,7 @@ export default function Studio({ children }: { children: React.ReactNode }) {
               <Link
                 key={url}
                 href={url}
-                aria-current={path === url ? "page" : undefined}
+                aria-current={path===url?"page":active===url?"location":undefined}
                 onClick={() => setMenu(false)}
               >
                 {label}

@@ -1,0 +1,154 @@
+a,b,distance_mm,intersection_mm3
+base,shoe lower,0.2,0.0
+base,shoe upper,0.2,0.0
+base,K0,0.0,0.0
+base,K1,0.0,0.0
+base,K2,0.0,0.0
+base,K3,0.0,0.0
+base,K4,0.0,0.0
+base,K5,0.0,0.0
+base,K6,0.0,0.0
+base,K7,0.0,0.0
+base,K8,0.0,0.0
+base,K9,0.0,0.0
+base,seat left,0.0,0.0
+base,seat right,0.0,0.0
+base,anode,1.7,0.0
+base,lid left,1.9,0.0
+base,lid right,1.9,0.0
+shoe lower,shoe upper,36.0,0.0
+shoe lower,K0,20.201,0.0
+shoe lower,K1,20.2,0.0
+shoe lower,K2,20.2,0.0
+shoe lower,K3,20.2,0.0
+shoe lower,K4,20.2,0.0
+shoe lower,K5,0.0,0.0
+shoe lower,K6,0.0,0.0
+shoe lower,K7,0.0,0.0
+shoe lower,K8,0.0,0.0
+shoe lower,K9,0.0,0.0
+shoe lower,seat left,0.3,0.0
+shoe lower,seat right,0.3,0.0
+shoe lower,anode,0.3,0.0
+shoe lower,lid left,0.583095,0.0
+shoe lower,lid right,0.583095,0.0
+shoe upper,K0,0.0,0.0
+shoe upper,K1,0.0,0.0
+shoe upper,K2,0.0,0.0
+shoe upper,K3,0.0,0.0
+shoe upper,K4,0.0,0.0
+shoe upper,K5,20.2,0.0
+shoe upper,K6,20.2,0.0
+shoe upper,K7,20.2,0.0
+shoe upper,K8,20.2,0.0
+shoe upper,K9,20.2,0.0
+shoe upper,seat left,0.3,0.0
+shoe upper,seat right,0.3,0.0
+shoe upper,anode,0.3,0.0
+shoe upper,lid left,0.583095,0.0
+shoe upper,lid right,0.583095,0.0
+K0,K1,5.636544,0.0
+K0,K2,16.537505,0.0
+K0,K3,28.441532,0.0
+K0,K4,40.230117,0.0
+K0,K5,4.401,0.0
+K0,K6,10.292826,0.0
+K0,K7,18.470377,0.0
+K0,K8,31.14661,0.0
+K0,K9,42.10704,0.0
+K0,seat left,2.8,0.0
+K0,seat right,50.8,0.0
+K0,anode,1.5,0.0
+K0,lid left,3.535534,0.0
+K0,lid right,51.12827,0.0
+K1,K2,5.001073,0.0
+K1,K3,17.081536,0.0
+K1,K4,29.327409,0.0
+K1,K5,7.220106,0.0
+K1,K6,4.4,0.0
+K1,K7,6.993998,0.0
+K1,K8,19.139037,0.0
+K1,K9,30.072242,0.0
+K1,seat left,15.6,0.0
+K1,seat right,39.6,0.0
+K1,anode,1.5,0.0
+K1,lid left,15.990622,0.0
+K1,lid right,39.936199,0.0
+K2,K3,4.466089,0.0
+K2,K4,16.756169,0.0
+K2,K5,17.266643,0.0
+K2,K6,8.460762,0.0
+K2,K7,4.4,0.0
+K2,K8,8.074753,0.0
+K2,K9,17.910001,0.0
+K2,seat left,26.801,0.0
+K2,seat right,26.8,0.0
+K2,anode,1.5,0.0
+K2,lid left,27.154267,0.0
+K2,lid right,27.153269,0.0
+K3,K4,4.326541,0.0
+K3,K5,29.294339,0.0
+K3,K6,19.514332,0.0
+K3,K7,7.528847,0.0
+K3,K8,4.401159,0.0
+K3,K9,9.192427,0.0
+K3,seat left,38.8,0.0
+K3,seat right,14.8,0.0
+K3,anode,1.5,0.0
+K3,lid left,39.136939,0.0
+K3,lid right,15.195394,0.0
+K4,K5,41.60112,0.0
+K4,K6,31.601549,0.0
+K4,K7,18.714576,0.0
+K4,K8,11.411611,0.0
+K4,K9,4.598732,0.0
+K4,seat left,50.8,0.0
+K4,seat right,2.8,0.0
+K4,anode,1.5,0.0
+K4,lid left,51.12827,0.0
+K4,lid right,3.535534,0.0
+K5,K6,4.203172,0.0
+K5,K7,16.503,0.0
+K5,K8,28.204751,0.0
+K5,K9,40.485083,0.0
+K5,seat left,2.803,0.0
+K5,seat right,50.8,0.0
+K5,anode,1.5,0.0
+K5,lid left,3.538165,0.0
+K5,lid right,51.12827,0.0
+K6,K7,5.769028,0.0
+K6,K8,16.202188,0.0
+K6,K9,28.642058,0.0
+K6,seat left,14.803,0.0
+K6,seat right,38.801,0.0
+K6,anode,1.5,0.0
+K6,lid left,15.198375,0.0
+K6,lid right,39.137938,0.0
+K7,K8,5.34399,0.0
+K7,K9,16.468464,0.0
+K7,seat left,26.8,0.0
+K7,seat right,26.802,0.0
+K7,anode,1.5,0.0
+K7,lid left,27.153269,0.0
+K7,lid right,27.155265,0.0
+K8,K9,4.872875,0.0
+K8,seat left,38.801,0.0
+K8,seat right,14.801,0.0
+K8,anode,1.5,0.0
+K8,lid left,39.137938,0.0
+K8,lid right,15.196388,0.0
+K9,seat left,50.801,0.0
+K9,seat right,2.802,0.0
+K9,anode,1.5,0.0
+K9,lid left,51.12927,0.0
+K9,lid right,3.537288,0.0
+seat left,seat right,61.4,0.0
+seat left,anode,0.0,0.0
+seat left,lid left,0.0,0.0
+seat left,lid right,61.700324,0.0
+seat right,anode,0.0,0.0
+seat right,lid left,61.700324,0.0
+seat right,lid right,0.0,0.0
+anode,lid left,0.0,0.0
+anode,lid right,0.0,0.0
+lid left,lid right,62.0,0.0

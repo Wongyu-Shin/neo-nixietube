@@ -18,6 +18,7 @@ export default function Lab() {
       sections={toc}
     >
       <Section id="rules" n="01 / 05" title="식탁 한 자리에서 할 수 있는 일">
+        <div className="actions"><Link className="btn primary" href="/planar/bench">평면 숫자 판독</Link><Link href="/prism/bubble" className="btn">기포와 종이</Link><Link className="btn" href="/action-plan#flow">기포 관찰 기록</Link><Link href="/action-plan#budget" className="btn">시편별 통합 예산</Link></div>
         <p>
           처음이라면 <Link href="/action-plan">실행 계획</Link>에서 시편의 모양과 시험 순서를 먼저 확인하세요.
           여기서는 예산과 촬영 영상을 처리하고 관찰 결과를 저장합니다.
@@ -36,6 +37,7 @@ export default function Lab() {
               "실물 크기에서도 순서와 위치 보정이 유효한가",
               "인쇄 축척 오류, 켜짐을 모사할 표식이 불명확",
             ],
+            [<Link href="/prism/bubble#build" key="a">수동 광학</Link>,"기포나 물에서 은빛이 움직이나","불안정한 용기, 액체 누출, 주변 전기 기기 접촉 가능성"],
             ["USB 보드", "기울기가 바뀔 때만 잔광이 생기는가", "노출 핀 접촉, 케이블 당김, 이상 발열·냄새"],
             [
               "전문 시설",
@@ -58,6 +60,7 @@ export default function Lab() {
         </p>
       </Section>
       <Section id="cost" n="02 / 05" title="한 번의 실패에 얼마를 쓸 것인가">
+        <p>현행 설계는 <Link href="/action-plan#budget">평면 숫자·기포·물방울·프리즘 비용표</Link>에서 선택합니다. 아래 표는 이전 보드와 필름을 비교할 경우에만 씁니다.</p>
         <p>
           첫 구매 상한을 5만 원으로 제안합니다. PC와 USB-A 포트, 촬영용 기기는 보유한다고 가정했습니다. 전원
           어댑터, 인쇄 대행, USB-C 변환이나 별도 공구가 필요하면 비용에 넣으세요. 기본값은 수량 1개씩, 작업
@@ -84,7 +87,7 @@ export default function Lab() {
         </p>
         <Download file="request.txt">전문 제작·시험 문의서</Download>
       </Section>
-      <Section id="bench" n="03 / 05" title="두 가지 시편 만들기">
+      <Section id="bench" n="03 / 05" title="비교용 필름과 보드 만들기">
         <h3>01　가려지는 획을 실물 크기로 보기</h3>
         <ol>
           <li>

@@ -1208,3 +1208,31 @@ summary:focus-visible {
     margin-top: 3px;
   }
 }
+
+.hero.silver {
+  --accent: #96d9ee;
+  --light: 93, 175, 209;
+}
+.hero:is(.silver,.planar) .bulb {
+  mix-blend-mode: normal;
+  filter: drop-shadow(6px 12px 22px #0008);
+}
+.hero:is(.silver,.planar) .pin span {
+  color:#e8e7e5;
+  background:#111418eb;
+  border:1px solid #ffffff20;
+  border-radius:7px;
+}
+.hero.planar .p0 {right:69%;top:39%}
+.hero.planar .p1 {left:65%;top:56%}
+.hero.silver .p0 {right:68%;top:43%}
+.hero.silver .p1 {left:51%;top:51%}
+.hero.silver .p1 b {width:clamp(76px,9vw,140px)}
+.tiles.designs .tilePic img {transform:none;mix-blend-mode:normal;}
+.tiles.designs a:first-child .tilePic img {object-fit:cover}
+.tiles.designs a:nth-child(2) .tilePic img {transform:rotate(-6deg) scale(1.12)}
+.tiles.designs a:last-child .tilePic {background:radial-gradient(ellipse at 50% 60%,#1e3039,#101113 86%)}
+@media(max-width:520px) {
+  .hero:is(.silver,.planar) .pin span {padding:7px;font-size:11px}
+  .hero.silver .p1 b {width:53px}
+}

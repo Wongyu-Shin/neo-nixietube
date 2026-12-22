@@ -18,11 +18,12 @@ export default function Nixie() {
   return (
     <Paper
       index="01  /  NIXIE TUBE"
-      title="저전압 닉시관"
+      title="적층형 닉시관 비교"
       summary="숫자 하나를 켜는 데 필요한 전압은 숫자의 깊이에 따라 달라질 수 있습니다. 가장 불리한 숫자부터 개선하되 앞쪽의 금속이 뒤쪽 빛을 가리지 않도록 설계합니다."
       sections={toc}
     >
       <Section id="target" n="01 / 07" title="5 V 입력과 5 V 점화는 다릅니다">
+        <p className="call"><b>이 절은 숫자를 앞뒤로 포갠 기준관입니다.</b> 가정 제작의 병목인 층 정렬과 리드선 배치를 줄이는 새 설계는 <Link href="/planar">한 판에 열 개를 배치한 P10</Link>입니다. 자리가 움직여도 읽기 편한지 <Link href="/planar/bench">실제 크기로 비교</Link>할 수 있습니다. <Link href="/planar/electrons">24 V 외부 전자 공급 실험</Link>도 별도로 검토했습니다.</p>
         <p>
           닉시관 안에는 숫자 모양의 음극 열 장과 전자를 받는 양극 망이 있습니다. 선택한 음극과 망 사이의
           전기장이 충분히 커지면 전자가 충돌하면서 기체를 이온화합니다. 들뜬 원자가 에너지를 빛으로 내놓아

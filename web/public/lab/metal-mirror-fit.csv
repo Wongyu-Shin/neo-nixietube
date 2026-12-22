@@ -1,0 +1,92 @@
+first,second,mm,overlap_mm3
+glass,lower L,0.0,0.0
+glass,lower R,0.0,0.0
+glass,lower guard,0.0,0.0
+glass,lower return,0.0,0.0
+glass,upper L,1.0,0
+glass,upper R,1.0,0
+glass,upper guard,1.0,0
+glass,upper return,1.0,0
+glass,head glass,1.018,0
+glass,upper shield,1.618,0
+glass,lower shield,0.6,0
+glass,gap rail 1,0.0,0.0
+glass,gap rail 2,0.0,0.0
+lower L,lower R,0.1,0
+lower L,lower guard,0.1,0
+lower L,lower return,0.1,0
+lower L,upper L,2.0,0
+lower L,upper R,2.002498,0
+lower L,upper guard,2.002498,0
+lower L,upper return,2.002498,0
+lower L,head glass,2.018,0
+lower L,upper shield,2.618,0
+lower L,lower shield,0.582,0
+lower L,gap rail 1,4.512206,0
+lower L,gap rail 2,12.490096,0
+lower R,lower guard,0.1,0
+lower R,lower return,0.1,0
+lower R,upper L,2.002498,0
+lower R,upper R,2.0,0
+lower R,upper guard,2.002498,0
+lower R,upper return,2.002498,0
+lower R,head glass,2.018,0
+lower R,upper shield,2.618,0
+lower R,lower shield,0.582,0
+lower R,gap rail 1,12.490096,0
+lower R,gap rail 2,4.512206,0
+lower guard,lower return,0.8,0
+lower guard,upper L,2.002498,0
+lower guard,upper R,2.002498,0
+lower guard,upper guard,2.0,0
+lower guard,upper return,2.154066,0
+lower guard,head glass,2.018,0
+lower guard,upper shield,2.618,0
+lower guard,lower shield,0.582,0
+lower guard,gap rail 1,1.077033,0
+lower guard,gap rail 2,1.077033,0
+lower return,upper L,2.002498,0
+lower return,upper R,2.002498,0
+lower return,upper guard,2.154066,0
+lower return,upper return,2.0,0
+lower return,head glass,2.018,0
+lower return,upper shield,2.618,0
+lower return,lower shield,0.582,0
+lower return,gap rail 1,8.856636,0
+lower return,gap rail 2,8.856636,0
+upper L,upper R,0.1,0
+upper L,upper guard,0.1,0
+upper L,upper return,0.1,0
+upper L,head glass,0.0,0.0
+upper L,upper shield,0.6,0
+upper L,lower shield,2.6,0
+upper L,gap rail 1,4.4,0
+upper L,gap rail 2,12.45,0
+upper R,upper guard,0.1,0
+upper R,upper return,0.1,0
+upper R,head glass,0.0,0.0
+upper R,upper shield,0.6,0
+upper R,lower shield,2.6,0
+upper R,gap rail 1,12.45,0
+upper R,gap rail 2,4.4,0
+upper guard,upper return,0.8,0
+upper guard,head glass,0.0,0.0
+upper guard,upper shield,0.6,0
+upper guard,lower shield,2.6,0
+upper guard,gap rail 1,0.4,0
+upper guard,gap rail 2,0.4,0
+upper return,head glass,0.0,0.0
+upper return,upper shield,0.6,0
+upper return,lower shield,2.6,0
+upper return,gap rail 1,8.8,0
+upper return,gap rail 2,8.8,0
+head glass,upper shield,0.0,0.0
+head glass,lower shield,2.618,0
+head glass,gap rail 1,0.0,0.0
+head glass,gap rail 2,0.0,0.0
+upper shield,lower shield,3.218,0
+upper shield,gap rail 1,0.72111,0
+upper shield,gap rail 2,0.72111,0
+lower shield,gap rail 1,1.649242,0
+lower shield,gap rail 2,1.649242,0
+gap rail 1,gap rail 2,24.8,0

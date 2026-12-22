@@ -4,12 +4,80 @@
 
 ## 실행 환경
 
-macOS에서 Python 3.13, NumPy 2.4.3, SciPy 1.17.1, Pillow 12.1.1, CadQuery 2.7.0, Shapely 2.1.2로 계산했다. 별도 가상환경을 권장한다. R1·R2는 초기 CAD와 같은 Arial 글꼴이 필요하다. 글꼴 파일은 배포하지 않는다. 글꼴 대체가 일어나면 전극 치수와 가림이 달라질 수 있어 배포한 STEP과 대조해야 한다.
+macOS에서 Python 3.13, NumPy 2.4.3, SciPy 1.17.1, Pillow 12.1.1, CadQuery 2.7.0, Shapely 2.1.2로 계산했다. 도면과 경계면에는 ezdxf 1.4.3, contourpy 1.3.3, VTK 9.3.1과 Matplotlib 3.10.8을 사용했다. 아래는 별도 가상환경에 설치하는 예다. VTK는 설치한 CadQuery와 호환되는 버전을 사용한다. C++17 컴파일러의 기본 명령은 `c++`이고 `CXX`로 바꿀 수 있다. 검증한 실행 환경은 macOS이며 네이티브 모듈은 `.so`로 빌드한다.
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install numpy==2.4.3 scipy==1.17.1 pillow==12.1.1 cadquery==2.7.0 shapely==2.1.2 pytest
+python -m pip install numpy==2.4.3 scipy==1.17.1 pillow==12.1.1 cadquery==2.7.0 shapely==2.1.2 ezdxf==1.4.3 contourpy==1.3.3 matplotlib==3.10.8 pytest==9.0.2
+```
+
+## 이번 설계만 계산하는 순서
+
+소스 묶음을 새 폴더에 풀고 그 최상위에서 실행한다. 이미 저장된 `web/app/lab/glyphs.json`과 `strokes.json`에서 숫자 중심선과 획을 가져온다. 구형 전극이나 로컬 글꼴을 다시 만들 필요는 없다. 숫자 모양까지 바꿀 때만 아래 적층형 순서를 먼저 따른다.
+
+```sh
+work="$(mktemp -d)"
+echo "$work"
+python scripts/rebuild.py "$work" check
+python scripts/rebuild.py "$work" geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader render --preview
+```
+
+`check`는 계산식의 해석해, 대칭, 힘과 전하 보존, 오차, 파일 인터페이스와 C++ 연산을 단위 시험한다. C++17 컴파일러가 없으면 해당 검사를 건너뛴다. `--preview`는 실행할 명령을 출력할 뿐이다. 셸을 바꾸면 방금 출력한 경로를 다시 `work`로 지정한다.
+
+계산은 아래 순서대로 필요한 단계만 선택할 수 있다. `web/app`의 수치 파일과 `web/public`의 도면·표·이미지 파일을 **같은 이름으로 갱신**한다. 원본과 비교할 때는 별도 복사본에서 실행한다. 입력, 격자, 코드가 바뀌면 새 작업 폴더에서 선행 단계부터 시작한다. 여러 단계가 이전 결과를 다시 사용한다. 가스 계산과 유체 격자, 동영상은 많은 메모리와 디스크를 쓰고 장비에 따라 수 시간이 걸린다. `--jobs 1`로 동시 계산 수를 줄일 수 있다. 이 값은 한 개 격자의 크기를 줄이지 않는다.
+
+```sh
+python scripts/rebuild.py "$work" geometry
+python scripts/rebuild.py "$work" metal sensing sliding
+python scripts/rebuild.py "$work" pressure --jobs 2
+python scripts/rebuild.py "$work" merge
+python scripts/rebuild.py "$work" bubble
+python scripts/rebuild.py "$work" prism --jobs 3
+python scripts/rebuild.py "$work" planar
+python scripts/rebuild.py "$work" sources
+python scripts/rebuild.py "$work" neon emission feedback patch reader --jobs 2
+```
+
+| 단계 | 질문과 재실행 시 확인할 파일 |
+| --- | --- |
+| `geometry` | P10의 열 개 숫자를 한 판에서 가공해 어떤 순서로 고정할 수 있는가. `cad/folio.py`의 도안과 `cad/fixture.py`의 간섭, `sim/elastic.py`의 처짐을 비교한다. 셀·기판과 건식 막 STEP도 만든다. 작업 폴더의 `geometry`는 Blender가 쓸 좌표다. |
+| `metal` | 방울에 작용하는 힘, 분리되는 면적, 두 전극의 유도 신호, 전하가 남긴 띠와 산화막 경계를 구분한다. `profiles.json`과 `metal-wake3d.csv` 및 `metal-mirror-3d.csv`를 본다. `sim/timing.py`에서 두 시간 평균의 한계를 선형계획법으로 검산해 `metal-timing.csv`를 생성한다. 재료별 대전량을 이 계산으로 확정할 수 없다. |
+| `sensing` | 광학 간격을 반사율로 추정한다. `metal-porro.step`, `metal-polar-bounds.csv`, 다섯 장의 PGM은 가상의 입력을 사용한 검사다. |
+| `sliding` | 이동 중 누설과 방향별 저항 차이가 남은 전하를 얼마나 바꾸는가. `metal-slide.csv`, `metal-bands-check.csv`, `metal-crosscheck.csv`로 격자와 별도 풀이를 비교한다. |
+| `pressure` | 위쪽 방울이 아래쪽 마른 막을 유리에 댈 수 있는가. `metal-pressure-*.csv`에서 설계, 민감도와 전하 가정을 확인한다. `metal-squeeze.csv`와 `metal-vents.csv`는 틈이 1 µm로 좁아지는 조건을 본다. 실제 접촉은 별도 시험이다. |
+| `merge` | 두 방울의 합체를 세 간격에서 풀고 면의 좌표를 만든다. `metal-fusion.csv`와 `metal-loft.csv`로 부피와 웹 형상 오차를 대조한다. 시간축은 완화 계산의 진행도다. |
+| `bubble` | P0 기포를 통과하거나 반사되는 광선에 맞춰 가림판을 고른다. `prism-bubble.csv`와 A4 SVG를 대조한다. |
+| `prism` | P1 물방울의 모양과 무늬를 계산하고 P2의 유체 조건 32개를 푼다. `prism-sensitivity.csv`와 `prism-check.csv`에서 무게중심과 실루엣을 모두 확인한다. 영상은 13번 해를 쓴다. |
+| `planar` | P10 배선과 11개 도체의 전기장 및 기체별 증폭 범위를 구한다. `p10-capacitance.csv`와 `p10-gain.csv`에 각각 전기적 결합과 경로별 계산이 들어 있다. |
+| `sources`, `neon` | 공개 입력을 `inputs`에 받고 두 C++ 모듈을 컴파일한다. `p10-lines.csv`는 원자선과 가시광 가중치의 대응표다. |
+| `emission` | 외부 전자원이 있는 평면 네온 셀에서 흩어지는 전자와 여기 사건을 추적한다. `p10-events.csv`의 원래 집계와 시각화에 쓴 매끈한 발광 분포를 구분한다. |
+| `feedback` | 금속 뒤 전하가 만드는 순간 전기장 속에서 기체 전리가 다음 세대의 전자를 공급할 조건을 계산한다. `metal-feedback.csv`와 `metal-partitions.csv`에서 전하 부호, 경로와 구간 수를 함께 확인한다. |
+| `patch` | 짧은 대전 구역에서 멀어지는 힘과 에너지, 유리와 막 위 이동, 고정된 장에서의 전자 증폭과 이온 귀환을 다시 계산한다. `metal-patch-work.csv`, `metal-patch-moving.csv`, `metal-patch-speed.csv`, `metal-patch-gas.csv`가 나온다. |
+| `reader` | 바닥 전극 세 개에서 유도 전하를 계산하고 M, H, D의 가능한 조합을 독립 선형계획법으로 검산한다. `metal-reader.csv`의 계수와 `metal-reader-{check,distance,audit}.csv`를 확인한다. `patch`의 저항층 계산이 이미 있으면 재사용한다. 독립 실행도 가능하다. |
+
+P2만 재시작할 때 `python -m sim.compare_flow "$work" --cases 13 14 --jobs 2`처럼 누락된 조건을 지정한다. 0부터 31까지 모두 있으면 `python -m sim.compare_flow "$work"`와 `python -m cad.for_render "$work/geometry" "$work/p13"`을 차례로 실행한다. 시각화 전에 `geometry`를 실행해 둔다.
+
+### 외부 입력과 광학 장면
+
+`sources`만 네트워크로 자료를 받는다. [PyGasMix의 고정 버전](https://github.com/UTA-NURES/PyGasMix/tree/5f056fe099fba1c25ba22d2aa8f88a93992c0231), [NIST 원자선](https://physics.nist.gov/asd), CIE의 [명소시 감도](https://cie.co.at/datatable/cie-spectral-luminous-efficiency-photopic-vision)와 [등색함수](https://cie.co.at/datatable/cie-1931-colour-matching-functions-2-degree-observer), Poly Haven의 [작업실](https://polyhaven.com/a/artist_workshop)과 [호두나무](https://polyhaven.com/a/american_walnut_veneer)를 쓴다. 원본 다운로드 주소와 조회 조건은 `scripts/sources.json`에 있다. `sim/neon_data.py`는 원본 코드에서 수치만 읽는다. NIST 응답은 갱신될 수 있다. 해시가 달라지면 `p10-lines.csv`의 파장과 전이 확률부터 비교한다. 동영상과 외부 원자료는 ZIP에 포함하지 않았다.
+
+Blender 5.0.1, cwebp와 libx264를 지원하는 FFmpeg를 경로에 둔다. 아래 첫 줄로 저해상도 한 장을 확인하고 두 번째 줄로 선택한 물체의 전체 시점을 만든다. `NX_CPU=1`은 Cycles에서 CPU를 사용한다. 장면 단위는 mm다. `optics/views.txt`의 열은 물체, 높이, 최대 샘플 수, 숫자 또는 상태 번호, 시점이다. `render`에서 `--models`를 생략하면 모든 시점과 동영상을 만든다.
+
+```sh
+NX_CPU=1 blender -b --factory-startup --python-exit-code 1 -P optics/objects.py -- "$work/geometry" pressure 320 4 1 front "$work/inputs"
+NX_CPU=1 python scripts/rebuild.py "$work" render --models pressure mirror
+```
+
+- `geometry` 이후 `p10`, `fixture`, `bench`, `pressure`, `mirror`, `reader`를 만들 수 있다. 별도 계산으로 바꾼 수치와 대조할 때는 해당 단계도 먼저 다시 실행한다. 실내 장면과 고정구, 건식 막에는 `sources`의 조명 자료를 사용한다.
+- `gallium`은 `metal`과 `merge`, `single`과 `prism`은 `prism`, `bubble`은 `bubble`, `emitter`는 `emission`, `flare`는 `metal`과 `feedback`이 필요하다. `patch` 장면은 `sources`, `neon`, `patch` 이후 `python scripts/rebuild.py "$work" render --models patch`로 만든다. `sources`에서 받은 실내 조명이 필요하다.
+- WebP와 MP4는 경로 추적으로 만든다. GLB는 웹에서 회전하는 형상이다. 광원, 금속 반사율, 거칠기, 노출은 특정 시편에 맞춘 교정값이 아니다. 웹에서 분리해 보는 형상과 발광·유체의 바이너리 자료를 한 세트로 보관한다. 인쇄물은 눈금을 실측한 다음 쓴다.
+
+## 이전 적층형·고체 셀 재현
+
+R1·R2는 초기 CAD와 같은 Arial 글꼴이 필요하다. 글꼴 파일은 배포하지 않는다. 글꼴을 대체하면 전극 치수와 가림이 달라질 수 있어 배포한 STEP과 대조한다.
+
+```sh
 python sim/validate.py --verbose
 python sim/validate_glow.py --verbose
 python sim/review.py
@@ -40,11 +108,18 @@ python -m pytest tests/sim -q
 | sim/screen_shift.py | comparison.json과 r4-ab.svg, r4-ac.svg. 망 이동 625개를 7개 각도에서 비교한 뒤 별도 6개 각도에서 검사한다. 기본형 A와 가로살을 줄인 C를 12개 추가 각도에서 비교한다. |
 | cad/starter.py | electrodes-s0 및 s1 STEP·STL·CSV, s0.json과 s1.json. 네 부품의 연속성, 여섯 쌍의 금속 최단거리, 원통 여유를 확인한다. K는 이웃 음극의 끝단만 재현한다. 상단과 하단은 자유단이다. |
 
+### 자국과 세 판의 검산
+
+- `patch`는 정사각형에 남긴 100 pC를 기준으로 정전 에너지를 두 방법으로 검산한다. 전하량을 k배로 바꾸면 전압은 k배, 에너지는 k²배다. 95 pC와 100 pC 비교, 20 Torr와 40 Torr 비교, 총량 고정과 처음 생성량 고정이 섞이지 않도록 `metal-patch-gas.csv`에서 group·id·p·q·total·fixed를 함께 본다. 전자가 한 세대에 남기는 효과를 계산한 189조건의 출발 전자는 1,666,840개다.
+- `reader`는 주어진 전하가 이미 있을 때의 측정 문제를 푼다. 기체 충돌이나 재료의 실제 대전량을 예측하지 않는다. 5·2·1·0.4 mm 공기층의 파일 이름은 reader, reader-medium, reader-near, reader-thin 순이다. `geometry`의 STEP은 조립 검토용이다. Blender에서 `--models reader`로 기본 틈의 기판, 창과 틀을 볼 수 있다. `sources`의 조명과 목재가 필요하다.
+- `sim/track_reader.py`는 전극에 유도된 양을 경계면 전기 변위와 가중 전위로 따로 계산한다. `sim/reader_check.py`는 전하 세 변수를 비율 좌표로 바꿔 56개 문제를 다시 푼다. `sim/reader_design.py`는 528개 기준 조건에서 가장 근접한 반대 가설을 찾는다. `sim/reader_audit.py`는 판 간격, 읽은 위치, 시간 평균과 격자를 다르게 넣어 36개 입력을 만든다. 웹의 `gallium/reader/model.ts`는 원래 좌표의 다면체 꼭짓점만 사용한다.
+- 재계산 뒤 생성되는 날짜와 CAD 파일 내부 식별자, 삼각형 순서, 최대 편차가 작은 부동소수점 반올림은 실행 환경에 따라 다를 수 있다. 데이터 확인에는 인쇄 날짜 대신 치수·면적·체적, 전하 보존, 각 가설의 판정과 검산 구간을 쓴다. 수치 오차와 측정 오차를 합쳐 같은 숫자로 쓰지 않는다.
+
 ## 웹 모형
 
 연구 ZIP에는 실험 계산에 쓰인 TypeScript 원본과 해당 테스트가 들어 있다. 웹의 라우트, 전체 UI와 패키지 설정은 [저장소](https://github.com/Wongyu-Shin/neo-nixietube)에 있다. 저장소에서 `cd web && npm ci && ./node_modules/.bin/vitest run`으로 계산 검사를 실행한다. `app/discharge/model.ts`는 기체 증폭, 양전하층, 배선, 평판 역산, 시간 지연을 다룬다. `app/nixie/spacing.ts`는 제작 오차가 있는 탭 간격을 계산한다. `app/barometric`의 pulse와 flashes는 첫 방전의 에너지, 광검출 및 반전 시간 대조에 쓰인다. `app/action-plan/trials.ts`는 판독과 전문 시험의 입력 규칙, 누락과 중단 처리 기준을 담는다.
 
-## Cycles 광학 장면
+## 적층형과 구리 셀의 Cycles 장면
 
 Blender 5.0.1과 cwebp로 실행했다. 인자는 장면, 이미지 높이, 최대 샘플 수, 숫자, 방위각 순이다. 아래 예는 설정을 바꿔 다시 계산하기 위한 것이다. 소등은 숫자 -1로 지정한다.
 
@@ -67,7 +142,7 @@ done
 cwebp -q 94 web/public/optics/r4-8-8.png -o web/public/optics/r4-8-8.webp
 ```
 
-홈의 nixie 형상은 1 mm 피치의 원형 선재와 벌집 망으로 만든 기준 모델이다. insert, split, r4, r4c는 각각 재검사한 R1, R2, R4, R4C의 STL을 읽는다. mask는 R3 인쇄 중심선과 같은 좌표를 쓴다. R4의 원통은 개방형 검토용 슬리브다.
+이전 nixie 형상은 1 mm 피치의 원형 선재와 벌집 망으로 만든 기준 모델이다. insert, split, r4, r4c는 각각 재검사한 R1, R2, R4, R4C의 STL을 읽는다. mask는 R3 인쇄 중심선과 같은 좌표를 쓴다. R4의 원통은 개방형 검토용 슬리브다.
 
 좌표 한 단위는 1 mm다. 붕규산 유리 참고 굴절률은 1.4714 또는 1.48015이며 환경광, 표면 거칠기, 네온 체적 발광 두께, 구리 셀의 두 전하 근방 방출 분포와 광량은 가정이다. 구리 장면은 정지한 한 순간을 구성했다. 궤적과 방전 발생률은 계산하지 않았다. Cycles의 경로 추적, AgX와 렌즈 번짐을 사용했다. 표시된 RGB, 광량과 금속의 후광을 실측한 값으로 해석하지 않는다.
 
@@ -75,4 +150,4 @@ cwebp -q 94 web/public/optics/r4-8-8.png -o web/public/optics/r4-8-8.webp
 
 ## 물리 시편의 한계
 
-기계 간격은 전기 절연, 고온 변형, 공정 수율과 무관한 명목값이다. R4의 전극별 핀 번호는 R2와 다르다. 각 도면에 딸린 CSV를 사용한다. 최초 시험은 화면이나 100% 크기 필름, 별도 절연 케이스의 micro:bit V2를 이용한다. USB 보드 코드는 MicroPython용이며 단위 시험은 센서 입력을 모의한다. 가스, 진공, 유리, 고전압 작업과 실제 기밀·광도·안전 시험은 전문 시설에 별도로 검토를 요청한다.
+기계 간격은 전기 절연, 고온 변형, 공정 수율과 무관한 명목값이다. R4의 전극별 핀 번호는 R2와 다르다. 각 도면에 딸린 CSV를 사용한다. 평면 숫자판은 화면과 100% 크기 필름에서, 흐름은 기포 또는 물방울에서 시작한다. 구리 셀을 모사하는 잔광 실험은 별도 절연 케이스의 micro:bit V2를 이용한다. USB 보드 코드는 MicroPython용이며 단위 시험은 센서 입력을 모의한다. 액체 합금, 가스, 진공, 유리 가공과 고전압 작업 및 실제 기밀·광도·안전 시험은 전문 시설에 별도로 검토를 요청한다.

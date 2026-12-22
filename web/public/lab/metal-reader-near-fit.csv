@@ -1,0 +1,121 @@
+a,b,distance_mm,overlap_mm3
+pad A,via A,0.0,0.0
+pad A,pickup A,1.6,0
+pad A,pad B,0.4,0
+pad A,via B,3.2,0
+pad A,pickup B,3.010399,0
+pad A,pad C,6.8,0
+pad A,via C,9.6,0
+pad A,pickup C,9.091892,0
+pad A,copper guard,0.15,0
+pad A,laminate,0.0,0.0
+pad A,lower frame,6.1,0
+pad A,coupon,1.0,0
+pad A,seat,7.071068,0
+pad A,upper frame,6.419502,0
+pad A,cover,11.0,0
+via A,pickup A,0.0,0.0
+via A,pad B,3.2,0
+via A,via B,6.0,0
+via A,pickup B,5.35,0
+via A,pad C,9.6,0
+via A,via C,12.4,0
+via A,pickup C,11.75,0
+via A,copper guard,2.95,0
+via A,laminate,0.0,0.0
+via A,lower frame,8.900069,0
+via A,coupon,1.035,0
+via A,seat,9.854503,0
+via A,upper frame,9.129689,0
+via A,cover,11.035,0
+pickup A,pad B,3.010399,0
+pickup A,via B,5.35,0
+pickup A,pickup B,4.7,0
+pickup A,pad C,9.091892,0
+pickup A,via C,11.75,0
+pickup A,pickup C,11.1,0
+pickup A,copper guard,2.801785,0
+pickup A,laminate,0.0,0.0
+pickup A,lower frame,8.410453,0
+pickup A,coupon,2.635,0
+pickup A,seat,9.521855,0
+pickup A,upper frame,9.015305,0
+pickup A,cover,12.635,0
+pad B,via B,0.0,0.0
+pad B,pickup B,1.6,0
+pad B,pad C,0.4,0
+pad B,via C,3.2,0
+pad B,pickup C,3.010399,0
+pad B,copper guard,0.15,0
+pad B,laminate,0.0,0.0
+pad B,lower frame,8.1,0
+pad B,coupon,1.0,0
+pad B,seat,9.055385,0
+pad B,upper frame,8.343261,0
+pad B,cover,11.0,0
+via B,pickup B,0.0,0.0
+via B,pad C,3.2,0
+via B,via C,6.0,0
+via B,pickup C,5.35,0
+via B,copper guard,2.95,0
+via B,laminate,0.0,0.0
+via B,lower frame,12.500049,0
+via B,coupon,1.035,0
+via B,seat,13.439912,0
+via B,upper frame,12.664566,0
+via B,cover,11.035,0
+pickup B,pad C,3.010399,0
+pickup B,via C,5.35,0
+pickup B,pickup C,4.7,0
+pickup B,copper guard,2.801785,0
+pickup B,laminate,0.0,0.0
+pickup B,lower frame,11.962263,0
+pickup B,coupon,2.635,0
+pickup B,seat,13.019436,0
+pickup B,upper frame,12.394988,0
+pickup B,cover,12.635,0
+pad C,via C,0.0,0.0
+pad C,pickup C,1.6,0
+pad C,copper guard,0.15,0
+pad C,laminate,0.0,0.0
+pad C,lower frame,3.3,0
+pad C,coupon,1.0,0
+pad C,seat,4.317407,0
+pad C,upper frame,3.858756,0
+pad C,cover,11.0,0
+via C,pickup C,0.0,0.0
+via C,copper guard,2.95,0
+via C,laminate,0.0,0.0
+via C,lower frame,6.1001,0
+via C,coupon,1.035,0
+via C,seat,7.076102,0
+via C,upper frame,6.430492,0
+via C,cover,11.035,0
+pickup C,copper guard,2.801785,0
+pickup C,laminate,0.0,0.0
+pickup C,lower frame,5.689967,0
+pickup C,coupon,2.635,0
+pickup C,seat,6.875007,0
+pickup C,upper frame,6.551009,0
+pickup C,cover,12.635,0
+copper guard,laminate,0.0,0.0
+copper guard,lower frame,0.0,0.0
+copper guard,coupon,1.0,0
+copper guard,seat,1.0,0
+copper guard,upper frame,2.0,0
+copper guard,cover,11.0,0
+laminate,lower frame,0.035,0
+laminate,coupon,1.035,0
+laminate,seat,1.035,0
+laminate,upper frame,2.035,0
+laminate,cover,11.035,0
+lower frame,coupon,0.0,0.0
+lower frame,seat,0.0,0.0
+lower frame,upper frame,1.0,0
+lower frame,cover,10.0,0
+coupon,seat,0.1,0
+coupon,upper frame,0.0,0.0
+coupon,cover,9.0,0
+seat,upper frame,0.0,0.0
+seat,cover,9.0,0
+upper frame,cover,0.0,0.0
