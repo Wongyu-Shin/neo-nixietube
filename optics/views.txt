@@ -156,3 +156,10 @@ pulse 1170 192 14 macro
 pulse 1170 192 15 macro
 pulse 1200 230 5 side
 pulse 1250 220 5 long
+rings 1440 224 30 front
+rings 1550 192 30 open
+rings 1200 164 30 macro
+rings 1110 164 20 side
+rings 1110 164 25 side
+rings 1110 164 30 side
+rings 520 4 30 glb

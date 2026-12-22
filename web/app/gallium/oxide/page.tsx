@@ -209,7 +209,9 @@ export default function Page() {
           <li>
             접촉 전과 분리 직후, 일정 시간 뒤의 유도 전하를 <Link href="/gallium/reader">바깥 감지판</Link>
             에서 동기화합니다. 방울이 정지한 곳의 거리 효과와 입력 누설을 빈 실험으로 뺍니다. 유리는 종류를
-            고정하고 FEP는 별도 후보로 둡니다.
+            고정하고 FEP는 별도 후보로 둡니다. 양면에 모두 닿았다면{" "}
+            <Link href="/gallium/rings">바깥 고리로 두 면을 따로 읽고</Link> 같은 면적에서{" "}
+            <Link href="/gallium/release">판독 시각을 바꿔</Link> 비교합니다.
           </li>
           <li>
             전기 측정을 끝낸 동일 경로나 대응 시편에서 금속까지 이어지는 저항의 상·하한을 보고합니다. 전극을

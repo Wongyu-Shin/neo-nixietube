@@ -20,7 +20,7 @@ python -m pip install numpy==2.4.3 scipy==1.17.1 pillow==12.1.1 cadquery==2.7.0 
 work="$(mktemp -d)"
 echo "$work"
 python scripts/rebuild.py "$work" check
-python scripts/rebuild.py "$work" sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide render --preview
+python scripts/rebuild.py "$work" sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings render --preview
 ```
 
 `check`는 계산식의 해석해, 대칭, 힘과 전하 보존, 오차, 파일 인터페이스와 C++ 연산을 단위 시험한다. C++17 컴파일러가 없으면 해당 검사를 건너뛴다. `--preview`는 실행할 명령을 출력할 뿐이다. 셸을 바꾸면 방금 출력한 경로를 다시 `work`로 지정한다.
@@ -37,7 +37,7 @@ python scripts/rebuild.py "$work" prism --jobs 3
 python scripts/rebuild.py "$work" planar
 python scripts/rebuild.py "$work" sources
 python scripts/rebuild.py "$work" neon emission feedback patch reader --jobs 2
-python scripts/rebuild.py "$work" bridge facing liner flex streak --jobs 2
+python scripts/rebuild.py "$work" bridge rings facing liner flex streak --jobs 2
 python scripts/rebuild.py "$work" kinetic pulse relay recheck --jobs 2
 python scripts/rebuild.py "$work" induction flash uv guide --jobs 2
 ```
@@ -59,6 +59,7 @@ python scripts/rebuild.py "$work" induction flash uv guide --jobs 2
 | `patch` | 짧은 대전 구역에서 멀어지는 힘과 에너지, 유리와 막 위 이동, 고정된 장에서의 전자 증폭과 이온 귀환을 다시 계산한다. `metal-patch-work.csv`, `metal-patch-moving.csv`, `metal-patch-speed.csv`, `metal-patch-gas.csv`가 나온다. |
 | `reader` | 바닥 전극 세 개에서 유도 전하를 계산하고 M, H, D의 가능한 조합을 독립 선형계획법으로 검산한다. `metal-reader.csv`의 계수와 `metal-reader-{check,distance,audit}.csv`를 확인한다. `patch`의 저항층 계산이 이미 있으면 재사용한다. 독립 실행도 가능하다. |
 | `bridge` | 평행한 두 유리의 간격별 방울 윤곽과 힘을 풀고 위아래가 개방된 비교 형상도 만든다. `metal-bridge.csv`와 STEP의 조립 간섭을 검사한다. |
+| `rings` | 두 판 사이에 고정됐다 움직이는 접촉선을 따른다. `metal-rings-matrix.csv`의 감도와 유도 용량, `metal-rings-design*.csv`의 두 유전율 비교, `metal-rings-flex.csv`의 휨을 검산한다. `metal-rings-signals.csv`의 합성 신호로 `metal-rings-clock.csv`의 구간을 다시 푼다. STEP과 DXF 4종은 기관용 치수 검토용이다. |
 | `facing` | `neon`에서 컴파일한 모듈을 사용한다. 한 면과 양면에서 양전하 총량, 유리 자국의 절댓값 합, 저장 에너지를 맞춘 비교는 서로 다르다. `metal-facing.csv`에서 확인한다. |
 | `liner`, `flex` | 얇은 안판 앞뒤의 기체 증폭과 칸막이 효과를 `metal-liner.csv`, `metal-dividers-rear.csv`에서 확인한다. `flex`는 `bridge.json` 형상에 안판의 휨, 접촉각과 부피를 결합해 `metal-liner-contact.csv`에 기록한다. |
 | `streak` | 작은 전도성 띠가 방울과 따로 떠 있거나 연결될 때의 전위·에너지·전자 귀환을 `metal-streak.csv`로 확인한다. |
@@ -87,6 +88,7 @@ NX_CPU=1 python scripts/rebuild.py "$work" render --models pressure mirror
 - `geometry` 이후 `p10`, `fixture`, `bench`, `pressure`, `mirror`, `reader`를 만들 수 있다. 별도 계산으로 바꾼 수치와 대조할 때는 해당 단계도 먼저 다시 실행한다. 실내 장면과 고정구, 건식 막에는 `sources`의 조명 자료를 사용한다.
 - `gallium`은 `metal`과 `merge`, `single`과 `prism`은 `prism`, `bubble`은 `bubble`, `emitter`는 `emission`, `flare`는 `metal`과 `feedback`이 필요하다. `patch` 장면은 `sources`, `neon`, `patch` 이후 `python scripts/rebuild.py "$work" render --models patch`로 만든다. `sources`에서 받은 실내 조명이 필요하다.
 - `sources`를 마친 뒤 `bridge` 계산에서 두 판의 형상을, `pulse` 계산에서 구간별 광원을 만든다. `python scripts/rebuild.py "$work" render --models bridge pulse`로 각 시점을 렌더한다. 조명이 켜진 3D 장면은 별도로 노출을 올린 것이다. 실제 실내 밝기 판단에는 `flash`를 사용한다.
+- `rings`를 마치면 `python scripts/rebuild.py "$work" render --models rings`로 동심원 전극과 액적을 함께 그린다. `web/public/optics/rings.bin`은 간격 순서에 맞춘 단면이며 GLB에는 3 mm 상태가 들어 있다. 간격 목록은 `web/app/study/ringGaps.ts`와 대조한다.
 - WebP와 MP4는 경로 추적으로 만든다. GLB는 웹에서 회전하는 형상이다. 광원, 금속 반사율, 거칠기, 노출은 특정 시편에 맞춘 교정값이 아니다. 웹에서 분리해 보는 형상과 발광·유체의 바이너리 자료를 한 세트로 보관한다. 인쇄물은 눈금을 실측한 다음 쓴다.
 
 ## 이전 적층형·고체 셀 재현

@@ -7,8 +7,23 @@ import PulseStrip from "./PulseStrip";
 import patchLight from "../gallium/patch-light.json";
 import type { Kind, Assembly as Api, Setting } from "./engine";
 import s from "./study.module.css";
+import { ringGaps } from "./ringGaps";
 
 export const subjects = {
+  rings: {
+    url: "/gallium/rings",
+    name: "동심원 전극",
+    image: "rings-front-30",
+    shots: [
+      "rings-front-30",
+      "rings-open-30",
+      "rings-macro-30",
+      "rings-side-20",
+      "rings-side-25",
+      "rings-side-30",
+    ],
+    steps: ["조립", "분해", "윗면 전극", "2.0 mm", "2.5 mm", "3.0 mm"],
+  },
   bridge: {
     url: "/gallium/bridge",
     name: "두 유리 사이",
@@ -223,6 +238,7 @@ export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: numb
   const pressure = kind === "pressure",
     reader = kind === "reader",
     bridge = kind === "bridge",
+    rings = kind === "rings",
     opposed = kind === "mirror",
     bubble = kind === "bubble",
     flare = kind === "flare",
@@ -242,6 +258,7 @@ export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: numb
     ...(opposed ? { clear: true, expanded: 80 } : {}),
     ...(reader ? { clear: true, expanded: 52, x: 5 } : {}),
     ...(bridge ? { x: 2, gap: 3 } : {}),
+    ...(rings ? { gap: 3 } : {}),
   };
   const [setting, set] = useState(start),
     [shot, pick] = useState(0),
@@ -281,10 +298,11 @@ export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: numb
         kind === "gallium" ||
         kind === "patch" ||
         kind === "pulse" ||
-        kind === "bridge"
+        kind === "bridge" ||
+        kind === "rings"
           ? load(base + "/optics/" + kind + ".bin")
           : undefined,
-        ["reader", "gallium", "flare", "patch", "pulse", "pressure", "bridge"].includes(kind)
+        ["reader", "gallium", "flare", "patch", "pulse", "pressure", "bridge", "rings"].includes(kind)
           ? load(base + "/optics/artist_workshop_2k.hdr").catch(() => undefined)
           : undefined,
       ]);
@@ -400,66 +418,70 @@ export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: numb
                     틈 {v} mm
                   </button>
                 ))}
-              {(opposed || reader) && (
+              {(opposed || reader || rings) && (
                 <button onClick={() => update({ expanded: 0, clear: false, isolate: false, focus: false })}>
                   조립 상태
                 </button>
               )}
-              {["전체", "정면", "측면"].map((v, i) => (
+              {(rings ? ["전체", "윗면", "측면"] : ["전체", "정면", "측면"]).map((v, i) => (
                 <button key={i} onClick={() => api.current?.look(i)}>
                   {v}
                 </button>
               ))}
               <button aria-pressed={setting.clear} onClick={() => update({ clear: !setting.clear })}>
-                {bridge
-                  ? "가림판 숨기기"
-                  : pressure
-                    ? "누름대 숨기기"
-                    : reader
-                      ? "틀과 덮개 숨기기"
-                      : opposed
-                        ? "차폐판 숨기기"
-                        : bubble
-                          ? "병 숨기기"
-                          : patch || pulse
-                            ? "눈금 숨기기"
-                            : flare
-                              ? "윗유리 숨기기"
-                              : kind === "single"
-                                ? "프리즘 숨기기"
-                                : kind === "prism"
-                                  ? "앞 프리즘 숨기기"
-                                  : "덮개 숨기기"}
+                {rings
+                  ? "윗판 숨기기"
+                  : bridge
+                    ? "가림판 숨기기"
+                    : pressure
+                      ? "누름대 숨기기"
+                      : reader
+                        ? "틀과 덮개 숨기기"
+                        : opposed
+                          ? "차폐판 숨기기"
+                          : bubble
+                            ? "병 숨기기"
+                            : patch || pulse
+                              ? "눈금 숨기기"
+                              : flare
+                                ? "윗유리 숨기기"
+                                : kind === "single"
+                                  ? "프리즘 숨기기"
+                                  : kind === "prism"
+                                    ? "앞 프리즘 숨기기"
+                                    : "덮개 숨기기"}
               </button>
               <button aria-pressed={setting.isolate} onClick={() => update({ isolate: !setting.isolate })}>
-                {bridge
-                  ? "방울만"
-                  : pressure
-                    ? "막과 방울만"
-                    : reader
-                      ? "세 전극만"
-                      : opposed
-                        ? "신호 전극만"
-                        : bubble
-                          ? "기포만"
-                          : flare || patch || pulse
-                            ? "방울과 유리만"
-                            : bench
-                              ? "광로만"
-                              : panel || fit || emission
-                                ? "전극만"
-                                : metal
-                                  ? "방울과 센서만"
-                                  : kind === "single"
-                                    ? "방울만"
-                                    : "유로만"}
+                {rings
+                  ? "원판·고리와 방울"
+                  : bridge
+                    ? "방울만"
+                    : pressure
+                      ? "막과 방울만"
+                      : reader
+                        ? "세 전극만"
+                        : opposed
+                          ? "신호 전극만"
+                          : bubble
+                            ? "기포만"
+                            : flare || patch || pulse
+                              ? "방울과 유리만"
+                              : bench
+                                ? "광로만"
+                                : panel || fit || emission
+                                  ? "전극만"
+                                  : metal
+                                    ? "방울과 센서만"
+                                    : kind === "single"
+                                      ? "방울만"
+                                      : "유로만"}
               </button>
               <button aria-pressed={setting.focus} onClick={() => update({ focus: !setting.focus })}>
                 {bubble
                   ? "기포 따라가기"
                   : bench
                     ? "귀환 프리즘"
-                    : metal || bridge
+                    : metal || bridge || rings
                       ? "방울 따라가기"
                       : "근접 보기"}
               </button>
@@ -592,6 +614,20 @@ export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: numb
                   />
                 </label>
               )}
+              {rings && (
+                <label>
+                  유리 사이 <output>{(setting.gap ?? 3).toFixed(2)} mm</output>
+                  <input
+                    aria-label="고리 전극 유리 간격"
+                    type="range"
+                    min={0}
+                    max={ringGaps.length - 1}
+                    step={1}
+                    value={ringGaps.indexOf(setting.gap ?? 3)}
+                    onChange={(e) => update({ gap: ringGaps[+e.target.value] })}
+                  />
+                </label>
+              )}
               {bridge && setting.gap !== 9 && (
                 <label>
                   유리 사이 <output>{setting.gap} mm</output>
@@ -673,6 +709,13 @@ export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: numb
               </button>
             ))}
           </div>
+        )}
+        {rings && (
+          <p className="hint">
+            {interactive
+              ? "간격을 2.00 mm에서부터 늘리면 두 접촉선이 잠시 고정됐다가 서로 다른 시각에 풀립니다. 층 분리는 부품 배치만 보여 줍니다. 윗면에서 고리를 확대하면 전극 사이의 틈이 보입니다."
+              : "빛을 반사하는 둥근 전극은 유리의 바깥 면에 있습니다. 옆면 세 장은 같은 조명과 배율에서 간격만 바꿨습니다."}
+          </p>
         )}
         {bridge && (
           <p className="hint">

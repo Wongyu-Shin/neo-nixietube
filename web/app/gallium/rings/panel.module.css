@@ -1,0 +1,158 @@
+.drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 12px auto 16px;
+  overflow: visible;
+  font-size: 16px;
+  color: #c9d2dd;
+}
+.drawing text {
+  font: 500 15px var(--mono);
+  fill: currentColor;
+}
+.drawing .body {
+  font: 500 16px var(--body, sans-serif);
+}
+.two {
+  display: grid;
+  gap: 8px 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tag {
+  font-size: 14px;
+  padding: 8px 0 2px;
+  color: #b0bdc9;
+}
+.result {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 15px;
+  background: #131820;
+  border: 1px solid #343f49;
+  border-radius: 10px;
+  padding: 14px 17px;
+  margin-top: 15px;
+}
+.result > strong {
+  line-height: 1.38;
+  font-weight: 550;
+}
+.result output {
+  font: 520 clamp(22px, 3.1vw, 32px)/1.1 var(--mono);
+  text-align: right;
+  color: #ffac77;
+  margin-bottom: 3px;
+}
+.result > span {
+  grid-column: 1/-1;
+  line-height: 1.62;
+  text-align: right;
+  color: #bfcdd9;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.result[data-side="1"] output {
+  color: #90e2e8;
+}
+.samples {
+  border: 1px solid #343d46;
+  padding: 12px 14px;
+  font: 400 13px/1.65 var(--mono);
+  color: #dae4e8;
+  width: 100%;
+  background: #0c1016;
+  resize: vertical;
+  border-radius: 8px;
+  margin: 8px 0;
+}
+.map {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 40px repeat(10, minmax(0, 1fr));
+  gap: 3px;
+  align-items: center;
+  margin: 18px 0;
+  color: #bfcedc;
+  font: 500 13px/1.45 var(--mono);
+}
+.map button,
+.map > span {
+  text-align: center;
+  letter-spacing: -0.03em;
+}
+.map button {
+  min-height: 42px;
+  border-radius: 4px;
+  background-color: #1f252e;
+  color: #c3cdd7;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  width: 100%;
+}
+.map button[aria-pressed="true"] {
+  outline: 2px solid white;
+  outline-offset: 0px;
+}
+.bar {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 52px;
+  gap: 9px;
+  align-items: center;
+  margin: 8px 0;
+  color: #bfcedc;
+  font: 500 13px var(--mono);
+}
+.bar button {
+  background: #1c222b;
+  border: 1px solid transparent;
+  display: block;
+  border-radius: 6px;
+  position: relative;
+  width: 100%;
+  height: 26px;
+  cursor: pointer;
+}
+.bar button[aria-pressed="true"] {
+  border-color: #91aecd;
+}
+.bar i {
+  position: absolute;
+  top: 5px;
+  height: 14px;
+  min-width: 3px;
+  border-radius: 2px;
+}
+.bar output {
+  text-align: right;
+}
+@media (max-width: 660px) {
+  .two {
+    grid-template-columns: 1fr;
+  }
+  .drawing text {
+    font-size: 17px;
+  }
+  .result output {
+    font-size: 21px;
+  }
+  .map {
+    grid-template-columns: 31px repeat(10, minmax(0, 1fr));
+    font-size: 11px;
+    gap: 2px;
+  }
+}
+@media (max-width: 470px) {
+  .map button {
+    min-height: 35px;
+  }
+  .map > span:has(+ button) {
+    font-size: 10px;
+  }
+  .map > span:not(:has(+ button)) {
+    writing-mode: vertical-rl;
+    justify-self: center;
+  }
+}

@@ -1,4 +1,5 @@
 import * as T from "three";
+import { ringGaps } from "./ringGaps";
 
 export const stationGap = (gap: number) => {
   const i = gap === 9 ? 17 : Math.round(gap * 10) - 20;
@@ -14,13 +15,14 @@ export const stationGap = (gap: number) => {
 
 // Rebuild each profile of revolution from the Laplace solver. The two
 // contact discs use separate vertices to preserve the sharp normal change.
-export function between(data: ArrayBuffer, gap: number) {
-  const frame = stationGap(gap),
+export function between(data: ArrayBuffer, gap: number, receding = false) {
+  const frame = receding ? ringGaps.indexOf(gap) : stationGap(gap),
     sides = 144,
     count = 101;
-  if (data.byteLength !== 18 * count * 8) throw Error("bridge profiles");
+  if (frame < 0 || data.byteLength !== (receding ? ringGaps.length : 18) * count * 8)
+    throw Error("bridge profiles");
   const p = new Float32Array(data, frame * count * 8, count * 2);
-  const free = frame === 17;
+  const free = !receding && frame === 17;
   const curve = Array.from({ length: count }, (_, i) => new T.Vector2(p[2 * i], p[2 * i + 1]));
   if (Math.abs(curve[0].y) > 1e-5 || (!free && Math.abs(curve[count - 1].y - gap) > 1e-5))
     throw Error("height");

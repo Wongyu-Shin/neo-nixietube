@@ -28,6 +28,7 @@ INCLUDE = [
     "web/public/lab/p10-request.txt",
     "tests/web/experiments.test.ts",
     "tests/web/transient.test.ts",
+    "tests/web/rings.test.ts",
     "tests/sim/native.cpp",
     "web/app/discharge/model.ts",
     "web/app/barometric/pulse.ts",

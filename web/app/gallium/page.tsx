@@ -121,6 +121,8 @@ export default function Gallium() {
           <h3>전하가 생기고 사라지는 과정</h3>
           <div className={s.rel}>
             <Link href="/gallium/measure">센서 기록 분석기</Link>
+            <Link href="/gallium/rings">접촉선과 고리 전극</Link>
+            <Link href="/gallium/release">분리 직후 0.1 ms의 전하</Link>
             <Link href="/gallium/timing">첫 측정 전의 전하 범위</Link>
             <Link href="/gallium/decay">분리 속도와 유리의 누설</Link>
             <Link href="/gallium/layer">필름 안에서 빛을 낸다면</Link>
@@ -586,6 +588,12 @@ export default function Gallium() {
           전하가 그대로여도 퍼지면서 사라집니다.{" "}
           <Link href="/gallium/decay#separation">분리 속도와 면저항을 바꾸는 계산</Link>에서 첫 측정 시각을
           정할 수 있습니다.
+        </p>
+        <p>
+          측정기에는 먼저 드러난 유리와 이제 막 방울이 떠난 유리의 신호가 함께 들어옵니다.{" "}
+          <Link href="/gallium/rings">두 판 바깥의 동심원 전극</Link>으로 위아래 면을 구분하고,{" "}
+          <Link href="/gallium/release">마지막 1 ms에 드러난 면이 얼마나 보이는지</Link> 따져 봅니다.
+          처음 분리된 양이 커도 빨리 사라지면 기록은 오차 안에 묻힙니다.
         </p>
         <Grid
           heads={["관찰 결과", "우선 의심할 원인", "다음에 하나만 바꿀 것"]}

@@ -264,6 +264,7 @@ export default function Page() {
           <Download file="research.zip">계산식과 테스트</Download>
         </div>
         <div className={s.rel}>
+          <Link href="/gallium/release">한 번의 측정에 섞인 여러 시각</Link>
           <Link href="/gallium/slide">흐르는 동안의 누설</Link>
           <Link href="/gallium/sign">서로 다른 부호가 섞이면</Link>
           <Link href="/gallium/pressure">대전되는 면을 바꾸는 설계</Link>

@@ -25,10 +25,13 @@ def bridge(
     surface_tension=GAMMA,
     rho=RHO,
     points=501,
+    fixed=(None, None),
 ):
     """Single-barrel solution, monotone in height. Pressure is divided by
     surface tension, with the constant fixed jointly by the two slopes
-    and prescribed volume. Different from a cylinder of equal volume."""
+    and prescribed volume. Optional pinned radii replace the corresponding
+    angle constraints. For pinned ends free_uJ is only an apparent-angle
+    diagnostic, not the interfacial work along a path with hysteresis."""
     top = theta if top is None else top
     if not (
         0.0 < gap < 10
@@ -53,7 +56,9 @@ def bridge(
         )
 
     def ends(a, b, k):
-        return np.array([a[1] - start, b[1] - end, a[2], b[2] - vol])
+        bottom_bc = a[1] - start if fixed[0] is None else a[0] - fixed[0]
+        top_bc = b[1] - end if fixed[1] is None else b[0] - fixed[1]
+        return np.array([bottom_bc, top_bc, a[2], b[2] - vol])
 
     t = np.linspace(0.0, 1.0, 81)
     w = math.sqrt(vol / (math.pi * gap))
@@ -76,6 +81,10 @@ def bridge(
     pressure = sol.p[0] - hydro * z
     if r.min() <= 0.0 or np.sin(a).min() <= 0.0 or np.diff(a).min() < -1.0e-7:
         raise ArithmeticError("outside the convex-bridge branch")
+    if fixed[0] is not None:
+        theta = 180.0 - math.degrees(a[0])
+    if fixed[1] is not None:
+        top = math.degrees(a[-1])
     area = math.pi * r**2
     side = simpson(2 * math.pi * r / np.sin(a), x=z)
     centre = simpson(z * area, x=z) / vol

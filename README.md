@@ -24,6 +24,8 @@
 | --- | --- |
 | 은빛 흔적은 어느 순간에 생기나 | [산소 이력과 세 사진 대조](https://wongyu-shin.github.io/neo-nixietube/gallium/oxide/)에서 갈륨·인듐 원 논문과 갈륨·인듐·주석 후속 시험을 분리했다. [자국이 방울과 전기적으로 연결될 때](https://wongyu-shin.github.io/neo-nixietube/gallium/streak/)는 같은 전하도 전기장에 미치는 영향이 달라진다. |
 | 두 장을 쓰면 어떻게 되나 | [접촉과 힘](https://wongyu-shin.github.io/neo-nixietube/gallium/bridge/), [전하 부호](https://wongyu-shin.github.io/neo-nixietube/gallium/facing/), [얇은 안판의 양쪽](https://wongyu-shin.github.io/neo-nixietube/gallium/liner/), [판의 휨](https://wongyu-shin.github.io/neo-nixietube/gallium/flex/)을 따로 계산했다. 반대 부호가 저절로 만들어지는지는 미확인이다. |
+| 두 면에서 각각 얼마가 생겼나 | [원판과 고리](https://wongyu-shin.github.io/neo-nixietube/gallium/rings/)로 양면 전하와 방울 전위의 영향을 분리한다. 유리 바깥에 붙는 전극의 치수, 제작 공차와 기기 오차를 비교하고 CSV로 검산한다. |
+| 일찍 읽어도 왜 0으로 보이나 | [접촉선이 물러난 뒤의 시간](https://wongyu-shin.github.io/neo-nixietube/gallium/release/)에 따라 고리 신호가 달라진다. 가상 입력 6 µC/m²가 0.1 ms마다 약 37%씩 남으면 세 설계 모두 예시 판독 오차 안에 든다. 실제 합금의 수명은 미확정이다. |
 | 처음부터 작았나, 나중에 소실됐나 | [한 면](https://wongyu-shin.github.io/neo-nixietube/gallium/pulse/)과 [두 면](https://wongyu-shin.github.io/neo-nixietube/gallium/relay/)에서 방전 중 전하가 움직이는 양을 계산했다. [외부 전극과 광 신호](https://wongyu-shin.github.io/neo-nixietube/gallium/induction/)를 동시에 읽을 때 필요한 감도를 검토한다. |
 | 실제로 보이나 | [시야별 입사량](https://wongyu-shin.github.io/neo-nixietube/gallium/flash/)을 [자외선 변환](https://wongyu-shin.github.io/neo-nixietube/gallium/uv/)과 [광학 통로](https://wongyu-shin.github.io/neo-nixietube/gallium/guide/)로 보완할 조건을 따졌다. 노출을 높인 장면은 실내 밝기의 증거가 아니다. |
 

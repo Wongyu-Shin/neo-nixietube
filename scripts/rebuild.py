@@ -354,6 +354,9 @@ def build(work, steps, jobs, preview=False, models=()):
         if stage == "guide":
             module("sim.guide", gas, "--jobs", jobs)
             module("sim.guide_route", gas, "--jobs", jobs)
+        if stage == "rings":
+            module("sim.ring_design", jobs)
+            module("cad.rings", mesh)
         if stage == "induction":
             module("sim.induction", gas, "--jobs", jobs)
             module("sim.induction_report", gas)
@@ -366,7 +369,15 @@ def build(work, steps, jobs, preview=False, models=()):
                         [assets]
                         if v[4] in ("room", "close")
                         or kind
-                        in ("pressure", "fixture", "patch", "reader", "bridge", "pulse")
+                        in (
+                            "pressure",
+                            "fixture",
+                            "patch",
+                            "reader",
+                            "bridge",
+                            "pulse",
+                            "rings",
+                        )
                         and v[4] != "glb"
                         else []
                     )
@@ -396,7 +407,7 @@ if __name__ == "__main__":
     p.add_argument(
         "steps",
         nargs="+",
-        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide render".split(),
+        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings render".split(),
     )
     p.add_argument("--jobs", type=int, default=3)
     p.add_argument(
