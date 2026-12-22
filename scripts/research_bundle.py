@@ -29,6 +29,7 @@ INCLUDE = [
     "tests/web/experiments.test.ts",
     "tests/web/transient.test.ts",
     "tests/web/rings.test.ts",
+    "tests/web/rim.test.ts",
     "tests/sim/native.cpp",
     "web/app/discharge/model.ts",
     "web/app/barometric/pulse.ts",

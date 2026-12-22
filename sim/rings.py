@@ -67,7 +67,7 @@ class Cell:
         if not (
             0.02 <= self.thickness <= 2.0
             and self.k >= 1
-            and 1.5 <= self.start <= self.height <= 4.0
+            and 0.75 <= self.start <= self.height <= 4.0
             and self.level >= 0.4
             and self.mass > 0
             and self.wet_um >= 0.0
@@ -117,20 +117,24 @@ def _motion(start, h, theta, top, begin, mass, gravity):
     raise ArithmeticError("no receding branch")
 
 
-def _radii(mask, cur, old, wall, level, n):
+def _radii(mask, cur, old, wall, level, n, anchor=None):
     """Preserve all electrode and track edges, grading towards fine features."""
     edges = mask.edges().ravel()
-    knots = np.unique(np.r_[0.0, edges, cur, old, wall])
+    if anchor is not None and not edges[1] < anchor < cur:
+        raise ValueError("reference must stay covered")
+    knots = np.unique(
+        np.r_[0.0, edges, cur, old, wall, [] if anchor is None else [anchor]]
+    )
     if np.min(np.diff(knots)) < 1.0e-9:
         raise ValueError("nearly coincident nodes")
     a, b = knots[:-1], knots[1:]
 
     # Weight the spacing near slots, the triple junction and the old contact edge.
-    def density(x):
+    def density(x, contact):
         g = np.maximum(0.0, (x - 3.9))
         return (
             23.0 / (1 + g * 4)
-            + 105 * np.exp(-np.abs(x - cur) / 0.08)
+            + 105 * np.exp(-np.abs(x - contact) / 0.08)
             + 18 * np.exp(-np.abs(x - old) / 0.15)
             + (82 * np.exp(-np.abs(x[:, None] - edges[None, :]) / 0.032)).sum(axis=1)
         )
@@ -139,7 +143,9 @@ def _radii(mask, cur, old, wall, level, n):
     weights = []
     for lo, hi in zip(a, b):
         grid = np.linspace(lo, hi, max(15, ceil((hi - lo) * 220)))
-        d = density(grid)
+        # For voltage differences keep the already covered disk and its
+        # fringing band identical at both observations.
+        d = density(grid, old if anchor is not None and hi <= anchor else cur)
         w = np.r_[0.0, np.cumsum((d[1:] + d[:-1]) * np.diff(grid) / 2)]
         grids.append((grid, w))
         weights.append(w[-1])
@@ -199,7 +205,7 @@ def line_weights(r):
 class Mesh:
     """Conforming meridional grid, including the overhanging liquid boundary."""
 
-    def __init__(self, cell, flip=False, profiles=None):
+    def __init__(self, cell, flip=False, profiles=None, anchor=None):
         cell.check()
         self.cell = cell
         start, self.state = (
@@ -218,7 +224,7 @@ class Mesh:
         nt = ceil((5 + 14 * cell.thickness) * cell.level)
         nh = ceil((34 + 10 * cell.height) * cell.level)
         self.r = [
-            _radii(mask, self.cur[i], self.old[i], cell.wall, cell.level, n)
+            _radii(mask, self.cur[i], self.old[i], cell.wall, cell.level, n, anchor)
             for i, mask in enumerate((cell.lower, cell.upper))
         ]
         height = p[-1, 1]
@@ -405,13 +411,20 @@ class Readout:
         return np.array([flux[mesh.index == i].sum() for i in range(6)])
 
 
-def normalize(F, full, kappa):
-    """Only measured capacitances enter. Reject a missing common response."""
-    if abs(F[0, 3]) < 1.0e-10 or abs(F[3, 0]) < 1.0e-10 or kappa <= 0:
+def reject_common(F):
+    if abs(F[0, 3]) < 1.0e-10 or abs(F[3, 0]) < 1.0e-10:
         raise ValueError("no reference")
     T = np.eye(6)[[1, 4]]
     T[0, 0] = -F[1, 3] / F[0, 3]
     T[1, 3] = -F[4, 0] / F[3, 0]
+    return T
+
+
+def normalize(F, full, kappa):
+    """Only measured capacitances enter. Reject a missing common response."""
+    if kappa <= 0:
+        raise ValueError("no reference")
+    T = reject_common(F)
     fill = np.zeros((6, 2))
     fill[:3, 0] = full[:3]
     fill[3:, 1] = full[3:]

@@ -101,7 +101,7 @@ export default function Gallium() {
         <p>
           동일한 필름에서 순수 갈륨의 전달 전하가 수은의 약 20%였던 실험과, 다른 필름에서 상온 합금으로 큰
           전하를 얻은 실험이 함께 있습니다. 핵심 비교값은{" "}
-          <b>같은 거리만큼 구른 직후 유리에 남은 총 전하와 그 위치, 수백 ms 동안 사라진 양</b>입니다. 수은
+          <b>금속이 떠난 직후 유리의 전하, 그 위치와 첫 0.1 ms부터 수백 ms까지 사라진 양</b>입니다. 수은
           대비 몇 배인지 한 숫자로 정하면 바꿔야 할 부품을 놓칠 수 있습니다.
         </p>
         <Diagnosis />
@@ -123,6 +123,9 @@ export default function Gallium() {
             <Link href="/gallium/measure">센서 기록 분석기</Link>
             <Link href="/gallium/rings">접촉선과 고리 전극</Link>
             <Link href="/gallium/release">분리 직후 0.1 ms의 전하</Link>
+            <Link href="/gallium/rim">접촉선이 가린 첫 신호</Link>
+            <Link href="/gallium/balance">여섯 전극이 구분하지 못하는 사례</Link>
+            <Link href="/gallium/voltage">보이지 않는 전하와 네온의 에너지</Link>
             <Link href="/gallium/timing">첫 측정 전의 전하 범위</Link>
             <Link href="/gallium/decay">분리 속도와 유리의 누설</Link>
             <Link href="/gallium/layer">필름 안에서 빛을 낸다면</Link>

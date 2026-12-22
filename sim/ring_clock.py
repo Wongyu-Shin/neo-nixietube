@@ -11,15 +11,16 @@ from math import pi
 import numpy as np
 from scipy.optimize import linprog
 from .ring_design import PATH, design, departure
-from .rings import Readout
+from .rim import refined
+from .rings import _sample
 from .feedback_report import csvfile
 from .pulse_report import write
 
 
 class Clock:
-    def __init__(self, cell=PATH, step=0.01, max_h=3.3):
+    def __init__(self, cell=PATH, step=0.01, max_h=3.3, first=2.22):
         dep = departure(cell)
-        h = np.unique(np.r_[dep, np.arange(2.22, max_h, step), max_h])
+        h = np.unique(np.r_[dep, np.arange(first, max_h, step), max_h])
         r = np.array([cell.state(x)["points"][[0, -1], 0] for x in h])
         self.knots = []
         for k in (0, 1):
@@ -137,18 +138,33 @@ def bound(p, n, signal, noise, edges, at, prompt):
     upper[:, 0] = np.maximum(end, prompt)
     A = np.vstack((lower, -upper))
     rhs = np.r_[signal + noise, noise - signal]
-    scale = np.maximum(np.max(abs(A), axis=0), 1.0e-13) ** -0.8
+    magnitude = np.maximum(np.max(abs(A), axis=0), 1.0e-15)
 
     def extreme(c):
-        sol = linprog(
-            c * scale, A * scale, b_ub=rhs, bounds=(0.0, None), method="highs"
-        )
+        # For free prompt components scale by signal, never by the large
+        # invisible charge. Constrain the objective dynamic range as well.
+        scale = 1 / np.maximum(magnitude, abs(c) * 1.0e-5)
+        obj, mat = c * scale, A * scale
+        for method in ("highs-ds", "highs-ipm"):
+            sol = linprog(
+                obj,
+                mat,
+                b_ub=rhs,
+                bounds=(0.0, None),
+                method=method,
+                options={
+                    "primal_feasibility_tolerance": 1.0e-8,
+                    "dual_feasibility_tolerance": 1.0e-8,
+                },
+            )
+            if sol.status in (0, 2, 3):
+                break
         if sol.status == 2:
             return np.nan
         if sol.status == 3:
             return -np.inf
         if not sol.success:
-            raise ArithmeticError(sol.message)
+            raise ArithmeticError((sol.message, t, len(p), c.sum()))
         return sol.fun
 
     out = []
@@ -165,18 +181,22 @@ DWELL = [2.0, 10.0, 50.0, 200.0]
 POSITIONS = np.round(np.arange(2.25, 3.201, 0.05), 4)
 
 
-def trajectory(c, step=0.01):
+def trajectory(c, step=0.01, depth=10):
     out = []
     clock = Clock(c, step)
     for h in POSITIONS:
-        d = Readout(replace(c, height=h))
+        d = refined(replace(c, height=h), depth)
         s = Segment(d, clock)
         witness = Segment(d, clock, 1, 0)
         s.cross = sum(witness.cumulative(np.inf, 1))
         # This is a *conditional* field calculation. Check the integration
         # against independent assembled RHS integrals at every pose.
         p, n = s.cumulative(np.inf, 1)
-        if abs(p - n - (d.T[0] @ d.field[:, :6].T @ d.track[:, 0])) > 1e-8:
+        m = d.mesh
+        direct = (
+            d.T[0] @ d.field[m.faces[0], :6].T @ _sample(m.r[0], m.cur[0], m.old[0])
+        )
+        if abs(p - n - direct) > 1e-8:
             raise ArithmeticError("surface charge mismatch")
         out.append(s)
     return out
@@ -246,7 +266,14 @@ def replay(
 
 
 def grid(count=300):
-    return np.unique(np.r_[DATES, np.geomspace(0.002, 2200.0, count), np.inf])
+    return np.unique(
+        np.r_[
+            DATES,
+            np.geomspace(1.0e-6, 0.002, count // 4 + 1),
+            np.geomspace(0.002, 2200.0, count),
+            np.inf,
+        ]
+    )
 
 
 SETS = [
@@ -270,14 +297,14 @@ def export_bound(x):
 def scenario(job):
     from .ring_design import MASKS
 
-    label, level, step, partition, main = job
-    segments = trajectory(design(*MASKS[label], level=level), step=step)
+    label, level, step, partition, depth, main = job
+    segments = trajectory(design(*MASKS[label], level=level), step=step, depth=depth)
     results = []
     checks = []
     traces = []
     area = []
     for name, rates, noise, kind, skip, drift in SETS:
-        if not main and name != "three":
+        if not main and name not in ("three", "short"):
             continue
         signal, interval = replay(
             segments, rates, grid(partition), kind, noise, skip=skip, drift=drift
@@ -297,7 +324,8 @@ def scenario(job):
                     test=name,
                     level=level,
                     step=step,
-                    partition=partition,
+                    partitions=partition + partition // 4,
+                    depth=depth,
                     age_ms=t,
                     input=truth[i],
                     lower=a,
@@ -327,7 +355,7 @@ def scenario(job):
             cum = np.cumsum(w[j])
             percentiles = np.interp(np.array([0.1, 0.5, 0.9]) * cum[-1], cum, a)
             lifetimes = np.geomspace(0.01, 2000.0, 121)
-            # One lookup variable (mm travelled in one decay time) for all speeds.
+            # One lookup variable (µm travelled in one decay time) for all speeds.
             values = np.exp(-age[None, :] / lifetimes[:, None]) @ w
             area.append(
                 dict(
@@ -360,9 +388,10 @@ def report(jobs=1):
         (label, *spec)
         for label in ("fast", "thin", "cover")
         for spec in [
-            (3.0, 0.005, 400, True),
-            (1.5, 0.02, 400, False),
-            (3.0, 0.005, 800, False),
+            (3.0, 0.005, 400, 10, True),
+            (1.5, 0.02, 400, 10, False),
+            (3.0, 0.005, 800, 10, False),
+            (3.0, 0.005, 400, 12, False),
         ]
     ]
     bounds = []

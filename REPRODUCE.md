@@ -20,7 +20,7 @@ python -m pip install numpy==2.4.3 scipy==1.17.1 pillow==12.1.1 cadquery==2.7.0 
 work="$(mktemp -d)"
 echo "$work"
 python scripts/rebuild.py "$work" check
-python scripts/rebuild.py "$work" sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings render --preview
+python scripts/rebuild.py "$work" sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim render --preview
 ```
 
 `check`는 계산식의 해석해, 대칭, 힘과 전하 보존, 오차, 파일 인터페이스와 C++ 연산을 단위 시험한다. C++17 컴파일러가 없으면 해당 검사를 건너뛴다. `--preview`는 실행할 명령을 출력할 뿐이다. 셸을 바꾸면 방금 출력한 경로를 다시 `work`로 지정한다.
@@ -38,6 +38,7 @@ python scripts/rebuild.py "$work" planar
 python scripts/rebuild.py "$work" sources
 python scripts/rebuild.py "$work" neon emission feedback patch reader --jobs 2
 python scripts/rebuild.py "$work" bridge rings facing liner flex streak --jobs 2
+python scripts/rebuild.py "$work" rim --jobs 2
 python scripts/rebuild.py "$work" kinetic pulse relay recheck --jobs 2
 python scripts/rebuild.py "$work" induction flash uv guide --jobs 2
 ```
@@ -59,6 +60,7 @@ python scripts/rebuild.py "$work" induction flash uv guide --jobs 2
 | `patch` | 짧은 대전 구역에서 멀어지는 힘과 에너지, 유리와 막 위 이동, 고정된 장에서의 전자 증폭과 이온 귀환을 다시 계산한다. `metal-patch-work.csv`, `metal-patch-moving.csv`, `metal-patch-speed.csv`, `metal-patch-gas.csv`가 나온다. |
 | `reader` | 바닥 전극 세 개에서 유도 전하를 계산하고 M, H, D의 가능한 조합을 독립 선형계획법으로 검산한다. `metal-reader.csv`의 계수와 `metal-reader-{check,distance,audit}.csv`를 확인한다. `patch`의 저항층 계산이 이미 있으면 재사용한다. 독립 실행도 가능하다. |
 | `bridge` | 평행한 두 유리의 간격별 방울 윤곽과 힘을 풀고 위아래가 개방된 비교 형상도 만든다. `metal-bridge.csv`와 STEP의 조립 간섭을 검사한다. |
+| `rim` | 접촉선 감도와 초기 소실, 구분할 수 없는 관측, 기체 전위와 계측되지 않은 에너지의 상한을 검산한다. 외부 충돌 자료 없이 독립 실행한다. 수명별 응답을 `$work/gas/rim*`에 만들고 요약표와 세 전위 지도를 내보낸다. |
 | `rings` | 두 판 사이에 고정됐다 움직이는 접촉선을 따른다. `metal-rings-matrix.csv`의 감도와 유도 용량, `metal-rings-design*.csv`의 두 유전율 비교, `metal-rings-flex.csv`의 휨을 검산한다. `metal-rings-signals.csv`의 합성 신호로 `metal-rings-clock.csv`의 구간을 다시 푼다. STEP과 DXF 4종은 기관용 치수 검토용이다. |
 | `facing` | `neon`에서 컴파일한 모듈을 사용한다. 한 면과 양면에서 양전하 총량, 유리 자국의 절댓값 합, 저장 에너지를 맞춘 비교는 서로 다르다. `metal-facing.csv`에서 확인한다. |
 | `liner`, `flex` | 얇은 안판 앞뒤의 기체 증폭과 칸막이 효과를 `metal-liner.csv`, `metal-dividers-rear.csv`에서 확인한다. `flex`는 `bridge.json` 형상에 안판의 휨, 접촉각과 부피를 결합해 `metal-liner-contact.csv`에 기록한다. |
@@ -73,6 +75,14 @@ python scripts/rebuild.py "$work" induction flash uv guide --jobs 2
 `pulse`와 `relay`는 경로마다 입자 수에 따라 시간이 크게 달라진다. 개인용 컴퓨터에서 후속 단계를 모두 실행하면 여러 시간이 걸릴 수 있다. 메모리 부담이 크면 `--jobs 1`을 사용한다. ZIP 안의 반올림한 표는 웹 앱의 계산과 함께 열어 볼 수 있다. 원시 충돌 기록을 다시 얻으려면 빈 작업 폴더에서 선행 단계부터 실행한다. 이력 파일은 같은 계산을 재시작할 때 재사용한다. 매개변수를 바꿨다면 다른 폴더로 분리한다.
 
 P2만 재시작할 때 `python -m sim.compare_flow "$work" --cases 13 14 --jobs 2`처럼 누락된 조건을 지정한다. 0부터 31까지 모두 있으면 `python -m sim.compare_flow "$work"`와 `python -m cad.for_render "$work/geometry" "$work/p13"`을 차례로 실행한다. 시각화 전에 `geometry`를 실행해 둔다.
+
+### 모서리의 전하와 기체 에너지
+
+- `sim/rim.py`는 유리·기체·도체가 만나는 모서리의 삼각형을 나눈다. `rings` 단계의 초기 소실 역산도 이 모서리를 쓴다. `metal-rim-power.csv`에서 `travel`은 접촉선이 움직인 거리가 아니라 한 시간 상수 동안 벌어진 판 간격(µm)이다. `free`는 유리에 실제로 남아 있는 모형 전하의 크기, `ring`은 원판으로 보정한 신호다.
+- `metal-rim-screen.csv`의 318개 고리는 상호용량을 같은 시각에 알아낼 수 있다고 놓고 비교한다. `metal-rim-guard.csv`의 468개는 측정한 원판 값의 크기도 0.10 pC 이하여야 한다. 순전하와 양면의 전하를 함께 바꾼 두 사례의 입력과 행렬은 `rim-collision.json`에 있다. 위쪽 밀도는 음의 전하를 양수로 기록하며 단자 순서는 아래 원판·고리·보호판 다음에 위 원판·고리·보호판이다. `metal-rim-reference.csv`의 lock은 기준 원판 부근의 격자를 고정한 반경(mm)이다. 0이면 대조용으로 위치마다 다시 분할한다.
+- `metal-rim-voltage.csv`의 `lower`와 `upper`는 유리 전하의 부호를 뒤집은 pC다. 전위는 금속 기준으로 V, 에너지는 pJ다. 전극을 제거해 뒷면 공간 5 mm를 더한 조건만 `rim-map-*.bin`에 저장한다. 세로는 아래에서 위로, 가로는 방울 표면부터 4 mm 바깥까지다. 각 높이에서 가로가 먼저 변하고 아래쪽 전하의 12개 수명 다음 위쪽 12개가 이어진다. 부호 있는 16비트 리틀 엔디언을 각 장의 peak/32767로 환산한다. `voltage/model.ts`가 비균일 좌표와 상하 전하의 겹침을 복원한다.
+- `metal-rim-hidden.csv`는 300가지 조건에 대해 24개 간격과 부호 2가지씩 14,400행이다. `metal-rim-dual.csv`의 신호 가중치와 hidden의 밀도 가중치는 최댓값을 덮는지 확인하는 데 쓴다. `metal-rim-witness.csv`의 계단 분포 하나를 전기장에 다시 넣어 실제 계산점의 차이를 얻는다. 두 결과 사이에 주어진 제약의 최대 전위차가 있다. 접촉 위치가 변해도 각 면에서 공통의 단조 소실 곡선을 쓴다. 전극이 전하 분리를 바꾸거나 방전이 시작되면 이 식별은 성립하지 않는다. `metal-rim-refinement.csv`에는 512개 수명 경계에서 다시 푼 비교가 있다.
+- `tests/sim/test_rim.py`는 면적과 전하 보존, 각도와 지수, 전기장에 저장된 에너지, 상한과 전위의 독립 재계산, 여섯 단자의 일치와 판독 경계를 검사한다. `tests/web/rim.test.ts`의 지도 검사는 `rim`으로 이진 파일을 생성한 뒤 실행한다.
 
 ### 외부 입력과 광학 장면
 
