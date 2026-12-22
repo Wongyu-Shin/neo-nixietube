@@ -1,6 +1,6 @@
 """Blender 5 / Cycles one unit per mm, from STEP and the liquid solvers.
 blender -b --factory-startup --python-exit-code 1 -P optics/objects.py -- FOLDER p10 800 48 8 front
-Kinds rings, pulse, bridge, reader, pressure, mirror, bench, p10, emitter, fixture, gallium, flare, patch, prism, single, bubble. Views front, side, macro, open, glb, film,
+Kinds board, rings, pulse, bridge, reader, pressure, mirror, bench, p10, emitter, fixture, gallium, flare, patch, prism, single, bubble. Views front, side, macro, open, glb, film,
 room, close. Supply a CC0 map directory after room or close.
 """
 
@@ -492,6 +492,10 @@ elif kind == "pressure":
     import pressure
 
     pressure.make(sys.modules[__name__])
+elif kind == "board":
+    import board
+
+    board.make(sys.modules[__name__])
 elif kind == "rings":
     import rings
 

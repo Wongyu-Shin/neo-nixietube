@@ -224,6 +224,7 @@ export default function Page() {
         <div className={s.rel}>
           <Link href="/gallium/rim">모서리의 감도</Link>
           <Link href="/gallium/voltage">전하가 보이지 않을 때의 에너지</Link>
+            <Link href="/gallium/board">같은 기판 두 장으로 읽기</Link>
           <Link href="/gallium/induction">센서 파형 계산</Link>
         </div>
       </Section>

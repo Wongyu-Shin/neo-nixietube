@@ -163,3 +163,9 @@ rings 1110 164 20 side
 rings 1110 164 25 side
 rings 1110 164 30 side
 rings 520 4 30 glb
+board 1400 186 108 front
+board 1250 186 108 macro
+board 1270 192 108 rear
+board 1470 196 108 open
+board 1050 228 108 side
+board 520 4 108 glb

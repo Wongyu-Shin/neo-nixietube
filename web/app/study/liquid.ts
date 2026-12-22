@@ -102,7 +102,10 @@ export function polished(kind: Kind, sky?: T.DataTexture) {
       studio: { value: sky ?? null },
       hasSky: { value: !!sky },
       heading: {
-        value: ((diagnostic ? 36 : kind === "bridge" || kind === "rings" ? 63 : 87) * Math.PI) / 180,
+        value:
+          ((diagnostic ? 36 : kind === "bridge" || kind === "rings" || kind === "board" ? 63 : 87) *
+            Math.PI) /
+          180,
       },
       depth: { value: diagnostic ? 5 : 0 },
       separated: { value: 0 },

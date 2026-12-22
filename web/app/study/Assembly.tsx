@@ -10,6 +10,13 @@ import s from "./study.module.css";
 import { ringGaps } from "./ringGaps";
 
 export const subjects = {
+  board: {
+    url: "/gallium/board",
+    name: "유리 밖 감지 기판",
+    image: "board-front-108",
+    shots: ["board-front-108", "board-open-108", "board-macro-108", "board-rear-108", "board-side-108"],
+    steps: ["같은 기판 두 장", "층 분리", "감지 고리", "배선과 단자", "옆에서 본 방울"],
+  },
   rings: {
     url: "/gallium/rings",
     name: "동심원 전극",
@@ -239,6 +246,7 @@ export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: numb
     reader = kind === "reader",
     bridge = kind === "bridge",
     rings = kind === "rings",
+    board = kind === "board",
     opposed = kind === "mirror",
     bubble = kind === "bubble",
     flare = kind === "flare",
@@ -259,6 +267,7 @@ export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: numb
     ...(reader ? { clear: true, expanded: 52, x: 5 } : {}),
     ...(bridge ? { x: 2, gap: 3 } : {}),
     ...(rings ? { gap: 3 } : {}),
+    ...(board ? { expanded: 82 } : {}),
   };
   const [setting, set] = useState(start),
     [shot, pick] = useState(0),
@@ -302,7 +311,9 @@ export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: numb
         kind === "rings"
           ? load(base + "/optics/" + kind + ".bin")
           : undefined,
-        ["reader", "gallium", "flare", "patch", "pulse", "pressure", "bridge", "rings"].includes(kind)
+        ["reader", "gallium", "flare", "patch", "pulse", "pressure", "bridge", "rings", "board"].includes(
+          kind,
+        )
           ? load(base + "/optics/artist_workshop_2k.hdr").catch(() => undefined)
           : undefined,
       ]);
@@ -418,18 +429,18 @@ export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: numb
                     틈 {v} mm
                   </button>
                 ))}
-              {(opposed || reader || rings) && (
+              {(opposed || reader || rings || board) && (
                 <button onClick={() => update({ expanded: 0, clear: false, isolate: false, focus: false })}>
                   조립 상태
                 </button>
               )}
-              {(rings ? ["전체", "윗면", "측면"] : ["전체", "정면", "측면"]).map((v, i) => (
+              {(rings || board ? ["전체", "윗면", "측면"] : ["전체", "정면", "측면"]).map((v, i) => (
                 <button key={i} onClick={() => api.current?.look(i)}>
                   {v}
                 </button>
               ))}
               <button aria-pressed={setting.clear} onClick={() => update({ clear: !setting.clear })}>
-                {rings
+                {rings || board
                   ? "윗판 숨기기"
                   : bridge
                     ? "가림판 숨기기"
@@ -451,30 +462,35 @@ export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: numb
                                     ? "앞 프리즘 숨기기"
                                     : "덮개 숨기기"}
               </button>
-              <button aria-pressed={setting.isolate} onClick={() => update({ isolate: !setting.isolate })}>
-                {rings
-                  ? "원판·고리와 방울"
-                  : bridge
-                    ? "방울만"
-                    : pressure
-                      ? "막과 방울만"
-                      : reader
-                        ? "세 전극만"
-                        : opposed
-                          ? "신호 전극만"
-                          : bubble
-                            ? "기포만"
-                            : flare || patch || pulse
-                              ? "방울과 유리만"
-                              : bench
-                                ? "광로만"
-                                : panel || fit || emission
-                                  ? "전극만"
-                                  : metal
-                                    ? "방울과 센서만"
-                                    : kind === "single"
-                                      ? "방울만"
-                                      : "유로만"}
+              <button
+                aria-pressed={setting.isolate}
+                onClick={() => update({ isolate: !setting.isolate, ...(board ? { focus: false } : {}) })}
+              >
+                {board
+                  ? "기준·감지 배선"
+                  : rings
+                    ? "원판·고리와 방울"
+                    : bridge
+                      ? "방울만"
+                      : pressure
+                        ? "막과 방울만"
+                        : reader
+                          ? "세 전극만"
+                          : opposed
+                            ? "신호 전극만"
+                            : bubble
+                              ? "기포만"
+                              : flare || patch || pulse
+                                ? "방울과 유리만"
+                                : bench
+                                  ? "광로만"
+                                  : panel || fit || emission
+                                    ? "전극만"
+                                    : metal
+                                      ? "방울과 센서만"
+                                      : kind === "single"
+                                        ? "방울만"
+                                        : "유로만"}
               </button>
               <button aria-pressed={setting.focus} onClick={() => update({ focus: !setting.focus })}>
                 {bubble
@@ -709,6 +725,13 @@ export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: numb
               </button>
             ))}
           </div>
+        )}
+        {board && (
+          <p className="hint">
+            {interactive
+              ? "기판과 간격재, 유리를 벌려 놓았습니다. ‘조립 상태’ 다음 ‘측면’을 누르면 유리 사이 1.08 mm로 들어오는 반사광을 볼 수 있습니다. ‘기준·감지 배선’은 두 전극과 구멍을 통과하는 배선을 남깁니다."
+              : "왼쪽 금색 동심원이 유리 쪽입니다. 뒤집으면 가운데 원판은 R, 얇은 고리는 Q, 두 차폐 전극은 G에 이어집니다. 모형의 간격은 1.08 mm입니다."}
+          </p>
         )}
         {rings && (
           <p className="hint">

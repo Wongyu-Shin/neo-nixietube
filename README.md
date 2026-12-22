@@ -27,6 +27,7 @@
 | 두 면에서 각각 얼마가 생겼나 | [원판과 고리](https://wongyu-shin.github.io/neo-nixietube/gallium/rings/)로 양면 전하와 방울 전위의 영향을 분리한다. 유리 바깥에 붙는 전극의 치수, 제작 공차와 기기 오차를 비교하고 CSV로 검산한다. |
 | 일찍 읽어도 왜 0으로 보이나 | [접촉선이 물러난 뒤의 시간](https://wongyu-shin.github.io/neo-nixietube/gallium/release/)에 따라 고리 신호가 달라진다. 가상 입력 6 µC/m²가 0.1 ms마다 약 37%씩 남으면 세 설계 모두 예시 판독 오차 안에 든다. 실제 합금의 수명은 미확정이다. |
 | 계측기가 놓친 양을 제한할 수 있나 | [모서리의 감도](https://wongyu-shin.github.io/neo-nixietube/gallium/rim/)와 [여섯 값이 일치하는 반례](https://wongyu-shin.github.io/neo-nixietube/gallium/balance/)로 판독 조건을 점검한다. [전자가 얻을 에너지](https://wongyu-shin.github.io/neo-nixietube/gallium/voltage/)에서 같은 두 신호도 언제 읽는가에 따라 달라지는 전위차 상한을 본다. |
+| 유리에 전극을 입히지 않고 읽을 수 있나 | [두 장의 외부 기판](https://wongyu-shin.github.io/neo-nixietube/gallium/board/)에서는 출발 간격을 좁히고, 마른 유리 바깥의 공기층과 휨까지 따진다. 종이 모형, 기판 두 안과 위치 기록의 신호 하한을 제공한다. 실제 재료의 대전량과 계측 오차는 실험으로 확인해야 한다. |
 | 처음부터 작았나, 나중에 소실됐나 | [한 면](https://wongyu-shin.github.io/neo-nixietube/gallium/pulse/)과 [두 면](https://wongyu-shin.github.io/neo-nixietube/gallium/relay/)에서 방전 중 전하가 움직이는 양을 계산했다. [외부 전극과 광 신호](https://wongyu-shin.github.io/neo-nixietube/gallium/induction/)를 동시에 읽을 때 필요한 감도를 검토한다. |
 | 실제로 보이나 | [시야별 입사량](https://wongyu-shin.github.io/neo-nixietube/gallium/flash/)을 [자외선 변환](https://wongyu-shin.github.io/neo-nixietube/gallium/uv/)과 [광학 통로](https://wongyu-shin.github.io/neo-nixietube/gallium/guide/)로 보완할 조건을 따졌다. 노출을 높인 장면은 실내 밝기의 증거가 아니다. |
 

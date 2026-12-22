@@ -163,6 +163,8 @@ export default function ActionPlan() {
       </Section>
       <Section id="metal" n="05 / 11" title="갈륨이 유리에 남긴 전하를 추적하는 순서">
        <figure className={study.paper}><div className="pair"><Figure name="gallium-join" alt="은빛 방울 두 개의 합류"/><Figure name="gallium-open" alt="관찰창과 접촉 바닥, 아래의 전하 감지 전극을 분리한 형상"/></div><figcaption>같은 외관을 얻더라도 합금의 반사광과 기체에서 나온 섬광을 구별해야 합니다. 관찰용 빛을 켜는 실험과 모든 외부광을 끄는 실험을 분리합니다.</figcaption></figure>
+       <p>기판을 의뢰하기 전에는 <Link href="/gallium/board#check">바깥 기판 두 장의 검사 순서</Link>에서 종이 모형을 100% 배율로 인쇄합니다. 앞뒷면을 뒤집어 신호의 길을 따라갑니다. 이때 갈륨이나 유리는 필요하지 않습니다.</p>
+       <div className="actions"><Download file="metal-board-paper.svg">기판과 간격재 A4</Download><Link className="btn" href="/gallium/board#steps">접촉선 위치로 검산</Link></div>
        <p>이 절은 <b>전문 시설에 의뢰할 때 확인할 항목</b>입니다. 수은과의 대조는 문헌으로만 합니다. 독립된 셋 이상의 셀로 조성·산화 이력, 유리 종류, 습도와 온도를 기록합니다. 시편 견적을 받기 전에 <Link href="/gallium#decision">합금별 안전자료와 조성 불일치</Link>부터 대조합니다.</p>
        <Grid heads={["순서","보관할 기록","다음 단계로 갈 조건"]} rows={[
         [<Link key="a" href="/gallium#wetting">1 · 움직임</Link>,"유리와 평탄한 FEP 한 장에서 같은 방울 질량으로 이동 거리, 각도, 전후 모습, 붙잡힌 횟수","여러 번 지나도 구르며 투과광에서 창이 가려지지 않음"],

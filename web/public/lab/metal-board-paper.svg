@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+<title>마른 기판의 종이 모형과 실물 크기 대조</title>
+<rect width="210" height="297" fill="white"/>
+<g fill="#171717" font-family="sans-serif">
+<text x="15" y="20" font-size="6">유리 밖 감지 기판     /     종이로 크기 확인</text>
+<text x="15" y="30" font-size="3.4">A4  ·  실제 크기 100%로 인쇄합니다. 이 종이는 제작용 필름이나 천공 도면으로 쓸 수 없습니다.</text>
+<text x="15" y="39" font-size="3.8">먼저 아래 가로선이 100 mm인지 확인하세요. 0.5 mm 이상 다르면 페이지 맞춤을 끄세요.</text>
+<path d="M15 45v6m0 -3h100m0 -3v6" fill="none" stroke="black" stroke-width=".2"/>
+<text x="120" y="49" font-size="3.8">100 mm</text>
+<text x="15" y="65" font-size="4.3">01     실물 크기  ·  유리나 금속을 꺼내지 않고 종이끼리 겹칩니다.</text>
+<text x="20" y="75" font-size="3.8">감지면</text>
+<g transform="translate(34 96) scale(1 -1)">
+<rect x="-15.0" y="-15.0" width="30" height="30" stroke="black" stroke-width=".16" fill="none"/>
+<circle cx="-12.5" cy="-12.5" r="1.1000" fill="#555"/>
+<circle cx="-12.5" cy="12.5" r="1.1000" fill="#555"/>
+<circle cx="12.5" cy="-12.5" r="1.1000" fill="#555"/>
+<circle cx="12.5" cy="12.5" r="1.1000" fill="#555"/>
+<circle cx="0" cy="0" r="10.5000" fill="#555"/>
+<circle cx="0" cy="0" r="5.3800" fill="white"/>
+<circle cx="0" cy="0" r="5.1800" fill="#555"/>
+<circle cx="0" cy="0" r="4.5800" fill="white"/>
+<circle cx="0" cy="0" r="4.3800" fill="#555"/>
+<circle cx="0" cy="0" r="3.8000" fill="white"/>
+<circle cx="0" cy="0" r="3.6000" fill="#555"/>
+<circle cx="0.0" cy="0.0" r="0.1000" fill="white"/>
+<circle cx="4.88" cy="0.0" r="0.1000" fill="white"/>
+<circle cx="0.0" cy="4.09" r="0.1000" fill="white"/>
+<circle cx="0.0" cy="-4.09" r="0.1000" fill="white"/>
+<circle cx="-5.0" cy="-5.0" r="0.1000" fill="white"/>
+<circle cx="-5.0" cy="5.0" r="0.1000" fill="white"/>
+<circle cx="5.0" cy="-5.0" r="0.1000" fill="white"/>
+<circle cx="5.0" cy="5.0" r="0.1000" fill="white"/>
+<rect x="-11.0" y="-11.0" width="22.0" height="22.0" stroke="#888" stroke-width=".16" fill="none"/>
+</g>
+<text x="67" y="75" font-size="3.8">뒤집은 면</text>
+<g transform="translate(81 96) scale(-1 -1)">
+<rect x="-15.0" y="-15.0" width="30" height="30" stroke="black" stroke-width=".16" fill="none"/>
+<circle cx="-12.5" cy="-12.5" r="1.1000" fill="#555"/>
+<circle cx="-12.5" cy="12.5" r="1.1000" fill="#555"/>
+<circle cx="12.5" cy="-12.5" r="1.1000" fill="#555"/>
+<circle cx="12.5" cy="12.5" r="1.1000" fill="#555"/>
+<path d="M0.0 0H-12.0" stroke="#333" stroke-width=".3"/>
+<path d="M4.88 0H12.0" stroke="#333" stroke-width=".3"/>
+<circle cx="-12.0" cy="0.0" r="0.8000" fill="#222"/>
+<circle cx="12.0" cy="0.0" r="0.8000" fill="#222"/>
+<circle cx="-12.0" cy="-3.0" r="0.8000" fill="#222"/>
+<circle cx="-12.0" cy="3.0" r="0.8000" fill="#222"/>
+<circle cx="12.0" cy="-3.0" r="0.8000" fill="#222"/>
+<circle cx="12.0" cy="3.0" r="0.8000" fill="#222"/>
+</g>
+<text x="114" y="75" font-size="3.8">덮개 크기</text>
+<g transform="translate(128 96) scale(1 -1)">
+<rect x="-11.0" y="-11.0" width="22.0" height="22.0" stroke="black" stroke-width=".16" fill="none"/>
+</g>
+<text x="161" y="75" font-size="3.8">간격재</text>
+<g transform="translate(175 96) scale(1 -1)">
+<circle cx="0" cy="0" r="10.3500" fill="#555"/>
+<circle cx="0" cy="0" r="8.0000" fill="white"/>
+</g>
+<text x="15" y="122" font-size="3.8">기판은 30 mm 정사각형입니다. 22 mm 종이를 중앙에 얹으면 네 변에 4 mm씩 남습니다.</text>
+<text x="15" y="130" font-size="3.8">얇은 간격재는 지름 16.00~20.70 mm의 고리입니다. 종이 두께는 설계와 다릅니다.</text>
+<text x="15" y="150" font-size="4.3">02     다섯 배 확대  ·  구멍에서 단자까지 손으로 따라갑니다.</text>
+<g transform="translate(80 215) scale(5 -5)">
+<circle cx="0" cy="0" r="10.5000" fill="#888"/>
+<circle cx="0" cy="0" r="5.3800" fill="white"/>
+<circle cx="0" cy="0" r="5.1800" fill="#121212"/>
+<circle cx="0" cy="0" r="4.5800" fill="white"/>
+<circle cx="0" cy="0" r="4.3800" fill="#888"/>
+<circle cx="0" cy="0" r="3.8000" fill="white"/>
+<circle cx="0" cy="0" r="3.6000" fill="#d9d9d9"/>
+<circle cx="0.0" cy="0.0" r="0.1500" fill="white"/>
+<circle cx="0.0" cy="0.0" r="0.1000" fill="#111"/>
+<circle cx="4.88" cy="0.0" r="0.1500" fill="white"/>
+<circle cx="4.88" cy="0.0" r="0.1000" fill="#111"/>
+<circle cx="0.0" cy="4.09" r="0.1500" fill="white"/>
+<circle cx="0.0" cy="4.09" r="0.1000" fill="#111"/>
+<circle cx="0.0" cy="-4.09" r="0.1500" fill="white"/>
+<circle cx="0.0" cy="-4.09" r="0.1000" fill="#111"/>
+<circle cx="-5.0" cy="-5.0" r="0.1500" fill="white"/>
+<circle cx="-5.0" cy="-5.0" r="0.1000" fill="#111"/>
+<circle cx="-5.0" cy="5.0" r="0.1500" fill="white"/>
+<circle cx="-5.0" cy="5.0" r="0.1000" fill="#111"/>
+<circle cx="5.0" cy="-5.0" r="0.1500" fill="white"/>
+<circle cx="5.0" cy="-5.0" r="0.1000" fill="#111"/>
+<circle cx="5.0" cy="5.0" r="0.1500" fill="white"/>
+<circle cx="5.0" cy="5.0" r="0.1000" fill="#111"/>
+</g>
+<text x="141" y="184" font-size="3.2">R    가운데 원판</text>
+<text x="141" y="192" font-size="3.2">Q    진한 감지 고리</text>
+<text x="141" y="200" font-size="3.2">G    안과 밖의 차폐 고리</text>
+<text x="141" y="208" font-size="3.2"></text>
+<text x="141" y="216" font-size="3.2">뒤에서 보면 좌우가 바뀝니다.</text>
+<text x="141" y="224" font-size="3.2">Q 단자는 왼쪽 가운데입니다.</text>
+<text x="141" y="232" font-size="3.2">R 단자는 오른쪽 가운데입니다.</text>
+<text x="141" y="240" font-size="3.2">남은 네 곳이 G입니다.</text>
+<text x="15" y="282" font-size="3.1">NXL-01   /   A1 · A2 공통 외형     0.20 및 0.30 mm 구멍과 A2의 국소 확장부는 각 제조 파일에서 확인하세요.</text>
+</g></svg>

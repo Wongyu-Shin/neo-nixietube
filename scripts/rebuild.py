@@ -357,6 +357,13 @@ def build(work, steps, jobs, preview=False, models=()):
         if stage == "rings":
             module("sim.ring_design", jobs)
             module("cad.rings", mesh)
+        if stage == "board":
+            module("sim.rim_board", "--jobs", jobs)
+            module("sim.glass_history", "--jobs", jobs)
+            module("cad.board_cam")
+            module("cad.board_sheet")
+            module("cad.board_check")
+            module("cad.board", mesh)
         if stage == "rim":
             module("sim.rim_report", gas, "--jobs", jobs)
         if stage == "induction":
@@ -379,6 +386,7 @@ def build(work, steps, jobs, preview=False, models=()):
                             "bridge",
                             "pulse",
                             "rings",
+                            "board",
                         )
                         and v[4] != "glb"
                         else []
@@ -409,7 +417,7 @@ if __name__ == "__main__":
     p.add_argument(
         "steps",
         nargs="+",
-        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim render".split(),
+        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board render".split(),
     )
     p.add_argument("--jobs", type=int, default=3)
     p.add_argument(

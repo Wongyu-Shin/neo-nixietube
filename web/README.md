@@ -9,9 +9,10 @@ npm run dev -- --hostname 127.0.0.1 --port 4176
 
 - `app/lab`에는 기체 표 보간, 광학 및 전극 비교, 예산과 로컬 관찰 도구가 있다. 계산 결과 JSON은 Python 생성기를 통해 갱신한다.
 - `public/lab`은 STEP·STL·CSV와 실험 파일, `public/optics`는 Blender 장면의 GLB와 광선 추적 WebP 파일이다. 도면을 갱신할 때 3D 뷰어의 parts.json도 다시 생성한다.
-- `app/viewer`는 관찰실이다. 적층형과 구리 셀은 각 36개 시점을 쓴다. `app/study`에서 모형 16종을 공유한다. WebGL 2로 회전·분리하거나 장면별 광선 추적 결과를 골라 볼 수 있다. GLB의 부품 그룹과 별도 바이너리의 단위는 `study/engine.ts`, `study/loft.ts`, `study/emission.ts`, `study/flare.ts`, `study/ringGaps.ts`에 대응한다.
+- `app/viewer`는 관찰실이다. 적층형과 구리 셀은 각 36개 시점을 쓴다. `app/study`에서 모형 17종을 공유한다. WebGL 2로 회전·분리하거나 장면별 광선 추적 결과를 골라 볼 수 있다. GLB의 부품 그룹과 별도 바이너리의 단위는 `study/engine.ts`, `study/loft.ts`, `study/emission.ts`, `study/flare.ts`, `study/ringGaps.ts`에 대응한다.
 - `app/planar`는 평면 숫자판의 가림, 고정구, 실물 크기 판독 시험, 열전자원 가설을 다룬다. `app/gallium`은 접촉과 대전, 광학 측정, 누설, 기체 증폭, 양면 판독과 건식 막을 다룬다. `gallium/patch`에서 짧은 자국을 떠난 뒤의 에너지와 전자 증폭, `gallium/reader`에서 전극 세 장으로 측정한 신호의 역산과 오차를 비교한다. `app/prism`은 집에서 기포와 물방울로 반사와 흐름을 시험하는 방법을 담았다.
 - `app/gallium/Diagnosis.tsx`는 관찰한 현상에 맞춰 실험을 안내한다. `oxide`에서 사진을 처리하고 `induction`에서 두 전극을 비교한다. `rings`에서 원판과 고리의 신호를 역산하고 `release`에서 같은 판독에 섞인 경과 시간을 구한다. `rim`은 모서리 감도, `balance`는 전극 조합의 반례와 판별 오차, `voltage`는 신호가 작을 때의 기체 전위차를 다룬다. `rim-map-*.bin`은 금속 경계부터 기체 쪽으로 잰 거리와 높이를 비균일 격자에 담는다. `rings.bin`의 27가지 옆면은 시점마다 접촉 경계와 맞아야 한다. `pulse`의 3D 구간별 광원은 `public/optics/pulse.bin`을 읽는다. `flash`의 입사량 분포는 `photons.bin`의 136개 화면과 `flash.json`의 축척을 함께 쓴다. 경로를 변경하면 기본 경로와 저장소 하위 경로에서 둘 다 확인한다.
+- `app/gallium/board`는 유리 밖 감지 기판의 두 가지 배선 파일, 실물 크기 종이 모형, 휨과 전하의 상하한을 다룬다. `balance/intervals.ts`를 두 페이지가 공유한다. 3D 부품과 도금 구멍 이름은 `optics/board.py`와 맞춘다.
 - 관찰 기록 파일과 광학 PGM은 브라우저에서 읽는다. 길이·순서·부호·결측·단위를 확인한다. 기포 기록은 내보내기 전에 페이지를 벗어나면 사라진다. `app/action-plan/kits.ts`에서 예산과 측정 기록의 입력 조건을 확인한다.
 - `app/discharge`는 기체 방전 계산, `app/nixie`는 S0·S1 탭과 전극 검토, `app/barometric`은 첫 방전과 광검출, `app/action-plan`은 단계별 시험표를 다룬다.
 - `app/archive`와 이전 MDX 경로는 4월 보관본이다. 이전 제작안의 권고와 12월 재검토가 충돌하면 후자를 따른다.

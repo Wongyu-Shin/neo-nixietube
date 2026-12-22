@@ -26,6 +26,8 @@ def assets(directory, kind):
                 "reflect",
             )
         ]
+    elif kind == "board":
+        photos = [("108", v) for v in ("front", "open", "side", "macro", "rear")]
     elif kind == "rings":
         photos = [("30", "front"), ("30", "open"), ("30", "macro")] + [
             (str(n), "side") for n in (20, 25, 30)
@@ -124,7 +126,7 @@ def assets(directory, kind):
             name = kind + "-" + view
         if kind == "emitter":
             name = kind + "-" + (num if view == "macro" else view)
-        if kind in ("patch", "bridge", "pulse", "rings"):
+        if kind in ("patch", "bridge", "pulse", "rings", "board"):
             name = f"{kind}-{view}-{num}"
         if kind == "flare":
             name = "flare-" + view + ("-" + num if view in ("macro", "side") else "")

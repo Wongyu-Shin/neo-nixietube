@@ -9,7 +9,7 @@ macOS에서 Python 3.13, NumPy 2.4.3, SciPy 1.17.1, Pillow 12.1.1, CadQuery 2.7.
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install numpy==2.4.3 scipy==1.17.1 pillow==12.1.1 cadquery==2.7.0 shapely==2.1.2 ezdxf==1.4.3 contourpy==1.3.3 matplotlib==3.10.8 pytest==9.0.2
+python -m pip install numpy==2.4.3 scipy==1.17.1 pillow==12.1.1 cadquery==2.7.0 shapely==2.1.2 ezdxf==1.4.3 contourpy==1.3.3 matplotlib==3.10.8 gerbonara==1.6.3 pytest==9.0.2
 ```
 
 ## 이번 설계만 계산하는 순서
@@ -20,7 +20,7 @@ python -m pip install numpy==2.4.3 scipy==1.17.1 pillow==12.1.1 cadquery==2.7.0 
 work="$(mktemp -d)"
 echo "$work"
 python scripts/rebuild.py "$work" check
-python scripts/rebuild.py "$work" sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim render --preview
+python scripts/rebuild.py "$work" sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board render --preview
 ```
 
 `check`는 계산식의 해석해, 대칭, 힘과 전하 보존, 오차, 파일 인터페이스와 C++ 연산을 단위 시험한다. C++17 컴파일러가 없으면 해당 검사를 건너뛴다. `--preview`는 실행할 명령을 출력할 뿐이다. 셸을 바꾸면 방금 출력한 경로를 다시 `work`로 지정한다.
@@ -62,6 +62,7 @@ python scripts/rebuild.py "$work" induction flash uv guide --jobs 2
 | `bridge` | 평행한 두 유리의 간격별 방울 윤곽과 힘을 풀고 위아래가 개방된 비교 형상도 만든다. `metal-bridge.csv`와 STEP의 조립 간섭을 검사한다. |
 | `rim` | 접촉선 감도와 초기 소실, 구분할 수 없는 관측, 기체 전위와 계측되지 않은 에너지의 상한을 검산한다. 외부 충돌 자료 없이 독립 실행한다. 수명별 응답을 `$work/gas/rim*`에 만들고 요약표와 세 전위 지도를 내보낸다. |
 | `rings` | 두 판 사이에 고정됐다 움직이는 접촉선을 따른다. `metal-rings-matrix.csv`의 감도와 유도 용량, `metal-rings-design*.csv`의 두 유전율 비교, `metal-rings-flex.csv`의 휨을 검산한다. `metal-rings-signals.csv`의 합성 신호로 `metal-rings-clock.csv`의 구간을 다시 푼다. STEP과 DXF 4종은 기관용 치수 검토용이다. |
+| `board` | 외부 감지 기판의 162개 시작 조건, 161개 패턴과 446개 편차, 54개 휨 조건을 계산한다. A1·A2 제조 파일과 A1 조립 도면을 다시 만들고 독립 파서로 읽는다. 별도 입력이 필요 없다. |
 | `facing` | `neon`에서 컴파일한 모듈을 사용한다. 한 면과 양면에서 양전하 총량, 유리 자국의 절댓값 합, 저장 에너지를 맞춘 비교는 서로 다르다. `metal-facing.csv`에서 확인한다. |
 | `liner`, `flex` | 얇은 안판 앞뒤의 기체 증폭과 칸막이 효과를 `metal-liner.csv`, `metal-dividers-rear.csv`에서 확인한다. `flex`는 `bridge.json` 형상에 안판의 휨, 접촉각과 부피를 결합해 `metal-liner-contact.csv`에 기록한다. |
 | `streak` | 작은 전도성 띠가 방울과 따로 떠 있거나 연결될 때의 전위·에너지·전자 귀환을 `metal-streak.csv`로 확인한다. |
@@ -83,6 +84,14 @@ P2만 재시작할 때 `python -m sim.compare_flow "$work" --cases 13 14 --jobs 
 - `metal-rim-voltage.csv`의 `lower`와 `upper`는 유리 전하의 부호를 뒤집은 pC다. 전위는 금속 기준으로 V, 에너지는 pJ다. 전극을 제거해 뒷면 공간 5 mm를 더한 조건만 `rim-map-*.bin`에 저장한다. 세로는 아래에서 위로, 가로는 방울 표면부터 4 mm 바깥까지다. 각 높이에서 가로가 먼저 변하고 아래쪽 전하의 12개 수명 다음 위쪽 12개가 이어진다. 부호 있는 16비트 리틀 엔디언을 각 장의 peak/32767로 환산한다. `voltage/model.ts`가 비균일 좌표와 상하 전하의 겹침을 복원한다.
 - `metal-rim-hidden.csv`는 300가지 조건에 대해 24개 간격과 부호 2가지씩 14,400행이다. `metal-rim-dual.csv`의 신호 가중치와 hidden의 밀도 가중치는 최댓값을 덮는지 확인하는 데 쓴다. `metal-rim-witness.csv`의 계단 분포 하나를 전기장에 다시 넣어 실제 계산점의 차이를 얻는다. 두 결과 사이에 주어진 제약의 최대 전위차가 있다. 접촉 위치가 변해도 각 면에서 공통의 단조 소실 곡선을 쓴다. 전극이 전하 분리를 바꾸거나 방전이 시작되면 이 식별은 성립하지 않는다. `metal-rim-refinement.csv`에는 512개 수명 경계에서 다시 푼 비교가 있다.
 - `tests/sim/test_rim.py`는 면적과 전하 보존, 각도와 지수, 전기장에 저장된 에너지, 상한과 전위의 독립 재계산, 여섯 단자의 일치와 판독 경계를 검사한다. `tests/web/rim.test.ts`의 지도 검사는 `rim`으로 이진 파일을 생성한 뒤 실행한다.
+
+### 덮개유리와 바깥 기판
+
+- `python scripts/rebuild.py "$work" board --jobs 2`로 `sim.rim_board`와 `sim.glass_history`를 차례로 실행한다. 후자는 편차 표의 행 순서와 반지름을 대조한 다음에만 누적 면적을 저장한다. 표의 d0…d180은 현재 테두리에서 떨어진 거리(µm)별 면적 가중치(µm²)다. 1 µC/m²와 1 mm²의 곱이 1 pC이므로 이 표의 면적에는 10⁻⁶을 곱한다.
+- `metal-rim-board-size.csv`는 시작 간격마다 고리를 바꾼 설계 비교다. `velocity`는 접촉선 속도와 판 속도의 비다. `metal-rim-board-variation.csv`는 고리를 고정하고 가정을 흔든다. `lower_11`은 방울 테두리가 한 시간 상수에 적어도 11 µm 움직인 조건의 보정 신호 하한이다. 마른 자국의 초기 크기 6 µC/m²는 가정이다.
+- `cad.board_cam`은 제조 ZIP 두 개를 만든다. `cad.board_check`는 Gerbonara 1.6.3으로 압축 안의 구리, 보호막 개구, 문자, 외곽과 구멍을 해석한다. 연결과 간격을 확인한 결과가 `rim-board-drc.json`과 `rim-board-a2-drc.json`이다. 이 검사는 Python의 assert를 쓰므로 최적화 모드를 끈다. `cad.board_sheet`는 A4 용지 모형이다.
+- `cad.board`는 A1의 도체·절연체·유리·받침 40개를 STEP으로 내보내 다시 읽는다. 780쌍의 겹침과 접촉을 확인한다. 마감층·배선·조임 압력과 글자 두께는 조립 치수에서 빠진다. 다른 설계의 CAD와 마찬가지로 내보낸 날짜나 DXF의 식별자는 재실행할 때 달라질 수 있다.
+- `sources`와 `board` 다음 `NX_CPU=1 python scripts/rebuild.py "$work" render --models board`로 관찰실의 GLB와 5개 시점을 만든다. 상태 108은 간격 1.08 mm다. 단면은 중력과 표면장력으로 구하고 금과 합금의 반사율은 복소 굴절률로 그린다. 기판 색과 거칠기, 표면 미세 요철 및 조명은 예시다. 광선 추적 결과로 칩의 전기 성능을 판정하지 않는다.
 
 ### 외부 입력과 광학 장면
 

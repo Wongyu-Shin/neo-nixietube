@@ -215,6 +215,7 @@ export default function Page() {
         <div className={s.rel}>
           <Link href="/gallium/release">떠난 시점과 전하 소실</Link>
           <Link href="/gallium/balance">여섯 전극이 함께 틀릴 때</Link>
+            <Link href="/gallium/board">같은 기판 두 장으로 읽기</Link>
         </div>
       </Section>
     </Paper>
