@@ -1,0 +1,26 @@
+.numbers td {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 490px) {
+  .numbers table {
+    font-size: 13px;
+  }
+  .numbers table :is(th, td) {
+    padding: 10px 5px;
+    min-width: 0;
+  }
+  .numbers td:first-child {
+    white-space: normal;
+    word-break: keep-all;
+  }
+  .result.result {
+    grid-template-columns: 1fr;
+  }
+  .result.result output {
+    text-align: left;
+  }
+  .result.result span {
+    text-align: left;
+  }
+}

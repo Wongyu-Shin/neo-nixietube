@@ -357,6 +357,9 @@ def build(work, steps, jobs, preview=False, models=()):
         if stage == "rings":
             module("sim.ring_design", jobs)
             module("cad.rings", mesh)
+        if stage == "edge":
+            module("sim.glass_report", "--jobs", jobs)
+            module("sim.glass_focus", "--jobs", jobs)
         if stage == "board":
             module("sim.rim_board", "--jobs", jobs)
             module("sim.glass_history", "--jobs", jobs)
@@ -417,7 +420,7 @@ if __name__ == "__main__":
     p.add_argument(
         "steps",
         nargs="+",
-        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board render".split(),
+        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge render".split(),
     )
     p.add_argument("--jobs", type=int, default=3)
     p.add_argument(

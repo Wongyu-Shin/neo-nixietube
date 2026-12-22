@@ -127,6 +127,8 @@ export default function Gallium() {
             <Link href="/gallium/balance">여섯 전극이 구분하지 못하는 사례</Link>
             <Link href="/gallium/voltage">보이지 않는 전하와 네온의 에너지</Link>
             <Link href="/gallium/board">같은 기판 두 장으로 읽기</Link>
+            <Link href="/gallium/edge">가려진 접촉선을 보는 광선</Link>
+            <Link href="/gallium/focus">LED 광량과 전하의 판정</Link>
             <Link href="/gallium/timing">첫 측정 전의 전하 범위</Link>
             <Link href="/gallium/decay">분리 속도와 유리의 누설</Link>
             <Link href="/gallium/layer">필름 안에서 빛을 낸다면</Link>

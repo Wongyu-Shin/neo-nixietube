@@ -31,6 +31,8 @@ INCLUDE = [
     "tests/web/rings.test.ts",
     "tests/web/rim.test.ts",
     "tests/web/board.test.ts",
+    "tests/web/edge.test.ts",
+    "web/public/optics/edge-*.bin",
     "tests/sim/native.cpp",
     "web/app/discharge/model.ts",
     "web/app/barometric/pulse.ts",

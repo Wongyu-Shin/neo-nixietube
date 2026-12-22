@@ -225,6 +225,8 @@ export default function Page() {
           <Link href="/gallium/rim">모서리의 감도</Link>
           <Link href="/gallium/voltage">전하가 보이지 않을 때의 에너지</Link>
             <Link href="/gallium/board">같은 기판 두 장으로 읽기</Link>
+            <Link href="/gallium/edge">가려진 접촉선을 보는 광선</Link>
+            <Link href="/gallium/focus">LED 광량과 전하의 판정</Link>
           <Link href="/gallium/induction">센서 파형 계산</Link>
         </div>
       </Section>

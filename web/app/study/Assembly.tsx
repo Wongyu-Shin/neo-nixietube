@@ -241,7 +241,15 @@ export function Subjects({ active }: { active: string }) {
     </div>
   );
 }
-export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: number }) {
+export default function Assembly({
+  kind,
+  digit = 8,
+  rays = false,
+}: {
+  kind: Kind;
+  digit?: number;
+  rays?: boolean;
+}) {
   const pressure = kind === "pressure",
     reader = kind === "reader",
     bridge = kind === "bridge",
@@ -267,7 +275,7 @@ export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: numb
     ...(reader ? { clear: true, expanded: 52, x: 5 } : {}),
     ...(bridge ? { x: 2, gap: 3 } : {}),
     ...(rings ? { gap: 3 } : {}),
-    ...(board ? { expanded: 82 } : {}),
+    ...(board ? { expanded: rays ? 0 : 82, rays, clear: rays } : {}),
   };
   const [setting, set] = useState(start),
     [shot, pick] = useState(0),
@@ -432,6 +440,22 @@ export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: numb
               {(opposed || reader || rings || board) && (
                 <button onClick={() => update({ expanded: 0, clear: false, isolate: false, focus: false })}>
                   조립 상태
+                </button>
+              )}
+              {board && (
+                <button
+                  aria-pressed={!!setting.rays && !setting.isolate}
+                  onClick={() =>
+                    update({
+                      rays: !setting.rays || setting.isolate,
+                      isolate: false,
+                      clear: true,
+                      expanded: 0,
+                      focus: false,
+                    })
+                  }
+                >
+                  유리 속 광선
                 </button>
               )}
               {(rings || board ? ["전체", "윗면", "측면"] : ["전체", "정면", "측면"]).map((v, i) => (
@@ -729,7 +753,9 @@ export default function Assembly({ kind, digit = 8 }: { kind: Kind; digit?: numb
         {board && (
           <p className="hint">
             {interactive
-              ? "기판과 간격재, 유리를 벌려 놓았습니다. ‘조립 상태’ 다음 ‘측면’을 누르면 유리 사이 1.08 mm로 들어오는 반사광을 볼 수 있습니다. ‘기준·감지 배선’은 두 전극과 구멍을 통과하는 배선을 남깁니다."
+              ? setting.rays && !setting.isolate
+                ? "아랫유리에서 양쪽을 읽는 빨간 광선과 기준을 보는 청록 광선입니다. 표시 두께를 키웠습니다. 조립한 상태에서만 유리와 방울이 맞닿습니다."
+                : "기판과 간격재, 유리를 벌려 놓았습니다. ‘조립 상태’ 다음 ‘측면’을 누르면 유리 사이 1.08 mm로 들어오는 반사광을 볼 수 있습니다. ‘기준·감지 배선’은 두 전극과 구멍을 통과하는 배선을 남깁니다."
               : "왼쪽 금색 동심원이 유리 쪽입니다. 뒤집으면 가운데 원판은 R, 얇은 고리는 Q, 두 차폐 전극은 G에 이어집니다. 모형의 간격은 1.08 mm입니다."}
           </p>
         )}

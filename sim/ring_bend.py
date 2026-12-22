@@ -110,6 +110,29 @@ def bend(
         w = sol.sol(np.clip(args, 0, 1))
         return np.where(q <= a, w[0], w[6]) * thickness
 
+    def mechanics(r):
+        """Interior slope, membrane stress and bending stress per mm.
+        Components are radial and hoop respectively, stresses in MPa.
+        """
+        q = np.asarray(r) / radius
+        if np.any(q < 0) or np.any(q > 1):
+            raise ValueError("plate radius")
+        args = np.where(q <= a, (q - left) / (a - left), (q - a) / (1 - a))
+        state = sol.sol(np.clip(args, 0, 1))
+        _, y, g, n, j, _ = np.where(q <= a, state[:6], state[6:])
+        r1 = np.maximum(q, left)
+        membrane_scale = 1e-6 * D / (R * R * t)
+        gradient = -1e-9 * E * t / ((1 - nu * nu) * R**2)
+        return np.array(
+            [
+                y * t / R,
+                n * membrane_scale,
+                (n + j * r1) * membrane_scale,
+                (g + nu * y / r1) * gradient,
+                (y / r1 + nu * g) * gradient,
+            ]
+        )
+
     center, slope, ring, vol = sol.y[0, 0], sol.y[1, -1], sol.y[0, -1], sol.y[5, -1]
     return dict(
         center_mm=center * thickness,
@@ -118,6 +141,7 @@ def bend(
         extra=pi * radius**2 * (2 * vol - ring * a**2) * thickness,
         force=step * 1e3,
         curve=value,
+        mechanics=mechanics,
         steps=int(len(sol.x)),
         D=D,
     )

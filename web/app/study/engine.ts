@@ -1,6 +1,7 @@
 import * as T from "three";
 import { between } from "./bridge";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
+import { guidePath } from "./edgePath";
 import { airBoundary, polished, molten } from "./liquid";
 import { wakeLayer } from "./flare";
 import { emissionLayer } from "./emission";
@@ -27,6 +28,7 @@ export type Kind =
   | "fixture"
   | "bench";
 export type Setting = {
+  rays?: boolean;
   gap?: number;
   tick?: number;
   fusion: number;
@@ -163,7 +165,37 @@ export async function assembly(
     }
     parts.push({ mesh: o, origin: o.position.clone(), group });
   });
+  const guidance = board ? new T.Group() : null;
+  if (guidance) {
+    const path = guidePath();
+    for (const [x, color] of [
+      [4.7, 0xff613c],
+      [-4.7, 0xff613c],
+      [5, 0x46dfe7],
+    ]) {
+      const material = new T.MeshBasicMaterial({ color, toneMapped: false });
+      materials.add(material);
+      const points = path.map(([y, z]) => new T.Vector3(x, -z, -y));
+      for (let i = 1; i < points.length; i++) {
+        const entry = points[i - 1],
+          exit = points[i],
+          axis = exit.clone().sub(entry);
+        const mark = new T.Mesh(new T.CylinderGeometry(0.037, 0.037, axis.length(), 8), material);
+        mark.position.copy(entry).lerp(exit, 0.5);
+        mark.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), axis.normalize());
+        guidance.add(mark);
+        if (i > 1 && i < points.length - 2) {
+          const hit = new T.Mesh(new T.SphereGeometry(0.074, 10, 8), material);
+          hit.position.copy(exit);
+          guidance.add(hit);
+        }
+      }
+    }
+  }
   function release() {
+    guidance?.children.forEach((m) => {
+      if (m instanceof T.Mesh) m.geometry.dispose();
+    });
     sky?.dispose();
     wake?.dispose();
     emission?.dispose();
@@ -203,6 +235,7 @@ export async function assembly(
   scene.background = new T.Color(0x0a0c10);
   geometry.scale.setScalar(1000);
   scene.add(geometry);
+  if (guidance) scene.add(guidance);
   if (emission) scene.add(emission.mesh);
   if (flow) scene.add(flow.mesh);
   if (wake) scene.add(wake.mesh);
@@ -464,6 +497,10 @@ export async function assembly(
       mirror.uniforms.showPads.value = s.isolate ? 0 : 1;
     }
     if (air) air.uniforms.gap.value = s.expanded * 0.4;
+    if (guidance) {
+      guidance.visible = !!s.rays && !s.isolate;
+      guidance.position.y = (-2.6 * s.expanded) / 100;
+    }
     current = s;
     for (const { mesh: m, origin, group: g } of parts) {
       m.visible =
