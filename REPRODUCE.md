@@ -20,7 +20,7 @@ python -m pip install numpy==2.4.3 scipy==1.17.1 pillow==12.1.1 cadquery==2.7.0 
 work="$(mktemp -d)"
 echo "$work"
 python scripts/rebuild.py "$work" check
-python scripts/rebuild.py "$work" sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge render --preview
+python scripts/rebuild.py "$work" sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio render --preview
 ```
 
 `check`는 계산식의 해석해, 대칭, 힘과 전하 보존, 오차, 파일 인터페이스와 C++ 연산을 단위 시험한다. C++17 컴파일러가 없으면 해당 검사를 건너뛴다. `--preview`는 실행할 명령을 출력할 뿐이다. 셸을 바꾸면 방금 출력한 경로를 다시 `work`로 지정한다.
@@ -62,6 +62,7 @@ python scripts/rebuild.py "$work" induction flash uv guide --jobs 2
 | `bridge` | 평행한 두 유리의 간격별 방울 윤곽과 힘을 풀고 위아래가 개방된 비교 형상도 만든다. `metal-bridge.csv`와 STEP의 조립 간섭을 검사한다. |
 | `rim` | 접촉선 감도와 초기 소실, 구분할 수 없는 관측, 기체 전위와 계측되지 않은 에너지의 상한을 검산한다. 외부 충돌 자료 없이 독립 실행한다. 수명별 응답을 `$work/gas/rim*`에 만들고 요약표와 세 전위 지도를 내보낸다. |
 | `rings` | 두 판 사이에 고정됐다 움직이는 접촉선을 따른다. `metal-rings-matrix.csv`의 감도와 유도 용량, `metal-rings-design*.csv`의 두 유전율 비교, `metal-rings-flex.csv`의 휨을 검산한다. `metal-rings-signals.csv`의 합성 신호로 `metal-rings-clock.csv`의 구간을 다시 푼다. STEP과 DXF 4종은 기관용 치수 검토용이다. |
+| `ratio` | 기판 두 장의 교류 응답에서 이동 거리와 무신호의 상한을 구한다. 7,776개 시점 쌍과 1,862개 기판 조건을 다시 풀며 계산된 외부 입력 파일은 필요 없다. |
 | `edge` | 커버 유리 옆면에서 들어온 빛으로 방울 가장자리를 추적한다. 광선, 다층 반사, 휨, 편광의 허용 구간, 집광과 노출 시간을 계산한다. 배포본 안의 `board` 계산표 두 개를 읽는다. |
 | `board` | 외부 감지 기판의 162개 시작 조건, 161개 패턴과 446개 편차, 54개 휨 조건을 계산한다. A1·A2 제조 파일과 A1 조립 도면을 다시 만들고 독립 파서로 읽는다. 별도 입력이 필요 없다. |
 | `facing` | `neon`에서 컴파일한 모듈을 사용한다. 한 면과 양면에서 양전하 총량, 유리 자국의 절댓값 합, 저장 에너지를 맞춘 비교는 서로 다르다. `metal-facing.csv`에서 확인한다. |
@@ -93,6 +94,15 @@ P2만 재시작할 때 `python -m sim.compare_flow "$work" --cases 13 14 --jobs 
 - `cad.board_cam`은 제조 ZIP 두 개를 만든다. `cad.board_check`는 Gerbonara 1.6.3으로 압축 안의 구리, 보호막 개구, 문자, 외곽과 구멍을 해석한다. 연결과 간격을 확인한 결과가 `rim-board-drc.json`과 `rim-board-a2-drc.json`이다. 이 검사는 Python의 assert를 쓰므로 최적화 모드를 끈다. `cad.board_sheet`는 A4 용지 모형이다.
 - `cad.board`는 A1의 도체·절연체·유리·받침 40개를 STEP으로 내보내 다시 읽는다. 780쌍의 겹침과 접촉을 확인한다. 마감층·배선·조임 압력과 글자 두께는 조립 치수에서 빠진다. 다른 설계의 CAD와 마찬가지로 내보낸 날짜나 DXF의 식별자는 재실행할 때 달라질 수 있다.
 - `sources`와 `board` 다음 `NX_CPU=1 python scripts/rebuild.py "$work" render --models board`로 관찰실의 GLB와 5개 시점을 만든다. 상태 108은 간격 1.08 mm다. 단면은 중력과 표면장력으로 구하고 금과 합금의 반사율은 복소 굴절률로 그린다. 기판 색과 거칠기, 표면 미세 요철 및 조명은 예시다. 광선 추적 결과로 칩의 전기 성능을 판정하지 않는다.
+
+### 전극 두 곳의 용량과 전하
+
+`python scripts/rebuild.py "$work" ratio --jobs 3`를 실행한다. 축대칭 전기장과 등부피 방울의 새로운 조합을 풀기 때문에 수 분 이상 걸릴 수 있다. 단면 네 장을 그리려면 `sources board ratio` 이후에 `NX_CPU=1 python scripts/rebuild.py "$work" render --models board`를 실행한다. 렌더에서 `rim`의 상태 0, 1, 2, 3은 각각 기준, 고정, 위쪽만 이동, 양쪽 이동이다. 같은 `ratio-shapes.json`의 단면을 웹과 광선 추적에서 쓴다. `side` 등 기존 상태 108은 유리 간격이 1.08 mm인 조립도를 쓴다.
+
+- `sim/ratio.py`가 처음 326개 기판의 두 시점 조합 5,216쌍을 만든다. `ratio_records.py`에서 시간 변화와 격자 검산 자료를 만든다. `ratio_stress.py`가 같은 기판의 전기 응답을 출력하고 1,024개 별도 조합을 추가한다. `ratio_corner.py`에서는 전기적 두께를 비슷하게 맞춘 512개 극단 조합을 추가한다.
+- `ratio_fit.py`의 계수 선택에는 앞의 5,216쌍을 쓴다. `ratio_report.py`가 반올림한 계수를 추가 조건과 대조하고 용량 판정표를 만든다. 마지막 단계만 반복할 때에는 이 네 단계의 CSV가 필요하다. 공개용 파일 이름은 `web/public/lab/metal-ratio-*.csv`다.
+- `np.fromfile("web/public/optics/ratio-load.bin", dtype="<f8").reshape(1862,69)`로 전기 응답을 읽는다. 열 0~7은 기판 ID, 원판과 고리의 현재 용량(fF), 보정 계수 α, 기존 전하·윗면 전하·젖은 면 전위의 감도, 노출 폭(µm)이다. 나머지 61열은 아래 접촉선에서 바깥쪽 0~60 µm까지 1 µm 간격으로 누적한 유효 면적(µm², 내림)이다. 초기 이동 경로를 다 적시지 못한 기판에서는 면적이 더 늘지 않는다.
+- `metal-ratio-decision.csv`는 전하가 있는 시편과 없는 시편의 모든 쌍을 대조한 결과다. `need`와 `nullLimit`가 비어 있으면 하한이 0이어서 초기 밀도의 한계를 정하지 못했다는 뜻이다. 시험에 쓰는 용량은 전압과 전하를 동시에 재는 장치가 배선과 시간 지연을 이미 보정했다는 가정이다.
 
 ### 옆면 입사광과 편광 계산표
 

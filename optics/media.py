@@ -28,6 +28,7 @@ def assets(directory, kind):
         ]
     elif kind == "board":
         photos = [("108", v) for v in ("front", "open", "side", "macro", "rear")]
+        photos += [(str(i), "rim") for i in range(4)]
     elif kind == "rings":
         photos = [("30", "front"), ("30", "open"), ("30", "macro")] + [
             (str(n), "side") for n in (20, 25, 30)

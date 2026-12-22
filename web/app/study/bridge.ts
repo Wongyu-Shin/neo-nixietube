@@ -1,5 +1,6 @@
 import * as T from "three";
 import { ringGaps } from "./ringGaps";
+import contours from "../gallium/ratio-shapes.json";
 
 export const stationGap = (gap: number) => {
   const i = gap === 9 ? 17 : Math.round(gap * 10) - 20;
@@ -26,6 +27,21 @@ export function between(data: ArrayBuffer, gap: number, receding = false) {
   const curve = Array.from({ length: count }, (_, i) => new T.Vector2(p[2 * i], p[2 * i + 1]));
   if (Math.abs(curve[0].y) > 1e-5 || (!free && Math.abs(curve[count - 1].y - gap) > 1e-5))
     throw Error("height");
+  return revolve(curve, sides, free);
+}
+
+export function contactGeometry(key: number) {
+  const entry = contours[key];
+  if (!entry || entry.points.length !== 101 || Math.abs(1.08 - 0.001 * entry.z - entry.points[100][1]) > 1e-7)
+    throw RangeError("contact snapshot");
+  return revolve(
+    entry.points.map(([r, z]) => new T.Vector2(r, z)),
+    384,
+    false,
+  );
+}
+function revolve(curve: T.Vector2[], sides: number, free: boolean) {
+  const count = curve.length;
   const lathe = new T.LatheGeometry(curve, sides);
   const side = lathe.getAttribute("position");
   const normal = lathe.getAttribute("normal");

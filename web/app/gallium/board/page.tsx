@@ -204,7 +204,8 @@ export default function Page() {
         <p>
           양쪽이 기판으로 막혀 있어 직접 촬영하기가 어렵습니다. <Link href="/gallium/edge">아래 유리 옆면으로 빛을 넣는 경로</Link>에서
           접촉 반지름과 기판 사이의 관계를 확인하세요. <Link href="/gallium/focus#meter">광량과 노출 시간의 계산</Link>에서는
-          5 µs마다 얻은 위치 범위를 이 누적 면적 표에 넣어 봅니다.
+          5 µs마다 얻은 위치 범위를 이 누적 면적 표에 넣어 봅니다.{" "}
+          <Link href="/gallium/ratio">같은 기판의 원판과 고리로 이동 거리를 추정</Link>하면 고속 광학계의 일부를 생략할 가능성이 있습니다. 측정용 교류가 접촉면을 바꾸는지 따로 검사해야 합니다.
         </p>
         <details>
           <summary>위치 기록을 해석할 수 있는 조건</summary>

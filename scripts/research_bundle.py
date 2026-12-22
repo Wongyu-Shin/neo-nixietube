@@ -32,6 +32,8 @@ INCLUDE = [
     "tests/web/rim.test.ts",
     "tests/web/board.test.ts",
     "tests/web/edge.test.ts",
+    "tests/web/ratio.test.ts",
+    "web/public/optics/ratio-load.bin",
     "web/public/optics/edge-*.bin",
     "tests/sim/native.cpp",
     "web/app/discharge/model.ts",

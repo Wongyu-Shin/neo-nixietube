@@ -149,7 +149,20 @@ def make(api):
     data = api.cad("board")
     h = data["h"]
     n = 1.5255
-    assert abs(h - api.state / 100) < 1e-6
+    close = view == "rim"
+    shift = 0.0
+    if close:
+        import json
+
+        entry = json.loads(Path("web/app/gallium/ratio-shapes.json").read_text())[
+            api.state
+        ]
+        shift = -0.001 * entry["z"]
+        h += shift
+        data["form"] = entry["points"]
+        assert abs(data["form"][-1][1] - h) < 1.0e-7
+    else:
+        assert abs(h - api.state / 100) < 1e-6
     covers = [
         api.surface(k, (0.988, 0.996, 1.0), 0, 0.016, n)
         for k in ("Cover lower", "Cover upper")
@@ -191,6 +204,8 @@ def make(api):
         obj = api.mesh(group, v, f, mt, group, 0.0)
         printed = [ink(api, data, side, silk, group)] if key == "rear" else []
         for o in [obj, *printed]:
+            if side:
+                o.location.z += shift
             if flat:
                 o.rotation_euler.z = radians(-5 if side else 6)
                 o.location.x += s * 17.65
@@ -202,7 +217,7 @@ def make(api):
             if not model and key in ("Q", "I", "R", "O"):
                 o.location.z -= s * 0.0002
     if not flat:
-        liquid = plug(api, data["form"], 128 if model else 320)
+        liquid = plug(api, data["form"], 128 if model else 960 if close else 320)
         liquid.scale.z = 1.0 - 0.002 / h
         liquid.location.z = 0.001
         if model:
@@ -271,7 +286,12 @@ def make(api):
         api.panel((38, -2, 0.49), 3, 21, 112, (1, 0.96, 0.82))
         api.panel((-39, 15, 0.49), 11, 21, 252, (0.81, 0.87, 1))
         api.panel((0, 33, 0.44), 70, 3.1, 545, (0.79, 0.92, 1))
-        if open_view:
+        if close:
+            api.scene.view_settings.exposure = 2.12
+            api.panel((30, 20, 0.5), 4, 24, 470, (0.89, 0.98, 1))
+            api.panel((31, -16, 0.5), 7, 27, 520, (1, 0.75, 0.43))
+            api.camera((4.17, -102, 0.53), (4.17, 0, 0.53), 1.83, 1.75, 0)
+        elif open_view:
             api.panel((-19, 22, -16), 74, 9, 2140, (1, 0.86, 0.68))
             api.panel((10, -30, -8), 46, 9, 1750, (0.74, 0.93, 1))
             api.camera((32, -116, 44), (0, 0, 0.54), 42, 1.42, -9)

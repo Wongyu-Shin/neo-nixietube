@@ -104,6 +104,10 @@ export default function Gallium() {
           <b>금속이 떠난 직후 유리의 전하, 그 위치와 첫 0.1 ms부터 수백 ms까지 사라진 양</b>입니다. 수은
           대비 몇 배인지 한 숫자로 정하면 바꿔야 할 부품을 놓칠 수 있습니다.
         </p>
+        <p>
+          <Link href="/gallium/ratio#record">두 전극에 0이 잡혔을 때의 상한 계산기</Link>에서 합금이 물러난 시점과 전하가
+          사라지는 시간을 바꿔 보세요. 생성량이 작다는 해석을 언제 보류해야 할지 알 수 있습니다.
+        </p>
         <Diagnosis />
         <details>
           <summary>연구 노트 전체를 주제별로 보기</summary>
@@ -128,6 +132,7 @@ export default function Gallium() {
             <Link href="/gallium/voltage">보이지 않는 전하와 네온의 에너지</Link>
             <Link href="/gallium/board">같은 기판 두 장으로 읽기</Link>
             <Link href="/gallium/edge">가려진 접촉선을 보는 광선</Link>
+            <Link href="/gallium/ratio">고속 촬영 없이 읽는 이동과 무신호 상한</Link>
             <Link href="/gallium/focus">LED 광량과 전하의 판정</Link>
             <Link href="/gallium/timing">첫 측정 전의 전하 범위</Link>
             <Link href="/gallium/decay">분리 속도와 유리의 누설</Link>

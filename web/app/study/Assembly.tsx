@@ -14,8 +14,28 @@ export const subjects = {
     url: "/gallium/board",
     name: "유리 밖 감지 기판",
     image: "board-front-108",
-    shots: ["board-front-108", "board-open-108", "board-macro-108", "board-rear-108", "board-side-108"],
-    steps: ["같은 기판 두 장", "층 분리", "감지 고리", "배선과 단자", "옆에서 본 방울"],
+    shots: [
+      "board-front-108",
+      "board-open-108",
+      "board-macro-108",
+      "board-rear-108",
+      "board-side-108",
+      "board-rim-0",
+      "board-rim-1",
+      "board-rim-2",
+      "board-rim-3",
+    ],
+    steps: [
+      "같은 기판 두 장",
+      "층 분리",
+      "감지 고리",
+      "배선과 단자",
+      "옆에서 본 방울",
+      "현재 단면",
+      "접촉선 고정",
+      "위만 후퇴",
+      "양쪽 후퇴",
+    ],
   },
   rings: {
     url: "/gallium/rings",
@@ -245,10 +265,12 @@ export default function Assembly({
   kind,
   digit = 8,
   rays = false,
+  rim,
 }: {
   kind: Kind;
   digit?: number;
   rays?: boolean;
+  rim?: number;
 }) {
   const pressure = kind === "pressure",
     reader = kind === "reader",
@@ -275,10 +297,12 @@ export default function Assembly({
     ...(reader ? { clear: true, expanded: 52, x: 5 } : {}),
     ...(bridge ? { x: 2, gap: 3 } : {}),
     ...(rings ? { gap: 3 } : {}),
-    ...(board ? { expanded: rays ? 0 : 82, rays, clear: rays } : {}),
+    ...(board
+      ? { expanded: rays || rim !== undefined ? 0 : 82, rays, clear: rays, rim, focus: rim !== undefined }
+      : {}),
   };
   const [setting, set] = useState(start),
-    [shot, pick] = useState(0),
+    [shot, pick] = useState(rim === undefined ? 0 : rim + 5),
     [status, mode] = useState<"wait" | "load" | "ready" | "failed" | "photo">("wait");
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<Api | null>(null);
@@ -333,6 +357,7 @@ export default function Assembly({
       }
       api.current = engine;
       engine.change(current.current);
+      if (kind === "board" && current.current.rim !== undefined) engine.look(2);
       mode("ready");
     }
     const observer = new IntersectionObserver(
@@ -397,7 +422,7 @@ export default function Assembly({
               aria-label="관찰 초기화"
               onClick={() => {
                 set(start);
-                api.current?.look(0);
+                api.current?.look(rim === undefined ? 0 : 2);
               }}
             >
               <Icon name="reset" size={17} />
@@ -448,6 +473,7 @@ export default function Assembly({
                   onClick={() =>
                     update({
                       rays: !setting.rays || setting.isolate,
+                      rim: undefined,
                       isolate: false,
                       clear: true,
                       expanded: 0,
@@ -526,6 +552,23 @@ export default function Assembly({
                       : "근접 보기"}
               </button>
             </div>
+            {board && (
+              <div className="picks">
+                {["현재 1.08 mm", "접촉선 고정", "위만 후퇴", "양쪽 후퇴"].map((label, i) => (
+                  <button
+                    key={i}
+                    aria-pressed={setting.rim === i}
+                    onClick={() => {
+                      pick(i + 5);
+                      update({ rim: i, expanded: 0, clear: false, rays: false, isolate: false, focus: true });
+                      api.current?.look(2);
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
             {metal && (
               <>
                 <div className="picks">
@@ -716,6 +759,16 @@ export default function Assembly({
                 key={i}
                 onClick={() => {
                   pick(i);
+                  if (board && i >= 5)
+                    update({
+                      rim: i - 5,
+                      expanded: 0,
+                      clear: false,
+                      rays: false,
+                      isolate: false,
+                      focus: true,
+                    });
+                  else if (board && setting.rim !== undefined) update({ rim: undefined, focus: false });
                   if (pulse && i) update({ tick: 5 });
                 }}
                 aria-pressed={shot === i}
@@ -753,10 +806,14 @@ export default function Assembly({
         {board && (
           <p className="hint">
             {interactive
-              ? setting.rays && !setting.isolate
-                ? "아랫유리에서 양쪽을 읽는 빨간 광선과 기준을 보는 청록 광선입니다. 표시 두께를 키웠습니다. 조립한 상태에서만 유리와 방울이 맞닿습니다."
-                : "기판과 간격재, 유리를 벌려 놓았습니다. ‘조립 상태’ 다음 ‘측면’을 누르면 유리 사이 1.08 mm로 들어오는 반사광을 볼 수 있습니다. ‘기준·감지 배선’은 두 전극과 구멍을 통과하는 배선을 남깁니다."
-              : "왼쪽 금색 동심원이 유리 쪽입니다. 뒤집으면 가운데 원판은 R, 얇은 고리는 Q, 두 차폐 전극은 G에 이어집니다. 모형의 간격은 1.08 mm입니다."}
+              ? setting.rim !== undefined && !setting.isolate
+                ? "접촉선의 움직임을 보려면 네 단면을 번갈아 선택하세요. 현재는 1.08 mm, 과거 단면 셋은 모두 1.06 mm입니다. 위만 후퇴한 경우와 양쪽이 후퇴한 경우는 해당 접촉선이 현재까지 45 µm 물러납니다."
+                : setting.rays && !setting.isolate
+                  ? "아랫유리에서 양쪽을 읽는 빨간 광선과 기준을 보는 청록 광선입니다. 표시 두께를 키웠습니다. 조립한 상태에서만 유리와 방울이 맞닿습니다."
+                  : "기판과 간격재, 유리를 벌려 놓았습니다. ‘조립 상태’ 다음 ‘측면’을 누르면 유리 사이 1.08 mm로 들어오는 반사광을 볼 수 있습니다. ‘기준·감지 배선’은 두 전극과 구멍을 통과하는 배선을 남깁니다."
+              : shot >= 5
+                ? "금속의 오른쪽 끝이 보입니다. 광선 추적과 자유 회전은 같은 부피와 접촉 반지름을 사용합니다."
+                : "왼쪽 금색 동심원이 유리 쪽입니다. 뒤집으면 가운데 원판은 R, 얇은 고리는 Q, 두 차폐 전극은 G에 이어집니다. 모형의 간격은 1.08 mm입니다."}
           </p>
         )}
         {rings && (

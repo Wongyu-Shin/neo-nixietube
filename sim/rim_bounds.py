@@ -346,7 +346,7 @@ def collision(pair, records, other=6.0):
     )
 
 
-def loading(d, bias, volts, drive=3):
+def loading(d, bias, volts, drive=3, widths=(20, 50, 200)):
     """Charge on wetted metal from net charge and a rear electrode bias only.
 
     Discrete dual-control annuli use boundaries halfway between neighbour nodes.
@@ -374,11 +374,11 @@ def loading(d, bias, volts, drive=3):
         qx = q[wet][order]
         b = np.r_[0.0, 0.5 * (x[1:] + x[:-1]), x[-1]]
         areas = np.pi * np.diff(b * b)
-        for width in (20, 50, 200):
+        for width in widths:
             overlap = np.pi * np.maximum(
                 b[1:] ** 2 - np.maximum(b[:-1], x[-1] - width * 0.001) ** 2, 0
             )
-            summary["edge%d_%d" % (side, width)] = (
+            summary[f"edge{side}_{width:g}"] = (
                 np.dot(qx / areas, overlap) / overlap.sum()
             )
         summary["avg%d" % side] = qx.sum() / areas.sum()

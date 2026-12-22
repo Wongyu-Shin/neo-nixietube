@@ -169,3 +169,7 @@ board 1270 192 108 rear
 board 1470 196 108 open
 board 1050 228 108 side
 board 520 4 108 glb
+board 1060 192 0 rim
+board 1060 192 1 rim
+board 1060 192 2 rim
+board 1060 192 3 rim

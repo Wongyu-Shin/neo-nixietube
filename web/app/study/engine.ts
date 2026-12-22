@@ -1,5 +1,5 @@
 import * as T from "three";
-import { between } from "./bridge";
+import { between, contactGeometry } from "./bridge";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { guidePath } from "./edgePath";
 import { airBoundary, polished, molten } from "./liquid";
@@ -29,6 +29,7 @@ export type Kind =
   | "bench";
 export type Setting = {
   rays?: boolean;
+  rim?: number;
   gap?: number;
   tick?: number;
   fusion: number;
@@ -316,8 +317,17 @@ export async function assembly(
   };
   const aim = () => {
     const close = !!current?.focus;
+    const rimView =
+      board && index === 2 && current?.rim !== undefined && close && !current.expanded && !current.isolate;
+    const fov = rimView ? 1.72 : 25;
+    if (camera.fov !== fov) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
     const centre = board
-      ? new T.Vector3(0, 0.54, 0)
+      ? rimView
+        ? new T.Vector3(4.17, 0.53, 0)
+        : new T.Vector3(0, current?.rim ? 0.53 : 0.54, 0)
       : rings
         ? new T.Vector3(0, (current?.gap ?? 3) * 0.5, 0)
         : bridge
@@ -346,120 +356,124 @@ export async function assembly(
                         ? new T.Vector3(current && close ? current.x : 0, 2, 0)
                         : new T.Vector3();
     const dir = new T.Vector3(...dirs[index]).normalize();
-    const vertical = board
-      ? close
-        ? index === 1
-          ? 15.3
-          : 8.3
-        : index === 1
-          ? 36
-          : index === 2
-            ? 10 + (current?.expanded ?? 0) * 0.23
-            : 24 + (current?.expanded ?? 0) * 0.22
-      : rings
+    const vertical = rimView
+      ? 1.83
+      : board
         ? close
-          ? 9
+          ? index === 1
+            ? 15.3
+            : 8.3
           : index === 1
-            ? 25
-            : 16.5 + (current?.expanded ?? 0) * 0.125
-        : bridge
+            ? 36
+            : index === 2
+              ? 10 + (current?.expanded ?? 0) * 0.23
+              : 24 + (current?.expanded ?? 0) * 0.22
+        : rings
+          ? close
+            ? 9
+            : index === 1
+              ? 25
+              : 16.5 + (current?.expanded ?? 0) * 0.125
+          : bridge
+            ? close
+              ? 12
+              : 48
+            : pressure
+              ? close
+                ? 6
+                : 16
+              : reader
+                ? close
+                  ? 23
+                  : 58
+                : opposed
+                  ? close
+                    ? 16
+                    : 43
+                  : bubble
+                    ? close
+                      ? 10
+                      : 177
+                    : moving
+                      ? close
+                        ? 13.5
+                        : 37
+                      : wake
+                        ? close
+                          ? 12
+                          : 56
+                        : bench
+                          ? close
+                            ? 92
+                            : 201
+                          : close
+                            ? emission
+                              ? 21
+                              : single
+                                ? 8
+                                : orb
+                                  ? 11
+                                  : 43
+                            : orb
+                              ? 78
+                              : single
+                                ? 113
+                                : 94;
+    const horizontal = rimView
+      ? 3.2
+      : board
+        ? close
+          ? 14
+          : index === 1
+            ? 35
+            : 44
+        : rings
           ? close
             ? 12
-            : 48
-          : pressure
+            : 25
+          : bridge
             ? close
-              ? 6
-              : 16
-            : reader
+              ? 17
+              : 59
+            : pressure
               ? close
-                ? 23
-                : 58
-              : opposed
+                ? 8
+                : 17
+              : reader
                 ? close
-                  ? 16
-                  : 43
-                : bubble
+                  ? 23
+                  : 58
+                : opposed
                   ? close
-                    ? 10
-                    : 177
-                  : moving
+                    ? 22
+                    : 46
+                  : bubble
                     ? close
-                      ? 13.5
-                      : 37
-                    : wake
+                      ? 14
+                      : 155
+                    : moving
                       ? close
-                        ? 12
-                        : 56
-                      : bench
+                        ? 25
+                        : 50
+                      : wake
                         ? close
-                          ? 92
-                          : 201
-                        : close
-                          ? emission
-                            ? 21
+                          ? 18
+                          : 73
+                        : bench
+                          ? close
+                            ? 113
+                            : 380
+                          : close
+                            ? emission
+                              ? 23
+                              : single
+                                ? 10
+                                : orb
+                                  ? 15
+                                  : 53
                             : single
-                              ? 8
-                              : orb
-                                ? 11
-                                : 43
-                          : orb
-                            ? 78
-                            : single
-                              ? 113
-                              : 94;
-    const horizontal = board
-      ? close
-        ? 14
-        : index === 1
-          ? 35
-          : 44
-      : rings
-        ? close
-          ? 12
-          : 25
-        : bridge
-          ? close
-            ? 17
-            : 59
-          : pressure
-            ? close
-              ? 8
-              : 17
-            : reader
-              ? close
-                ? 23
-                : 58
-              : opposed
-                ? close
-                  ? 22
-                  : 46
-                : bubble
-                  ? close
-                    ? 14
-                    : 155
-                  : moving
-                    ? close
-                      ? 25
-                      : 50
-                    : wake
-                      ? close
-                        ? 18
-                        : 73
-                      : bench
-                        ? close
-                          ? 113
-                          : 380
-                        : close
-                          ? emission
-                            ? 23
-                            : single
-                              ? 10
-                              : orb
-                                ? 15
-                                : 53
-                          : single
-                            ? 157
-                            : 104;
+                              ? 157
+                              : 104;
     const d = Math.max(vertical, horizontal / camera.aspect) / 2 / Math.tan((camera.fov * Math.PI) / 360);
     camera.position.copy(centre).addScaledVector(dir, Math.min(d, bench ? 1190 : 500));
     control.target.copy(centre);
@@ -480,12 +494,14 @@ export async function assembly(
   const observer = new ResizeObserver(resize);
   observer.observe(host);
   resize();
-  let gap = 0;
+  let gap = 0,
+    contact = -1;
   function change(s: Setting) {
     const move =
       !current ||
       ((bridge || rings || board) &&
         (s.gap !== current.gap || ((s.focus || rings || board) && s.expanded !== current.expanded))) ||
+      (board && (s.rim !== current.rim || s.isolate !== current.isolate)) ||
       current.focus !== s.focus ||
       (s.focus && !moving && (current.x !== s.x || current.digit !== s.digit));
     emission?.set(s.digit, s.expanded);
@@ -523,6 +539,18 @@ export async function assembly(
         m.visible =
           (!s.isolate || ["R", "Q", "R-trace", "Q-trace", "Q-barrel", "R-barrel"].includes(layer)) &&
           !(s.clear && upper);
+        if (layer === "drop" && (s.rim !== undefined || contact >= 0)) {
+          if (contact !== (s.rim ?? 0)) {
+            contact = s.rim ?? 0;
+            m.geometry.dispose();
+            m.geometry = contactGeometry(contact);
+          }
+          const height = contact ? 1.06 : 1.08;
+          m.scale.set(0.001, 0.001 * (1 - 0.002 / height), 0.001);
+          m.rotation.set(0, 0, 0);
+          m.position.set(0, 0.000001, 0);
+        }
+        if (upper && s.rim) m.position.y -= 0.00002;
         if (layer !== "drop")
           m.position.y += (upper ? 1 : -1) * d * (layer === "glass" ? 2.6 : layer === "spacer" ? 5.2 : 8.5);
       } else if (rings) {

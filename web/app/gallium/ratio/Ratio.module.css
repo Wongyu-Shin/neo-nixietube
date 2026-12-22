@@ -1,0 +1,123 @@
+.picture {
+  position: relative;
+  aspect-ratio: 1856/1060;
+  background: #242428;
+  overflow: hidden;
+}
+.picture img {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0 !important;
+  max-height: none !important;
+  border-radius: 0 !important;
+}
+.picture span {
+  position: absolute;
+  display: block;
+  z-index: 2;
+  left: 4%;
+  bottom: 7%;
+  padding: 4px 8px;
+  background: #0c1217de;
+  color: white;
+  font: 13px var(--mono);
+  border-radius: 4px;
+}
+.mark {
+  position: absolute;
+  inset-block: 12% 15%;
+  width: 0;
+  z-index: 1;
+  border-left: 1px dashed #5dd8f6;
+  filter: drop-shadow(0 0 2px black);
+}
+.switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 0;
+}
+.switch label {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.readings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.readings > div {
+  border: 1px solid #343d46;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #101318;
+}
+.readings span,
+.readings small {
+  display: block;
+  color: #bec6d3;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.readings strong {
+  display: block;
+  font: 530 clamp(19px, 2.8vw, 27px)/1.42 var(--mono);
+  color: #f3d6a6;
+  overflow-wrap: anywhere;
+}
+.readings strong[data-ok="true"] {
+  color: #90e2e8;
+}
+.scan table {
+  font-size: 14px;
+}
+.scan td,
+.scan th {
+  padding: 8px 12px;
+}
+.error {
+  color: #ffbd9f;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+.result output {
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .result.result {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .result.result > output,
+  .result.result > span {
+    text-align: left;
+  }
+}
+@media (max-width: 535px) {
+  .scan td,
+  .scan th {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+  .readings span,
+  .readings small {
+    font-size: 13px;
+  }
+  .readings > div {
+    padding: 8px 10px;
+  }
+  .readings strong {
+    font-size: 18px;
+  }
+}
+@media (max-width: 370px) {
+  .readings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
