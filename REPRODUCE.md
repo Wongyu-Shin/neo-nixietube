@@ -20,7 +20,7 @@ python -m pip install numpy==2.4.3 scipy==1.17.1 pillow==12.1.1 cadquery==2.7.0 
 work="$(mktemp -d)"
 echo "$work"
 python scripts/rebuild.py "$work" check
-python scripts/rebuild.py "$work" sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio render --preview
+python scripts/rebuild.py "$work" sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split render --preview
 ```
 
 `check`는 계산식의 해석해, 대칭, 힘과 전하 보존, 오차, 파일 인터페이스와 C++ 연산을 단위 시험한다. C++17 컴파일러가 없으면 해당 검사를 건너뛴다. `--preview`는 실행할 명령을 출력할 뿐이다. 셸을 바꾸면 방금 출력한 경로를 다시 `work`로 지정한다.
@@ -62,6 +62,8 @@ python scripts/rebuild.py "$work" induction flash uv guide --jobs 2
 | `bridge` | 평행한 두 유리의 간격별 방울 윤곽과 힘을 풀고 위아래가 개방된 비교 형상도 만든다. `metal-bridge.csv`와 STEP의 조립 간섭을 검사한다. |
 | `rim` | 접촉선 감도와 초기 소실, 구분할 수 없는 관측, 기체 전위와 계측되지 않은 에너지의 상한을 검산한다. 외부 충돌 자료 없이 독립 실행한다. 수명별 응답을 `$work/gas/rim*`에 만들고 요약표와 세 전위 지도를 내보낸다. |
 | `rings` | 두 판 사이에 고정됐다 움직이는 접촉선을 따른다. `metal-rings-matrix.csv`의 감도와 유도 용량, `metal-rings-design*.csv`의 두 유전율 비교, `metal-rings-flex.csv`의 휨을 검산한다. `metal-rings-signals.csv`의 합성 신호로 `metal-rings-clock.csv`의 구간을 다시 푼다. STEP과 DXF 4종은 기관용 치수 검토용이다. |
+| `split` | `sources neon` 뒤에 두 금속과 네 전극의 유도 전하·기체·압력·접촉·계측·조립을 계산한다. `meter`도 한 번 실행한다. |
+| `meter` | ZIP의 `split.json`에서 50 mV 진단과 주기 끝 보정을 재현한다. 별도의 충돌 자료나 Blender가 필요 없다. |
 | `ratio` | 기판 두 장의 교류 응답에서 이동 거리와 무신호의 상한을 구한다. 7,776개 시점 쌍과 1,862개 기판 조건을 다시 풀며 계산된 외부 입력 파일은 필요 없다. |
 | `edge` | 커버 유리 옆면에서 들어온 빛으로 방울 가장자리를 추적한다. 광선, 다층 반사, 휨, 편광의 허용 구간, 집광과 노출 시간을 계산한다. 배포본 안의 `board` 계산표 두 개를 읽는다. |
 | `board` | 외부 감지 기판의 162개 시작 조건, 161개 패턴과 446개 편차, 54개 휨 조건을 계산한다. A1·A2 제조 파일과 A1 조립 도면을 다시 만들고 독립 파서로 읽는다. 별도 입력이 필요 없다. |
@@ -94,6 +96,23 @@ P2만 재시작할 때 `python -m sim.compare_flow "$work" --cases 13 14 --jobs 
 - `cad.board_cam`은 제조 ZIP 두 개를 만든다. `cad.board_check`는 Gerbonara 1.6.3으로 압축 안의 구리, 보호막 개구, 문자, 외곽과 구멍을 해석한다. 연결과 간격을 확인한 결과가 `rim-board-drc.json`과 `rim-board-a2-drc.json`이다. 이 검사는 Python의 assert를 쓰므로 최적화 모드를 끈다. `cad.board_sheet`는 A4 용지 모형이다.
 - `cad.board`는 A1의 도체·절연체·유리·받침 40개를 STEP으로 내보내 다시 읽는다. 780쌍의 겹침과 접촉을 확인한다. 마감층·배선·조임 압력과 글자 두께는 조립 치수에서 빠진다. 다른 설계의 CAD와 마찬가지로 내보낸 날짜나 DXF의 식별자는 재실행할 때 달라질 수 있다.
 - `sources`와 `board` 다음 `NX_CPU=1 python scripts/rebuild.py "$work" render --models board`로 관찰실의 GLB와 5개 시점을 만든다. 상태 108은 간격 1.08 mm다. 단면은 중력과 표면장력으로 구하고 금과 합금의 반사율은 복소 굴절률로 그린다. 기판 색과 거칠기, 표면 미세 요철 및 조명은 예시다. 광선 추적 결과로 칩의 전기 성능을 판정하지 않는다.
+
+### 유리에 전하가 생기지 않는 대조 실험
+
+`python scripts/rebuild.py "$work" meter`로 판독기부터 확인할 수 있다. 전체 계산에는 아래 순서를 쓴다. 이미 같은 버전의 `sources neon`을 수행한 작업 폴더라면 첫 줄은 생략한다.
+
+```sh
+python scripts/rebuild.py "$work" sources neon
+python scripts/rebuild.py "$work" split --jobs 4
+NX_CPU=1 python scripts/rebuild.py "$work" render --models split
+```
+
+- `split_path`는 금속과 전극의 2 × 2 용량 행렬을 436개 위치·편차 조건에서 푼다. 접촉부 및 정렬 시험 80개를 더 푼다. 이동 거리는 mm, 시간은 ms, 전하는 pC, 용량은 pF, 저항은 GΩ이다. 반쪽 전위 v를 쓸 때 전극 사이 전압은 2v이다. 금속 양쪽의 총에너지 pJ는 한쪽의 q²/Cₘ이다.
+- `split_fit`의 지지점 후보 819개와 위치별 정밀 검산, `split_bend`의 하중과 휨, `split_posts`의 유전체 영향, `split_reflow`의 평균 틈 평형을 구한다. `cad.split`의 중립 형상에는 액체가 빠진다. STEP을 다시 읽어 29개 고체의 406쌍과 비교한다. 장면용 단면은 같은 계산에서 가져온다.
+- `split_trials`의 308개 조건은 저장한 첫 세대 결과에서 이온 귀환 행렬을 만든다. `split_cohort`는 99개 조건마다 첫 전자 16,384개를 각각 한 번만 추적해 여섯 방법으로 묶는다. `split_report`에서 주고받는 전위와 전하, 에너지, 귀환 행렬의 가장 큰 고윳값 크기와 여섯 세대 생존율을 대조한다. 초기 전하를 고정한 계산이므로 이후의 방전 밝기로 해석할 수 없다.
+- `split_meter`의 일정한 50 mV와 `split_cycle`의 왕복 50 mV를 구별한다. `split_null`은 감도가 다른 두 기준으로 보정한다. `metal-split-input-*.csv`의 첫 열은 ms, 이후는 기준값을 뺀 mV이다. 16 kS/s, 153 ms, 2,449행이다. 네 차례 극성 교대 기록은 `web/app/gallium/loop/model.ts`의 `fullHeader` 순서에 맞춘다.
+- 별도 회로 대조에는 [ngspice 47 소스](https://downloads.sourceforge.net/project/ngspice/ng-spice-rework/47/ngspice-47.tar.gz)로 빌드한 실행 파일을 사용했다. 소스 압축 파일의 SHA-256은 `894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f`이다. `python scripts/rebuild.py "$work" meter --spice "$(command -v ngspice)"`로 8개 회로를 각각 임시 폴더에서 실행한다. 실행 파일을 지정하지 않으면 회로 파일까지 생성하고 동봉된 ngspice 대조표는 갱신하지 않는다. CIR만 직접 열면 현재 작업 폴더의 `trace.dat`가 바뀌므로 별도 경로에서 실행한다.
+- `tests/sim/test_split.py`가 전기장 에너지, 전하 부호, 기계 지지, 누설 반례, 교정을 확인한다. 웹의 표준 입력, 허용 범위와 자료 필터 검사는 저장소의 Vitest 환경에서 `tests/web/split.test.ts`를 실행한다. 기체 계산은 5 V 출발 후 접지, 계측 모형은 50 mV이며 독립된 실험이다.
 
 ### 전극 두 곳의 용량과 전하
 

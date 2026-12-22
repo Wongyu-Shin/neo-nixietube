@@ -66,6 +66,10 @@ export default function Gallium() {
           달라집니다. 유리와 합금 사이의 전하 이동량 자체가 작은 경우도 가능한데, 같은 조건으로 측정한 값이
           필요합니다.
         </p>
+        <div className="actions">
+          <Link className="btn primary" href="/gallium/glass">유리에서 정말 덜 대전될까 <Icon name="arrow" /></Link>
+          <Link className="btn" href="/gallium/glass#ledger">재료별 근거 찾기</Link>
+        </div>
         <p>
           <a href="https://doi.org/10.1002/smll.74609">2026년 Kim 등의 실험 §2.2와 보충 그림 S5</a>에 중요한
           단서가 있습니다. 공기 중에서 넣은 갈륨·인듐 방울을 산소가 극히 적은 질소에서 굴리면 처음 놓인 곳에만
@@ -108,11 +112,18 @@ export default function Gallium() {
           <Link href="/gallium/ratio#record">두 전극에 0이 잡혔을 때의 상한 계산기</Link>에서 합금이 물러난 시점과 전하가
           사라지는 시간을 바꿔 보세요. 생성량이 작다는 해석을 언제 보류해야 할지 알 수 있습니다.
         </p>
+        <p>
+          유리와의 마찰로 생기는 전하가 아예 0이라면 어떨까요. <Link href="/gallium/split">연결된 금속을 바깥 전극으로 대전한 뒤 나누는 설계</Link>에서는
+          외부 전원이 전하의 이동을 유도합니다. 빛에 필요한 에너지 중 상당 부분은 두 방울을 움직이는 일에서 옵니다.{" "}
+          <Link href="/gallium/loop">마지막에 전극에 남은 전하를 읽는 방법</Link>으로 이 가정을 검증할 수 있습니다.
+          두 방법은 전원을 쓰는지부터 다르므로 별개로 평가합니다.
+        </p>
         <Diagnosis />
         <details>
           <summary>연구 노트 전체를 주제별로 보기</summary>
           <h3>표면에서 일어나는 일</h3>
           <div className={s.rel}>
+            <Link href="/gallium/glass">유리와 합금의 직접 비교</Link>
             <a href="#evidence">실제 문헌값</a>
             <Link href="/gallium/oxide">산화와 자국 면적</Link>
             <Link href="/gallium/streak">금속막이 이어졌을 때</Link>
@@ -139,6 +150,15 @@ export default function Gallium() {
             <Link href="/gallium/layer">필름 안에서 빛을 낸다면</Link>
             <Link href="/gallium/induction">섬광과 전류를 같은 시각에 읽기</Link>
             <Link href="/gallium/reader">세 판으로 자국 읽기</Link>
+          </div>
+          <h3>접촉대전 없이 금속에 전하를 나누는 실험</h3>
+          <div className={s.rel}>
+            <Link href="/gallium/split">외부 전극과 두 방울</Link>
+            <Link href="/gallium/posts">얇은 창과 받침의 위치</Link>
+            <Link href="/gallium/ammeter">분리 중의 전류</Link>
+            <Link href="/gallium/loop">끝점의 잔량 판독기</Link>
+            <Link href="/gallium/twins">두 금속 사이 전자의 귀환</Link>
+            <Link href="/viewer?model=split">관찰창 회전·분해</Link>
           </div>
           <h3>용기와 기체의 조건</h3>
           <div className={s.rel}>
@@ -250,7 +270,7 @@ export default function Gallium() {
               <a key="c" href="https://www.nature.com/articles/ncomms9376#Fig4">
                 Zi 등 · 2015, 그림 4
               </a>,
-              "FEP 필름의 수직 접촉·분리에서 Galinstan 상대 133.24, 액체 Ga 상대 218.64 µC/m²",
+              "아르곤에서 FEP와 Galinstan, 액체 Ga를 각각 접촉·분리해 133.24, 218.64 µC/m². 이 논문에서는 FEP가 음으로 대전될 때 밀도를 양으로 기재",
               "갈륨계 합금에도 측정 가능한 조합이 있습니다. 이 수치는 움직이는 유리벽의 잔류 밀도와 다릅니다.",
             ],
             [

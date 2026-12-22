@@ -173,3 +173,13 @@ board 1060 192 0 rim
 board 1060 192 1 rim
 board 1060 192 2 rim
 board 1060 192 3 rim
+split 1440 218 28 front
+split 1370 240 28 macro
+split 1430 228 28 open
+split 1010 256 28 side
+split 1280 204 28 posts
+split 890 158 0 track
+split 890 158 12 track
+split 890 158 20 track
+split 890 158 28 track
+split 520 4 28 glb

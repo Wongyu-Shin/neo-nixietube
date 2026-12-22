@@ -6,6 +6,13 @@ import Nav from "../components/Nav";
 import { Icon, Brand, nav, archive } from "./ui";
 const directory = [
   ...nav.slice(1),
+  ["/gallium/glass","갈륨은 유리에서 덜 대전될까 · 수은 · 갈린스탄 · 접촉 대전량 · 필름 · 마찰전기 · Kapton · FEP · 산화막"],
+  ["/gallium/split","외부 전극으로 액체금속 두 방울의 전하 나누기 · 5 V · 518 V · 정전유도 · 전위차 · 분리"],
+  ["/viewer?model=split","전극 네 장과 두 방울 · 분리 · 갈륨 · 3D 관찰실 · GLB"],
+  ["/gallium/posts","갈륨 · 유리판을 받치는 위치 · 조립 틈 · 금속과 받침 · 휨"],
+  ["/gallium/twins","갈륨 방울 두 개와 네온 · 전자 귀환 · 방전 · 충전율 · 이차전자"],
+  ["/gallium/ammeter","방울이 끊어지는 시각 · 측정 회로 · 증폭기 · SPICE · 누설 반례"],
+  ["/gallium/loop","전하량 CSV 판독기 · ABBA · 극성 반전 · 교정 · 적분 · 50 mV"],
   ["/gallium#evidence","갈륨 · 갈린스탄 · 액체 금속 · 유리의 마찰전기 · 논문 대조"],
   ["/gallium#diagnosis","갈륨이 빛나지 않을 때 · 증상으로 다음 시험 찾기"],
   ["/gallium/oxide","산화막과 부착 자국 · EGaIn · S5 · 산소 이력 · 사진 세 장 · 수분"],

@@ -15,9 +15,9 @@ export default function Home() {
         <div className="tiles designs">
           {[
             [
-              "/gallium#evidence",
+              "/gallium/glass",
               "01   /   CONTACT CHARGING",
-              "갈륨이 유리에 남긴 흔적",
+              "갈륨은 유리에서 덜 대전될까",
               "전하가 적게 생기는지, 금속막으로 빠져나가는지 구분합니다.",
               <Figure key="g" name="gallium-macro" alt="유리 아래의 두 전극과 표면에 놓인 갈륨 합금 방울" />,
             ],
@@ -93,6 +93,14 @@ export default function Home() {
           <div>
             <h3>갈륨 방울이 빛나지 않는 이유 좁히기</h3>
             <p>자국이 남거나 전하가 작을 때, 광검출기에만 빛이 잡힐 때 필요한 대조를 고릅니다.</p>
+          </div>
+          <Icon name="arrow" size={24} />
+        </Link>
+        <Link href="/gallium/split" className="work">
+          <Icon name="cube" size={30} />
+          <div>
+            <h3>전극을 떠난 두 방울의 전하</h3>
+            <p>마찰전기를 0으로 둔 채 외부 전압으로 한 덩어리의 전하를 나눕니다. 3D 모형과 전류 파형으로 살펴봅니다.</p>
           </div>
           <Icon name="arrow" size={24} />
         </Link>

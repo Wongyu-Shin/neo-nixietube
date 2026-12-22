@@ -163,6 +163,7 @@ export default function ActionPlan() {
       </Section>
       <Section id="metal" n="05 / 11" title="갈륨이 유리에 남긴 전하를 추적하는 순서">
        <figure className={study.paper}><div className="pair"><Figure name="gallium-join" alt="은빛 방울 두 개의 합류"/><Figure name="gallium-open" alt="관찰창과 접촉 바닥, 아래의 전하 감지 전극을 분리한 형상"/></div><figcaption>같은 외관을 얻더라도 합금의 반사광과 기체에서 나온 섬광을 구별해야 합니다. 관찰용 빛을 켜는 실험과 모든 외부광을 끄는 실험을 분리합니다.</figcaption></figure>
+       <p><Link href="/gallium/glass#ledger">합금과 유리에서 실제로 확인된 근거</Link>를 먼저 골라 봅니다. 합금이 필름과 전하를 주고받은 값에 유리의 면적을 곱하면 잘못된 기준이 됩니다. <Link href="/gallium/glass#compare">시편 조건을 하나씩 바꾸는 표</Link>에서 측정이 필요한 칸을 정합니다.</p>
        <p>기판을 의뢰하기 전에는 <Link href="/gallium/board#check">바깥 기판 두 장의 검사 순서</Link>에서 종이 모형을 100% 배율로 인쇄합니다. 앞뒷면을 뒤집어 신호의 길을 따라갑니다. 이때 갈륨이나 유리는 필요하지 않습니다.</p>
        <div className="actions"><Download file="metal-board-paper.svg">기판과 간격재 A4</Download><Link className="btn" href="/gallium/board#steps">접촉선 위치로 검산</Link></div>
        <p>투명 창을 전극으로 가려야 한다면 <Link href="/gallium/edge#path">옆으로 빛을 넣는 3D 경로</Link>와 <Link href="/gallium/focus#meter">시점별 수광량 계산</Link>을 먼저 확인합니다. 유리가 드러나는 속도와 전하가 약해지는 속도를 구별하려는 검사입니다. 같은 기판의 <Link href="/gallium/ratio#record">용량 기록과 무신호 상한</Link>도 대조할 수 있습니다. 집에서 오브제를 만들 때는 이 검사를 건너뜁니다.</p>
@@ -177,6 +178,9 @@ export default function ActionPlan() {
        ]}/>
        <figure className={study.paper}><div className="pair"><Figure name="bench-room" alt="유리 밑을 편광으로 관찰하는 시험대"/><Figure name="flare-open" alt="방울이 놓인 유리 아래의 빈 공간과 받침"/></div><figcaption>접촉을 읽는 광학계와 네온의 들뜸을 바꾸는 받침입니다. 두 시험에 같은 창을 썼더라도 아래 광학 부품과 금속판이 전기장을 바꿉니다.</figcaption></figure>
        <figure className={study.paper}><div className="pair"><Figure name="patch-macro-0" alt="네모가 드러난 직후 방울과 유리 사이의 들뜸 분포"/><Figure name="patch-macro-6" alt="더 이동한 방울과 자국 사이로 넓어진 빛의 분포"/></div><figcaption>전하가 있는 구역을 다 지나간 시점과 더 움직인 뒤의 계산입니다. 실제로 시험할 때는 카메라를 고정하고 같은 노출로 방울의 윤곽과 빛의 위치를 함께 기록합니다.</figcaption></figure>
+       <h3>접촉대전이 약하면 쓸 대조 실험</h3>
+       <figure className={study.paper}><div className="pair"><Figure name="split-front-28" alt="전체 시험판과 네 금색 전극"/><Figure name="split-macro-28" alt="유리 사이에서 마주 보는 두 액체금속의 둥근 가장자리"/></div><figcaption>전극과 가까이 있다가 멀어진 두 방울입니다. 이 구조에는 외부 전원이 필요합니다.</figcaption></figure>
+       <p><Link href="/gallium/split#device">전극을 유리 뒤에 둔 3D 모형</Link>에서 방울을 움직이고 <Link href="/gallium/posts">유리 받침 여섯 개의 위치</Link>를 확인합니다. 실험실에서 금속을 넣기 전에는 <Link href="/gallium/ammeter">50 mV 전기 신호의 대조 시험</Link>과 <Link href="/gallium/loop#reader">파형 판독기</Link>로 시작합니다. 누설 반례를 정상으로 판단하면 방전 시험으로 넘어갈 근거가 없습니다.</p>
        <p>전하 측정 전에 <Link href="/gallium/oxide">산소에 노출된 순서와 접촉 흔적</Link>을 구분합니다. 자국이 보이면 <Link href="/gallium/streak">금속과 연결된 띠의 영향</Link>을 따로 확인합니다. 한 번의 이동 동안 <Link href="/gallium/induction">방울과 두 면의 전기 신호, 빛의 시각</Link>을 함께 기록합니다. 늦게 읽은 전하만으로 합금의 대전 성능을 판정하기 어렵습니다.</p>
        <p>방울이 돌아오는 길에 같은 자국을 덮으면 결과가 달라집니다. 첫 왕복부터 가는 길과 오는 길을 따로 저장합니다. 각 위치에서 얼마나 남을지 먼저 예측해 두고 다음 위치의 기록을 열어 봅니다. <Link href="/gallium/patch#mix">뒤쪽 유리에서도 전하가 생겼을 때</Link>의 예측이 틀리면 표면을 더 가공하기 전에 생성량과 누설을 다시 구분합니다.</p>
        <figure className={study.paper}><div className="pair"><Figure name="reader-open" alt="유리 시편과 아랫틀을 구리 전극 기판 위에서 벌린 조립도"/><Figure name="reader-macro" alt="유리 뒤의 구리판 세 장과 한가운데 방울"/></div><figcaption>세 판에 흐르는 전류를 적분해 처음 전기와 새로 생긴 전기를 나눕니다. 전극을 가까이 하면 신호는 커지고, 방울 중심의 위치를 잘못 읽었을 때의 오차도 커집니다.</figcaption></figure>

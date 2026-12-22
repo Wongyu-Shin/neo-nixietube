@@ -17,7 +17,7 @@ VIEWS = [
 KIND = list(dict.fromkeys(v[0] for v in VIEWS))
 
 
-def build(work, steps, jobs, preview=False, models=()):
+def build(work, steps, jobs, preview=False, models=(), spice=None):
     work = work.resolve()
     assets, gas, mesh = work / "inputs", work / "gas", work / "geometry"
     env = os.environ.copy()
@@ -357,6 +357,21 @@ def build(work, steps, jobs, preview=False, models=()):
         if stage == "rings":
             module("sim.ring_design", jobs)
             module("cad.rings", mesh)
+        if stage == "split":
+            module("sim.split_path", "--jobs", jobs)
+            module("sim.split_fit")
+            module("sim.split_bend")
+            module("sim.split_posts", "--jobs", jobs)
+            module("sim.split_reflow", "--jobs", jobs)
+            for name in ("split_trials", "split_cohort"):
+                module("sim." + name, gas, "--jobs", jobs)
+            module("sim.split_report", gas)
+            module("cad.split", mesh)
+        if stage in ("split", "meter"):
+            options = ["--spice", spice.resolve()] if spice else []
+            module("sim.split_meter", *options)
+            module("sim.split_cycle", *options)
+            module("sim.split_null")
         if stage == "ratio":
             for name in ("ratio", "ratio_records", "ratio_stress", "ratio_corner"):
                 module("sim." + name, "--jobs", jobs)
@@ -394,6 +409,7 @@ def build(work, steps, jobs, preview=False, models=()):
                             "pulse",
                             "rings",
                             "board",
+                            "split",
                         )
                         and v[4] != "glb"
                         else []
@@ -424,13 +440,16 @@ if __name__ == "__main__":
     p.add_argument(
         "steps",
         nargs="+",
-        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio render".split(),
+        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split meter render".split(),
     )
     p.add_argument("--jobs", type=int, default=3)
     p.add_argument(
         "--preview", action="store_true", help="Print commands without executing them"
     )
     p.add_argument("--models", nargs="+", choices=KIND)
+    p.add_argument(
+        "--spice", type=Path, help="Optional ngspice executable for split and meter"
+    )
     args = p.parse_args()
     if args.jobs < 1:
         p.error("jobs must be positive")

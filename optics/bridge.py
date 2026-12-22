@@ -64,7 +64,8 @@ def interface(m, loc, radius, n):
     metal.inputs["Roughness"].default_value = 0.022
     mix = t.nodes.new("ShaderNodeMixShader")
     link(test, mix.inputs[0])
-    link(t.nodes["Principled BSDF"].outputs[0], mix.inputs[1])
+    socket = t.nodes["Material Output"].inputs["Surface"]
+    link(socket.links[0].from_socket, mix.inputs[1])
     link(metal.outputs[0], mix.inputs[2])
     link(mix.outputs[0], t.nodes["Material Output"].inputs["Surface"])
 

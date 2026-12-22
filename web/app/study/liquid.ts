@@ -17,7 +17,7 @@ const vertexShader = `
 // RGB values use the same 630/550/460 nm Drude proxy as the offline model.
 const alloy = `
  varying vec3 where,up,center;
- uniform float strips,exposure,electrode,heading,depth,separated,showPads;
+ uniform float strips,exposure,electrode,heading,depth,separated,showPads,twins;
  uniform bool hasSky;
  uniform sampler2D studio;
  vec3 reflectedRoom(vec3 r) {
@@ -79,6 +79,13 @@ const alloy = `
       l+=mix(.47*sky,window,inside);
     }else{
       l+=sky;
+      if(twins>.5){
+        l*=.53;
+        l+=vec3(1.6,2.6,4.)*top(r,vec3(-8,46,-13),vec2(2.1,19),.45);
+        l+=vec3(3.9,1.9,.43)*top(r,vec3(8,46,-13),vec2(1.9,20),.42);
+        l+=vec3(.72,1.,1.2)*top(r,vec3(-18,26,-23),vec2(1.4,19),.23);
+        l+=vec3(3.5,2.8,1.7)*top(r,vec3(-7,34,-30),vec2(16,1.5),.36);
+      }
       l+=vec3(.7,.79,.94)*top(r,vec3(0,51,-37),vec2(44,10),2.);
       l+=vec3(.47,.53,.68)*top(r,vec3(-37,30,12),vec2(5,27),2.);
       l+=vec3(1.,.90,.76)*top(r,vec3(28,18,22),vec2(12,2),1.5);
@@ -97,13 +104,20 @@ export function polished(kind: Kind, sky?: T.DataTexture) {
   return new T.ShaderMaterial({
     uniforms: {
       electrode: { value: diagnostic ? 2 : kind === "gallium" ? 1 : 0 },
+      twins: { value: kind === "split" ? 1 : 0 },
       strips: { value: kind === "gallium" ? 1 : 0 },
       exposure: { value: dark ? 0.52 : diagnostic ? 0.96 : 1.1 },
       studio: { value: sky ?? null },
       hasSky: { value: !!sky },
       heading: {
         value:
-          ((diagnostic ? 36 : kind === "bridge" || kind === "rings" || kind === "board" ? 63 : 87) *
+          ((diagnostic
+            ? 36
+            : kind === "split"
+              ? 143
+              : kind === "bridge" || kind === "rings" || kind === "board"
+                ? 63
+                : 87) *
             Math.PI) /
           180,
       },

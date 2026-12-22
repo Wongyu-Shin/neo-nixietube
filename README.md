@@ -18,10 +18,13 @@
 
 ## 갈륨과 유리에서 먼저 확인할 것
 
-[현상별 시험 선택](https://wongyu-shin.github.io/neo-nixietube/gallium/#diagnosis)에서 시작한다. 갈륨 합금이 유리에 남기는 전하가 적다는 가설은 접촉 직후와 방전 뒤를 구분해야 판정할 수 있다. 지금까지 확인한 필름 실험과 산화막 관찰만으로 유리 위 대전량을 정할 수 없다.
+[유리와 합금에서 확인된 근거](https://wongyu-shin.github.io/neo-nixietube/gallium/glass/)를 재료·운동·측정량별로 고른다. 유리와 합금이 떨어진 뒤 실제 전하를 비교할 자료가 부족하다. 잔류막 관찰과 다른 고분자의 전하 측정을 구분한다. 장치가 있다면 [현상별 시험 선택](https://wongyu-shin.github.io/neo-nixietube/gallium/#diagnosis)에서 시작한다. 갈륨 합금이 유리에 남기는 전하가 적다는 가설은 접촉 직후와 방전 뒤를 구분해야 판정할 수 있다. 지금까지 확인한 필름 실험과 산화막 관찰만으로 유리 위 대전량을 정할 수 없다.
 
 | 질문 | 관찰과 계산 |
 | --- | --- |
+| 같은 판독값을 만드는 원인은 | [다섯 조건 비교](https://wongyu-shin.github.io/neo-nixietube/gallium/glass/#together)로 실제 분리 면적, 극성, 누설, 계기 감도를 따로 바꾼다. |
+| 접촉대전량이 0이면 | [네 전극과 두 방울](https://wongyu-shin.github.io/neo-nixietube/gallium/split/)은 외부 전압과 분리에 드는 일로 금속에 반대 전하를 나눠 준다. [판과 받침](https://wongyu-shin.github.io/neo-nixietube/gallium/posts/), [기체에서의 전자 귀환](https://wongyu-shin.github.io/neo-nixietube/gallium/twins/)을 따로 계산한다. 수동식 기압계 발광을 증명하는 방법과 구별한다. |
+| 분리 뒤 전하가 남았나 | [움직이는 구간의 전류](https://wongyu-shin.github.io/neo-nixietube/gallium/ammeter/)가 커도 누설이 클 수 있다. [주기 끝 판독기](https://wongyu-shin.github.io/neo-nixietube/gallium/loop/)는 50 mV 진단에서 전압을 원래대로 돌린 시점의 전하량과 오차 범위를 계산한다. |
 | 은빛 흔적은 어느 순간에 생기나 | [산소 이력과 세 사진 대조](https://wongyu-shin.github.io/neo-nixietube/gallium/oxide/)에서 갈륨·인듐 원 논문과 갈륨·인듐·주석 후속 시험을 분리했다. [자국이 방울과 전기적으로 연결될 때](https://wongyu-shin.github.io/neo-nixietube/gallium/streak/)는 같은 전하도 전기장에 미치는 영향이 달라진다. |
 | 두 장을 쓰면 어떻게 되나 | [접촉과 힘](https://wongyu-shin.github.io/neo-nixietube/gallium/bridge/), [전하 부호](https://wongyu-shin.github.io/neo-nixietube/gallium/facing/), [얇은 안판의 양쪽](https://wongyu-shin.github.io/neo-nixietube/gallium/liner/), [판의 휨](https://wongyu-shin.github.io/neo-nixietube/gallium/flex/)을 따로 계산했다. 반대 부호가 저절로 만들어지는지는 미확인이다. |
 | 두 면에서 각각 얼마가 생겼나 | [원판과 고리](https://wongyu-shin.github.io/neo-nixietube/gallium/rings/)로 양면 전하와 방울 전위의 영향을 분리한다. 유리 바깥에 붙는 전극의 치수, 제작 공차와 기기 오차를 비교하고 CSV로 검산한다. |

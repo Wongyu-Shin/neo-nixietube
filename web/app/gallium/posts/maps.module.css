@@ -1,0 +1,71 @@
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 0.93fr) minmax(0, 1.07fr);
+  gap: 26px;
+  align-items: center;
+  margin: 24px 0;
+}
+.heat {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid #586873;
+  border-radius: 9px;
+}
+.legend {
+  height: 10px;
+  background: linear-gradient(90deg, #3caede, #222a38, #f9853c);
+  border-radius: 4px;
+}
+.pair {
+  display: flex;
+  justify-content: space-between;
+  color: #bdc6cd;
+  margin: 5px 0;
+}
+.bars {
+  margin-top: 22px;
+  display: grid;
+  gap: 10px;
+}
+.bars div {
+  display: grid;
+  grid-template-columns: 120px 1fr 90px;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+  color: #bac6ce;
+}
+.bars i {
+  height: 7px;
+  display: block;
+  background: #29313f;
+  border-radius: 5px;
+}
+.bars b {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+}
+.bars output {
+  font-family: var(--mono);
+  text-align: right;
+}
+@media (max-width: 670px) {
+  .stage {
+    grid-template-columns: 100%;
+    gap: 15px;
+  }
+  .heat {
+    max-width: 330px;
+    margin: auto;
+  }
+  .bars div {
+    grid-template-columns: minmax(90px, 1fr) auto;
+    gap: 4px;
+  }
+  .bars i {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+}

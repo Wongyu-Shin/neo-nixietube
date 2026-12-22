@@ -10,6 +10,23 @@ import s from "./study.module.css";
 import { ringGaps } from "./ringGaps";
 
 export const subjects = {
+  split: {
+    url: "/gallium/split",
+    name: "두 방울의 유도 대전",
+    image: "split-front-28",
+    shots: [
+      "split-front-28",
+      "split-open-28",
+      "split-macro-28",
+      "split-side-28",
+      "split-posts-28",
+      "split-track-0",
+      "split-track-12",
+      "split-track-20",
+      "split-track-28",
+    ],
+    steps: ["전체", "분해", "반사광", "유리 사이", "받침", "출발", "6 mm", "10 mm", "14 mm"],
+  },
   board: {
     url: "/gallium/board",
     name: "유리 밖 감지 기판",
@@ -277,6 +294,7 @@ export default function Assembly({
     bridge = kind === "bridge",
     rings = kind === "rings",
     board = kind === "board",
+    split = kind === "split",
     opposed = kind === "mirror",
     bubble = kind === "bubble",
     flare = kind === "flare",
@@ -297,6 +315,7 @@ export default function Assembly({
     ...(reader ? { clear: true, expanded: 52, x: 5 } : {}),
     ...(bridge ? { x: 2, gap: 3 } : {}),
     ...(rings ? { gap: 3 } : {}),
+    ...(split ? { x: 14 } : {}),
     ...(board
       ? { expanded: rays || rim !== undefined ? 0 : 82, rays, clear: rays, rim, focus: rim !== undefined }
       : {}),
@@ -343,9 +362,18 @@ export default function Assembly({
         kind === "rings"
           ? load(base + "/optics/" + kind + ".bin")
           : undefined,
-        ["reader", "gallium", "flare", "patch", "pulse", "pressure", "bridge", "rings", "board"].includes(
-          kind,
-        )
+        [
+          "reader",
+          "gallium",
+          "flare",
+          "patch",
+          "pulse",
+          "pressure",
+          "bridge",
+          "rings",
+          "board",
+          "split",
+        ].includes(kind)
           ? load(base + "/optics/artist_workshop_2k.hdr").catch(() => undefined)
           : undefined,
       ]);
@@ -440,6 +468,19 @@ export default function Assembly({
         {interactive ? (
           <>
             <div className="picks">
+              {split &&
+                [0, 6, 10, 14].map((v, i) => (
+                  <button
+                    key={i}
+                    aria-pressed={setting.x === v && !setting.expanded && setting.clear}
+                    onClick={() => {
+                      update({ x: v, expanded: 0, clear: true, isolate: false });
+                      pick(i + 5);
+                    }}
+                  >
+                    {i ? v + " mm" : "출발"}
+                  </button>
+                ))}
               {bridge &&
                 [-12, 2, 12].map((v, i) => (
                   <button
@@ -462,8 +503,13 @@ export default function Assembly({
                     틈 {v} mm
                   </button>
                 ))}
-              {(opposed || reader || rings || board) && (
-                <button onClick={() => update({ expanded: 0, clear: false, isolate: false, focus: false })}>
+              {(opposed || reader || rings || board || split) && (
+                <button
+                  onClick={() => {
+                    update({ expanded: 0, clear: false, isolate: false, focus: false });
+                    if (split) api.current?.look(0);
+                  }}
+                >
                   조립 상태
                 </button>
               )}
@@ -484,13 +530,13 @@ export default function Assembly({
                   유리 속 광선
                 </button>
               )}
-              {(rings || board ? ["전체", "윗면", "측면"] : ["전체", "정면", "측면"]).map((v, i) => (
+              {(rings || board || split ? ["전체", "윗면", "측면"] : ["전체", "정면", "측면"]).map((v, i) => (
                 <button key={i} onClick={() => api.current?.look(i)}>
                   {v}
                 </button>
               ))}
               <button aria-pressed={setting.clear} onClick={() => update({ clear: !setting.clear })}>
-                {rings || board
+                {rings || board || split
                   ? "윗판 숨기기"
                   : bridge
                     ? "가림판 숨기기"
@@ -516,38 +562,40 @@ export default function Assembly({
                 aria-pressed={setting.isolate}
                 onClick={() => update({ isolate: !setting.isolate, ...(board ? { focus: false } : {}) })}
               >
-                {board
-                  ? "기준·감지 배선"
-                  : rings
-                    ? "원판·고리와 방울"
-                    : bridge
-                      ? "방울만"
-                      : pressure
-                        ? "막과 방울만"
-                        : reader
-                          ? "세 전극만"
-                          : opposed
-                            ? "신호 전극만"
-                            : bubble
-                              ? "기포만"
-                              : flare || patch || pulse
-                                ? "방울과 유리만"
-                                : bench
-                                  ? "광로만"
-                                  : panel || fit || emission
-                                    ? "전극만"
-                                    : metal
-                                      ? "방울과 센서만"
-                                      : kind === "single"
-                                        ? "방울만"
-                                        : "유로만"}
+                {split
+                  ? "전극과 두 방울"
+                  : board
+                    ? "기준·감지 배선"
+                    : rings
+                      ? "원판·고리와 방울"
+                      : bridge
+                        ? "방울만"
+                        : pressure
+                          ? "막과 방울만"
+                          : reader
+                            ? "세 전극만"
+                            : opposed
+                              ? "신호 전극만"
+                              : bubble
+                                ? "기포만"
+                                : flare || patch || pulse
+                                  ? "방울과 유리만"
+                                  : bench
+                                    ? "광로만"
+                                    : panel || fit || emission
+                                      ? "전극만"
+                                      : metal
+                                        ? "방울과 센서만"
+                                        : kind === "single"
+                                          ? "방울만"
+                                          : "유로만"}
               </button>
               <button aria-pressed={setting.focus} onClick={() => update({ focus: !setting.focus })}>
                 {bubble
                   ? "기포 따라가기"
                   : bench
                     ? "귀환 프리즘"
-                    : metal || bridge || rings
+                    : metal || bridge || rings || split
                       ? "방울 따라가기"
                       : "근접 보기"}
               </button>
@@ -683,6 +731,20 @@ export default function Assembly({
                   onChange={(e) => update({ expanded: +e.target.value })}
                 />
               </label>
+              {split && (
+                <label>
+                  방울 이동 <output>{setting.x} mm</output>
+                  <input
+                    type="range"
+                    min={0}
+                    max={14}
+                    step={0.5}
+                    value={setting.x}
+                    aria-label="두 방울의 이동 거리"
+                    onChange={(e) => update({ x: +e.target.value })}
+                  />
+                </label>
+              )}
               {bridge && (
                 <label>
                   방울 중심 <output>{setting.x} mm</output>
@@ -759,6 +821,14 @@ export default function Assembly({
                 key={i}
                 onClick={() => {
                   pick(i);
+                  if (split)
+                    update({
+                      x: [0, 6, 10, 14][i - 5] ?? 14,
+                      clear: i >= 5,
+                      expanded: i === 1 ? 100 : 0,
+                      focus: i === 2 || i === 3,
+                      isolate: false,
+                    });
                   if (board && i >= 5)
                     update({
                       rim: i - 5,
@@ -802,6 +872,23 @@ export default function Assembly({
               </button>
             ))}
           </div>
+        )}
+        {split && (
+          <p className="hint">
+            {interactive ? (
+              <>
+                출발점에서는 두 방울의 가장자리가 맞닿습니다. 현재 틈은{" "}
+                {(1.2 * Math.min(1, setting.x / 6)).toFixed(2)} mm입니다. ‘윗면’과 ‘윗판 숨기기’로 금색
+                전극에서 벗어나는 과정을 보세요. 층 분리 0%에서 ‘측면’을 누르면 틀과 덮개, 받침이 숨습니다.
+                얇은 전극은 겹침 방지를 위해 유리에서 4 µm 띄워 표시합니다.
+              </>
+            ) : shot >= 5 ? (
+              "위쪽 부품을 걷어 낸 같은 배율의 네 장면입니다. 은빛 띠는 외부 광원의 반사입니다."
+            ) : (
+              "조립체는 앞뒤 압력이 같은 열린 구조입니다. 반사광 장면은 위쪽 받침과 덮개를, 측면은 유리와 전극 밖의 부품을 숨겼습니다."
+            )}{" "}
+            두 방울에 같은 모양을 유지시킨 채 위치만 옮긴 경로입니다.
+          </p>
         )}
         {board && (
           <p className="hint">

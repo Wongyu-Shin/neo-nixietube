@@ -9,13 +9,17 @@ import Assembly,{Subjects,subjects} from "../study/Assembly";
 const files = base + "/optics/";
 const order = [8, 1, 0, 4, 7, 2, 5, 6, 9, 3];
 
+function isStudy(value: string): value is keyof typeof subjects {
+  return Object.prototype.hasOwnProperty.call(subjects, value);
+}
+
 export default function Viewer() {
   const q = useSearchParams();
   const study=q.get("model")??"gallium";
   const model = study === "baro" ? "baro" : "nixie";
   const n = q.get("digit");
   const initial = n && /^[0-9]$/.test(n) ? Number(n) : 8;
-  if (study==="board"||study==="pulse"||study==="rings"||study==="bridge"||study==="reader"||study==="patch"||study==="pressure"||study==="mirror"||study==="bubble"||study==="flare"||study==="emitter"||study==="bench" || study==="fixture" || study==="gallium" || study==="p10" || study==="prism" || study==="single"){
+  if (isStudy(study)) {
     const v=subjects[study];
     return <div className="scope limit">
       <header><div><span className="code">3D STUDY &nbsp; / &nbsp; {study.toUpperCase()}</span>
