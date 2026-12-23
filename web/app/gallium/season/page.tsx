@@ -404,6 +404,7 @@ export default function Page() {
           <Link className="btn primary" href="/gallium/track">
             영상에서 속도 재기 <Icon name="arrow" />
           </Link>
+          <Link className="btn" href="/gallium/park">밤새 멈춘 방울과 유리 사이</Link>
           <Link className="btn" href="/gallium/center">
             두 막의 원리
           </Link>

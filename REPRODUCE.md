@@ -127,6 +127,17 @@ node scripts/track.mjs
 - 직접 다시 그리려면 `sources`와 `orbit` 다음에 `NX_CPU=1 python scripts/rebuild.py "$work" render --models orbit orbitpair oildrum`을 실행하고 마지막에 영상 검사를 반복한다. `orbit` 영상은 7.50초부터 147장, `oildrum`은 120.00초부터 208장이다. 렌더링은 모터의 축 회전이나 막의 피로를 시험하지 않는다.
 - `tests/web/orbit.test.ts`가 웹 제어기의 8가지 경로를 파이썬 결과와 비교한다. 일정한 회전에서 속도 복원, 빈 영상 거부, 눈금과 좌표 파일, 막의 부피, 온도·기울기 집계 및 3D 위치도 확인한다.
 
+### 정지한 방울과 평판 사이의 오일막
+
+```bash
+python scripts/rebuild.py "$work" settled
+python -m pytest tests/sim/test_settled.py -q
+```
+
+- `settled`는 `orbit`을 실행하지 않아도 된다. `sim/orbit_cap.py`에서 위쪽 곡면을 적분하고 `sim/orbit_rest.py`에서 그 곡면과 아래쪽 윤활막을 연결한다. `sim/orbit_stop.py`가 열 조건, 129개 시각, 비교 계산 15가지를 기록한다. `tests/web/settled.test.ts`가 브라우저용 윤곽의 부피와 고리 넓이, 강체의 시간을 확인한다.
+- `web/public/lab/metal-orbit-rest.csv`에서 0번의 28,800초를 찾는다. 가운데 두께 center는 약 9.913 µm, 최소 두께 gap은 0.561 µm, 최소점 반경 r은 0.932 mm다. force 열은 받은 하중을 중력과 부력의 차로 나눈 비다. `-audit.csv`는 시간표가 더 성겨서 마지막 자릿수가 약간 달라진다. 이 계산은 전원 차단 직후의 낙하, 막 파열, 실제 접촉과 재출발을 검증하지 않는다.
+- `sources`와 `settled`를 마치고 `NX_CPU=1 python scripts/rebuild.py "$work" render --models settled`를 실행하면 아래쪽 단면 `-film.csv`와 위쪽 `-shape.csv`로 유리 용기 속 방울을 다시 그린다. 3D 모형은 8시간, 옆모습은 처음과 1분, 8시간이다.
+
 ### 관 밖의 전극과 방울 주변 네온
 
 ```sh

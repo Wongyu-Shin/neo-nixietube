@@ -27,6 +27,7 @@ export type Kind =
   | "orbit"
   | "orbitpair"
   | "oildrum"
+  | "settled"
   | "board"
   | "emitter"
   | "gallium"
@@ -82,6 +83,7 @@ export async function assembly(
     rings = kind === "rings",
     board = kind === "board",
     split = kind === "split",
+    settled = kind === "settled",
     oil = kind === "oildrum", pairFilm = oil || kind === "orbitpair",
     wheel = kind === "orbit" || pairFilm,
     annular = kind === "annular",
@@ -105,7 +107,7 @@ export async function assembly(
     sky.needsUpdate = true;
   }
   const mirror =
-    wheel || orb || pressure || reader || bridge || rings || board || split || bounce
+    settled || wheel || orb || pressure || reader || bridge || rings || board || split || bounce
       ? polished(kind, sky)
       : undefined;
   const air = bubble ? airBoundary() : undefined;
@@ -116,7 +118,7 @@ export async function assembly(
     const group: string = o.userData.group;
     const old = o.material as T.MeshStandardMaterial;
     materials.add(old);
-    if (board || split || bounce || wheel) old.side = T.FrontSide;
+    if (board || split || bounce || wheel || settled) old.side = T.FrontSide;
     if (rings) {
       old.side = T.FrontSide;
       // The cured joint touches the back of a 200 nm film. At grazing angles
@@ -150,7 +152,7 @@ export async function assembly(
         roughness: 0.16,
         metalness: 0.5,
         transparent: true,
-        opacity: wheel ? (group==="cell"?.17:.034) : bounce
+        opacity: settled ? .047 : wheel ? (group==="cell"?.17:.034) : bounce
           ? group === "shield"
             ? 0.068
             : group === "guard"
@@ -176,7 +178,7 @@ export async function assembly(
                       ? 0.025
                       : 0.044,
         depthWrite: false,
-        side: rings || board || split || bounce || wheel ? T.FrontSide : T.DoubleSide,
+        side: rings || board || split || bounce || wheel || settled ? T.FrontSide : T.DoubleSide,
       });
       o.material = m;
       materials.add(m);
@@ -190,7 +192,7 @@ export async function assembly(
         color: 0xe5f2fc,
         roughness: 0.14,
         metalness: 0.62,
-        side: rings || board || split || bounce || wheel ? T.FrontSide : T.DoubleSide,
+        side: rings || board || split || bounce || wheel || settled ? T.FrontSide : T.DoubleSide,
       });
       o.material = m;
       materials.add(m);
@@ -263,7 +265,7 @@ export async function assembly(
   const target = sky ? pmrem.fromEquirectangular(sky) : pmrem.fromScene(environment, 0.028);
   scene.environment = target.texture;
   scene.environmentIntensity =
-    board || rings || split || bounce || wheel ? 0.88 : sky ? 0.53 : panel || orb ? 0.36 : 0.49;
+    board || rings || split || bounce || wheel || settled ? 0.88 : sky ? 0.53 : panel || orb ? 0.36 : 0.49;
   if (sky) scene.environmentRotation.y = mirror!.uniforms.heading.value;
   environment.dispose();
   pmrem.dispose();
@@ -296,7 +298,7 @@ export async function assembly(
   control.rotateSpeed = 0.67;
   control.minDistance = 11;
   control.maxDistance = bench ? 1200 : 520;
-  const dirs = wheel?[[.34,.23,1],[0,0,1],[1,.17,.07],[-.46,.2,-1]] : annular
+  const dirs = settled ? [[.275,.27,1],[0,.013,1],[0,1,.0001]]:wheel?[[.34,.23,1],[0,0,1],[1,.17,.07],[-.46,.2,-1]] : annular
     ? [
         [0.28, 0.29, 1],
         [0, 0, 1],
@@ -391,7 +393,7 @@ export async function assembly(
       camera.updateProjectionMatrix();
     }
     const position=wheel ? trajectory(current?.x??0,pairFilm,oil) : undefined;
-    const centre = position
+    const centre = settled ? new T.Vector3(0,close ? 1.73 : 3,0) : position
       ? close ? new T.Vector3(position.x,position.y,position.z)
               : new T.Vector3(0,current?.isolate?0:-11,-8+(current?.expanded??0)*(pairFilm?.29:.05))
       : pcb
@@ -438,7 +440,7 @@ export async function assembly(
                               : new T.Vector3();
     const dir = new T.Vector3(...dirs[index]).normalize();
     const explosion=(current?.expanded??0)/100;
-    const vertical = wheel ? close ? 18 : (current?.isolate ? 76:110)+explosion*37 : pcb
+    const vertical = settled ? close ? 5.55 : 36+explosion*24 : wheel ? close ? 18 : (current?.isolate ? 76:110)+explosion*37 : pcb
       ? 36
       : bounce
         ? close
@@ -517,7 +519,7 @@ export async function assembly(
                                     : single
                                       ? 113
                                       : 94;
-    const horizontal = wheel ? close ? 21 : (current?.isolate ? 73:118)+explosion*(pairFilm?143:87) : pcb
+    const horizontal = settled ? close ? 6.95 : 39 : wheel ? close ? 21 : (current?.isolate ? 73:118)+explosion*(pairFilm?143:87) : pcb
       ? 36
       : bounce
         ? close
@@ -612,7 +614,7 @@ export async function assembly(
       !current ||
       ((bridge || rings || board) &&
         (s.gap !== current.gap || ((s.focus || rings || board) && s.expanded !== current.expanded))) ||
-      ((split || bounce || wheel) && s.expanded !== current.expanded) ||
+      ((split || bounce || wheel || settled) && s.expanded !== current.expanded) ||
       (wheel && s.isolate!==current.isolate) ||
       (annular && s.isolate !== current.isolate) ||
       (board && (s.rim !== current.rim || s.isolate !== current.isolate)) ||
@@ -624,7 +626,7 @@ export async function assembly(
     if (mirror) {
       mirror.uniforms.depth.value = reader ? s.x : 0;
       mirror.uniforms.separated.value = s.expanded / 100;
-      mirror.uniforms.showPads.value = wheel || bounce ? Number(!s.clear) : s.isolate ? 0 : 1;
+      mirror.uniforms.showPads.value = settled ? Number(!s.clear && !s.isolate) : wheel || bounce ? Number(!s.clear) : s.isolate ? 0 : 1;
     }
     if (air) air.uniforms.gap.value = s.expanded * 0.4;
     if (guidance) {
@@ -649,7 +651,11 @@ export async function assembly(
         );
       m.position.copy(origin);
       const d = s.expanded / 100000;
-      if (point) {
+      if (settled) {
+        m.visible = !(s.isolate && g !== "drop") && !(s.clear && g === "window");
+        if(g==="window") m.position.y += d*10;
+        if(g==="case") m.position.y -= d*12;
+      } else if (point) {
         const rest=["fork","plinth","line","pad","cap","motor","shaft"].includes(m.name);
         m.visible=!(s.isolate && rest) && !(s.clear && (g==="cell" || g==="window"));
         if(g==="drop") {

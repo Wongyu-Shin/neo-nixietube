@@ -221,3 +221,9 @@ oildrum 1400 192 1200 front
 oildrum 1240 170 1200 pair
 oildrum 1260 190 1200 face
 oildrum 648 94 1200 film
+settled 540 4 28800 glb
+settled 1240 180 0 profile
+settled 1240 180 60 profile
+settled 1240 180 28800 profile
+settled 1380 220 28800 detail
+settled 1320 205 28800 whole

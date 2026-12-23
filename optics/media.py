@@ -26,6 +26,14 @@ def assets(directory, kind):
                 "reflect",
             )
         ]
+    elif kind == "settled":
+        photos = [
+            ("0", "profile"),
+            ("60", "profile"),
+            ("28800", "profile"),
+            ("28800", "whole"),
+            ("28800", "detail"),
+        ]
     elif kind == "oildrum":
         photos = [("1200", v) for v in ("front", "face", "pair")]
     elif kind == "orbitpair":
@@ -157,6 +165,7 @@ def assets(directory, kind):
             "orbit",
             "orbitpair",
             "oildrum",
+            "settled",
         ):
             name = f"{kind}-{view}-{num}"
         if kind == "flare":

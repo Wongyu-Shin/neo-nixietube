@@ -25,6 +25,8 @@
 - [3D 조립체](https://wongyu-shin.github.io/neo-nixietube/viewer/?model=oildrum)는 300초 궤도를 재생한다. 5분간의 수치 실험은 벽에서 이미 떨어진 방울로 시작한다. 출발, 정전 후 회복, 누출과 수명은 전문 시설에서 확인할 항목이다.
 - [영상 속 방울 측정](https://wongyu-shin.github.io/neo-nixietube/gallium/track/)은 브라우저에서 파일을 읽는다. 같은 계산으로 두 렌더 영상의 355장을 재검사했다. 집에서 찍은 기포로 눈금과 반사를 확인할 수 있다. 기포는 떠오르므로 두 막의 깊이 복원 효과가 반대다.
 
+- [밤새 멈춘 방울과 유리 사이](https://wongyu-shin.github.io/neo-nixietube/gallium/park/)에서 오일이 빠지는 속도와 [8시간 뒤의 3D 모형](https://wongyu-shin.github.io/neo-nixietube/viewer/?model=settled)을 비교한다. 평판 계산에서 가장 얇은 곳은 중심에서 0.932 mm 떨어진 고리다. 고리의 예상 두께 0.56 µm는 막이 이어지는 경우에 한한다.
+
 ## 갈륨과 유리에서 먼저 확인할 것
 
 [유리와 합금에서 확인된 근거](https://wongyu-shin.github.io/neo-nixietube/gallium/glass/)를 재료·운동·측정량별로 고른다. 유리와 합금이 떨어진 뒤 실제 전하를 비교할 자료가 부족하다. 잔류막 관찰과 다른 고분자의 전하 측정을 구분한다. 장치가 있다면 [현상별 시험 선택](https://wongyu-shin.github.io/neo-nixietube/gallium/#diagnosis)에서 시작한다. 갈륨 합금이 유리에 남기는 전하가 적다는 가설은 접촉 직후와 방전 뒤를 구분해야 판정할 수 있다. 지금까지 확인한 필름 실험과 산화막 관찰만으로 유리 위 대전량을 정할 수 없다.

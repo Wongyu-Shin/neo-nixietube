@@ -10,6 +10,11 @@ import s from "./study.module.css";
 import { ringGaps } from "./ringGaps";
 
 export const subjects = {
+  settled: {
+    url:"/gallium/park", name:"유리 위에 멈춘 방울",
+    image:"settled-detail-28800",shots:["settled-detail-28800","settled-whole-28800","settled-profile-0","settled-profile-60","settled-profile-28800"],
+    steps:["반사광","유리조","처음","1분","8시간"],
+  },
   oildrum: {
     url:"/gallium/season",name:"4 mm 방울과 온도",
     image:"oildrum-pair-1200",shots:["oildrum-pair-1200","oildrum-front-1200","oildrum-face-1200"],
@@ -347,6 +352,7 @@ export default function Assembly({
     board = kind === "board",
     split = kind === "split",
     sleeve = kind === "sleeve",
+    settled = kind === "settled",
     oil = kind === "oildrum", two = oil || kind === "orbitpair",
     wheel = kind === "orbit" || two,
     annular = kind === "annular",
@@ -451,6 +457,7 @@ export default function Assembly({
           "orbit",
           "orbitpair",
           "oildrum",
+          "settled",
         ].includes(kind)
           ? load(base + "/optics/artist_workshop_2k.hdr").catch(() => undefined)
           : undefined,
@@ -629,11 +636,11 @@ export default function Assembly({
                 {two && <button aria-pressed={speed===5} onClick={()=>scale(speed===1?5:1)}>5배속</button>}
                 <button onClick={()=>{api.current?.look(3)}}>뒤에서</button>
               </>}
-              {(opposed || reader || rings || board || split || bounce || wheel) && (
+              {(opposed || reader || rings || board || split || bounce || wheel || settled) && (
                 <button
                   onClick={() => {
                     update({ expanded: 0, clear: false, isolate: false, focus: false });
-                    if (split || bounce || wheel) api.current?.look(0);
+                    if (split || bounce || wheel || settled) api.current?.look(0);
                   }}
                 >
                   조립 상태
@@ -656,7 +663,7 @@ export default function Assembly({
                   유리 속 광선
                 </button>
               )}
-              {(rings || board || split ? ["전체", "윗면", "측면"] : ["전체", "정면", "측면"]).map((v, i) => (
+              {(settled ? ["전체","정면","윗면"] : rings || board || split ? ["전체", "윗면", "측면"] : ["전체", "정면", "측면"]).map((v, i) => (
                 <button
                   key={i}
                   onClick={() => {
@@ -671,7 +678,7 @@ export default function Assembly({
                 aria-pressed={setting.clear}
                 onClick={() => update({ clear: !setting.clear, ...(annular ? { isolate: false } : {}) })}
               >
-                {wheel ? "투명창 숨기기" : bounce
+                {settled ? "유리조 숨기기":wheel ? "투명창 숨기기" : bounce
                   ? "바깥 막과 띠 숨기기"
                   : rings || board || split
                     ? "윗판 숨기기"
@@ -702,7 +709,7 @@ export default function Assembly({
                   if (annular) api.current?.look(!setting.isolate ? (setting.rear ? 4 : 3) : 0);
                 }}
               >
-                {wheel ? "회전부만" : annular
+                {settled ? "방울만":wheel ? "회전부만" : annular
                   ? "기판만"
                   : bounce
                     ? "전극과 방울만"
@@ -738,7 +745,7 @@ export default function Assembly({
                 aria-pressed={setting.focus}
                 onClick={() => update({ focus: !setting.focus, ...(annular ? { isolate: false } : {}) })}
               >
-                {bubble
+                {settled ? "방울 확대": bubble
                   ? "기포 따라가기"
                   : bench
                     ? "귀환 프리즘"
@@ -1076,6 +1083,7 @@ export default function Assembly({
             ))}
           </div>
         )}
+        {settled && <p className="hint">{interactive ? "8시간 뒤의 표면입니다. 방울 확대와 윗면을 차례로 누르고 돌려 보세요. 3D에서는 벽과 윗면에서 빛이 반사·굴절되는 경로를 최대 일곱 번 따라갑니다. 층을 분리하면 주변 반사만 남깁니다." : "처음, 1분, 8시간을 같은 옆모습으로 비교하세요. 위로 비치는 상까지 포함해 광선을 추적했습니다. 아래쪽 오일 두께는 본문의 단면에서 확대해 볼 수 있습니다."}</p>}
         {oil && <p className="hint">{interactive ? "24°C, 시작 깊이 +4 mm입니다. 시간을 옮기고, 측면에서 방울이 두 막의 가운데로 다가오는지 살펴보세요." : "출발 후 120초, 4 mm 방울을 굴절률 1.403의 실리콘 오일에 넣고 계산했습니다. 막의 장력은 두 쪽 다 15 N/m입니다."}</p>}
         {two && !oil && <p className="hint">{interactive ? "측면에서 궤도 시간을 0초에서 300초로 옮겨 보세요. 앞쪽으로 4 mm 치우쳐 있던 방울이 중앙으로 돌아옵니다. 뒤쪽 막은 불투명하고 앞쪽 막과 보호판은 투명합니다." : "앞뒤 막의 장력은 15 N/m, 조립 장면은 출발 12초 뒤입니다. 두 막과 투명 외판 사이의 공간은 외부 공기와 통합니다. 분해 장면에서는 두 막을 평평하게 펼쳤습니다."}</p>}
         {wheel && !two && <p className="hint">{interactive ? "궤도 재생은 곡면 저항을 넣은 지름 2 mm 방울의 7.50~14.80초입니다. 방울 따라가기를 켜고 드래그하면 반사광을 가까이서 볼 수 있습니다." : "광선 추적 사진은 벽 저항을 빼고 계산한 10.5초입니다. 기포는 지름 4 mm로 놓았습니다. 분해 장면은 비어 있습니다."}</p>}

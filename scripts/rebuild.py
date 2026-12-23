@@ -357,6 +357,8 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
         if stage == "rings":
             module("sim.ring_design", jobs)
             module("cad.rings", mesh)
+        if stage == "settled":
+            module("sim.orbit_stop")
         if stage == "orbit":
             module("sim.orbit")
             module("sim.orbit_wall")
@@ -449,6 +451,7 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
                             "orbit",
                             "orbitpair",
                             "oildrum",
+                            "settled",
                         )
                         and v[4] != "glb"
                         else []
@@ -479,7 +482,7 @@ if __name__ == "__main__":
     p.add_argument(
         "steps",
         nargs="+",
-        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split meter bounce sleeve lift orbit render".split(),
+        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split meter bounce sleeve lift orbit settled render".split(),
     )
     p.add_argument("--jobs", type=int, default=3)
     p.add_argument(

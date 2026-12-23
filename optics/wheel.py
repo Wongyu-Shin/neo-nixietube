@@ -21,7 +21,7 @@ def path(kind):
         ]
 
 
-def light(api, folder, opened):
+def light(api, folder, opened, panels=True):
     scene = api.scene
     world = scene.world.node_tree
     env = world.nodes.new("ShaderNodeTexEnvironment")
@@ -48,6 +48,8 @@ def light(api, folder, opened):
         (4000, 1, 1200),
         api.surface("Cloth", (0.023, 0.032, 0.057), 0, 0.84),
     )
+    if not panels:
+        return
     api.panel((-79, -90, 89), 44, 98, 33000, (1, 0.916, 0.79))
     api.panel((62, 58, 65), 32, 106, 59900, (0.67, 0.81, 1))
     api.panel((90, -46, 28), 8, 83, 16400, (0.46, 0.72, 1.0))

@@ -157,6 +157,7 @@ export default function Gallium() {
             <Link href="/gallium/orbit">방울을 오른쪽에 머물게 하는 회전</Link>
             <Link href="/gallium/center">수압으로 휘어지는 두 막</Link>
             <Link href="/gallium/season">4 mm로 키워 18~30°C에서 비교</Link>
+            <Link href="/gallium/park">유리와 방울 사이에 남는 오일막</Link>
             <Link href="/gallium/track">영상 속 기포와 방울의 속도 측정</Link>
             <Link href="/viewer?model=oildrum">회전 원통 3D 관찰실</Link>
           </div>

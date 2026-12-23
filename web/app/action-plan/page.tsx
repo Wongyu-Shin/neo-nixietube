@@ -166,6 +166,7 @@ export default function ActionPlan() {
         <li><Link href="/gallium/season#film">2 mm와 4 mm의 영상을 보고</Link> 한 바퀴에 7~10초 걸리는 움직임을 계속 보고 싶은지 정합니다. 속도는 <Link href="/gallium/orbit#play">가상 원통</Link>에서 바꿔 봅니다.</li>
         <li>실험실에는 <Link href="/gallium/center#lab">가라앉는 강구와 두 막의 대조 시험</Link>을 먼저 요청합니다. 기포는 복원 방향이 반대입니다. 정지 후 출발과 누출 방지, 장기 구동까지 확인한 뒤에 합금 셀을 검토합니다.</li>
        </ol>
+       <figure className={study.paper}><div className="pair"><Figure name="settled-whole-28800" alt="정지한 합금 방울을 담은 유리 용기"/><Figure name="settled-detail-28800" alt="유리 바닥 위 은빛 방울의 8시간 뒤 옆모습"/></div><figcaption>정지한 뒤의 첫 검사는 평판에서 합니다. <Link href="/gallium/park#film">아래에서 본 고리</Link>가 1분과 8시간 사이에 어떻게 바뀌는지 계산하고, 같은 위치에서 오일 두께와 움직이기 시작한 각도를 따로 기록합니다.</figcaption></figure>
        <Notebook/>
       </Section>
       <Section id="metal" n="05 / 11" title="갈륨이 유리에 남긴 전하를 추적하는 순서">

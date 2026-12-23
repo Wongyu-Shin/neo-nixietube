@@ -19,7 +19,7 @@ const alloy = `
  varying vec3 where,up,center;
  uniform float strips,exposure,electrode,heading,depth,separated,showPads,twins;
  uniform float bath;
- uniform bool hasSky, drum;
+ uniform bool hasSky, drum, cup;
  uniform sampler2D studio;
  vec3 reflectedRoom(vec3 r) {
     // Signed latitude and azimuth in Three's +Y-up coordinate system.
@@ -38,7 +38,7 @@ const alloy = `
  }
  vec3 reflection(float c){
     vec3 n=vec3(1.583936,1.253868,.914204),k=vec3(6.169122,5.473805,4.640827);
-    if(drum){n/=bath;k/=bath;}
+    if(drum || cup){n/=bath;k/=bath;}
     float s=1.-c*c;
     vec3 t=n*n-k*k-s;
     vec3 ab=sqrt(t*t+4.*n*n*k*k);
@@ -113,6 +113,48 @@ const alloy = `
       }
       if(separated>.001 || showPads<.5) l=reflectedRoom(r);
     }
+    if(cup){
+      // A 20 mm square oil bath. A parallel wall returns the same external
+      // direction as oil to air. Track the reflected fraction to the next face.
+      vec3 pos=where-vec3(0.,4.5,0.);
+      vec3 dir=r;
+      float throughput=1.;
+      l=vec3(0.);
+      for(int hit=0;hit<7;hit++){
+        vec3 unit=sign(dir);
+        vec3 times=(vec3(10.,4.5,10.)-unit*pos)/max(abs(dir),vec3(1e-6));
+        vec3 axis=times.x<min(times.y,times.z)?vec3(unit.x,0.,0.):
+          times.y<times.z?vec3(0.,unit.y,0.):vec3(0.,0.,unit.z);
+        pos+=dir*min(times.x,min(times.y,times.z));
+        float ci=abs(dot(dir,axis));
+        float ct=sqrt(max(0.,1.-bath*bath*(1.-ci*ci)));
+        float rs=(bath*ci-ct)/(bath*ci+ct);
+        float rp=(ci-bath*ct)/(ci+bath*ct);
+        float f=.5*(rs*rs+rp*rp);
+        if(ct>0.){
+          vec3 ray=refract(dir,-axis,bath);
+          vec3 outLight=.94*reflectedRoom(ray);
+          if(axis.z<-.5)outLight=vec3(.032,.036,.042)*(.95+.07*pos.y);
+          if(axis.y<-.5){
+            float ao=1.-.83*exp(-.18*dot(pos.xz,pos.xz));
+            outLight=ao*(vec3(.115,.147,.165)+.32*reflectedRoom(vec3(ray.x,-ray.y,ray.z)));
+          } else if(axis.z>-.5){
+            vec3 source=pos+vec3(0.,4.5,0.);
+            float tx=(sign(ray.x)*16.5-source.x)/max(abs(ray.x),.00001)*sign(ray.x);
+            vec3 beam=source+tx*ray;
+            float span=band(beam.z-6.,1.36,.29)*band(beam.y-12.,17.,1.);
+            outLight+=span*(ray.x>0.?vec3(4.4,6.8,9.):vec3(10.,6.7,3.));
+            outLight+=vec3(4.6,4.55,4.4)*top(ray,vec3(0,25.,-13.),vec2(11.5,6.5),.65);
+          }
+          l+=outLight*(1.-f)*throughput;
+        }
+        throughput*=f*.975;
+        if(throughput<.005)break;
+        dir=reflect(dir,axis);
+      }
+      l+=throughput*vec3(.057,.068,.079);
+      if(separated>.001 || showPads<.5) l=reflectedRoom(r);
+    }
     if(electrode>2.5){
       // First hit of the reflected ray with the floor or the concentric glass.
       // Only the static reference geometry casts these highlights.
@@ -171,7 +213,8 @@ export function polished(kind: Kind, sky?: T.DataTexture) {
       studio: { value: sky ?? null },
       hasSky: { value: !!sky },
       drum: { value: kind === "orbit" || kind === "orbitpair" || kind === "oildrum" },
-      bath: {value:kind === "oildrum"?1.403:1.47},
+      cup: {value:kind === "settled"},
+      bath: {value:kind === "oildrum" || kind === "settled"?1.403:1.47},
       heading: {
         value:
           ((kind === "bounce" || kind === "sleeve" || kind === "annular"

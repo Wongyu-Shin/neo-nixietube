@@ -12,6 +12,7 @@ INCLUDE = [
     "scripts/sources.json",
     "scripts/track.mjs",
     "tests/web/orbit.test.ts",
+    "tests/web/settled.test.ts",
     "web/public/optics/orbit-flow.mp4",
     "web/public/optics/oildrum-flow.mp4",
     "sim/*.py",
