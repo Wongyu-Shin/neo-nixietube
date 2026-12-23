@@ -9,7 +9,7 @@ macOS에서 Python 3.13, NumPy 2.4.3, SciPy 1.17.1, Pillow 12.1.1, CadQuery 2.7.
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install numpy==2.4.3 scipy==1.17.1 pillow==12.1.1 cadquery==2.7.0 shapely==2.1.2 ezdxf==1.4.3 contourpy==1.3.3 matplotlib==3.10.8 gerbonara==1.6.3 pytest==9.0.2 fonttools==4.62.1 brotli==1.2.0
+python -m pip install numpy==2.4.3 scipy==1.17.1 pillow==12.1.1 cadquery==2.7.0 trimesh==4.11.4 shapely==2.1.2 ezdxf==1.4.3 contourpy==1.3.3 matplotlib==3.10.8 gerbonara==1.6.3 pytest==9.0.2 fonttools==4.62.1 brotli==1.2.0
 ```
 
 ## 이번 설계만 계산하는 순서
@@ -190,6 +190,22 @@ python scripts/rebuild.py "$work" sources render --models transit
 - `path`는 시간에 따른 형상·에너지, `oil`은 축 오른쪽의 오일 속도, `flux`는 순간 단면의 위아래 유량, `fit`은 분리 단면을 맞춘 오차 µm, `shell`은 동심구 저항 검산이다. `rays`와 `transit.json`의 projections는 표면의 가장 앞과 뒤에서 굴절한 광선의 극값을 구한다. 형상이 방사 방향으로 여러 겹이 되거나 벽과 닿은 경우에는 적용하지 않는다.
 - 두 Node.js 명령만 실행하면 유체 계산 없이도 재현할 수 있다. `transit_check.mjs`는 두 MP4에서 25 fps, 940 × 752 해상도로 각각 149장과 53장을 읽는다. `transit_paper.mjs`는 두 A4 외곽선을 600·900 dpi로 다시 읽는다. 전자는 MP4에 포함된 음영까지, 후자는 알려진 좌표로 인쇄한 외곽선과 픽셀화만 검증한다. 종이는 유리 앞면에 투영한 점의 볼록껍질이다. 프린터·실제 카메라·합금에 대한 정확도 보증은 아니다.
 - 형상 비교는 MP4에서 읽은 좌표를 먼저 구한 뒤 한다. 세 눈금 기록의 위치 오차와 시간 오차를 각 경계에 독립 적용한다. 예제 4 mm와 2 mm 두께의 유리, 14 mm 오일 통로, 9 mm 높이에 한정한다. 앞뒤가 다른 경로와 수평으로 벗어난 운동은 별도 판독한다. 배경·밝기 문턱은 예제 영상에 맞췄다. 소프트웨어 환경마다 몇 픽셀과 경계 시각이 달라질 수 있다.
+
+### 회전식 조명과 확대경, 열팽창 보상 막
+
+```sh
+python scripts/rebuild.py "$work" loupe --jobs 3
+python -m pytest tests/sim/test_loupe.py -q
+python scripts/rebuild.py "$work" sources render --models loupe
+```
+
+첫 명령은 연구 ZIP에 있는 `transit.bin`, `transit-poses.json`과 고정된 윤곽 영상 여섯 장에서 출발한다. 내장 글꼴로 출력하는 PDF와 여섯 STEP, 세 개의 밀봉부 GLB도 이 단계에서 생성된다. 웹의 영상까지 새로 그리려면 Blender와 FFmpeg가 필요한 세 번째 명령을 실행한다. 궤적을 바꾸면 먼저 `transit`을 실행하고 새 형상의 마스크와 대조하려면 렌더링까지 다시 실행한다. 웹 시험은 저장소에서 `cd web` 후 `./node_modules/.bin/vitest run tests/web/loupe.test.ts`로 실행한다.
+
+- `sim/loupe_rays.py`는 렌즈 첫 꼭짓점을 0, 눈을 −D, 물체 쪽을 양으로 잡는다. `gap`은 렌즈 뒤 꼭짓점과 유리조 앞면 사이의 등가 공기 두께다. 실제 거리는 보호창 두께의 (1 − 1/굴절률)배를 더한다. `metal-loupe-field.csv`는 용기 중심을 렌즈와 맞춘 경우, `raised`는 2 mm 올린 경우다. `sight`에는 방울의 전체 윤곽에서 평평한 유효 창을 통과한 비율, `mask`에는 Cycles와 독립 광선의 실루엣 교집합/합집합이 있다.
+- `loupe-stroke.mp4`는 25 fps와 1,122 × 684 해상도로 0~5,920 ms를 그린 149장이다. `loupe.glb`에는 지지대와 거울이 있고 방울은 브라우저에서 `transit.bin`의 단면을 회전해 바꾼다. 편광의 효과는 `sim/loupe_fold.py`에서 경로별 프레넬 반사와 투과를 구해 `polar`, `seat`, `substrate`에 기록한다. 세기 단위는 거울에 도달한 비편광 빛을 1로 둔 비율이다.
+- `film`과 `stress`의 pressure는 막을 사이에 둔 중앙 차압 kPa, gas와 absolute는 뒷방 기체와 중앙 오일 절대압 kPa이다. 부피 단위는 µL, 길이는 mm, 응력은 MPa이다. `bottle`에서 stored는 앞방의 산소 µmol, capture는 반응에 공급한 누적 µmol이다. saturation은 녹아 있는 두 기체가 만드는 평형 분압의 합 kPa이다. 질량 오차는 표준 상태 기체 µL이다. `limits`의 maxLeak는 공기에서 앞방으로 직접 이동하는 유효 전달계수 µL(STP)/(일·atm)다.
+- `coils`는 반지름 7개, `mix`는 수치 조건과 물성 변화, `routes`는 반지름 19개·층수·온도·확산·누설을 섞은 2,052개 표본이다. `tube`와 `ends`는 1°C/분의 별도 온도 시험에서 생긴 추가 압력 Pa이다. 작은 확산계수와 가는 구멍에서 격자 영향이 커지므로 `route-mesh`를 함께 읽는다. 관의 입출구 외에 굴곡부에 생기는 손실은 실물에서 비교해야 한다.
+- `cad/loupe_pack.py`는 관찰창 중심에서 오른쪽을 X, 뒤를 Y, 위를 Z로 잡는다. 부품과 내부 공간을 별개 STEP으로 내보내 다시 불러온다. 교차 부피와 오일 경로의 연결성, 3 mL 뒷방을 확인한 뒤 이 형상으로 GLB를 만든다. `packing`은 직선 통로와 두 층·세 층 통로의 이론 및 실제 설계 부피를 대조한다. 접합과 충전 공정의 허용차를 정하기 전 단계의 공칭 도면이다.
 
 ### 프리즘으로 잰 오일 두께와 면적
 

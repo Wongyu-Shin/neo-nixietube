@@ -185,6 +185,19 @@ export default function ActionPlan() {
         </div>
         <figcaption>같은 방울을 옆에서 봅니다. 중심이 0.1 mm 움직인 시각과 위쪽 틈이 0.1 mm 열린 시각을 따로 적으세요. 두 숫자는 <Link href="/gallium/turn#gap">기준 계산에서 약 5.32초</Link> 차이 납니다. <Link href="/gallium/attraction#test">전하가 고리에 남은 경우</Link>는 고리의 폭과 전하량을 같이 봅니다.</figcaption>
        </figure>
+       <h3>은빛 방울을 책상에 올려놓을 때</h3>
+       <figure className={study.paper}>
+        <div className="pair">
+         <Figure name="loupe-station-1430" alt="책상 위 거울과 확대경을 결합한 조명"/>
+         <Figure name="loupe-eye-1430" alt="확대경을 통해 본 지름 4 mm 금속 방울"/>
+        </div>
+        <figcaption>왼쪽은 시선을 위로 꺾는 거울까지 넣은 배치입니다. 오른쪽은 거울을 걷고 정면에서 렌즈를 통해 본 모습입니다. <Link href="/gallium/loupe#object">시간을 움직여 방울의 모양을 비교</Link>할 수 있습니다.</figcaption>
+       </figure>
+       <ol>
+        <li><Link href="/gallium/loupe/desk#paper">A4 배치도와 흰 점</Link>으로 햇빛이 들지 않는 실내에서 앉은 자세를 맞춥니다. 점만으로 크기가 충분한지 확인합니다.</li>
+        <li>렌즈와 거울을 고정하고 <Link href="/gallium/loupe/desk#photo">곁상을 재는 사진 시험</Link>을 합니다. 부품을 추가하기 전 <Link href="/gallium/loupe/desk#cost">배송비와 예산</Link>을 확인합니다.</li>
+        <li>금속 용기는 <Link href="/gallium/loupe/seal#part">막 뒤 공간과 오일 통로</Link>를 검토한 전문 제작사가 기밀·회전·파손 시험 기록을 제공할 때만 검토합니다.</li>
+       </ol>
        <h3>출발한 뒤의 3 mm와 마지막 1 mm를 나눠 잽니다</h3>
        <figure className={study.paper}>
         <div className="pair">

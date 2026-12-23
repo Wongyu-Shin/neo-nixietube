@@ -1,5 +1,6 @@
 import * as T from "three";
 import { turning } from "./turn";
+import { arrangeLoupe, loupeFrame, loupeMaterial, loupeViews } from "./loupeView";
 import { between, contactGeometry } from "./bridge";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { pairOffset, partsOffset, trajectory } from "./wheel";
@@ -36,6 +37,7 @@ export type Kind =
   | "memory"
   | "turn"
   | "transit"
+  | "loupe"
   | "settled"
   | "board"
   | "comb"
@@ -97,7 +99,7 @@ export async function assembly(
     quiet = kind === "quiet" || kind === "coin",
     vane = kind === "vane" || quiet,
     cell = kind === "through" || kind === "memory",
-    transit=kind==="transit", turn = kind === "turn" || transit,
+    loupe=kind==="loupe", transit=kind==="transit"||loupe, turn = kind === "turn" || transit,
     settled = kind === "settled" || cell || vane || turn,
     oil = kind === "oildrum", pairFilm = oil || kind === "orbitpair",
     wheel = kind === "orbit" || pairFilm,
@@ -122,7 +124,7 @@ export async function assembly(
     sky.needsUpdate = true;
   }
   const mirror =
-    settled || wheel || orb || pressure || reader || bridge || rings || board || split || bounce
+    (settled && !loupe) || wheel || orb || pressure || reader || bridge || rings || board || split || bounce
       ? polished(kind, sky)
       : undefined;
   const air = bubble ? airBoundary() : undefined;
@@ -165,6 +167,17 @@ export async function assembly(
       o.material = m;
       materials.add(m);
       metals.set(o.userData.digit, m);
+    } else if (loupe) {
+      const coating = loupeMaterial(group, o.name);
+      if (coating) {
+        o.material = coating;
+        materials.add(coating);
+        o.renderOrder = 2;
+      } else if (group==="drop") {
+        old.metalness=1;
+        old.roughness=.084;
+        old.color.setRGB(.89,.93,.94);
+      }
     } else if (
       (bounce && ["glass", "guard", "shield"].includes(group)) ||
       (split && /\.(glass|lid|button)$/.test(group)) ||
@@ -296,7 +309,7 @@ export async function assembly(
   scene.environment = target.texture;
   scene.environmentIntensity =
     board || rings || split || bounce || wheel || settled ? 0.88 : sky ? 0.53 : panel || orb ? 0.36 : 0.49;
-  if (sky) scene.environmentRotation.y = comb ? -0.75 : mirror!.uniforms.heading.value;
+  if (sky) scene.environmentRotation.y = comb || loupe ? -0.75 : mirror!.uniforms.heading.value;
   if (comb) scene.environmentIntensity=.86;
   environment.dispose();
   pmrem.dispose();
@@ -328,8 +341,8 @@ export async function assembly(
   control.enablePan = false;
   control.rotateSpeed = 0.67;
   control.minDistance = 11;
-  control.maxDistance = bench ? 1200 : 520;
-  const dirs = quiet ? [[.295,.37,1],[0,.014,1],[0,1,.0001],[0,-1,.0001]] : vane ? [[-.39,.68,1],[.015,.024,1],[0,1,.0001],[0,-1,.0001]] : cell ? [[.285,.34,1],[0,.009,1],[0,1,.0001],[0,-1,.0001]] : settled ? [[.275,.27,1],[0,.013,1],[0,1,.0001]]:wheel?[[.34,.23,1],[0,0,1],[1,.17,.07],[-.46,.2,-1]] : annular
+  control.maxDistance = bench || loupe ? 1200 : 520;
+  const dirs = loupe ? loupeViews : quiet ? [[.295,.37,1],[0,.014,1],[0,1,.0001],[0,-1,.0001]] : vane ? [[-.39,.68,1],[.015,.024,1],[0,1,.0001],[0,-1,.0001]] : cell ? [[.285,.34,1],[0,.009,1],[0,1,.0001],[0,-1,.0001]] : settled ? [[.275,.27,1],[0,.013,1],[0,1,.0001]]:wheel?[[.34,.23,1],[0,0,1],[1,.17,.07],[-.46,.2,-1]] : annular
     ? [
         [0.28, 0.29, 1],
         [0, 0, 1],
@@ -428,7 +441,8 @@ export async function assembly(
       camera.updateProjectionMatrix();
     }
     const position=wheel ? trajectory(current?.x??0,pairFilm,oil) : undefined;
-    const centre = quiet ? pcb ? new T.Vector3(0,-.45,0) : close
+    const studio = loupe ? loupeFrame(current,index,camera.aspect,geometry) : undefined;
+    const centre = studio ? studio.centre : quiet ? pcb ? new T.Vector3(0,-.45,0) : close
       ? new T.Vector3(0,8.57,0)
       : new T.Vector3(0,4.7+(current?.expanded??0)*.118,0) : vane ? pcb ? new T.Vector3(0,-.45,0) : close
       ? new T.Vector3(0,9.25+(current?.expanded??0)*.23,0)
@@ -479,7 +493,7 @@ export async function assembly(
                               : new T.Vector3();
     const dir = new T.Vector3(...dirs[index]).normalize();
     const explosion=(current?.expanded??0)/100;
-    const vertical = comb ? close ? 22 : 71+explosion*9 : quiet ? pcb ? 37 : close ? 6.25 : 41+explosion*39 : vane ? pcb ? 37 : close ? 6.7 : 53+explosion*41 : cell ? close ? 5.95 : (index>=2?28:21)+explosion*27 : turn ? close ? transit?11.5:5.88 : (index===2 ? 28 : 29)+explosion*31 : settled ? close ? 5.55 : 36+explosion*24 : wheel ? close ? 18 : (current?.isolate ? 76:110)+explosion*37 : pcb
+    const vertical = studio ? studio.height : comb ? close ? 22 : 71+explosion*9 : quiet ? pcb ? 37 : close ? 6.25 : 41+explosion*39 : vane ? pcb ? 37 : close ? 6.7 : 53+explosion*41 : cell ? close ? 5.95 : (index>=2?28:21)+explosion*27 : turn ? close ? transit?11.5:5.88 : (index===2 ? 28 : 29)+explosion*31 : settled ? close ? 5.55 : 36+explosion*24 : wheel ? close ? 18 : (current?.isolate ? 76:110)+explosion*37 : pcb
       ? 36
       : bounce
         ? close
@@ -558,7 +572,7 @@ export async function assembly(
                                     : single
                                       ? 113
                                       : 94;
-    const horizontal = comb ? close ? 17.5 : 68+explosion*25 : quiet ? pcb ? 37 : close ? 8.6 : 52 : vane ? pcb ? 37 : close ? 9 : 96+explosion*4 : cell ? close ? 8.65 : 29 : turn ? close ? transit?9.0:7.0 : 33 : settled ? close ? 6.95 : 39 : wheel ? close ? 21 : (current?.isolate ? 73:118)+explosion*(pairFilm?143:87) : pcb
+    const horizontal = studio ? studio.width : comb ? close ? 17.5 : 68+explosion*25 : quiet ? pcb ? 37 : close ? 8.6 : 52 : vane ? pcb ? 37 : close ? 9 : 96+explosion*4 : cell ? close ? 8.65 : 29 : turn ? close ? transit?9.0:7.0 : 33 : settled ? close ? 6.95 : 39 : wheel ? close ? 21 : (current?.isolate ? 73:118)+explosion*(pairFilm?143:87) : pcb
       ? 36
       : bounce
         ? close
@@ -626,7 +640,7 @@ export async function assembly(
                                     ? 157
                                     : 104;
     const d = Math.max(vertical, horizontal / camera.aspect) / 2 / Math.tan((camera.fov * Math.PI) / 360);
-    camera.position.copy(centre).addScaledVector(dir, Math.min(d, bench ? 1190 : 500));
+    camera.position.copy(centre).addScaledVector(dir, Math.min(d, bench || loupe ? 1190 : 500));
     control.target.copy(centre);
     control.update();
     draw();
@@ -654,6 +668,7 @@ export async function assembly(
       ((bridge || rings || board) &&
         (s.gap !== current.gap || ((s.focus || rings || board) && s.expanded !== current.expanded))) ||
       ((split || bounce || wheel || settled || comb) && s.expanded !== current.expanded) ||
+      (loupe && (s.isolate!==current.isolate || s.rear!==current.rear)) ||
       (wheel && s.isolate!==current.isolate) ||
       ((annular || vane) && s.isolate !== current.isolate) ||
       (board && (s.rim !== current.rim || s.isolate !== current.isolate)) ||
@@ -715,6 +730,8 @@ export async function assembly(
         if (g === "lower") m.position.y -= d*12;
         if (m.name === "floor") m.position.y -= d*6;
         if (m.name === "lid") m.position.y += d*6;
+      } else if (loupe) {
+        arrangeLoupe(m,g,s,d);
       } else if (turn) {
         m.visible = !(s.isolate && g !== "drop") && !(s.clear && g === "window");
         if (g === "case") m.position.y += (origin.y > .0045 ? 14 : -14)*d;

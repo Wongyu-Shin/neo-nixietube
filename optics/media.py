@@ -28,6 +28,12 @@ def assets(directory, kind):
         ]
     elif kind in ("quiet","coin"):
         photos=[("0",v) for v in (("whole","open","macro","bare") if kind=="quiet" else ("bare","copper","rear"))]
+    elif kind == "loupe":
+        photos = [
+            (n,v) for row in Path("optics/views.txt").read_text().splitlines()
+            if row.startswith("loupe ")
+            for _,_,_,n,v in [row.split()] if v not in ("glb","movie")
+        ]
     elif kind == "transit":
         photos=[("1430","whole"),("5800","detail")]+[(str(x),"face") for x in (0,900,1430,5800)]
     elif kind == "turn":
@@ -187,6 +193,7 @@ def assets(directory, kind):
             "coin",
             "turn",
             "transit",
+            "loupe",
         ):
             name = f"{kind}-{view}-{num}"
         if kind == "flare":
@@ -199,7 +206,8 @@ def assets(directory, kind):
                 "-quiet",
                 *(
                     ["-lossless"]
-                    if kind == "bridge"
+                    if kind == "loupe" and view in {"mask","sideeye"}
+                    or kind == "bridge"
                     and view in {"blank", "noise", "target", "zero", "faint", "resting"}
                     else []
                 ),
@@ -213,6 +221,14 @@ def assets(directory, kind):
             ],
             check=True,
         )
+    if kind == "loupe":
+        frames = directory / "loupe-stroke"
+        if not all((frames / f"{i:03d}.png").is_file() for i in range(149)):
+            raise FileNotFoundError(frames)
+        subprocess.run(["ffmpeg","-hide_banner","-y","-loglevel","error",
+            "-framerate","25","-i",frames/"%03d.png","-frames:v","149",
+            "-an","-c:v","libx264","-preset","slow","-crf","14","-g","5","-pix_fmt","yuv420p",
+            "-movflags","+faststart",dest/"loupe-stroke.mp4"],check=True)
     if kind=="transit":
         info=json.loads(Path("web/app/gallium/transit-poses.json").read_text())
         for tag in ("held","free"):
@@ -298,7 +314,8 @@ def assets(directory, kind):
                 "-quiet",
                 *(
                     ["-lossless"]
-                    if kind == "bridge"
+                    if kind == "loupe" and view in {"mask","sideeye"}
+                    or kind == "bridge"
                     and view in {"blank", "noise", "target", "zero", "faint", "resting"}
                     else []
                 ),

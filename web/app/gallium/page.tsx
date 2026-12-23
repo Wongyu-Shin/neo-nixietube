@@ -172,6 +172,9 @@ export default function Gallium() {
             <Link href="/gallium/park">유리와 방울 사이에 남는 오일막</Link>
             <Link href="/gallium/halo">오일 속 검은 고리와 전하의 상한</Link>
             <Link href="/gallium/turn">움직임과 실제로 떨어지는 순간</Link>
+            <Link href="/gallium/loupe">은빛 방울을 키워 보는 조명과 3D 조립</Link>
+            <Link href="/gallium/loupe/desk">종이로 확인하는 렌즈와 거울, 국내 부품비</Link>
+            <Link href="/gallium/loupe/seal">막 뒤의 산소와 열팽창, 오일 통로 3D 도면</Link>
             <Link href="/gallium/transit">오일 속을 지나가는 방울과 두 표면</Link>
             <Link href="/gallium/transit/measure">실제 영상에서 3·6·7 mm를 지나는 시각</Link>
             <Link href="/gallium/attraction">유리 전하가 당기는 힘과 오일막</Link>

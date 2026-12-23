@@ -55,6 +55,14 @@
 
 [세 눈금 분석기](https://wongyu-shin.github.io/neo-nixietube/gallium/transit/measure/)에서 202장의 광선 추적 영상과 내 촬영 자료를 읽을 수 있다. 앞면 눈금만 사용하면 자유 표면에서 바닥 쪽 1 mm와 가운데 3 mm의 시간 비율이 0.887로 바뀌어 고정 조건 범위에 들어간다. 굴절과 깊이를 보정하면 0.709다. 두 가정이 겹치는 촬영 오차를 확인한 뒤에만 움직임을 비교한다. 이 비교로 대전량이나 실제 산화막의 유무를 정할 수 없다.
 
+## 책상 위에서 한 방울을 크게 보는 조명
+
+[은빛 방울과 확대경](https://wongyu-shin.github.io/neo-nixietube/gallium/loupe/)은 4 mm 합금 한 방울을 담은 회전식 유리조를 고정 렌즈로 본다. 오일 속에서 내려오는 149개 형상을 렌즈·창을 거쳐 광선 추적했다. 외부광을 반사하는 오브제다. 마찰전기로 빛나는지 판단할 때는 별도로 차광하고 전하와 빛을 잰다.
+
+- [3D 조립](https://wongyu-shin.github.io/neo-nixietube/viewer/?model=loupe)에서 용기와 렌즈를 분해하고 거울을 넣거나 뺄 수 있다. 앞 유리와 오일을 함께 고려하면 렌즈에서 350 mm 떨어진 자리에서 4 mm 지름의 가로 시각은 약 1.97배가 된다.
+- [종이와 거울](https://wongyu-shin.github.io/neo-nixietube/gallium/loupe/desk/)에서 A4 두 장으로 위치를 잡고 초점거리와 사진 속 곁상을 비교한다. 실내 확산광을 쓰고 확대경은 직사광선을 피해 덮어 둔다. 국내 광학 부품 3개 표시가 합계 5,200원에 운송·거치·조명·밀봉 비용을 더해 예산을 비교한다.
+- [막과 오일 통로](https://wongyu-shin.github.io/neo-nixietube/gallium/loupe/seal/)에서 3D 부품과 빈 공간을 따로 받는다. 18~30°C의 열팽창과 산소 이동을 계산하고 초기에 녹아 있는 산소와 접합부로 들어올 수 있는 양을 분리했다. 밀봉 제작·노출 방지·저온 운송·내구 시험과 견적은 제작사가 확인할 사항이다.
+
 ## 유리의 전하를 읽기 위한 계측 시험
 
 [![유리조 위의 전극과 아래로 이동한 방울](web/public/optics/quiet-whole-0.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/relax/)

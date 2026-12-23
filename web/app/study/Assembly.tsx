@@ -11,7 +11,15 @@ import {end as releaseEnd, stills as releaseShots, reading as releaseAt} from ".
 import {transitShots,timing,centreTime,transit as transitAt} from "./transitTime";
 import { ringGaps } from "./ringGaps";
 
+const lensTimes = [1430,1430,1430,1430,1430,0,1430,5800];
+
 export const subjects = {
+  loupe: {
+    url: "/gallium/loupe", name: "은빛 방울을 키우는 관찰대",
+    image: "loupe-whole-1430",
+    shots: ["loupe-whole-1430","loupe-station-1430","loupe-face-1430","loupe-parts-1430","loupe-detail-1430","loupe-eye-0","loupe-eye-1430","loupe-eye-5800"],
+    steps: ["관찰대","거울 포함","정면","분해","반사 띠","출발","1.43초","5.80초"],
+  },
   transit: {
     url:"/gallium/transit", name:"기름 속을 가로지르는 방울",
     image:"transit-whole-1430", shots:["transit-whole-1430","transit-detail-5800","transit-face-0","transit-face-900","transit-face-1430","transit-face-5800"],
@@ -399,7 +407,7 @@ export default function Assembly({
     quiet = kind === "quiet" || kind === "coin",
     vane = kind === "vane" || quiet,
     through = kind === "through", cell=through || kind === "memory",
-    travel=kind==="transit",turn = kind === "turn" || travel, settled = kind === "settled" || cell || turn,
+    loupe=kind==="loupe",travel=kind==="transit"||loupe,turn = kind === "turn" || travel, settled = kind === "settled" || cell || turn,
     oil = kind === "oildrum", two = oil || kind === "orbitpair",
     wheel = kind === "orbit" || two,
     annular = kind === "annular",
@@ -499,7 +507,7 @@ export default function Assembly({
       const [bundle, model, field, light] = await Promise.all([
         import("./engine"),
         load(url),
-        kind === "turn" || kind === "transit" ||
+        kind === "turn" || kind === "transit" || kind === "loupe" ||
         kind === "emitter" || kind === "comb" ||
         kind === "flare" ||
         kind === "gallium" ||
@@ -507,7 +515,7 @@ export default function Assembly({
         kind === "pulse" ||
         kind === "bridge" ||
         kind === "rings"
-          ? load(base + "/optics/" + kind + ".bin")
+          ? load(base + "/optics/" + (kind==="loupe"?"transit":kind) + ".bin")
           : undefined,
         [
           "comb",
@@ -529,6 +537,7 @@ export default function Assembly({
           "oildrum",
           "turn",
           "transit",
+          "loupe",
           "settled",
           "memory",
           "through",
@@ -549,7 +558,7 @@ export default function Assembly({
       engine.change(current.current);
       if (kind === "annular" && current.current.isolate) engine.look(current.current.rear ? 4 : 3);
       if (vane && current.current.isolate) engine.look(current.current.rear ? 3 : 2);
-      if ((kind === "turn" || kind === "transit") && current.current.focus) engine.look(1);
+      if ((kind === "turn" || kind === "transit" || kind === "loupe") && current.current.focus) engine.look(1);
       if (vane && current.current.focus) engine.look(1);
       if (kind === "board" && current.current.rim !== undefined) engine.look(2);
       mode("ready");
@@ -635,6 +644,11 @@ export default function Assembly({
         {interactive ? (
           <>
             <div className="picks">
+              {loupe && <button aria-pressed={!!setting.rear && !setting.focus && !setting.isolate} onClick={()=>{
+                play(false);
+                const rear=!setting.rear||setting.focus||setting.isolate;
+                update({rear,focus:false,isolate:false,expanded:0});pick(rear?1:0);api.current?.look(0);
+              }}>거울 받침</button>}
               {passenger && <>
                <button aria-pressed={playing} onClick={()=>{
                 if(!playing){
@@ -754,7 +768,7 @@ export default function Assembly({
                 <button
                   onClick={() => {
                     if(turn)play(false);
-                    update({ expanded: 0, clear: false, isolate: false, focus: false });
+                    update({ expanded: 0, clear: false, isolate: false, focus: false, ...(loupe?{rear:false}:{}) });
                     if (split || bounce || wheel || settled || vane) api.current?.look(0);
                   }}
                 >
@@ -778,7 +792,7 @@ export default function Assembly({
                   유리 속 광선
                 </button>
               )}
-              {(cell || vane ? ["전체","정면","윗면","밑면"] : settled ? ["전체","정면","윗면"] : rings || board || split ? ["전체", "윗면", "측면"] : ["전체", "정면", "측면"]).map((v, i) => (
+              {(loupe ? ["전체","정면","윗면","옆면","뒷면"] : cell || vane ? ["전체","정면","윗면","밑면"] : settled ? ["전체","정면","윗면"] : rings || board || split ? ["전체", "윗면", "측면"] : ["전체", "정면", "측면"]).map((v, i) => (
                 <button
                   key={i}
                   onClick={() => {
@@ -796,7 +810,7 @@ export default function Assembly({
                   else update({ clear: !setting.clear, ...(annular ? { isolate: false } : {}) });
                 }}
               >
-                {vane ? (setting.clear?"덮개 올리기":"덮개 걷기") : cell ? "유리 숨기기" : settled ? "유리조 숨기기":wheel ? "투명창 숨기기" : bounce
+                {loupe ? "광학 유리 숨기기" : vane ? (setting.clear?"덮개 올리기":"덮개 걷기") : cell ? "유리 숨기기" : settled ? "유리조 숨기기":wheel ? "투명창 숨기기" : bounce
                   ? "바깥 막과 띠 숨기기"
                   : rings || board || split
                     ? "윗판 숨기기"
@@ -1005,7 +1019,7 @@ export default function Assembly({
                   min={0}
                   max={100}
                   value={setting.expanded}
-                  onChange={(e) => {play(false);update({ expanded: +e.target.value, ...(vane?{clear:false,focus:false,isolate:false}:{}) })}}
+                  onChange={(e) => {play(false);if(loupe && !setting.expanded)api.current?.look(3);update({ expanded: +e.target.value, ...(vane||loupe?{clear:false,focus:false,isolate:false}:{}) })}}
                 />
               </label>
               {passenger && <label>통과 시간 <output>{(passenger.t/1000).toFixed(3)} s</output>
@@ -1143,7 +1157,8 @@ export default function Assembly({
                 key={i}
                 onClick={() => {
                   pick(i);
-                  if(turn){play(false);update({x:travel?transitShots[i]:releaseShots[i],tick:0,focus:i!==0,clear:false,isolate:false,expanded:0});}
+                  if(loupe){play(false);update({x:lensTimes[i],tick:0,focus:i>=4,clear:false,isolate:false,expanded:i===3?100:0,rear:i===1});}
+                  else if(turn){play(false);update({x:travel?transitShots[i]:releaseShots[i],tick:0,focus:i!==0,clear:false,isolate:false,expanded:0});}
                   if(quiet) update({expanded:i===2&&kind==="quiet"?100:0,clear:kind==="coin"?i===0:i===1,focus:i===3,isolate:i>=def.shots.length-2,rear:i===def.shots.length-1});
                   else if(vane) update({x: i===2 || i===0 ? 30 : i===3 ? 15 : 0, expanded:i===3?100:0,clear:i===0,focus:i===4,isolate:i>=5,rear:i===6});
                   if(cell) update({x:through && i>=2 ? 2.5+2*(i-2):4.5, expanded:i===1?100:0, clear:false, focus:false,isolate:false});
@@ -1221,6 +1236,9 @@ export default function Assembly({
         {quiet && <p className="hint">{interactive ? "덮개를 걷으면 유리 받침과 전극이 보입니다. 층을 분리해 구리색 간격 고리를 찾거나, 방울 확대를 눌러 금속과 오일의 경계를 보세요." : kind==="coin" ? "R 한 선만 측정합니다. Q를 전기적으로 G에 묶는 연결은 기판 바깥에 있습니다." : "위에서부터 나사, 누름판, 기준 전극, 유리조, 받침과 간격 고리, 기판, 뒷판입니다. 나사산과 전선은 생략했습니다."}</p>}
         {vane && !quiet && <p className="hint">{interactive ? "셔터를 닫으면 판이 전극을 가립니다. 덮개를 올리고 층을 분리해 판이 지나가는 틈을 보세요. 방울 확대는 옆면으로 이동합니다." : "금속판이 유리와 전극 사이를 30 mm 움직입니다. 기판 뒷면은 R 단자가 오른쪽에 오도록 뒤집었습니다. 방울 표면은 중력이 구리색 뚜껑 쪽을 향할 때의 모양입니다."}</p>}
         {cell && <p className="hint">{interactive? through?"높이를 선택하면 방울의 중심이 그 위치로 옮겨집니다. 방울을 확대하거나 층을 분리해 양쪽 구리판을 비교하세요.":"층을 분리하고 밑면으로 돌리면 중심 원판과 양옆의 두 고리를 볼 수 있습니다. 방울은 8시간 뒤의 단면을 돌려 만든 모양입니다.":through?"높이는 아래 유리의 안쪽부터 잽니다. 측정 중 찍고 싶은 세 위치와 구리판 구조를 살펴보세요.":"분해 장면은 바닥에서 올려다본 모습입니다. 구리색 부분이 측정 전극이고 바깥 은색은 기준 전극입니다."}</p>}
+        {loupe && <p className="hint">{interactive ?
+          "거울 받침으로 책상 위 배치를 바꿔 보세요. 방울 이동을 누르면 유리조를 확대합니다. 자유 회전에서는 안쪽을 보도록 유리를 반투명하게 그립니다. 실제 곡면의 굴절과 반사는 광선 추적 탭에서 봅니다." :
+          "조립과 분해, 거울과 편광판을 더한 모습, 렌즈 너머 방울을 차례로 살펴보세요. 거울 받침 장면은 필름의 평균 밝기를 사용합니다."}</p>}
         {passenger && <p className="hint">
           {(passenger.t/1000).toFixed(3)}초 · 위에서 중심까지 {passenger.centre.toFixed(2)} mm · 위쪽 틈 {passenger.upper.toFixed(3)} mm · 아래쪽 틈 {passenger.lower.toFixed(3)} mm.
           {interactive?" 같은 시각에 표면을 바꿔 보세요. 표면 고정에서는 방울을 따라 기름이 옆으로 미끄러지는 운동을 제한합니다.":" 표면이 고정된 조건을 같은 위치의 카메라로 관찰합니다."}

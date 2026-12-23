@@ -107,6 +107,24 @@ export default function Home() {
           </Link>
         </div>
         <div className="studyLinks">
+          <Link href="/gallium/loupe" className="work">
+            <Icon name="cube" size={27} />
+            <div>
+              <h3>한 방울을 크게 보는 조명</h3>
+              <p>용기를 돌리면 방울이 내려옵니다. 조명과 거울, 밀봉부를 분해해 봅니다.</p>
+            </div>
+            <Icon name="arrow" />
+          </Link>
+          <Link href="/gallium/loupe/desk" className="work">
+            <Icon name="lab" size={27} />
+            <div>
+              <h3>종이로 먼저 맞추는 눈높이</h3>
+              <p>5,200원어치 광학 부품과 종이로 크기를 보고 겹친 상의 밝기를 잽니다.</p>
+            </div>
+            <Icon name="arrow" />
+          </Link>
+        </div>
+        <div className="studyLinks">
           <Link href="/gallium/transit#pair" className="work">
             <Icon name="cube" size={27} />
             <div>

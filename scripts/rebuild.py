@@ -405,6 +405,17 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
             module("sim.oxygen_pull", "--jobs", jobs)
         if stage == "attraction":
             module("sim.turn_charge", "--jobs", jobs)
+        if stage == "loupe":
+            module("sim.loupe_grid","--jobs",jobs)
+            module("sim.loupe_grid","--jobs",jobs,"--raise-cell")
+            module("sim.loupe_roll","--jobs",jobs)
+            module("sim.loupe_view")
+            module("sim.loupe_capacity")
+            module("sim.loupe_route")
+            module("sim.loupe_desk")
+            module("sim.loupe_mask")
+            module("cad.loupe_card")
+            module("cad.loupe_pack")
         if stage == "transit":
             module("sim.transit_run", work / "transit", "--jobs", jobs)
             module("sim.transit_view", work / "transit")
@@ -532,6 +543,7 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
                             "coin",
                             "turn",
                             "transit",
+                            "loupe",
                             "comb",
                         )
                         and v[4] != "glb"
@@ -551,6 +563,8 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
                         *extra,
                     )
                 run(sys.executable, "optics/media.py", mesh, kind)
+                if kind == "loupe":
+                    module("sim.loupe_mask")
                 if kind == "transit":
                     run("node", "scripts/transit_check.mjs")
 
@@ -565,7 +579,7 @@ if __name__ == "__main__":
     p.add_argument(
         "steps",
         nargs="+",
-        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split meter bounce sleeve lift orbit settled oilview memory vane vane3d relax current turn transit attraction oxygen filters comb-screen comb-field comb-shape comb-report comb-drive render".split(),
+        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split meter bounce sleeve lift orbit settled oilview memory vane vane3d relax current turn transit loupe attraction oxygen filters comb-screen comb-field comb-shape comb-report comb-drive render".split(),
     )
     p.add_argument("--jobs", type=int, default=3)
     p.add_argument(
