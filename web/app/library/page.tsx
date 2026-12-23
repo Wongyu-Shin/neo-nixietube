@@ -198,6 +198,8 @@ export default function Library() {
          ["/planar","평면 숫자 P10",["p10-print.svg","p10.step","p10-carrier.step","p10-cut.dxf","p10-request.txt"]],
          ["/prism/bubble","은빛 흐름 P0 · P1 · P2",["prism-bubble.svg","prism-print.svg","flow-print.svg","prism.step","prism-check.csv","prism-bubble.csv"]],
          ["/gallium","합금과 유리",["metal-protocol.txt","metal-cell.step","metal-fusion.csv","metal-loft.csv","metal-tracks.csv"]],
+         ["/gallium/force","유리 표면과 힘의 지도",["metal-force-maps.csv","metal-force-ring.csv","metal-force-check.csv"]],
+         ["/gallium/force/proof","한 부호의 한계 검산",["metal-force-coeff.csv","metal-force-pairs.csv","metal-force-vertical.csv"]],
          ["/gallium/bridge","두 유리 사이의 금속 방울",["metal-bridge.step","metal-bridge-free.step","metal-bridge.csv","metal-bridge-fit.csv","metal-bridge-parts.csv","metal-bridge-free-fit.csv","metal-bridge-free-parts.csv","metal-bridge.svg"]],
          ["/gallium/facing","위아래 전하의 부호",["metal-facing.csv"]],
          ["/gallium/liner","얇은 안판과 칸막이",["metal-liner.csv","metal-rear-gap.csv","metal-dividers.csv","metal-dividers-rear.csv"]],

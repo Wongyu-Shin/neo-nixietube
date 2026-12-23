@@ -69,6 +69,7 @@ export default function Gallium() {
         <div className="actions">
           <Link className="btn" href="/gallium/season#film">4 mm 방울의 움직임 보기</Link>
           <Link className="btn primary" href="/gallium/glass">유리에서 정말 덜 대전될까 <Icon name="arrow" /></Link>
+          <Link className="btn" href="/gallium/force">두 부호가 섞인 표면 그리기</Link>
           <Link className="btn" href="/gallium/glass#ledger">재료별 근거 찾기</Link>
         </div>
         <p>

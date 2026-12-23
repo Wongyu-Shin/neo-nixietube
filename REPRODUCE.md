@@ -303,6 +303,19 @@ NX_CPU=1 python scripts/rebuild.py "$work" render --models pressure mirror
 - `rings`를 마치면 `python scripts/rebuild.py "$work" render --models rings`로 동심원 전극과 액적을 함께 그린다. `web/public/optics/rings.bin`은 간격 순서에 맞춘 단면이며 GLB에는 3 mm 상태가 들어 있다. 간격 목록은 `web/app/study/ringGaps.ts`와 대조한다.
 - WebP와 MP4는 경로 추적으로 만든다. GLB는 웹에서 회전하는 형상이다. 광원, 금속 반사율, 거칠기, 노출은 특정 시편에 맞춘 교정값이 아니다. 웹에서 분리해 보는 형상과 발광·유체의 바이너리 자료를 한 세트로 보관한다. 인쇄물은 눈금을 실측한 다음 쓴다.
 
+### 한 부호의 전하가 낼 수 있는 힘
+
+```sh
+python scripts/rebuild.py "$work" force
+python -m pytest tests/sim/test_force.py
+```
+
+NumPy와 SciPy로 `web/app/gallium/force`의 JSON 다섯 개와 `web/public/lab/metal-force-*.csv` 여섯 개를 생성한다. 기준 입력은 밀도 10 pC/mm², 반경 4 mm 이내의 전하, 반경 8 mm의 감지판이다. 기체만 있는 틈을 사용한다. `sim/force_plate.py`의 앞면 모형은 `back=0`, 밀봉창은 `back>0`이고 길이는 모두 mm이다. `mg`는 9.80665 µN 단위의 힘이며 `q`는 감지판 유도 전하의 부호를 뒤집은 pC 값이다. 질량이나 합금의 실측 대전량이 아니다.
+
+- `coeff`와 `pairs`는 점 하나의 응답과 두 점의 겹침이다. `vertical`은 수직 차분 검산이다. 무한 감지면의 힘을 점전하 응답으로 나눈 값이 한 부호에서 어떻게 달라지는지 확인한다.
+- `maps`는 표본을 각 방향으로 512개 쓴 주기 계산이다. `check`는 격자, 접지벽과 주기 폭의 영향이다. `ring`은 격자보다 가는 고리를 베셀 함수로 따로 적분한다.
+- `tests/web/force.test.ts`가 브라우저에서 사용하는 2차원 변환을 180개 표본과 비교한다. CSV 판정은 한 쌍에서 시간과 간격 순서가 맞고 유리와 기체 조건이 같아야 실행된다. 기본 세 쌍은 합성 신호이다. 실제 용기의 곡률이나 잔류막에 의한 전위차를 입력 자료가 스스로 검증하지는 않는다.
+
 ### 실리콘 오일의 용존 산소
 
 `python scripts/rebuild.py "$work" oxygen --jobs 3`을 실행한다. `turn`과 같은 무전하 방울의 반지름과 시간별 틈에서 시작한다. 외부 자료를 다시 받을 필요가 없다. `sim/oxygen_report.py`는 상태를 `$work/oxygen/separation.npz`에 저장하고 `sim/oil_oxygen.py`로 52가지 전달 문제를 푼다. 길이는 µm, 시간은 s, 확산계수는 µm²/s, 속도 상수는 µm/s다. rate가 빈 칸이면 흡수 경계다. 용존량은 신에츠 KF-96 시험자료 28쪽 그림 28의 분젠 계수 0.28, 산소 분압 0.2095 atm, 기준 몰부피 22.414 L/mol에서 구한다. 공기 기포로 추정한 확산계수를 산소 단독의 값으로 바꿀 때 생기는 오차는 별도다.

@@ -77,6 +77,7 @@
 
 | 질문 | 관찰과 계산 |
 | --- | --- |
+| 순전하가 작아도 두 부호가 남았을까 | [유리에 전하를 그리면](https://wongyu-shin.github.io/neo-nixietube/gallium/force/) 각 부호가 만드는 힘을 볼 수 있다. [측정 순서와 CSV 판정](https://wongyu-shin.github.io/neo-nixietube/gallium/force/meter/)에서 오차를 반영하고 [한 부호의 한계](https://wongyu-shin.github.io/neo-nixietube/gallium/force/proof/)를 검산한다. |
 | 같은 판독값을 만드는 원인은 | [다섯 조건 비교](https://wongyu-shin.github.io/neo-nixietube/gallium/glass/#together)로 실제 분리 면적, 극성, 누설, 계기 감도를 따로 바꾼다. |
 | 한 번 닿고 얼마나 남았나 | [한 방울의 3D 구조와 운동](https://wongyu-shin.github.io/neo-nixietube/gallium/bounce/)에서 충돌 전후 같은 위치를 비교한다. [전압 파형 판독기](https://wongyu-shin.github.io/neo-nixietube/gallium/catch/)로 11가지 예시와 사용자 CSV를 검사한다. 붙은 경우와 읽을 때까지 전하가 사라진 경우를 분리한다. |
 | 센서가 실험을 바꿀까 | [가까운 전극과 옆면 두 띠](https://wongyu-shin.github.io/neo-nixietube/gallium/sleeve/)의 감도와 [네온 속 충돌 지도](https://wongyu-shin.github.io/neo-nixietube/gallium/lift/)를 비교한다. 같은 +40 pC와 20 Torr에서도 측정 전극이 초기 증식의 예측을 바꿀 수 있다. |

@@ -21,6 +21,7 @@ INCLUDE = [
     "web/public/lab/metal-transit-*.pdf",
     "web/public/optics/transit-*.mp4",
     "tests/web/transit.test.ts",
+    "tests/web/force.test.ts",
     "tests/web/loupe.test.ts",
     "web/public/optics/transit.bin",
     "web/app/gallium/transit-poses.json",

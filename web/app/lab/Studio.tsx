@@ -7,6 +7,9 @@ import { Icon, Brand, nav, archive } from "./ui";
 const directory = [
   ...nav.slice(1),
   ["/gallium/glass","갈륨은 유리에서 덜 대전될까 · 수은 · 갈린스탄 · 접촉 대전량 · 필름 · 마찰전기 · Kapton · FEP · 산화막"],
+  ["/gallium/force","갈륨 · 유리에 남은 양전하와 음전하 · 상쇄 · 전기력 · 그림판 · 밀봉창"],
+  ["/gallium/force/meter","저울로 두 거리의 힘 비교 · 측정 CSV · 오차 · 공기 저항 · 시정수"],
+  ["/gallium/force/proof","전하 부호 · 한 부호의 한계 증명 · 점전하 · 푸리에 변환 · 원판 가장자리"],
   ["/gallium/memory","갈륨 방울 · 유리의 전하 · 숨은 전하 · 오일과 유리 · 완화 시간"],
   ["/gallium/pass","양끝 전극 · 방울 통과 · 33개 시각 · 속도 보정 · 전하 CSV"],
   ["/gallium/vane","움직이는 판 · 정전기 셔터 · 기판 · 바깥 전하 · 안팎 구별 · NXL-03"],

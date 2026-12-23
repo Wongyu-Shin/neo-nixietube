@@ -107,6 +107,24 @@ export default function Home() {
           </Link>
         </div>
         <div className="studyLinks">
+          <Link href="/gallium/force" className="work">
+            <Icon name="lab" size={27} />
+            <div>
+              <h3>전하가 0인데 금속을 당긴다면</h3>
+              <p>유리에 양전하와 음전하를 그리고 금속판에 남는 힘을 확인합니다.</p>
+            </div>
+            <Icon name="arrow" />
+          </Link>
+          <Link href="/gallium/force/meter" className="work">
+            <Icon name="lab" size={27} />
+            <div>
+              <h3>두 거리에서 잰 힘</h3>
+              <p>오차를 포함해도 한 부호만으로 설명할 수 있는지 계산합니다.</p>
+            </div>
+            <Icon name="arrow" />
+          </Link>
+        </div>
+        <div className="studyLinks">
           <Link href="/gallium/loupe" className="work">
             <Icon name="cube" size={27} />
             <div>

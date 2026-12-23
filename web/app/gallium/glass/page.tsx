@@ -46,6 +46,11 @@ export default function Page() {
           있으면 멀리서 보는 전기장은 작습니다. 빛을 내기 위해서는 둘이 충분히 떨어지고 전하가 그때까지 남아야
           합니다.
         </p>
+        <p>
+          양전하와 음전하가 비슷한 양으로 남으면 합이 작아도 표면의 전기장은 강할 수 있습니다.{" "}
+          <Link href="/gallium/force#draw">전하를 그려 보는 실험</Link>에서 두 부호가 상쇄될 때에도
+          금속판이 받는 힘을 확인하고, <Link href="/gallium/force/meter">거리 두 곳의 힘</Link>을 비교합니다.
+        </p>
         <Grid
           heads={["현상", "그때 생기는 문제", "먼저 바꿔 볼 것"]}
           rows={[
