@@ -20,7 +20,7 @@ python -m pip install numpy==2.4.3 scipy==1.17.1 pillow==12.1.1 cadquery==2.7.0 
 work="$(mktemp -d)"
 echo "$work"
 python scripts/rebuild.py "$work" check
-python scripts/rebuild.py "$work" sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split bounce sleeve lift render --preview
+python scripts/rebuild.py "$work" sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split bounce sleeve lift orbit render --preview
 ```
 
 `check`는 계산식의 해석해, 대칭, 힘과 전하 보존, 오차, 파일 인터페이스와 C++ 연산을 단위 시험한다. C++17 컴파일러가 없으면 해당 검사를 건너뛴다. `--preview`는 실행할 명령을 출력할 뿐이다. 셸을 바꾸면 방금 출력한 경로를 다시 `work`로 지정한다.
@@ -111,6 +111,21 @@ NX_CPU=1 python scripts/rebuild.py "$work" render --models bounce
 - `sim/bounce_meter.py`에서 열한 입력을 792조건으로 계산한다. `bounce` 뒤에 `--spice "$(command -v ngspice)"`를 주면 3종 회로를 별도로 확인한다. 설치 정보는 아래의 두 방울 실험과 같다. `metal-bounce-input-*.csv`의 열은 ms, 기준 전압을 뺀 mV, 빈 시험의 mV다. 반면 `metal-bounce-wave.csv`의 out_V는 V다.
 - `cad/bounce.py`는 지름 8 mm인 빈 공간에 둘러친 13개 고체와 시험 구의 형상을 구분한다. STEP에 액체가 없고 GLB에 움직일 수 있는 금속 방울이 있다. `render`에는 공통 광학 자료와 Blender가 필요하다.
 - `tests/sim/test_bounce.py`는 전하·에너지 보존, 각도 해와 회로를, `tests/web/bounce.test.ts`는 결합 운동, 부호와 오차 범위, CSV의 두 시간 구간을 확인한다. 이 시험은 계산의 일관성을 다룬다. 합금이 실제로 얼마나 튀고 대전될지는 직접 측정해야 한다.
+
+### 회전 수조와 방울 영상
+
+```bash
+python scripts/rebuild.py "$work" orbit
+python -m pytest tests/sim/test_orbit.py -q
+node scripts/track.mjs
+```
+
+- `orbit`은 전체 원통 형상과 운동을 다시 만든다. 외부 자료를 내려받지 않아도 된다. `sim/orbit.py`에서 60초 조건과 제어기를 고르고, `orbit_wall`과 `orbit_flow`에서 벽 저항과 회전 전달을 계산한다. `orbit_lid`, `orbit_focus`, `orbit_lock`, `orbit_shape`가 한 장 또는 두 장의 막, 300초 경로와 실제 휜 경계의 순간 속도를 비교한다.
+- `orbit_season`에서 158조합을 고르고 `orbit_oil`에서 지름 4 mm 방울의 5분 시험과 20 Hz 경로를 기록한다. `orbit_pressure`는 표면 응력의 2~8차 구면 조화 성분으로 선형 변형을 추정한다. 변위는 반지름과 비교할 별도 출력이다. 계산한 유동을 이 값으로 다시 바꾸지는 않는다.
+- 기준 파일은 `web/public/lab/metal-orbit-*.csv`, `web/app/gallium/orbit*.json`이다. `limit`이 61 또는 301이면 정해진 검사 시간 안에 이탈하지 않았다. `cad/orbit.py`는 한쪽 막과 양쪽 막 STEP을 각각 만들고 다시 읽어 153쌍과 210쌍의 간격을 검사한다. 오일 셀은 양쪽 막의 도면을 공유한다.
+- 두 MP4는 연구 묶음에 들어 있다. FFmpeg와 Node.js 22.18 이상으로 `node scripts/track.mjs`를 실행하면 압축된 영상을 회색조로 복원하고 `track/pixel.ts`와 `track/model.ts`로 355장의 위치 및 속도를 다시 구한다. `metal-orbit-pixels-*.csv`에서는 굴절을 생략한 값, 중앙 깊이로 보정한 값, 원래 깊이까지 사용한 값을 나란히 본다. 영상 해독기의 색 변환과 반올림에 따라 검출 좌표가 조금씩 달라질 수 있다.
+- 직접 다시 그리려면 `sources`와 `orbit` 다음에 `NX_CPU=1 python scripts/rebuild.py "$work" render --models orbit orbitpair oildrum`을 실행하고 마지막에 영상 검사를 반복한다. `orbit` 영상은 7.50초부터 147장, `oildrum`은 120.00초부터 208장이다. 렌더링은 모터의 축 회전이나 막의 피로를 시험하지 않는다.
+- `tests/web/orbit.test.ts`가 웹 제어기의 8가지 경로를 파이썬 결과와 비교한다. 일정한 회전에서 속도 복원, 빈 영상 거부, 눈금과 좌표 파일, 막의 부피, 온도·기울기 집계 및 3D 위치도 확인한다.
 
 ### 관 밖의 전극과 방울 주변 네온
 

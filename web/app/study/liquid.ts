@@ -18,7 +18,8 @@ const vertexShader = `
 const alloy = `
  varying vec3 where,up,center;
  uniform float strips,exposure,electrode,heading,depth,separated,showPads,twins;
- uniform bool hasSky;
+ uniform float bath;
+ uniform bool hasSky, drum;
  uniform sampler2D studio;
  vec3 reflectedRoom(vec3 r) {
     // Signed latitude and azimuth in Three's +Y-up coordinate system.
@@ -37,6 +38,7 @@ const alloy = `
  }
  vec3 reflection(float c){
     vec3 n=vec3(1.583936,1.253868,.914204),k=vec3(6.169122,5.473805,4.640827);
+    if(drum){n/=bath;k/=bath;}
     float s=1.-c*c;
     vec3 t=n*n-k*k-s;
     vec3 ab=sqrt(t*t+4.*n*n*k*k);
@@ -91,6 +93,25 @@ const alloy = `
       l+=vec3(1.,.90,.76)*top(r,vec3(28,18,22),vec2(12,2),1.5);
       l+=vec3(8.,11.,14.)*top(r,vec3(0,10.81,-9.65),vec2(27.5,.325),.215)*strips;
       l+=vec3(14.,6.,2.5)*top(r,vec3(0,10.81,9.65),vec2(27.5,.325),.215)*strips;
+    }
+    if(drum){
+      // In a section through the assembled cartridge, find the nearest
+      // of the window, diaphragm and cylindrical side, then refract out.
+      float A=max(dot(r.xy,r.xy),1e-7),B=dot(where.xy,r.xy);
+      float side=(sqrt(max(0.,B*B+A*(576.-dot(where.xy,where.xy))))-B)/A;
+      float cap=(13.-sign(r.z)*where.z)/max(abs(r.z),1e-6);
+      vec3 hit=where+r*min(cap,side);
+      vec3 norm=cap<side ? vec3(0.,0.,sign(r.z)):vec3(normalize(hit.xy),0.);
+      vec3 outgoing=refract(r,-norm,bath);
+      bool blocked=cap<side ? r.z<0. : abs(hit.z)>10.5;
+      l=vec3(.011,.05,.082);
+      if(!blocked && dot(outgoing,outgoing)>.5){
+        l=.56*reflectedRoom(outgoing);
+        float beam=band(outgoing.z,.19,.028)*band(outgoing.y,.55,.08);
+        l+=beam*(outgoing.x>0.?vec3(2.7,4.,4.65):vec3(4.7,3.3,2.2));
+        l+=vec3(2.6,2.55,2.3)*top(outgoing,vec3(0,95.,0.),vec2(47.,14.),2.);
+      }
+      if(separated>.001 || showPads<.5) l=reflectedRoom(r);
     }
     if(electrode>2.5){
       // First hit of the reflected ray with the floor or the concentric glass.
@@ -149,6 +170,8 @@ export function polished(kind: Kind, sky?: T.DataTexture) {
       exposure: { value: dark ? 0.52 : diagnostic ? 0.96 : 1.1 },
       studio: { value: sky ?? null },
       hasSky: { value: !!sky },
+      drum: { value: kind === "orbit" || kind === "orbitpair" || kind === "oildrum" },
+      bath: {value:kind === "oildrum"?1.403:1.47},
       heading: {
         value:
           ((kind === "bounce" || kind === "sleeve" || kind === "annular"

@@ -71,6 +71,24 @@ export default function Home() {
           ))}
         </div>
         <div className="studyLinks">
+          <Link href="/gallium/season#film" className="work">
+            <Icon name="book" size={27} />
+            <div>
+              <h3>4 mm 은빛 방울의 한 바퀴</h3>
+              <p>회전하는 액체에서 방울이 떠 있는 원리와 두 막의 작용을 봅니다.</p>
+            </div>
+            <Icon name="arrow" />
+          </Link>
+          <Link href="/gallium/track" className="work">
+            <Icon name="lab" size={27} />
+            <div>
+              <h3>기포 영상에서 직접 속도 재기</h3>
+              <p>휴대폰 영상이나 예제를 열고 눈금과 방울을 찍어 CSV를 만듭니다.</p>
+            </div>
+            <Icon name="arrow" />
+          </Link>
+        </div>
+        <div className="studyLinks">
           <Link href="/gallium/avalanche" className="work">
             <Icon name="book" size={27} />
             <div>

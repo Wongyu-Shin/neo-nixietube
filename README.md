@@ -16,6 +16,15 @@
 
 [![유리 위 갈륨 합금과 양쪽의 가느다란 조명](web/public/optics/gallium-room.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/)
 
+## 금속 방울을 벽에서 띄운 채 보여 주는 오브제
+
+[![두 막과 4 mm 방울이 들어간 원통](web/public/optics/oildrum-pair-1200.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/season/#film)
+
+[회전 수조](https://wongyu-shin.github.io/neo-nixietube/gallium/orbit/) 안의 액체가 오른쪽에서 올라오는 동안 무거운 방울은 가라앉는다. 두 운동을 맞춰 금속이 벽과 접촉하는 시간을 줄이는 설계다. [두 막이 만드는 앞뒤 흐름](https://wongyu-shin.github.io/neo-nixietube/gallium/center/)을 계산하고, [4 mm 합금과 10,000 cSt 오일](https://wongyu-shin.github.io/neo-nixietube/gallium/season/)에서 18~30°C를 비교했다. 빛은 외부 광원의 반사다.
+
+- [3D 조립체](https://wongyu-shin.github.io/neo-nixietube/viewer/?model=oildrum)는 300초 궤도를 재생한다. 5분간의 수치 실험은 벽에서 이미 떨어진 방울로 시작한다. 출발, 정전 후 회복, 누출과 수명은 전문 시설에서 확인할 항목이다.
+- [영상 속 방울 측정](https://wongyu-shin.github.io/neo-nixietube/gallium/track/)은 브라우저에서 파일을 읽는다. 같은 계산으로 두 렌더 영상의 355장을 재검사했다. 집에서 찍은 기포로 눈금과 반사를 확인할 수 있다. 기포는 떠오르므로 두 막의 깊이 복원 효과가 반대다.
+
 ## 갈륨과 유리에서 먼저 확인할 것
 
 [유리와 합금에서 확인된 근거](https://wongyu-shin.github.io/neo-nixietube/gallium/glass/)를 재료·운동·측정량별로 고른다. 유리와 합금이 떨어진 뒤 실제 전하를 비교할 자료가 부족하다. 잔류막 관찰과 다른 고분자의 전하 측정을 구분한다. 장치가 있다면 [현상별 시험 선택](https://wongyu-shin.github.io/neo-nixietube/gallium/#diagnosis)에서 시작한다. 갈륨 합금이 유리에 남기는 전하가 적다는 가설은 접촉 직후와 방전 뒤를 구분해야 판정할 수 있다. 지금까지 확인한 필름 실험과 산화막 관찰만으로 유리 위 대전량을 정할 수 없다.

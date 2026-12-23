@@ -26,6 +26,12 @@ def assets(directory, kind):
                 "reflect",
             )
         ]
+    elif kind == "oildrum":
+        photos = [("1200", v) for v in ("front", "face", "pair")]
+    elif kind == "orbitpair":
+        photos = [("120", v) for v in ("pair", "open", "vent", "front", "face")]
+    elif kind == "orbit":
+        photos = [("105", v) for v in ("front", "open", "macro", "face", "side", "air")]
     elif kind == "annular":
         photos = [("20", v) for v in ("front", "open", "macro", "copper", "rear")]
     elif kind == "sleeve":
@@ -148,6 +154,9 @@ def assets(directory, kind):
             "bounce",
             "sleeve",
             "annular",
+            "orbit",
+            "orbitpair",
+            "oildrum",
         ):
             name = f"{kind}-{view}-{num}"
         if kind == "flare":
@@ -171,6 +180,58 @@ def assets(directory, kind):
                 src,
                 "-o",
                 dest / (name + ".webp"),
+            ],
+            check=True,
+        )
+    if kind in ("orbit", "oildrum"):
+        frames = directory / ("wheel" if kind == "orbit" else "oil")
+        expected = (
+            147
+            if kind == "orbit"
+            else len(
+                json.loads(Path("web/app/gallium/orbit-oil-view.json").read_text())[
+                    "poses"
+                ]
+            )
+        )
+        assert all((frames / f"{i:03d}.png").is_file() for i in range(expected))
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-hide_banner",
+                "-y",
+                "-loglevel",
+                "error",
+                "-framerate",
+                "20",
+                "-i",
+                frames / "%03d.png",
+                "-frames:v",
+                str(expected),
+                "-an",
+                "-c:v",
+                "libx264",
+                "-preset",
+                "slow",
+                "-crf",
+                "15",
+                "-pix_fmt",
+                "yuv420p",
+                "-movflags",
+                "+faststart",
+                dest / (kind + "-flow.mp4"),
+            ],
+            check=True,
+        )
+        subprocess.run(
+            [
+                "cwebp",
+                "-quiet",
+                "-q",
+                "95",
+                frames / "000.png",
+                "-o",
+                dest / (kind + "-start.webp"),
             ],
             check=True,
         )

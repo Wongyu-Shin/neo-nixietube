@@ -67,6 +67,7 @@ export default function Gallium() {
           필요합니다.
         </p>
         <div className="actions">
+          <Link className="btn" href="/gallium/season#film">4 mm 방울의 움직임 보기</Link>
           <Link className="btn primary" href="/gallium/glass">유리에서 정말 덜 대전될까 <Icon name="arrow" /></Link>
           <Link className="btn" href="/gallium/glass#ledger">재료별 근거 찾기</Link>
         </div>
@@ -150,6 +151,14 @@ export default function Gallium() {
             <Link href="/gallium/layer">필름 안에서 빛을 낸다면</Link>
             <Link href="/gallium/induction">섬광과 전류를 같은 시각에 읽기</Link>
             <Link href="/gallium/reader">세 판으로 자국 읽기</Link>
+          </div>
+          <h3>빛을 반사하는 방울을 움직이는 방법</h3>
+          <div className={s.rel}>
+            <Link href="/gallium/orbit">방울을 오른쪽에 머물게 하는 회전</Link>
+            <Link href="/gallium/center">수압으로 휘어지는 두 막</Link>
+            <Link href="/gallium/season">4 mm로 키워 18~30°C에서 비교</Link>
+            <Link href="/gallium/track">영상 속 기포와 방울의 속도 측정</Link>
+            <Link href="/viewer?model=oildrum">회전 원통 3D 관찰실</Link>
           </div>
           <h3>한 방울이 떨어진 뒤 전하와 빛을 검증하는 실험</h3>
           <div className={s.rel}>

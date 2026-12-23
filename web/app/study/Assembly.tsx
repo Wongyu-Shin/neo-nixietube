@@ -10,6 +10,23 @@ import s from "./study.module.css";
 import { ringGaps } from "./ringGaps";
 
 export const subjects = {
+  oildrum: {
+    url:"/gallium/season",name:"4 mm 방울과 온도",
+    image:"oildrum-pair-1200",shots:["oildrum-pair-1200","oildrum-front-1200","oildrum-face-1200"],
+    steps:["두 막","전체","방울"],
+  },
+  orbitpair: {
+    url:"/gallium/center",name:"두 막으로 돌아오는 방울",
+    image:"orbitpair-pair-120",shots:["orbitpair-pair-120","orbitpair-front-120","orbitpair-open-120","orbitpair-vent-120","orbitpair-face-120"],
+    steps:["두 막","전체","분해","보호판 구멍","방울"],
+  },
+  orbit: {
+    url:"/gallium/orbit",
+    name:"은빛 방울의 궤도",
+    image:"orbit-front-105",
+    shots:["orbit-front-105","orbit-face-105","orbit-macro-105","orbit-air-105","orbit-open-105","orbit-side-105"],
+    steps:["전체","정면","반사광","기포 대조","분해","구동부"],
+  },
   annular: {
     url: "/gallium/annular",
     name: "유리 아래 동심원 센서",
@@ -330,6 +347,8 @@ export default function Assembly({
     board = kind === "board",
     split = kind === "split",
     sleeve = kind === "sleeve",
+    oil = kind === "oildrum", two = oil || kind === "orbitpair",
+    wheel = kind === "orbit" || two,
     annular = kind === "annular",
     bounce = kind === "bounce" || sleeve || annular,
     opposed = kind === "mirror",
@@ -354,6 +373,7 @@ export default function Assembly({
     ...(rings ? { gap: 3 } : {}),
     ...(split ? { x: 14 } : {}),
     ...(bounce ? { x: 2, stretch: 1 } : {}),
+    ...(wheel ? {x:oil?1200:two?120:60}:{}),
     ...(board
       ? { expanded: rays || rim !== undefined ? 0 : 82, rays, clear: rays, rim, focus: rim !== undefined }
       : {}),
@@ -371,6 +391,20 @@ export default function Assembly({
     api.current?.change(setting);
   }, [setting]);
   const interactive = status !== "photo" && status !== "failed";
+  const [playing,play]=useState(false);
+  const [speed,scale]=useState(1);
+  useEffect(()=>{
+    if (!wheel || !playing || status!=="ready") return;
+    let then=performance.now(),frame=0;
+    const render=(time:number)=>{
+      const dt=Math.min(120,Math.max(0,time-then));
+      then=time;
+      set(v=>({...v,x:two?(v.x+dt*.01*speed)%3000:(v.x+dt*.02)%147}));
+      frame=requestAnimationFrame(render);
+    };
+    frame=requestAnimationFrame(render);
+    return ()=>cancelAnimationFrame(frame);
+  },[wheel,two,speed,playing,status]);
   useEffect(() => {
     if (!interactive || !host.current) return;
     const div = host.current;
@@ -414,6 +448,9 @@ export default function Assembly({
           "bounce",
           "sleeve",
           "annular",
+          "orbit",
+          "orbitpair",
+          "oildrum",
         ].includes(kind)
           ? load(base + "/optics/artist_workshop_2k.hdr").catch(() => undefined)
           : undefined,
@@ -465,7 +502,7 @@ export default function Assembly({
           >
             자유 회전
           </button>
-          <button aria-pressed={!interactive} onClick={() => mode("photo")}>
+          <button aria-pressed={!interactive} onClick={() => {play(false);mode("photo")}}>
             광선 추적
           </button>
         </div>
@@ -491,6 +528,7 @@ export default function Assembly({
             <button
               aria-label="관찰 초기화"
               onClick={() => {
+                play(false);
                 set(start);
                 api.current?.look(rim === undefined ? 0 : 2);
               }}
@@ -586,11 +624,16 @@ export default function Assembly({
                     틈 {v} mm
                   </button>
                 ))}
-              {(opposed || reader || rings || board || split || bounce) && (
+              {wheel && <>
+                <button aria-pressed={playing} onClick={()=>{update({expanded:0});play(!playing)}}>{playing?"궤도 멈춤":"궤도 재생"}</button>
+                {two && <button aria-pressed={speed===5} onClick={()=>scale(speed===1?5:1)}>5배속</button>}
+                <button onClick={()=>{api.current?.look(3)}}>뒤에서</button>
+              </>}
+              {(opposed || reader || rings || board || split || bounce || wheel) && (
                 <button
                   onClick={() => {
                     update({ expanded: 0, clear: false, isolate: false, focus: false });
-                    if (split || bounce) api.current?.look(0);
+                    if (split || bounce || wheel) api.current?.look(0);
                   }}
                 >
                   조립 상태
@@ -628,7 +671,7 @@ export default function Assembly({
                 aria-pressed={setting.clear}
                 onClick={() => update({ clear: !setting.clear, ...(annular ? { isolate: false } : {}) })}
               >
-                {bounce
+                {wheel ? "투명창 숨기기" : bounce
                   ? "바깥 막과 띠 숨기기"
                   : rings || board || split
                     ? "윗판 숨기기"
@@ -659,7 +702,7 @@ export default function Assembly({
                   if (annular) api.current?.look(!setting.isolate ? (setting.rear ? 4 : 3) : 0);
                 }}
               >
-                {annular
+                {wheel ? "회전부만" : annular
                   ? "기판만"
                   : bounce
                     ? "전극과 방울만"
@@ -699,7 +742,7 @@ export default function Assembly({
                   ? "기포 따라가기"
                   : bench
                     ? "귀환 프리즘"
-                    : metal || bridge || rings || split || bounce
+                    : wheel || metal || bridge || rings || split || bounce
                       ? "방울 따라가기"
                       : "근접 보기"}
               </button>
@@ -832,9 +875,10 @@ export default function Assembly({
                   min={0}
                   max={100}
                   value={setting.expanded}
-                  onChange={(e) => update({ expanded: +e.target.value })}
+                  onChange={(e) => {play(false);update({ expanded: +e.target.value })}}
                 />
               </label>
+              {wheel && <label>궤도 시간 <output>{(two?setting.x/10:7.5+setting.x/20).toFixed(2)} s</output><input type="range" aria-label="궤도 시간" min={0} max={two?3000:146} step={1} value={Math.floor(setting.x)} onChange={(e)=>{play(false);update({x:+e.target.value})}}/></label>}
               {bounce && (
                 <>
                   <label>
@@ -1032,6 +1076,9 @@ export default function Assembly({
             ))}
           </div>
         )}
+        {oil && <p className="hint">{interactive ? "24°C, 시작 깊이 +4 mm입니다. 시간을 옮기고, 측면에서 방울이 두 막의 가운데로 다가오는지 살펴보세요." : "출발 후 120초, 4 mm 방울을 굴절률 1.403의 실리콘 오일에 넣고 계산했습니다. 막의 장력은 두 쪽 다 15 N/m입니다."}</p>}
+        {two && !oil && <p className="hint">{interactive ? "측면에서 궤도 시간을 0초에서 300초로 옮겨 보세요. 앞쪽으로 4 mm 치우쳐 있던 방울이 중앙으로 돌아옵니다. 뒤쪽 막은 불투명하고 앞쪽 막과 보호판은 투명합니다." : "앞뒤 막의 장력은 15 N/m, 조립 장면은 출발 12초 뒤입니다. 두 막과 투명 외판 사이의 공간은 외부 공기와 통합니다. 분해 장면에서는 두 막을 평평하게 펼쳤습니다."}</p>}
+        {wheel && !two && <p className="hint">{interactive ? "궤도 재생은 곡면 저항을 넣은 지름 2 mm 방울의 7.50~14.80초입니다. 방울 따라가기를 켜고 드래그하면 반사광을 가까이서 볼 수 있습니다." : "광선 추적 사진은 벽 저항을 빼고 계산한 10.5초입니다. 기포는 지름 4 mm로 놓았습니다. 분해 장면은 비어 있습니다."}</p>}
         {bounce && (
           <p className="hint">
             {annular && (!interactive || setting.isolate) ? (

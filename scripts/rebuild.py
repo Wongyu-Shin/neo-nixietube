@@ -357,6 +357,18 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
         if stage == "rings":
             module("sim.ring_design", jobs)
             module("cad.rings", mesh)
+        if stage == "orbit":
+            module("sim.orbit")
+            module("sim.orbit_wall")
+            module("sim.orbit_flow")
+            module("sim.orbit_lid")
+            module("sim.orbit_focus")
+            module("sim.orbit_lock")
+            module("sim.orbit_shape")
+            module("sim.orbit_season")
+            module("sim.orbit_oil")
+            module("sim.orbit_pressure")
+            module("cad.orbit",mesh)
         if stage == "sleeve":
             module("sim.sleeve_gates", "--jobs", jobs)
             module("sim.sleeve_report", "--jobs", jobs)
@@ -434,6 +446,9 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
                             "bounce",
                             "sleeve",
                             "annular",
+                            "orbit",
+                            "orbitpair",
+                            "oildrum",
                         )
                         and v[4] != "glb"
                         else []
@@ -464,7 +479,7 @@ if __name__ == "__main__":
     p.add_argument(
         "steps",
         nargs="+",
-        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split meter bounce sleeve lift render".split(),
+        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split meter bounce sleeve lift orbit render".split(),
     )
     p.add_argument("--jobs", type=int, default=3)
     p.add_argument(

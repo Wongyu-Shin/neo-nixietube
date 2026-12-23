@@ -1,6 +1,6 @@
 """Blender 5 / Cycles one unit per mm, from STEP and the liquid solvers.
 blender -b --factory-startup --python-exit-code 1 -P optics/objects.py -- FOLDER p10 800 48 8 front
-Kinds annular, sleeve, bounce, split, board, rings, pulse, bridge, reader, pressure, mirror, bench, p10, emitter, fixture, gallium, flare, patch, prism, single, bubble. Views front, side, macro, open, glb, film,
+Kinds oildrum, orbitpair, orbit, annular, sleeve, bounce, split, board, rings, pulse, bridge, reader, pressure, mirror, bench, p10, emitter, fixture, gallium, flare, patch, prism, single, bubble. Views front, side, macro, open, glb, film,
 room, close. Supply a CC0 map directory after room or close.
 """
 
@@ -201,17 +201,17 @@ def point(o, where):
 
 def panel(c, w, h, energy, color, where=(0, 0, 0), glossy=True):
     bpy.ops.object.light_add(type="AREA", location=c)
-    l = bpy.context.object
-    point(l, where)
-    l.data.shape = "RECTANGLE"
-    l.data.size = w
-    l.data.size_y = h
-    l.data.color = color
-    l.data.energy = energy
-    l.visible_camera = False
-    l.visible_transmission = True
-    l.visible_glossy = glossy
-    return l
+    light = bpy.context.object
+    point(light, where)
+    light.data.shape = "RECTANGLE"
+    light.data.size = w
+    light.data.size_y = h
+    light.data.color = color
+    light.data.energy = energy
+    light.visible_camera = False
+    light.visible_transmission = True
+    light.visible_glossy = glossy
+    return light
 
 
 def camera(c, target, span, ratio=1.48, roll=0):
@@ -488,6 +488,10 @@ def render(path):
 
 if kind in ("p10", "emitter"):
     numbers()
+elif kind in ("orbit", "orbitpair", "oildrum"):
+    import wheel
+
+    wheel.make(sys.modules[__name__])
 elif kind == "pressure":
     import pressure
 

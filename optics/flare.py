@@ -7,21 +7,21 @@ import numpy as np
 from emitter import cloud
 
 
-def conductor(api):
+def conductor(api, incident=1.0):
     # The Drude fit for EGaIn is a proxy for the ternary alloy.
     # Complex indices sampled at representative R, G, B wavelengths.
     t = api.metal.node_tree
     metallic = t.nodes.new("ShaderNodeBsdfMetallic")
     metallic.fresnel_type = "PHYSICAL_CONDUCTOR"
     energy = 1239.841984332 / np.array([630.0, 550.0, 460.0])
-    nk = np.sqrt(1.08 - 13.5**2 / (energy * (energy + 1j * 1.05)))
+    nk = np.sqrt(1.08 - 13.5**2 / (energy * (energy + 1j * 1.05))) / incident
     for prop, v in [("IOR", nk.real), ("Extinction", nk.imag)]:
         value = metallic.inputs[prop].default_value
         for i, x in enumerate(v):
             value[i] = float(x)
     metallic.inputs["Roughness"].default_value = 0.045
-    metallic.inputs["Thin Film Thickness"].default_value = 3.0
-    metallic.inputs["Thin Film IOR"].default_value = 1.82
+    metallic.inputs["Thin Film Thickness"].default_value = 3.0 * incident
+    metallic.inputs["Thin Film IOR"].default_value = 1.82 / incident
     link = t.links.new
     noise = t.nodes.new("ShaderNodeTexNoise")
     noise.inputs["Scale"].default_value = 3.7

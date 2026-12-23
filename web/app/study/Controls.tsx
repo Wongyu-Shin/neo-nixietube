@@ -91,7 +91,7 @@ export function Motion({
   count,
   children,
 }: {
-  kind: "prism" | "gallium" | "bubble";
+  kind: "prism" | "gallium" | "bubble" | "orbit" | "oildrum";
   title: string;
   rate: number;
   count: number;
@@ -141,8 +141,8 @@ export function Motion({
         aria-label={title}
         poster={path + "-start.webp"}
         src={path + "-flow.mp4"}
-        width="1080"
-        height={metal ? 635 : kind === "bubble" ? 650 : 885}
+        width={kind === "orbit" ? 992 : kind === "oildrum" ? 1036 : 1080}
+        height={metal ? 635 : kind === "bubble" ? 650 : kind === "orbit" ? 620 : kind === "oildrum" ? 648 : 885}
         onLoadedMetadata={(e) => {
           if (pending.current !== null) seek(e.currentTarget, pending.current);
         }}

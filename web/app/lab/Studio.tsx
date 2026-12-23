@@ -7,6 +7,11 @@ import { Icon, Brand, nav, archive } from "./ui";
 const directory = [
   ...nav.slice(1),
   ["/gallium/glass","갈륨은 유리에서 덜 대전될까 · 수은 · 갈린스탄 · 접촉 대전량 · 필름 · 마찰전기 · Kapton · FEP · 산화막"],
+  ["/gallium/season","4 mm 방울과 온도 · 실리콘 오일 · 18~30°C · 장식 조명 · 액체금속 · 3D · 동영상"],
+  ["/gallium/orbit","은빛 방울의 궤도 · 회전 수조 · 침강 · 제어 · 글리세롤 · 방울 추적"],
+  ["/gallium/center","두 막의 복원 흐름 · 수압 · 열팽창 · 원통 · 기포 · 깊이"],
+  ["/gallium/track","영상에서 속도 재기 · 기포 · 휴대폰 · 눈금 · CSV · 굴절 · 카메라"],
+  ["/viewer?model=oildrum","실리콘 오일의 4 mm 은빛 합금 · 원통 · 궤도 · 3D 관찰실 · GLB"],
   ["/gallium/bounce","방울이 유리에 튄 뒤 · 갈륨 · 산화막 · 반발 · 전하 · 물층 · 유도 전극"],
   ["/gallium/sleeve","방전과 전하 측정 · 옆면 띠 · 센서 배치와 검출 경계 · 창 · 전극"],
   ["/gallium/lift","네온과 유리 사이의 전자 충돌 지도 · 세대 · 전하 자국 · 양이온 · 전자 방출"],

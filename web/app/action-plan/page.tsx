@@ -159,6 +159,13 @@ export default function ActionPlan() {
        </ol>
        <figure className={study.paper}><div className="pair"><Figure name="single-macro-6" alt="물방울에 맺힌 종이 무늬"/><Figure name="prism-close" alt="투명 액체가 기둥 양옆을 감싸는 형태"/></div><figcaption>물방울에 비친 띠와 기둥에서 갈라지는 흐름입니다. 두 실험에 금속이나 기체 방전은 쓰지 않습니다.</figcaption></figure>
        <div className="actions"><Download file="prism-bubble.svg">P0 가림판</Download><Download file="prism-print.svg">P1 무늬</Download><Download file="flow-print.svg">P2 배치도</Download></div>
+       <h3>회전하는 오브제는 영상으로 먼저 판단합니다</h3>
+       <figure className={study.paper}><div className="pair"><Figure name="oildrum-pair-1200" alt="앞뒤에 보호판을 두고 기울게 놓은 회전 원통"/><Figure name="orbitpair-open-120" alt="분리해 놓은 막 두 장과 원통, 통기판, 기계 받침"/></div><figcaption>지름 4 mm 방울의 전체 모습과 본체를 펼친 모양입니다. 외부 빛을 받아 은빛을 내고, 액체 속에서 궤도를 유지하는 설계입니다.</figcaption></figure>
+       <ol>
+        <li><Link href="/gallium/track#clip">촬영한 기포의 위치를 찍어</Link> 40 mm를 지나는 시간과 실제 크기에서 보이는 테두리를 기록합니다. 흐릿하면 광원과 카메라 배치부터 바꿉니다.</li>
+        <li><Link href="/gallium/season#film">2 mm와 4 mm의 영상을 보고</Link> 한 바퀴에 7~10초 걸리는 움직임을 계속 보고 싶은지 정합니다. 속도는 <Link href="/gallium/orbit#play">가상 원통</Link>에서 바꿔 봅니다.</li>
+        <li>실험실에는 <Link href="/gallium/center#lab">가라앉는 강구와 두 막의 대조 시험</Link>을 먼저 요청합니다. 기포는 복원 방향이 반대입니다. 정지 후 출발과 누출 방지, 장기 구동까지 확인한 뒤에 합금 셀을 검토합니다.</li>
+       </ol>
        <Notebook/>
       </Section>
       <Section id="metal" n="05 / 11" title="갈륨이 유리에 남긴 전하를 추적하는 순서">
