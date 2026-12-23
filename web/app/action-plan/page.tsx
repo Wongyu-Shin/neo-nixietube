@@ -169,6 +169,13 @@ export default function ActionPlan() {
        <figure className={study.paper}><div className="pair"><Figure name="settled-whole-28800" alt="정지한 합금 방울을 담은 유리 용기"/><Figure name="settled-detail-28800" alt="유리 바닥 위 은빛 방울의 8시간 뒤 옆모습"/></div><figcaption>정지한 뒤의 첫 검사는 평판에서 합니다. <Link href="/gallium/park#film">아래에서 본 고리</Link>가 1분과 8시간 사이에 어떻게 바뀌는지 계산하고, 같은 위치에서 오일 두께와 움직이기 시작한 각도를 따로 기록합니다.</figcaption></figure>
        <p>검은 고리가 접촉한 자리처럼 보이면 <Link href="/gallium/halo#camera">흐림과 가장자리 잘림</Link>을 먼저 비교합니다. 연구실에서 광량을 교정한 뒤 <Link href="/gallium/halo#area">면적 상한</Link>을 구합니다. 반사광만으로 유리에 남은 전하까지 결정할 수는 없습니다.</p>
        <figure className={study.paper}><div className="pair"><Figure name="through-profile-45" alt="두 전극 사이의 중앙을 통과하는 방울"/><Figure name="quiet-whole-0" alt="유리 맞은편으로 방울이 내려간 뒤 위에서 전하를 읽는 고정식 기판"/></div><figcaption>연구실에서 사용할 두 자세입니다. 왼쪽은 <Link href="/gallium/pass#record">통과 중 33개 시각</Link>, 오른쪽은 <Link href="/gallium/relax#record">도착 뒤 24개 시각</Link>을 읽습니다. 한 시료를 같은 전극으로 측정한 장면은 아닙니다.</figcaption></figure>
+       <figure className={study.paper}>
+        <div className="pair">
+         <Figure name="turn-face-0" alt="방향을 뒤집기 전 납작한 윗면"/>
+         <Figure name="turn-face-5000" alt="5초 뒤 아직 유리 쪽으로 뾰족한 부분이 남은 방울"/>
+        </div>
+        <figcaption>같은 방울을 옆에서 봅니다. 중심이 0.1 mm 움직인 시각과 위쪽 틈이 0.1 mm 열린 시각을 따로 적으세요. 두 숫자는 <Link href="/gallium/turn#gap">기준 계산에서 약 5.32초</Link> 차이 납니다. <Link href="/gallium/attraction#test">전하가 고리에 남은 경우</Link>는 고리의 폭과 전하량을 같이 봅니다.</figcaption>
+       </figure>
        <p>먼저 <Link href="/gallium/memory#pair">방울과 벽의 전하가 서로 가려지는 경우</Link>와 <Link href="/gallium/vane#dry">바깥 얼룩의 신호</Link>를 확인합니다. 밀봉 용기를 주문하기 전에 같은 유리의 건조·습윤 상태와 오일의 완화 시간을 재고, <Link href="/gallium/current#volts">빈 회로 전압 파일</Link>로 1 pC가 구분되는지 검증합니다. 이 정밀 측정은 가정용 예산과 분리합니다.</p>
        <Notebook/>
       </Section>

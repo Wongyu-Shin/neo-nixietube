@@ -138,6 +138,22 @@ python -m pytest tests/sim/test_settled.py -q
 - `web/public/lab/metal-orbit-rest.csv`에서 0번의 28,800초를 찾는다. 가운데 두께 center는 약 9.913 µm, 최소 두께 gap은 0.561 µm, 최소점 반경 r은 0.932 mm다. force 열은 받은 하중을 중력과 부력의 차로 나눈 비다. `-audit.csv`는 시간표가 더 성겨서 마지막 자릿수가 약간 달라진다. 이 계산은 전원 차단 직후의 낙하, 막 파열, 실제 접촉과 재출발을 검증하지 않는다.
 - `sources`와 `settled`를 마치고 `NX_CPU=1 python scripts/rebuild.py "$work" render --models settled`를 실행하면 아래쪽 단면 `-film.csv`와 위쪽 `-shape.csv`로 유리 용기 속 방울을 다시 그린다. 3D 모형은 8시간, 옆모습은 처음과 1분, 8시간이다.
 
+### 유리에서 물러날 때의 유막과 전기력
+
+```sh
+python scripts/rebuild.py "$work" turn attraction --jobs 3
+python -m pytest tests/sim/test_turn.py -q
+python scripts/rebuild.py "$work" sources render --models turn
+```
+
+- `turn`과 `attraction`은 각각 자신의 정지 형상부터 다시 만든다. 두 단계 모두 원격 물성 다운로드 없이 실행된다. 렌더링할 때는 `turn`에서 얻은 `web/public/optics/turn.bin`, `web/app/gallium/orbit-turn.json`과 `sources`의 조명·재질을 사용한다. 축대칭이고 유리 방향의 하중만 뒤집는다. 실제 회전 중의 옆 흐름과 막 파열은 이 두 계산의 대상에서 제외한다.
+- `metal-turn-trace.csv`는 8시간 정지한 지름 4 mm 방울의 기준 궤적이다. 시간 t는 초, 유리에서 잰 최소 틈 gap과 중심축 위의 틈 core는 µm, 최소 틈의 반경 r, 부피중심 cm과 가장 먼 끝 apex는 mm다. speed는 mm/s, suction과 peak는 각각 최소 압력의 음수와 최대 상대압이며 Pa다. lambdaOut은 강체 구의 저항에서 국소 오일막 몫을 뺀 무차원 배수다. load는 유리 방향이 양인 유효 하중을 부력을 뺀 무게로 나눈 값이다. 첫 행은 하중을 바꾸기 전이다.
+- `metal-turn-sphere.csv`는 구에 대한 전체·국소·차이 배수를, `metal-turn-cases.csv`는 26개 변형을 기록한다. h1부터 h100은 틈이 정한 µm 이상으로 계속 유지되기 시작한 초다. cm10과 cm100은 중심 이동량이 각 거리에 도달한 시각이다. `metal-turn-profile.csv`에는 선택한 시각의 반경별 간격과 상대압을 담았다.
+- `turn.bin`은 리틀 엔디언 32비트 부동소수, 시각별 738개 (반경 mm, 깊이 mm) 쌍이다. 유리 쪽 중심부터 바깥으로 나갔다가 반대편 중심으로 돌아온다. 212개 시각은 `orbit-turn.json`의 series 각 행 첫 열이다. 나머지는 trace의 gap, r, core, cm, apex, speed, suction, peak, lambdaOut, load 순서다. 25 fps 영상의 0~140번은 i/25초, 141~165번은 5.6초부터 마지막 시각까지 25구간이다. `turn.glb`는 기준 첫 장면의 모형이다. 브라우저는 같은 오브제의 금속 표면을 단면 좌표로 갱신한다.
+- `attraction`은 유리 위의 전하를 부호가 음인 고리, 금속을 양인 도체로 둔다. 같은 전하 크기로 시작한다. 0초에서 금속과 오일의 모양은 전기력을 넣기 직전이다. 고리 중심 반경은 0.924494415 mm다. ring은 0, 1, 2 순으로 폭 76.64, 17.22, 3.65 µm다. q는 유리 전하의 크기 pC, density는 µC/m²다. lifetime 0은 전하 보존 대조군이며 양수는 양쪽의 같은 완화 시간(초)이다. `metal-turn-electric.csv`의 stop은 0.1 µm에 도달해 계산을 중단한 초다. 이 경우의 h100은 비워 둔다.
+- `metal-turn-infinite.csv`는 틈을 일정하게 한 평면 해다. shorted만 두께 2 mm 유리 뒤에 0 V 전극을 둔다. `metal-turn-static.csv`와 `metal-turn-density.csv`는 오일 속 도체의 순전하를 독립적으로 바꾼 정지 비교다. 각 면의 전위는 V, 힘은 µN, 압력은 Pa, 장은 MV/m, 좌표는 mm다. `metal-turn-charged-trace.csv`의 force와 front는 방울 전체 및 유리 쪽 부분의 수직력을 각각 부력을 뺀 무게로 나눈 값이다. energy는 위치에 대한 에너지 미분으로 얻은 같은 비율이다. used는 이번 흐름 계산에 쓴 예측값, split은 다시 계산한 힘과 예측값의 국소 차이 절댓값을 전부 더한 비율이다. scale 0인 9개 국소 띠 대조군에는 독립적인 곡면 전기장 해가 없다. 38개 곡면 계산의 check는 두 수직력 비율 간 최대 차이다.
+- `tests/sim/test_turn.py`에서 구의 해석해·기하학·전위 커널·압력 미분·전하 보존을 대조한다. `tests/web/turn.test.ts`는 단면별 체적, 폐곡면, 각 시각과 전하·밀도 전환을 검사한다.
+
 ### 프리즘으로 잰 오일 두께와 면적
 
 ```bash

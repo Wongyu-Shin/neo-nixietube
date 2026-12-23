@@ -7,9 +7,15 @@ import PulseStrip from "./PulseStrip";
 import patchLight from "../gallium/patch-light.json";
 import type { Kind, Assembly as Api, Setting } from "./engine";
 import s from "./study.module.css";
+import {end as releaseEnd, stills as releaseShots, reading as releaseAt} from "./turnTime";
 import { ringGaps } from "./ringGaps";
 
 export const subjects = {
+  turn: {
+    url: "/gallium/turn", name: "유리에서 물러나는 방울",
+    image: "turn-whole-3400", shots: ["turn-whole-3400","turn-detail-5600","turn-face-0","turn-face-1713","turn-face-5000","turn-face-5633"],
+    steps: ["전체","끝의 반사광","시작","1.71초","5초","5.63초"],
+  },
   quiet:{
     url:"/gallium/relax",name:"고정식 감지기 · 두 선",
     image:"quiet-whole-0",shots:["quiet-whole-0","quiet-bare-0","quiet-open-0","quiet-macro-0","vane-copper-0","vane-rear-0"],
@@ -380,7 +386,7 @@ export default function Assembly({
     quiet = kind === "quiet" || kind === "coin",
     vane = kind === "vane" || quiet,
     through = kind === "through", cell=through || kind === "memory",
-    settled = kind === "settled" || cell,
+    turn = kind === "turn", settled = kind === "settled" || cell || turn,
     oil = kind === "oildrum", two = oil || kind === "orbitpair",
     wheel = kind === "orbit" || two,
     annular = kind === "annular",
@@ -406,6 +412,7 @@ export default function Assembly({
     ...(bridge ? { x: 2, gap: 3 } : {}),
     ...(rings ? { gap: 3 } : {}),
     ...(split ? { x: 14 } : {}),
+    ...(turn ? {x:releaseShots[0]} : {}),
     ...(through ? {x:4.5} : {}),
     ...(vane ? {x:30, clear:kind !== "quiet"} : {}),
     ...(bounce ? { x: 2, stretch: 1 } : {}),
@@ -429,6 +436,21 @@ export default function Assembly({
   const interactive = status !== "photo" && status !== "failed";
   const [playing,play]=useState(false);
   const [speed,scale]=useState(1);
+  const release = turn ? releaseAt(setting.x) : undefined;
+  useEffect(()=>{
+    if (!turn || !playing || status!=="ready") return;
+    let then=performance.now(), frame=0, pos=current.current.x;
+    const animate=(now:number)=>{
+      const dt=Math.max(0,Math.min(120,now-then));
+      then=now;
+      pos=pos<5600? Math.min(5600,pos+dt):Math.min(releaseEnd,pos+dt*(releaseEnd-5600)/1000);
+      set(v=>({...v,x:pos}));
+      if(pos<releaseEnd)frame=requestAnimationFrame(animate);
+      else play(false);
+    };
+    frame=requestAnimationFrame(animate);
+    return ()=>cancelAnimationFrame(frame);
+  },[turn,playing,status]);
   useEffect(()=>{
     if (!wheel || !playing || status!=="ready") return;
     let then=performance.now(),frame=0;
@@ -461,6 +483,7 @@ export default function Assembly({
       const [bundle, model, field, light] = await Promise.all([
         import("./engine"),
         load(url),
+        kind === "turn" ||
         kind === "emitter" ||
         kind === "flare" ||
         kind === "gallium" ||
@@ -487,6 +510,7 @@ export default function Assembly({
           "orbit",
           "orbitpair",
           "oildrum",
+          "turn",
           "settled",
           "memory",
           "through",
@@ -507,6 +531,7 @@ export default function Assembly({
       engine.change(current.current);
       if (kind === "annular" && current.current.isolate) engine.look(current.current.rear ? 4 : 3);
       if (vane && current.current.isolate) engine.look(current.current.rear ? 3 : 2);
+      if (kind === "turn" && current.current.focus) engine.look(1);
       if (vane && current.current.focus) engine.look(1);
       if (kind === "board" && current.current.rim !== undefined) engine.look(2);
       mode("ready");
@@ -592,6 +617,20 @@ export default function Assembly({
         {interactive ? (
           <>
             <div className="picks">
+              {turn && <>
+                <button aria-pressed={playing} onClick={()=>{
+                  if (!playing) {
+                    update({expanded:0,focus:true,x:setting.x>=releaseEnd||setting.x===3400 ? 0:setting.x});
+                    api.current?.look(1);
+                  }
+                  play(!playing);
+                }}>{playing?"떼기 멈춤":"방울 떼기"}</button>
+                {[[0,"시작"],[1713,"최소 틈"],[5600,"마지막 35 ms"],[5633,"0.1 mm"]].map(([x,label],i)=>
+                  <button key={x} aria-pressed={setting.x===+x} onClick={()=>{
+                    play(false);pick([2,3,1,5][i]);update({x:+x,expanded:0,focus:true});
+                    api.current?.look(1);
+                  }}>{label}</button>)}
+              </>}
               {vane && !quiet && [0,30].map((x,i)=><button key={x} aria-pressed={setting.x===x && !setting.isolate && !setting.expanded}
                 onClick={()=>{update({x,isolate:false,expanded:0,focus:false});pick(setting.clear && i ? 0 : i+1);api.current?.look(0)}}>{i?"셔터 열기":"셔터 닫기"}</button>)}
               {through && [2.5,4.5,6.5].map((x,i)=><button key={x} aria-pressed={setting.x===x && !setting.expanded}
@@ -680,6 +719,7 @@ export default function Assembly({
               {(opposed || reader || rings || board || split || bounce || wheel || settled || vane) && (
                 <button
                   onClick={() => {
+                    if(turn)play(false);
                     update({ expanded: 0, clear: false, isolate: false, focus: false });
                     if (split || bounce || wheel || settled || vane) api.current?.look(0);
                   }}
@@ -789,7 +829,8 @@ export default function Assembly({
               <button
                 aria-pressed={setting.focus}
                 onClick={() => {
-                  if(vane){update({focus:!setting.focus, isolate:false,clear:false,expanded:0});pick(quiet ? (kind==="coin" || setting.focus?0:3) : setting.focus?setting.x>=15?2:1:4);api.current?.look(setting.focus?0:1);}
+                  if(turn){update({focus:!setting.focus});api.current?.look(setting.focus?0:1);}
+                  else if(vane){update({focus:!setting.focus, isolate:false,clear:false,expanded:0});pick(quiet ? (kind==="coin" || setting.focus?0:3) : setting.focus?setting.x>=15?2:1:4);api.current?.look(setting.focus?0:1);}
                   else update({ focus: !setting.focus, ...(annular ? { isolate: false } : {}) });
                 }}
               >
@@ -933,6 +974,8 @@ export default function Assembly({
                   onChange={(e) => {play(false);update({ expanded: +e.target.value, ...(vane?{clear:false,focus:false,isolate:false}:{}) })}}
                 />
               </label>
+              {release && <label>분리 경과 시간 <output>{release.t.toFixed(4)} s</output>
+                <input type="range" aria-label="분리 경과 시간" min={0} max={Math.ceil(releaseEnd)} step={0.1} value={setting.x} onChange={e=>{play(false);update({x:Math.min(releaseEnd,+e.target.value)})}}/></label>}
               {wheel && <label>궤도 시간 <output>{(two?setting.x/10:7.5+setting.x/20).toFixed(2)} s</output><input type="range" aria-label="궤도 시간" min={0} max={two?3000:146} step={1} value={Math.floor(setting.x)} onChange={(e)=>{play(false);update({x:+e.target.value})}}/></label>}
               {vane && !quiet && <label>셔터 위치 <output>{setting.x.toFixed(1)} mm</output>
                 <input type="range" aria-label="셔터 위치" min={0} max={30} step={.5} value={setting.x} onChange={e=>update({x:+e.target.value,isolate:false})}/></label>}
@@ -1064,6 +1107,7 @@ export default function Assembly({
                 key={i}
                 onClick={() => {
                   pick(i);
+                  if(turn)update({x:releaseShots[i],focus:i!==0,clear:false,isolate:false,expanded:0});
                   if(quiet) update({expanded:i===2&&kind==="quiet"?100:0,clear:kind==="coin"?i===0:i===1,focus:i===3,isolate:i>=def.shots.length-2,rear:i===def.shots.length-1});
                   else if(vane) update({x: i===2 || i===0 ? 30 : i===3 ? 15 : 0, expanded:i===3?100:0,clear:i===0,focus:i===4,isolate:i>=5,rear:i===6});
                   if(cell) update({x:through && i>=2 ? 2.5+2*(i-2):4.5, expanded:i===1?100:0, clear:false, focus:false,isolate:false});
@@ -1141,7 +1185,11 @@ export default function Assembly({
         {quiet && <p className="hint">{interactive ? "덮개를 걷으면 유리 받침과 전극이 보입니다. 층을 분리해 구리색 간격 고리를 찾거나, 방울 확대를 눌러 금속과 오일의 경계를 보세요." : kind==="coin" ? "R 한 선만 측정합니다. Q를 전기적으로 G에 묶는 연결은 기판 바깥에 있습니다." : "위에서부터 나사, 누름판, 기준 전극, 유리조, 받침과 간격 고리, 기판, 뒷판입니다. 나사산과 전선은 생략했습니다."}</p>}
         {vane && !quiet && <p className="hint">{interactive ? "셔터를 닫으면 판이 전극을 가립니다. 덮개를 올리고 층을 분리해 판이 지나가는 틈을 보세요. 방울 확대는 옆면으로 이동합니다." : "금속판이 유리와 전극 사이를 30 mm 움직입니다. 기판 뒷면은 R 단자가 오른쪽에 오도록 뒤집었습니다. 방울 표면은 중력이 구리색 뚜껑 쪽을 향할 때의 모양입니다."}</p>}
         {cell && <p className="hint">{interactive? through?"높이를 선택하면 방울의 중심이 그 위치로 옮겨집니다. 방울을 확대하거나 층을 분리해 양쪽 구리판을 비교하세요.":"층을 분리하고 밑면으로 돌리면 중심 원판과 양옆의 두 고리를 볼 수 있습니다. 방울은 8시간 뒤의 단면을 돌려 만든 모양입니다.":through?"높이는 아래 유리의 안쪽부터 잽니다. 측정 중 찍고 싶은 세 위치와 구리판 구조를 살펴보세요.":"분해 장면은 바닥에서 올려다본 모습입니다. 구리색 부분이 측정 전극이고 바깥 은색은 기준 전극입니다."}</p>}
-        {settled && !cell && <p className="hint">{interactive ? "8시간 뒤의 표면입니다. 방울 확대와 윗면을 차례로 누르고 돌려 보세요. 3D에서는 벽과 윗면에서 빛이 반사·굴절되는 경로를 최대 일곱 번 따라갑니다. 층을 분리하면 주변 반사만 남깁니다." : "처음, 1분, 8시간을 같은 옆모습으로 비교하세요. 위로 비치는 상까지 포함해 광선을 추적했습니다. 아래쪽 오일 두께는 본문의 단면에서 확대해 볼 수 있습니다."}</p>}
+        {release && <p className="hint">
+          {release.t.toFixed(4)}초 · 중심 이동 {release.move.toFixed(1)} µm · 최소 틈 {release.gap.toFixed(3)} µm.
+          {interactive ? " 방울 떼기를 누르면 5.60초부터 느리게 재생합니다. 층을 분리하면 주변 반사만 남습니다." : " 같은 시각의 단면을 돌려 만든 광선 추적 장면입니다."}
+        </p>}
+        {settled && !cell && !turn && <p className="hint">{interactive ? "8시간 뒤의 표면입니다. 방울 확대와 윗면을 차례로 누르고 돌려 보세요. 3D에서는 벽과 윗면에서 빛이 반사·굴절되는 경로를 최대 일곱 번 따라갑니다. 층을 분리하면 주변 반사만 남깁니다." : "처음, 1분, 8시간을 같은 옆모습으로 비교하세요. 위로 비치는 상까지 포함해 광선을 추적했습니다. 아래쪽 오일 두께는 본문의 단면에서 확대해 볼 수 있습니다."}</p>}
         {oil && <p className="hint">{interactive ? "24°C, 시작 깊이 +4 mm입니다. 시간을 옮기고, 측면에서 방울이 두 막의 가운데로 다가오는지 살펴보세요." : "출발 후 120초, 4 mm 방울을 굴절률 1.403의 실리콘 오일에 넣고 계산했습니다. 막의 장력은 두 쪽 다 15 N/m입니다."}</p>}
         {two && !oil && <p className="hint">{interactive ? "측면에서 궤도 시간을 0초에서 300초로 옮겨 보세요. 앞쪽으로 4 mm 치우쳐 있던 방울이 중앙으로 돌아옵니다. 뒤쪽 막은 불투명하고 앞쪽 막과 보호판은 투명합니다." : "앞뒤 막의 장력은 15 N/m, 조립 장면은 출발 12초 뒤입니다. 두 막과 투명 외판 사이의 공간은 외부 공기와 통합니다. 분해 장면에서는 두 막을 평평하게 펼쳤습니다."}</p>}
         {wheel && !two && <p className="hint">{interactive ? "궤도 재생은 곡면 저항을 넣은 지름 2 mm 방울의 7.50~14.80초입니다. 방울 따라가기를 켜고 드래그하면 반사광을 가까이서 볼 수 있습니다." : "광선 추적 사진은 벽 저항을 빼고 계산한 10.5초입니다. 기포는 지름 4 mm로 놓았습니다. 분해 장면은 비어 있습니다."}</p>}

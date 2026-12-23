@@ -91,7 +91,7 @@ export function Motion({
   count,
   children,
 }: {
-  kind: "prism" | "gallium" | "bubble" | "orbit" | "oildrum";
+  kind: "prism" | "gallium" | "bubble" | "orbit" | "oildrum" | "turn";
   title: string;
   rate: number;
   count: number;
@@ -141,8 +141,8 @@ export function Motion({
         aria-label={title}
         poster={path + "-start.webp"}
         src={path + "-flow.mp4"}
-        width={kind === "orbit" ? 992 : kind === "oildrum" ? 1036 : 1080}
-        height={metal ? 635 : kind === "bubble" ? 650 : kind === "orbit" ? 620 : kind === "oildrum" ? 648 : 885}
+        width={kind === "turn" ? 1030 : kind === "orbit" ? 992 : kind === "oildrum" ? 1036 : 1080}
+        height={kind === "turn" ? 664 : metal ? 635 : kind === "bubble" ? 650 : kind === "orbit" ? 620 : kind === "oildrum" ? 648 : 885}
         onLoadedMetadata={(e) => {
           if (pending.current !== null) seek(e.currentTarget, pending.current);
         }}
@@ -159,7 +159,7 @@ export function Motion({
             ← 이전
           </button>
           <span>
-            {metal
+            {kind==="turn" ? "장면 " + (frame+1) + " / " + count : metal
               ? "단계 " + (frame + 1) + " / " + count
               : (frame / rate).toFixed(2) + " s / " + ((count - 1) / rate).toFixed(1) + " s"}
           </span>

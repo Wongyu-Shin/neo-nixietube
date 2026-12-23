@@ -106,7 +106,7 @@ class Film:
         a = 1 / np.sqrt(1 + grad**2)
         return grad * a, a**3
 
-    def step(self, h0, p0, dt, load, old=None, dtprev=None):
+    def step(self, h0, p0, dt, load, old=None, dtprev=None, stress=None):
         # BDF2 on the nonuniform time grid, with a first-order start.
         if dt <= 0 or h0.min() <= 0:
             raise ValueError("step")
@@ -150,6 +150,9 @@ class Film:
             if self.cap:
                 K, out, dK, dout, *_ = self.cap.boundary(h, v)
             res[:, 0] = v * (K - bo * h - p)
+            if stress is not None:
+                attraction, gradient = stress(h)
+                res[:, 0] += v * attraction
             res[:-1, 0] -= curvature
             res[1:, 0] += curvature
             res[-1, 0] -= out
@@ -166,6 +169,8 @@ class Film:
             H[1:] = stiff
             H[:-1] += stiff
             H -= bo * v
+            if stress is not None:
+                H += v * gradient
             mat[4, :-2:2] = -stiff
             mat[0, 2::2] = -stiff
             mat[1, 1::2] = -v

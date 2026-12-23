@@ -19,7 +19,7 @@ const alloy = `
  varying vec3 where,up,center;
  uniform float strips,exposure,electrode,heading,depth,separated,showPads,twins;
  uniform float bath;
- uniform bool hasSky, drum, cup, jar, lowerRings, shutter, cassette;
+ uniform bool hasSky, drum, cup, lidOn, jar, lowerRings, shutter, cassette;
  uniform sampler2D studio;
  vec3 reflectedRoom(vec3 r) {
     // Signed latitude and azimuth in Three's +Y-up coordinate system.
@@ -38,7 +38,7 @@ const alloy = `
  }
  vec3 reflection(float c){
     vec3 n=vec3(1.583936,1.253868,.914204),k=vec3(6.169122,5.473805,4.640827);
-    if(drum || cup || jar){n/=bath;k/=bath;}
+    if(drum || cup || jar || lidOn){n/=bath;k/=bath;}
     float s=1.-c*c;
     vec3 t=n*n-k*k-s;
     vec3 ab=sqrt(t*t+4.*n*n*k*k);
@@ -62,12 +62,18 @@ const alloy = `
     vec2 caps=(vec2(-halfHeight,halfHeight)-sign(d.y)*p.y)/max(abs(d.y),1e-8);
     return vec2(max(ends.x,caps.x),min(ends.y,caps.y));
  }
+ vec2 slabInterval(vec3 p,vec3 d,vec3 halfSize){
+    vec3 inv=1./max(abs(d),vec3(1e-8));
+    vec3 t=-sign(d)*p;
+    vec3 low=(t-halfSize)*inv, high=(t+halfSize)*inv;
+    return vec2(max(low.x,max(low.y,low.z)),min(high.x,min(high.y,high.z)));
+ }
  vec3 fromCell(vec3 source,vec3 dir){
     vec3 p=source-vec3(0,cassette?5.8:shutter?6.5:4.5,0),l=vec3(0),gain=vec3(1);
     bool inside=true;
     for(int i=0;i<14;i++){
-      vec2 oil=jarInterval(p,dir,10.,4.5);
-      vec2 glass=shutter?jarInterval(p-vec3(0.,.5,0.),dir,12.,6.):jarInterval(p,dir,12.,6.5);
+      vec2 oil=lidOn?slabInterval(p,dir,vec3(10.,4.5,7.)):jarInterval(p,dir,10.,4.5);
+      vec2 glass=lidOn?slabInterval(p,dir,vec3(12.,6.5,9.)):shutter?jarInterval(p-vec3(0.,.5,0.),dir,12.,6.):jarInterval(p,dir,12.,6.5);
       bool back=!inside && oil.x>.00001 && oil.x<oil.y && oil.x<glass.y;
       bool outFace=!(inside||back);
       float stepLength=inside?oil.y:back?oil.x:glass.y;
@@ -75,9 +81,26 @@ const alloy = `
       bool under=shutter && outFace && p.y<0.;
       bool endFace=abs(abs(p.y)-(outFace?(under?5.5:6.5):4.5))<.0002;
       vec3 axis=endFace?vec3(0.,sign(p.y),0.):normalize(vec3(p.x,0.,p.z));
+      if(lidOn && !endFace) {
+        axis=abs(abs(p.x)-(outFace?12.:10.))<.0002?vec3(sign(p.x),0.,0.):vec3(0.,0.,sign(p.z));
+      }
       vec3 norm=back?axis:-axis;
       vec3 bounce=reflect(dir,norm);
       if(outFace && endFace){
+        if(lidOn){
+          // A narrow air gap sits between the glass and the lacquer.
+          vec3 ray=refract(dir,norm,1.515);
+          if(dot(ray,ray)>.5) {
+            float ci=abs(dir.y),ct=abs(ray.y);
+            float rs=(1.515*ci-ct)/(1.515*ci+ct),rp=(ci-1.515*ct)/(ci+1.515*ct);
+            float F=.5*(rs*rs+rp*rp);
+            l+=gain*(1.-F)*vec3(.026,.034,.043);
+            gain*=F+(1.-F)*(1.-F)*.055;
+          }
+          dir=bounce;
+          p+=dir*.00002;
+          continue;
+        }
         float radius=length(p.xz);
         float metalPad=shutter?1.:band(radius,9.,.024);
         if(under){
@@ -123,6 +146,11 @@ const alloy = `
             vec3 beam=p+tx*beyond;
             float shine=step(0.,tx)*band(beam.z-3.,1.7,.35)*band(beam.y-4.,17.,1.2);
             studioLight+=shine*(beyond.x>0.?vec3(3.3,5.2,7.8):vec3(7.4,4.4,2.3));
+            if(lidOn){
+              float stripe=step(0.,tx)*band(beam.z-(beyond.x>0.?11.:19.),beyond.x>0.?.75:1.3,.34)*band(beam.y-3.,18.,1.);
+              studioLight=.68*reflectedRoom(beyond)+stripe*(beyond.x>0.?vec3(5.,9.,12.):vec3(14.,7.6,2.8));
+              if(beyond.z<-.3)studioLight*=.065;
+            }
             l+=gain*(1.-F)*studioLight;
             gain*=F;
             dir=bounce;
@@ -242,7 +270,7 @@ const alloy = `
       l+=throughput*vec3(.057,.068,.079);
       if(separated>.001 || showPads<.5) l=reflectedRoom(r);
     }
-    if(jar){
+    if(jar || lidOn){
       l=(separated>.001 || showPads<.5)?reflectedRoom(r):fromCell(where,r);
     }
     if(electrode>2.5){
@@ -304,11 +332,12 @@ export function polished(kind: Kind, sky?: T.DataTexture) {
       hasSky: { value: !!sky },
       drum: { value: kind === "orbit" || kind === "orbitpair" || kind === "oildrum" },
       cup: {value:kind === "settled"},
+      lidOn: {value:kind === "turn"},
       jar: {value:kind === "through" || kind === "memory" || kind === "vane" || kind==="quiet" || kind==="coin"},
       shutter: {value:kind === "vane" || kind==="quiet" || kind==="coin"},
       cassette:{value:kind==="quiet" || kind==="coin"},
       lowerRings: {value:kind === "memory"},
-      bath: {value:kind === "oildrum" || kind === "settled" || kind === "through" || kind === "memory" || kind === "vane" || kind==="quiet" || kind==="coin"?1.403:1.47},
+      bath: {value:kind === "turn" || kind === "oildrum" || kind === "settled" || kind === "through" || kind === "memory" || kind === "vane" || kind==="quiet" || kind==="coin"?1.403:1.47},
       heading: {
         value:
           ((kind === "bounce" || kind === "sleeve" || kind === "annular"

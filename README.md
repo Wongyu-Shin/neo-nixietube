@@ -29,6 +29,14 @@
 
 - [검은 고리와 가까운 면적](https://wongyu-shin.github.io/neo-nixietube/gallium/halo/#camera)에서 카메라 흐림과 잘림을 비교하고 [반사광으로 면적과 전하의 상한](https://wongyu-shin.github.io/neo-nixietube/gallium/halo/#area)을 계산한다. 기준 조건에서 프리즘 내부 80°로 한 번 읽었을 때 10 nm 이하인 면적의 계산 범위는 0~0.0212 mm²다. 광학 상수와 허용 오차를 바꾸면 범위도 달라진다.
 
+## 유리에서 물러나는 순간
+
+[![유리 천장에서 길게 늘어나는 방울](web/public/optics/turn-detail-5600.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/turn/#time)
+
+[하중을 뒤집은 4 mm 방울](https://wongyu-shin.github.io/neo-nixietube/gallium/turn/#gap)의 중심은 약 0.31초에 0.1 mm 움직인다. 가장 좁은 틈은 약 5.63초 뒤에야 0.1 mm가 된다. 연속적인 오일막과 평면을 가정한 계산이다. [영상](web/public/optics/turn-flow.mp4)은 마지막 약 35 ms를 1초로 늘렸고 [3D 관찰실](https://wongyu-shin.github.io/neo-nixietube/viewer/?model=turn)에서는 같은 단면을 회전해 비교한다.
+
+[고리의 폭과 전하를 조절](https://wongyu-shin.github.io/neo-nixietube/gallium/attraction/#spread)해 총전하가 같은 경우와 면적당 전하가 같은 경우를 비교한다. 폭을 줄이면 두 가정이 예측하는 힘은 반대로 변한다. [방울의 전기장과 유막을 함께 계산한 24개 조건](https://wongyu-shin.github.io/neo-nixietube/gallium/attraction/#time)은 가정한 전하가 남아 있을 때의 민감도다. 40 pC의 생성이나 8시간 보존을 관측한 결과로 쓰지 않는다.
+
 ## 유리의 전하를 읽기 위한 계측 시험
 
 [![유리조 위의 전극과 아래로 이동한 방울](web/public/optics/quiet-whole-0.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/relax/)

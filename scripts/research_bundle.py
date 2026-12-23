@@ -17,6 +17,8 @@ INCLUDE = [
     "tests/web/memory.test.ts",
     "tests/web/vane.test.ts",
     "tests/web/current.test.ts",
+    "tests/web/turn.test.ts",
+    "web/public/optics/turn.bin",
     "web/public/lab/metal-vane-*.cir",
     "web/public/lab/metal-orbit-rest-film.csv",
     "web/public/lab/metal-orbit-rest-shape.csv",

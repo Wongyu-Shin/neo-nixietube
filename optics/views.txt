@@ -254,3 +254,11 @@ coin 540 4 0 glb
 coin 1410 211 0 bare
 coin 1330 190 0 copper
 coin 1330 190 0 rear
+turn 540 4 0 glb
+turn 1420 228 3400 whole
+turn 1420 244 5600 detail
+turn 1260 193 0 face
+turn 1260 193 1713 face
+turn 1260 193 5000 face
+turn 1260 193 5633 face
+turn 664 68 0 film

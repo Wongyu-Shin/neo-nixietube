@@ -365,6 +365,10 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
             module("sim.vane_seat")
             module("cad.coin_cam")
             module("cad.quiet", mesh)
+        if stage == "attraction":
+            module("sim.turn_charge", "--jobs", jobs)
+        if stage == "turn":
+            module("sim.turn_report", "--jobs", jobs)
         if stage == "current":
             options = ["--spice", spice.resolve()] if spice else []
             module("sim.vane_amp", *options)
@@ -481,6 +485,7 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
                             "vane",
                             "quiet",
                             "coin",
+                            "turn",
                         )
                         and v[4] != "glb"
                         else []
@@ -511,7 +516,7 @@ if __name__ == "__main__":
     p.add_argument(
         "steps",
         nargs="+",
-        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split meter bounce sleeve lift orbit settled oilview memory vane vane3d relax current render".split(),
+        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split meter bounce sleeve lift orbit settled oilview memory vane vane3d relax current turn attraction render".split(),
     )
     p.add_argument("--jobs", type=int, default=3)
     p.add_argument(

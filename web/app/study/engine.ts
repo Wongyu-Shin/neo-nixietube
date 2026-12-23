@@ -1,4 +1,5 @@
 import * as T from "three";
+import { turning } from "./turn";
 import { between, contactGeometry } from "./bridge";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { pairOffset, partsOffset, trajectory } from "./wheel";
@@ -32,6 +33,7 @@ export type Kind =
   | "vane"
   | "through"
   | "memory"
+  | "turn"
   | "settled"
   | "board"
   | "emitter"
@@ -91,7 +93,8 @@ export async function assembly(
     quiet = kind === "quiet" || kind === "coin",
     vane = kind === "vane" || quiet,
     cell = kind === "through" || kind === "memory",
-    settled = kind === "settled" || cell || vane,
+    turn = kind === "turn",
+    settled = kind === "settled" || cell || vane || turn,
     oil = kind === "oildrum", pairFilm = oil || kind === "orbitpair",
     wheel = kind === "orbit" || pairFilm,
     annular = kind === "annular",
@@ -120,10 +123,15 @@ export async function assembly(
       : undefined;
   const air = bubble ? airBoundary() : undefined;
   const flow = kind === "gallium" && data && mirror ? molten(data, mirror) : undefined;
+  const detach = turn && data ? turning(data) : undefined;
   const tint = new T.Color(0xff5c14);
   geometry.traverse((o) => {
     if (!(o instanceof T.Mesh)) return;
     const group: string = o.userData.group;
+    if (detach && group === "drop") {
+      o.geometry.dispose();
+      o.geometry = detach.shape;
+    }
     const old = o.material as T.MeshStandardMaterial;
     materials.add(old);
     if (board || split || bounce || wheel || settled) old.side = T.FrontSide;
@@ -160,7 +168,7 @@ export async function assembly(
         roughness: 0.16,
         metalness: 0.5,
         transparent: true,
-        opacity: cell ? .158 : settled ? .047 : wheel ? (group==="cell"?.17:.034) : bounce
+        opacity: turn ? .077 : cell ? .158 : settled ? .047 : wheel ? (group==="cell"?.17:.034) : bounce
           ? group === "shield"
             ? 0.068
             : group === "guard"
@@ -406,7 +414,7 @@ export async function assembly(
       ? new T.Vector3(0,8.57,0)
       : new T.Vector3(0,4.7+(current?.expanded??0)*.118,0) : vane ? pcb ? new T.Vector3(0,-.45,0) : close
       ? new T.Vector3(0,9.25+(current?.expanded??0)*.23,0)
-      : new T.Vector3(20.5,3.7+(current?.expanded??0)*.112,0) : cell ? new T.Vector3(0,close ? kind === "through" ? (current?.x ?? 4.5) : 1.73 : 4.5,0) : settled ? new T.Vector3(0,close ? 1.73 : 3,0) : position
+      : new T.Vector3(20.5,3.7+(current?.expanded??0)*.112,0) : cell ? new T.Vector3(0,close ? kind === "through" ? (current?.x ?? 4.5) : 1.73 : 4.5,0) : turn ? new T.Vector3(0,close ? 6.85 : 4.5,0) : settled ? new T.Vector3(0,close ? 1.73 : 3,0) : position
       ? close ? new T.Vector3(position.x,position.y,position.z)
               : new T.Vector3(0,current?.isolate?0:-11,-8+(current?.expanded??0)*(pairFilm?.29:.05))
       : pcb
@@ -453,7 +461,7 @@ export async function assembly(
                               : new T.Vector3();
     const dir = new T.Vector3(...dirs[index]).normalize();
     const explosion=(current?.expanded??0)/100;
-    const vertical = quiet ? pcb ? 37 : close ? 6.25 : 41+explosion*39 : vane ? pcb ? 37 : close ? 6.7 : 53+explosion*41 : cell ? close ? 5.95 : (index>=2?28:21)+explosion*27 : settled ? close ? 5.55 : 36+explosion*24 : wheel ? close ? 18 : (current?.isolate ? 76:110)+explosion*37 : pcb
+    const vertical = quiet ? pcb ? 37 : close ? 6.25 : 41+explosion*39 : vane ? pcb ? 37 : close ? 6.7 : 53+explosion*41 : cell ? close ? 5.95 : (index>=2?28:21)+explosion*27 : turn ? close ? 5.88 : (index===2 ? 28 : 29)+explosion*31 : settled ? close ? 5.55 : 36+explosion*24 : wheel ? close ? 18 : (current?.isolate ? 76:110)+explosion*37 : pcb
       ? 36
       : bounce
         ? close
@@ -532,7 +540,7 @@ export async function assembly(
                                     : single
                                       ? 113
                                       : 94;
-    const horizontal = quiet ? pcb ? 37 : close ? 8.6 : 52 : vane ? pcb ? 37 : close ? 9 : 96+explosion*4 : cell ? close ? 8.65 : 29 : settled ? close ? 6.95 : 39 : wheel ? close ? 21 : (current?.isolate ? 73:118)+explosion*(pairFilm?143:87) : pcb
+    const horizontal = quiet ? pcb ? 37 : close ? 8.6 : 52 : vane ? pcb ? 37 : close ? 9 : 96+explosion*4 : cell ? close ? 8.65 : 29 : turn ? close ? 7.0 : 33 : settled ? close ? 6.95 : 39 : wheel ? close ? 21 : (current?.isolate ? 73:118)+explosion*(pairFilm?143:87) : pcb
       ? 36
       : bounce
         ? close
@@ -632,10 +640,11 @@ export async function assembly(
       ((annular || vane) && s.isolate !== current.isolate) ||
       (board && (s.rim !== current.rim || s.isolate !== current.isolate)) ||
       current.focus !== s.focus ||
-      (s.focus && !moving && (current.x !== s.x || current.digit !== s.digit));
+      (s.focus && !moving && !turn && (current.x !== s.x || current.digit !== s.digit));
     emission?.set(s.digit, s.expanded);
     wake?.set(s);
     flow?.set(s);
+    detach?.set(s.x);
     if (mirror) {
       mirror.uniforms.depth.value = quiet ? 30 : reader || vane ? s.x : 0;
       mirror.uniforms.separated.value = s.expanded / 100;
@@ -684,6 +693,11 @@ export async function assembly(
         if (g === "lower") m.position.y -= d*12;
         if (m.name === "floor") m.position.y -= d*6;
         if (m.name === "lid") m.position.y += d*6;
+      } else if (turn) {
+        m.visible = !(s.isolate && g !== "drop") && !(s.clear && g === "window");
+        if (g === "case") m.position.y += (origin.y > .0045 ? 14 : -14)*d;
+        if (m.name === "Ceiling") m.position.y += 7*d;
+        if (m.name === "Floor") m.position.y -= 7*d;
       } else if (settled) {
         m.visible = !(s.isolate && g !== "drop") && !(s.clear && g === "window");
         if(g==="window") m.position.y += d*10;

@@ -28,6 +28,8 @@ def assets(directory, kind):
         ]
     elif kind in ("quiet","coin"):
         photos=[("0",v) for v in (("whole","open","macro","bare") if kind=="quiet" else ("bare","copper","rear"))]
+    elif kind == "turn":
+        photos=[("3400","whole"),("5600","detail")]+[(str(x),"face") for x in (0,1713,5000,5633)]
     elif kind == "vane":
         photos = [("0", v) for v in ("whole","copper","rear","open","macro")]+[("30",v) for v in ("whole","bare")]
     elif kind == "through":
@@ -179,6 +181,7 @@ def assets(directory, kind):
             "vane",
             "quiet",
             "coin",
+            "turn",
         ):
             name = f"{kind}-{view}-{num}"
         if kind == "flare":
@@ -205,9 +208,9 @@ def assets(directory, kind):
             ],
             check=True,
         )
-    if kind in ("orbit", "oildrum"):
-        frames = directory / ("wheel" if kind == "orbit" else "oil")
-        expected = (
+    if kind in ("orbit", "oildrum", "turn"):
+        frames = directory / {"orbit":"wheel","oildrum":"oil","turn":"turn"}[kind]
+        expected = 166 if kind == "turn" else (
             147
             if kind == "orbit"
             else len(
@@ -225,7 +228,7 @@ def assets(directory, kind):
                 "-loglevel",
                 "error",
                 "-framerate",
-                "20",
+                "25" if kind == "turn" else "20",
                 "-i",
                 frames / "%03d.png",
                 "-frames:v",

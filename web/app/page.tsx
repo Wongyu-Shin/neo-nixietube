@@ -89,6 +89,24 @@ export default function Home() {
           </Link>
         </div>
         <div className="studyLinks">
+          <Link href="/gallium/turn#time" className="work">
+            <Icon name="book" size={27} />
+            <div>
+              <h3>밤새 멈춘 방울의 첫 5초</h3>
+              <p>중심은 내려가는데 금속의 한 부분은 유리에 더 가까워집니다.</p>
+            </div>
+            <Icon name="arrow" />
+          </Link>
+          <Link href="/gallium/attraction#spread" className="work">
+            <Icon name="lab" size={27} />
+            <div>
+              <h3>전하가 방울을 붙드는 힘</h3>
+              <p>좁은 고리에서 인력이 커지는 경우와 작아지는 경우를 비교합니다.</p>
+            </div>
+            <Icon name="arrow" />
+          </Link>
+        </div>
+        <div className="studyLinks">
           <Link href="/gallium/avalanche" className="work">
             <Icon name="book" size={27} />
             <div>

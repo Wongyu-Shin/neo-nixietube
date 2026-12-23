@@ -114,6 +114,11 @@ export default function Gallium() {
           사라지는 시간을 바꿔 보세요. 생성량이 작다는 해석을 언제 보류해야 할지 알 수 있습니다.
         </p>
         <p>
+          <Link href="/gallium/turn#gap">밤새 멈춘 4 mm 방울을 뒤집으면</Link> 중심이 0.1 mm 내려온 뒤에도 약 5초 동안
+          유리 가까이에 금속이 남는 계산이 나옵니다. <Link href="/gallium/attraction#spread">전하가 좁은 고리에 있을 때</Link>는
+          총전하와 면적당 전하 중 어느 쪽이 일정한지에 따라 방울을 붙드는 힘이 다르게 바뀝니다.
+        </p>
+        <p>
           오일로 감싼 방울에서는 또 다른 착시가 생깁니다. <Link href="/gallium/memory#pair">같은 양의 전하가 가까이 붙어 있을 때</Link>는
           신호가 천분의 일 가까이 줄고, <Link href="/gallium/vane#dry">전하가 유리 바깥에만 있어도</Link> 안쪽에 있는 것처럼 보일 수 있습니다.
           <Link href="/gallium/relax">방울이 반대편에 닿은 뒤 시간을 재는 방법</Link>과
@@ -165,6 +170,8 @@ export default function Gallium() {
             <Link href="/gallium/season">4 mm로 키워 18~30°C에서 비교</Link>
             <Link href="/gallium/park">유리와 방울 사이에 남는 오일막</Link>
             <Link href="/gallium/halo">오일 속 검은 고리와 전하의 상한</Link>
+            <Link href="/gallium/turn">움직임과 실제로 떨어지는 순간</Link>
+            <Link href="/gallium/attraction">유리 전하가 당기는 힘과 오일막</Link>
             <Link href="/gallium/memory">전하가 있는데도 보이지 않는 경우</Link>
             <Link href="/gallium/pass">방울이 지나갈 때 읽는 두 전극</Link>
             <Link href="/gallium/vane">판을 움직일 때 드러나는 안팎의 혼동</Link>
