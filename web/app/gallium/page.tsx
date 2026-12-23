@@ -67,6 +67,8 @@ export default function Gallium() {
           필요합니다.
         </p>
         <div className="actions">
+          <Link className="btn" href="/gallium/cups#rig">유리와 방울을 각각 다른 관에 넣기 · 3D</Link>
+          <Link className="btn" href="/gallium/cups/return#reader">앞뒤로 움직인 전압 기록과 오염 대조</Link>
           <Link className="btn" href="/gallium/peel">유리에서 실제로 떨어지는 방울 · 영상 6편과 3D</Link>
           <Link className="btn" href="/gallium/peel/read#reader">세 전극에서 전하가 0에 가깝게 보일 때</Link>
           <Link className="btn" href="/gallium/stagger">양·음 전하가 함께 남는지 3D로 보기</Link>

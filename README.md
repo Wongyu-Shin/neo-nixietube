@@ -106,6 +106,16 @@
 - [전극과 정지 시점 11,168가지](https://wongyu-shin.github.io/neo-nixietube/gallium/peel/panel/)를 비교했다. [전하 판독기](https://wongyu-shin.github.io/neo-nixietube/gallium/peel/read/#reader)에서 합금의 전압이 매번 변하고 유리 전하가 사라지는 시간이 미지인 모의 기록을 판독한다. 유리에 처음 남기는 양을 0.05 µC/m²로 가정하고 판독 오차를 각각 ±5 fC까지 허용했다. 균일한 전하가 한 가지 시간 상수로 줄어든다면, 멈추지 않은 예에서는 양과 음 모두 상한을 정할 수 없다. 전극 경계 반경을 0.6·1.2·1.9 mm로 두고 분리 뒤 280번 자세에서 60초간 추가로 읽는 예에서는 약 +0.012~+0.266 µC/m²가 남는다. 모의 기록과 양립하는 초깃값의 범위다.
 - [시험 순서와 비용](https://wongyu-shin.github.io/neo-nixietube/gallium/peel/test/)은 집에서 하는 광학 확인, 합금이 필요 없는 회로 대조, 전문 기관의 밀폐 시편 측정을 구분한다. [근거와 검산](https://wongyu-shin.github.io/neo-nixietube/gallium/peel/audit/)에서 원본, 수치표, 다시 계산하는 명령을 확인한다.
 
+## 유리판과 방울에 남은 전하를 따로 재기
+
+[![유리판에서 떨어진 갈륨 합금과 마주 보는 두 관](web/public/optics/cups-centre-0.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/cups/#rig)
+
+유리에서 방울이 떨어진 뒤에 순전하가 얼마나 남을까. [마주 보는 두 감지관의 3D 장치](https://wongyu-shin.github.io/neo-nixietube/gallium/cups/#rig)에서는 중앙에서 두 시편을 접촉시키기 전과 분리한 후에 같은 길을 반대로 움직인다. 막대와 홀더가 만든 신호를 비교하기 위해서다.
+
+- [왕복 판독기](https://wongyu-shin.github.io/neo-nixietube/gallium/cups/return/#reader)는 두 전압 CSV로 정지 위치의 차이와 49개 위치의 파형을 대조한다. [전위 지도](https://wongyu-shin.github.io/neo-nixietube/gallium/cups/field/#map)와 [숨은 전하](https://wongyu-shin.github.io/neo-nixietube/gallium/cups/limits/)에서 실제 전하가 있어도 겉으로는 0에 가까운 신호를 확인한다.
+- [열린 관의 오차](https://wongyu-shin.github.io/neo-nixietube/gallium/cups/guard/)는 양쪽의 보호 길이 20 mm와 명시한 치수·절연 조건에서 가중치 오차가 0.074% 아래임을 보인다. 전하 소실, 이송 중 오염, 회로 오차를 따로 합쳐야 한다.
+- [60 Hz와 120 Hz 간섭](https://wongyu-shin.github.io/neo-nixietube/gallium/cups/circuit/#comb), [이송과 흔들림](https://wongyu-shin.github.io/neo-nixietube/gallium/cups/build/#speed), [재계산 파일](https://wongyu-shin.github.io/neo-nixietube/gallium/cups/audit/)로 결과의 민감도를 확인한다. 현재 수치는 영상에서 얻은 치수와 모의 전하를 사용한다. 실제 금속 검사는 시료 회수와 2차 밀폐가 가능한 기관을 전제로 한다.
+
 ## 두 관에서 같은 순간의 전하를 읽기
 
 [![두 선을 서로 반대 구간에서만 드러낸 조립도](web/public/optics/stagger-split--14.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/stagger/#rig)

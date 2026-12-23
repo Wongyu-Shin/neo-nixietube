@@ -346,3 +346,10 @@ peel 1280 256 260 layers
 peel 1140 286 125 wide
 peel 1190 370 276 tip
 peel 1170 280 270 rise
+cups 1210 364 0 centre
+cups 1320 324 49 pocket
+cups 1216 228 49 halves
+cups 1520 218 0 drive
+cups 1130 242 49 guide
+cups 1140 256 27 joint
+cups 1240 286 4 throat

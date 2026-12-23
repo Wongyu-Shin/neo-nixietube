@@ -225,6 +225,15 @@ export default function ActionPlan() {
          <li><Link href="/gallium/peel/read#reader">전하 판독기</Link>에서 ‘약한 신호 · 이동’과 ‘약한 신호 · 정지’를 차례로 고르고 모든 소실 시간으로 검산하세요. 처음 양을 정할 수 있는지 비교합니다.</li>
          <li><Link href="/gallium/peel/test#cost">독립 반복 수와 소요량</Link>을 정해 의뢰 기록지를 저장합니다. 집에서는 영상·기포 대조까지만 확인합니다. 실제 금속은 제품별 취급과 회수, 밀봉 시험을 담당할 기관의 견적을 따로 받습니다.</li>
        </ol>
+       <figure className={study.paper} id="cups">
+         <div className="pair"><Figure name="cups-centre-0" alt="유리판을 떠난 갈륨 합금과 그림자"/><Figure name="cups-pocket-49" alt="금속관 중심에 들어간 방울"/></div>
+         <figcaption>두 면이 분리됐다는 것을 확인한 뒤에는 양쪽에 남은 전하를 따로 봅니다. 두 관의 입구에서 전극까지 얼마나 떨어져야 할까요?</figcaption>
+       </figure>
+       <ol>
+         <li><Link href="/gallium/cups#rig">두 관의 3D 화면</Link>에서 ‘방울 따라가기’를 고르고 ‘도착’을 누릅니다. <Link href="/gallium/cups/guard#depth">차폐관 길이</Link>를 15 mm에서 20 mm로 바꾸고 전하 오차를 비교하세요.</li>
+         <li><Link href="/gallium/cups/return#reader">전압 두 기록</Link>에서 ‘홀더만 40 mV 변화’를 고릅니다. 두 부호가 달라도 시편 전하가 0일 수 있는 이유를 49곳의 신호로 확인합니다.</li>
+         <li><Link href="/gallium/cups/circuit#comb">60 Hz와 두 배 주파수</Link>를 껐다 켜고 정지 구간의 두 계산을 비교합니다. <Link href="/gallium/cups/build#order">기관의 시편 시험</Link> 전에는 같은 장치의 무접촉 왕복을 먼저 검사합니다.</li>
+       </ol>
        <figure className={study.paper}><div className="pair"><Figure name="gallium-join" alt="은빛 방울 두 개의 합류"/><Figure name="gallium-open" alt="관찰창과 접촉 바닥, 아래의 전하 감지 전극을 분리한 형상"/></div><figcaption>같은 외관을 얻더라도 합금의 반사광과 기체에서 나온 섬광을 구별해야 합니다. 관찰용 빛을 켜는 실험과 모든 외부광을 끄는 실험을 분리합니다.</figcaption></figure>
        <p>유리에 남은 전하의 합이 작다면 <Link href="/gallium/force#draw">같은 합을 갖는 여러 무늬</Link>를 그려 봅니다. 이어서 <Link href="/gallium/force/meter#load">두 거리의 힘과 포착 전하</Link>를 넣어 양전하와 음전하가 섞인 경우를 검토합니다. 계기 오차보다 작은 힘은 대전이 약하다는 근거로 쓰지 않습니다.</p>
        <figure className={study.paper}><div className="pair"><Figure name="rail-section-0" alt="두 관의 안쪽을 따라 휘어진 은빛 방울"/><Figure name="rail-water-0" alt="휴대폰으로 포착할 물방울과 튜브의 옆모습"/></div><figcaption>왼쪽은 <Link href="/gallium/rail">금속을 작은 두 관에 걸친 오브제</Link>, 오른쪽은 집에서 관의 정렬과 사진 판독을 연습할 물방울입니다.</figcaption></figure>

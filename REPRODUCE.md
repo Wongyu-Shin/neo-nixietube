@@ -402,6 +402,40 @@ python scripts/rebuild.py "$work" sources render --models peel
 - 네 번째 줄에 `--spice /경로/ngspice`를 더하면 고정 정전용량의 증폭기 회로를 별도로 계산해 `metal-peel-spice.csv`를 쓴다. ngspice 47로 확인했다. 생략하면 이 표는 갱신하지 않고 `metal-peel-check.cir`를 생성한다. 회로 적분용 299행의 `metal-peel-source.csv`는 위 판독기에 바로 넣을 수 없다.
 - 마지막 명령은 정지 장면 일곱 장을 다시 그릴 때만 사용한다. Blender의 설정은 `optics/views.txt`와 `optics/peel.py`를 따른다. 웹 저장소에서는 `tests/web/peel.test.ts`가 표의 수치, 두 전하 판독 알고리즘과 GLB로 저장할 삼각형의 폐곡면·부피를 대조한다.
 
+### 유리와 액체금속을 따로 옮기는 두 감지관
+
+저장된 `web/app/gallium/peel/shapes.json`에서 두 번째 영상의 분리 이후 윤곽을 가져온다. 전하 기록은 시험용으로 만든 전압이다. 원영상을 다시 읽으려면 먼저 앞의 박리 재현 절차를 실행한다. 유리와 금속의 전하량을 추정하는 일은 저장된 계산표만으로 실행할 수 있다.
+
+```sh
+python -m sim.cup_inverse web/public/lab/metal-cups-leg-out.csv --error-fc 17
+python - <<'PY'
+from sim.cup_cycle import pair
+from sim.cup_inverse import invert, read
+from sim.cup_shape import LAB
+files = [LAB / f"metal-cups-leg-{k}.csv" for k in ("in", "out")]
+z = pair(files, (0.4, 0.4))
+print(z["verdict"])
+for c in (0, 1):
+    print(invert(read(c), z["delta"][:, c], 51, (800, 50, 200)))
+PY
+```
+
+기본 왕복 정지값은 약 +232.873, −232.426 fC다. 위치별 오차 51 fC, 시편과 막대의 분포 변화 한도 800과 50 fC, 홀더 전위 변화 200 mV로 풀면 유리 +31.42~+426.02, 금속 −428.44~−30.54 fC이다. `metal-cups-intervals.csv`에서 같은 조건의 해를 찾을 수 있다. `--near-mm`는 양·음전하 하한을 구할 때만 시편과 묶어 보는 막대의 길이다. 전하가 가능한 위치를 삭제하지 않는다.
+
+전체 재계산은 별도 복사본에서 실행한다.
+
+```sh
+python -m pip install gmsh==4.14.1
+python scripts/rebuild.py "$work" cups --jobs 4
+python -m pytest tests/sim/test_cups.py -q
+python scripts/rebuild.py "$work" sources render --models cups
+```
+
+- `cups`는 절연 막대만 있는 경우와 금속 홀더를 붙인 경우에 각각 878개 전위 문제를 푼다. 캐시는 `$work/cups/bare`와 `$work/cups/socket`에 남는다. 전기장 입력이 같다면 `python -m sim.cup_report "$work/cups/socket" "$work/cups/bare"`로 계수, 전압, 오차와 잡음 시험을 다시 쓸 수 있다. 두 명령 모두 선택 사항인 `--spice /경로/ngspice`를 받아 고정 용량의 두 증폭기를 별도로 대조한다.
+- `sim.cup_bound`가 분수 연산으로 길이별 상한을 구한다. `sim.cup_cycle`의 정지 구간 판독과 `sim.cup_inverse`의 위치별 선형계획은 서로 다른 가정이다. `sim.cup_codes`는 동일한 13개 시각 묶음을 이용해 교류 간섭 실험을 다시 실행한다. 난수 시드와 판독 파일 열은 모듈에서 확인할 수 있다.
+- `python -m cad.cup_pack "$work/geometry"`는 조립체 66개를 STEP으로 쓴 후 다시 열고 간섭과 이송 공간을 계산한다. STEP 파일 이름 머리의 작성 시각은 실행할 때 달라진다. 두 GLB의 길이 단위는 m이다. 마지막 렌더링 명령은 `optics/views.txt`의 일곱 구도에만 필요하다.
+- 전체 저장소에서 web 폴더의 `npx vitest run tests/web/cups.test.ts`는 두 전압 파일, 전위 지도 46개, 두 관의 기구, 최적해의 상·하한, 교류 대조 계수를 Python 계산과 비교한다.
+
 ### 두 관에서 같은 시각의 전하를 따로 읽는 전극
 
 앞의 유리관 속 전극과 같은 환경을 쓴다. `rail/stroke.json`과 고정된 방울 형상이 이미 들어 있어 `core`의 계산 결과를 다시 만들 필요는 없다.

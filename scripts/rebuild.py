@@ -415,6 +415,13 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
             options = ["--spice", spice.resolve()] if spice else []
             module("sim.core_amp", *options)
             module("cad.core_pack", mesh)
+        if stage == "cups":
+            sock, bare = work / "cups" / "socket", work / "cups" / "bare"
+            module("sim.cup_runs", sock, "--socket", "--jobs", jobs)
+            module("sim.cup_runs", bare, "--jobs", jobs)
+            options = ["--spice", spice.resolve()] if spice else []
+            module("sim.cup_report", sock, bare, *options)
+            module("cad.cup_pack", mesh)
         if stage == "peel-sources":
             module("sim.peel_sources",work/"peel","--download")
         if stage == "peel":
@@ -602,6 +609,7 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
                             "core",
                             "stagger",
                             "peel",
+                            "cups",
                             "loupe",
                             "comb",
                         )
@@ -641,7 +649,7 @@ if __name__ == "__main__":
     p.add_argument(
         "steps",
         nargs="+",
-        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split meter bounce sleeve lift orbit settled oilview memory vane vane3d relax current turn transit loupe force head tilt rail core stagger peel-sources peel attraction oxygen filters comb-screen comb-field comb-shape comb-report comb-drive render".split(),
+        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split meter bounce sleeve lift orbit settled oilview memory vane vane3d relax current turn transit loupe force head tilt rail core stagger peel-sources peel cups attraction oxygen filters comb-screen comb-field comb-shape comb-report comb-drive render".split(),
     )
     p.add_argument("--jobs", type=int, default=3)
     p.add_argument(
@@ -651,7 +659,7 @@ if __name__ == "__main__":
     p.add_argument(
         "--spice",
         type=Path,
-        help="Optional ngspice executable for split, meter, bounce, current, core, stagger, peel and comb-drive",
+        help="Optional ngspice executable for split, meter, bounce, current, core, stagger, peel, cups and comb-drive",
     )
     args = p.parse_args()
     if args.jobs < 1:

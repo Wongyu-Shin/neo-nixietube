@@ -155,6 +155,7 @@ export default function Page() {
           무해하다는 뜻은 아닙니다. <Link href="/gallium/peel/test">실험 순서, 정지 조건과 비용</Link>을
           확인하세요.
         </p>
+        <p>분리 뒤에도 전하가 남는다면 <Link href="/gallium/cups#rig">방울과 유리판을 각자의 금속관으로 옮겨</Link> 양쪽에 남은 양을 따로 비교할 수 있습니다. <Link href="/gallium/cups/return#reader">왕복 신호 판독기</Link>로 막대나 홀더가 잘못된 결론을 만드는 조건도 확인하세요.</p>
         <Route here="" />
       </Section>
     </Paper>

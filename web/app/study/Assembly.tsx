@@ -377,6 +377,9 @@ export function Subjects({ active }: { active: string }) {
           {v.name}
         </Link>
       ))}
+      <Link href="/gallium/cups#rig">방울과 유리판 · 왕복</Link>
+      <Link href="/gallium/peel#view">유리에서 박리</Link>
+      <Link href="/gallium/stagger#rig">엇갈린 감지선</Link>
       <Link href="/viewer?model=nixie" aria-current={active === "nixie" ? "page" : undefined}>
         적층 닉시관
       </Link>

@@ -281,6 +281,7 @@ export default function Page() {
           반복·낙하·온도 변화 후 누출 시험과 회수 방법이 필요합니다. 예비 비교와 실제 생활 제품의 검사는
           구분합니다. 현재 5만 원 안에서 확인된 범위는 기존 장비로 하는 촬영·계산입니다.
         </p>
+        <p><Link href="/gallium/cups/build#order">분리 뒤 두 시편을 각자 읽는 추가 시험</Link>은 전하가 이송 시간보다 오래 남을 때 검토합니다. 접촉 중 세 전극의 신호와 목적이 다릅니다.</p>
         <Route here="test" />
       </Section>
     </Paper>

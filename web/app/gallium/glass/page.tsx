@@ -44,6 +44,7 @@ export default function Page() {
           <Link href="/gallium/peel#view">유리에 붙은 두 방울의 입체</Link>를 같은 눈금으로 살펴봅니다.
           갈륨·인듐 합금이 유리에서 실제로 물러나는 구간을 골라 <Link href="/gallium/peel/read#reader">전하가 약하게 보이는 이유</Link>를
           두께와 소실 시간에 따라 비교합니다. 이 영상에는 전기 기록이 없어 신호만 따로 계산했습니다.
+          양쪽에 남은 전하는 <Link href="/gallium/cups">방울과 유리판을 별도 관으로 옮겨 재는 방법</Link>으로 확인할 수 있을지 검토합니다.
         </p>
         <p>
           서로 다른 표면이 닿을 때 전자나 이온, 대전된 물질 조각이 이동할 수 있습니다. 이를 접촉대전이라고

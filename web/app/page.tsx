@@ -71,6 +71,22 @@ export default function Home() {
           ))}
         </div>
         <div className="studyLinks">
+          <Link href="/gallium/cups#rig" className="work">
+            <Icon name="cube" size={27} />
+            <div>
+              <h3>유리와 갈륨 방울을 따로 재기</h3>
+              <p>두 시편과 함께 관 속으로 들어갑니다. 실제로 옮은 전하와 막대가 만든 가짜 신호를 가려 보세요.</p>
+            </div>
+            <Icon name="arrow" />
+          </Link>
+          <Link href="/gallium/cups/return#reader" className="work">
+            <Icon name="lab" size={27} />
+            <div>
+              <h3>두 번의 이동으로 전하 읽기</h3>
+              <p>전압 파일을 짝지어 유리판과 방울에 남은 양을 계산하고 60 Hz 간섭의 영향도 확인합니다.</p>
+            </div>
+            <Icon name="arrow" />
+          </Link>
           <Link href="/gallium/peel#view" className="work">
             <Icon name="cube" size={27} />
             <div>
