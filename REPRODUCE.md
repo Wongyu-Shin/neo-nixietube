@@ -316,6 +316,21 @@ NumPy와 SciPy로 `web/app/gallium/force`의 JSON 다섯 개와 `web/public/lab/
 - `maps`는 표본을 각 방향으로 512개 쓴 주기 계산이다. `check`는 격자, 접지벽과 주기 폭의 영향이다. `ring`은 격자보다 가는 고리를 베셀 함수로 따로 적분한다.
 - `tests/web/force.test.ts`가 브라우저에서 사용하는 2차원 변환을 180개 표본과 비교한다. CSV 판정은 한 쌍에서 시간과 간격 순서가 맞고 유리와 기체 조건이 같아야 실행된다. 기본 세 쌍은 합성 신호이다. 실제 용기의 곡률이나 잔류막에 의한 전위차를 입력 자료가 스스로 검증하지는 않는다.
 
+### 유리 밖의 금속막과 뒤 전극
+
+```sh
+python scripts/rebuild.py "$work" head --jobs 3
+python -m pytest tests/sim/test_head.py
+python scripts/rebuild.py "$work" render --models head
+```
+
+계산은 NumPy·SciPy, 도면은 CadQuery·trimesh를 사용한다. `force`의 함수를 가져오며 별도의 다운로드나 선행 데이터는 필요 없다. 렌더를 생략해도 3D 모형과 STEP을 얻는다. 마지막 줄은 같은 작업 폴더에서 Blender 5와 cwebp로 이미지 다섯 장을 만든다. 접지형 건식 검출기와 교정판의 설계 계산이다.
+
+- `head_range`는 기준 기판과 통기구가 있는 기판에서 각 720조건을 푼다. `head_motion`과 `head_plate`의 운동 좌표는 m, 힘은 N이다. 출력의 시간은 s, ms라는 열은 ms, 이동과 틈은 µm, 속도는 mm/s, 가속도는 m/s²이다. 0.01 mg 상당 이하가 유지되는 첫 시각을 1 ms 간격으로 찾는다. `head_breath`는 기준안의 전극 두께와 외곽 통로를 추가로 푼다.
+- `head_report`는 막과 기체의 정적·동적 계산, 원형 경계의 베셀 함수 검산, 온도와 장력 표를 만든다. `head_wall`은 접지된 외곽이 먼 힘을 줄이는 쪽을 평가한다. `head_edge`는 유리 끝에서 돌아오는 근거리 전기장과 반경 공차까지 넣는다. 이 단계의 반경과 깊이는 mm이고 앞 간격과 유리 두께 입력은 µm이다. `head-alignment`의 offset은 한쪽의 반경 허용 폭을 mm로 쓴다.
+- `web/app/gallium/force/decision.ts`와 `gauge/records.ts`는 거리 두 곳의 조건부 상한과 판독 정수 범위를 처리한다. 오차가 실제로 보장되는지 파일 자체로 확인할 수 없다. 포화, 미확인 배경, 대기 부족, 교정판을 분리한다. `tests/web/head.test.ts`가 같은 입력에서 파이썬의 시정수와 판정 경계를 검산한다.
+- `cad/head_pack.py`는 STEP을 다시 읽어 교차 부피, 통로, 간격을 검사한다. `metal-force-head-*.step`은 mm, `head-*.glb`는 m이다. `-air`는 빈 공간, `-cut`은 실제로 반을 자른 모형이다. STEP 파일의 생성 일시와 Cycles의 장치별 잡음은 비교에서 제외한다. 계산 CSV·JSON은 같은 환경에서 수치와 행 순서를 대조한다.
+
 ### 실리콘 오일의 용존 산소
 
 `python scripts/rebuild.py "$work" oxygen --jobs 3`을 실행한다. `turn`과 같은 무전하 방울의 반지름과 시간별 틈에서 시작한다. 외부 자료를 다시 받을 필요가 없다. `sim/oxygen_report.py`는 상태를 `$work/oxygen/separation.npz`에 저장하고 `sim/oil_oxygen.py`로 52가지 전달 문제를 푼다. 길이는 µm, 시간은 s, 확산계수는 µm²/s, 속도 상수는 µm/s다. rate가 빈 칸이면 흡수 경계다. 용존량은 신에츠 KF-96 시험자료 28쪽 그림 28의 분젠 계수 0.28, 산소 분압 0.2095 atm, 기준 몰부피 22.414 L/mol에서 구한다. 공기 기포로 추정한 확산계수를 산소 단독의 값으로 바꿀 때 생기는 오차는 별도다.

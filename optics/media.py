@@ -28,10 +28,10 @@ def assets(directory, kind):
         ]
     elif kind in ("quiet","coin"):
         photos=[("0",v) for v in (("whole","open","macro","bare") if kind=="quiet" else ("bare","copper","rear"))]
-    elif kind == "loupe":
+    elif kind in ("loupe", "head"):
         photos = [
             (n,v) for row in Path("optics/views.txt").read_text().splitlines()
-            if row.startswith("loupe ")
+            if row.startswith(kind + " ")
             for _,_,_,n,v in [row.split()] if v not in ("glb","movie")
         ]
     elif kind == "transit":
@@ -194,6 +194,7 @@ def assets(directory, kind):
             "turn",
             "transit",
             "loupe",
+            "head",
         ):
             name = f"{kind}-{view}-{num}"
         if kind == "flare":

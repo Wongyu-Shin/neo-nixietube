@@ -300,3 +300,8 @@ loupe 920 48 0 sideeye
 loupe 920 48 1430 sideeye
 loupe 920 48 5800 sideeye
 loupe 684 112 0 movie
+head 1120 144 0 open
+head 1120 144 0 pads
+head 1120 144 0 profile
+head 1120 144 0 cut
+head 1120 144 1 dry

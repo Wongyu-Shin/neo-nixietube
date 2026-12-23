@@ -405,6 +405,12 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
             module("sim.oxygen_pull", "--jobs", jobs)
         if stage == "attraction":
             module("sim.turn_charge", "--jobs", jobs)
+        if stage == "head":
+            module("sim.head_range", "--jobs", jobs)
+            module("sim.head_report")
+            module("sim.head_breath")
+            module("sim.head_edge")
+            module("cad.head_pack", mesh)
         if stage == "force":
             module("sim.force_report")
         if stage == "loupe":
@@ -581,7 +587,7 @@ if __name__ == "__main__":
     p.add_argument(
         "steps",
         nargs="+",
-        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split meter bounce sleeve lift orbit settled oilview memory vane vane3d relax current turn transit loupe force attraction oxygen filters comb-screen comb-field comb-shape comb-report comb-drive render".split(),
+        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split meter bounce sleeve lift orbit settled oilview memory vane vane3d relax current turn transit loupe force head attraction oxygen filters comb-screen comb-field comb-shape comb-report comb-drive render".split(),
     )
     p.add_argument("--jobs", type=int, default=3)
     p.add_argument(

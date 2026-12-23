@@ -67,6 +67,7 @@ export default function Page() {
           일관된 단위로 전하를 pC, 길이를 mm, 표준 중력에서 힘에 해당하는 질량을 mg으로 쓸 때 P = 173.65984194647 ×
           힘(mg) / J입니다. 면적 밀도 1 pC/mm²는 1 µC/m²와 같습니다.
         </p>
+        <p>실제 원형 창은 <Link href="/gallium/force/window#rim">지지벽과 열린 가장자리까지 넣은 계산</Link>에서 다룹니다.</p>
       </Section>
       <Section id="modes" n="02 / 09" title="무늬를 주기별로 나누면 한 방향만 풀면 됩니다">
         <p>

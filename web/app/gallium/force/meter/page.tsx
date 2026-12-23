@@ -173,6 +173,7 @@ export default function Page() {
           처럼 공기 흐름, 온도, 주변 물체의 정전기부터 확인해야 합니다. 가정에서는 지금 쓸 수 있는 저울로 빈 상태가
           얼마나 흔들리는지 먼저 봅니다.
         </p>
+        <p>더 작은 변위를 보려면 <Link href="/gallium/force/head">금속막과 기판을 이용한 검출기</Link>를 검토합니다. 이 설계는 <Link href="/gallium/force/travel">통기와 안정화 시간</Link>, <Link href="/gallium/force/window">원형 창과 지지벽</Link>의 영향을 더합니다. 원시 정수 네 개는 <Link href="/gallium/force/gauge#data">전용 양식</Link>에 넣습니다.</p>
       </Section>
       <Section id="load" n="05 / 07" title="결과가 작은 이유를 기록에서 가려내기">
         <p>

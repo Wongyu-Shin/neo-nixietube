@@ -61,6 +61,7 @@ export default function Page() {
           </p>
         </div>
         <div className="picks">
+          <Link className="btn" href="/gallium/force/head">전기력 검출기 3D</Link>
           <a className="btn primary" href="#draw">
             직접 그리기
           </a>
@@ -299,6 +300,8 @@ export default function Page() {
           재료 적합성은 <Link href="/gallium/loupe/seal">별도의 밀봉 검토</Link>가 필요합니다.
         </p>
         <div className="picks">
+          <Link className="btn" href="/gallium/force/window">원형 시편과 지지벽</Link>
+          <Link className="btn" href="/gallium/force/gauge">정수 네 개로 판정</Link>
           <Link className="btn primary" href="/gallium/force/meter">
             기록과 오차 판정
           </Link>

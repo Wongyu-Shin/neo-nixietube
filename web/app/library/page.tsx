@@ -199,6 +199,10 @@ export default function Library() {
          ["/prism/bubble","은빛 흐름 P0 · P1 · P2",["prism-bubble.svg","prism-print.svg","flow-print.svg","prism.step","prism-check.csv","prism-bubble.csv"]],
          ["/gallium","합금과 유리",["metal-protocol.txt","metal-cell.step","metal-fusion.csv","metal-loft.csv","metal-tracks.csv"]],
          ["/gallium/force","유리 표면과 힘의 지도",["metal-force-maps.csv","metal-force-ring.csv","metal-force-check.csv"]],
+         ["/gallium/force/head","유리 밖 검출기와 교정판",["cell.step","cell-air.step","reference.step","reference-air.step","parts.csv","shape.csv","mesh.csv","plate.csv"].map(t=>"metal-force-head-"+t)],
+         ["/gallium/force/travel","막의 이동과 배기구",["schedule","travel","grid","modes","corners","ports","breath","refine","ranges","lifetime"].map(t=>"metal-force-head-"+t+".csv")],
+         ["/gallium/force/window","유리와 지지벽, 압력 보상",["cell","clamp","thermal","limits","rear","wall","edge","alignment","disk","proof"].map(t=>"metal-force-head-"+t+".csv")],
+         ["/gallium/force/gauge","정전용량의 판독과 교정",["metal-force-head-read.csv"]],
          ["/gallium/force/proof","한 부호의 한계 검산",["metal-force-coeff.csv","metal-force-pairs.csv","metal-force-vertical.csv"]],
          ["/gallium/bridge","두 유리 사이의 금속 방울",["metal-bridge.step","metal-bridge-free.step","metal-bridge.csv","metal-bridge-fit.csv","metal-bridge-parts.csv","metal-bridge-free-fit.csv","metal-bridge-free-parts.csv","metal-bridge.svg"]],
          ["/gallium/facing","위아래 전하의 부호",["metal-facing.csv"]],
@@ -275,6 +279,10 @@ export default function Library() {
               {label} GLB
             </a>
           ))}
+        </div>
+        <p><Link href="/gallium/force/head#parts">유리 밖 검출기</Link>는 부품별 조립·공기 영역과 실제 절단면을 별도 파일로 제공합니다.</p>
+        <div className="actions">
+          {Object.entries({"head-cell":"유리형","head-cell-cut":"유리형 단면","head-reference":"교정판","head-reference-cut":"교정판 단면"}).map(([key,label])=><a key={key} className="btn" href={base+"/optics/"+key+".glb"} download>{label} GLB</a>)}
         </div>
         <h3>시편과 계산 환경</h3>
         <div className="actions">

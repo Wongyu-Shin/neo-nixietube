@@ -71,6 +71,14 @@
 
 [움직이는 금속판](https://wongyu-shin.github.io/neo-nixietube/gallium/vane/#dry)만으로는 유리 안쪽 고리의 1 pC와 바깥쪽에 퍼진 약 0.922 pC를 구별하지 못한다. [고정식 두 기판](https://wongyu-shin.github.io/neo-nixietube/gallium/relax/#cell)은 오일과 유리의 전하가 서로 다른 속도로 줄어드는 경우를 이용한다. [원시 전압 CSV](https://wongyu-shin.github.io/neo-nixietube/gallium/current/#volts)에서는 22 pF, 시간비 5배, 두 채널의 예시를 시험한다. 12분 46초 기준으로 전압 오차 10 µV와 보정 후 잔여 전류 0.02 fA를 요구한다. 이 수치들은 밀봉 시편을 맡기기 전에 확인할 계측 목표다. 기체 속 맨유리에서 일어나는 접촉 대전의 증거로 쓰지 않는다.
 
+## 방울이 지나간 유리의 양·음 전하를 구별하는 장치
+
+[![앞 유리와 지지벽, 감지막, 뒤 전극을 분리한 모습](web/public/optics/head-open-0.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/force/head/)
+
+- [검출기 조립과 단면](https://wongyu-shin.github.io/neo-nixietube/gallium/force/head/#parts)에서 빈 유리 셀과 교정판을 바꿔 본다. 직경 40 mm의 조립 도면이다. 노출된 합금 없이 빈 동작부터 확인한다.
+- [배기구와 이동](https://wongyu-shin.github.io/neo-nixietube/gallium/force/travel/)에서 1,440개 예비 조건을 비교했다. [원형 창의 판정 한계](https://wongyu-shin.github.io/neo-nixietube/gallium/force/window/)는 300 → 65 µm, 반경 오차 50 µm에서 약 7.85배다. 유리 한 면에 고정된 전하, 평행한 틈, 접지 경계가 필요하다.
+- [24비트 기록과 배경 오차](https://wongyu-shin.github.io/neo-nixietube/gallium/force/gauge/)는 계기 자체의 힘과 초기 전기장의 영향을 구분한다. 입력 예시는 계산값이다. 빈 기체실에서 실제 합금을 접촉시키고 회수하는 장치나 실측값은 포함하지 않는다.
+
 ## 갈륨과 유리에서 먼저 확인할 것
 
 [유리와 합금에서 확인된 근거](https://wongyu-shin.github.io/neo-nixietube/gallium/glass/)를 재료·운동·측정량별로 고른다. 유리와 합금이 떨어진 뒤 실제 전하를 비교할 자료가 부족하다. 잔류막 관찰과 다른 고분자의 전하 측정을 구분한다. 장치가 있다면 [현상별 시험 선택](https://wongyu-shin.github.io/neo-nixietube/gallium/#diagnosis)에서 시작한다. 갈륨 합금이 유리에 남기는 전하가 적다는 가설은 접촉 직후와 방전 뒤를 구분해야 판정할 수 있다. 지금까지 확인한 필름 실험과 산화막 관찰만으로 유리 위 대전량을 정할 수 없다.
