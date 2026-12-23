@@ -1,0 +1,123 @@
+P10 reduced small-signal driver, time ns, filament R held fixed
+* One selected heater group H and anode row R. Positive supply to return
+* The plasma is a bounded piecewise current sink during the read plateau.
+Vr0 vr0 0 3.8
+Rr0 vr0 xr0 150
+Lr0 xr0 r0 60n
+Csr0 r0 0 20p
+Cmr0 r0 r1 1p
+Vr1 vr1 0 PWL(0 3.8 21425n 3.8 21575n 24 39425n 24 39575n 3.8)
+Rr1 vr1 xr1 150
+Lr1 xr1 r1 60n
+Csr1 r1 0 20p
+Vh0 vh0 0 0
+Rh0 vh0 xh0 0.08
+Lh0 xh0 h0 60n
+Csh0 h0 0 20p
+Cmh0 h0 r1 1p
+Vh1 vh1 0 PWL(0 0 425n 0 575n 10.99290552 20425n 10.99290552 20575n 0 40425n 0 40575n 10.99290552)
+Rh1 vh1 xh1 0.08
+Lh1 xh1 h1 60n
+Csh1 h1 0 20p
+Cmh1 h1 r1 1p
+Vh2 vh2 0 0
+Rh2 vh2 xh2 0.08
+Lh2 xh2 h2 60n
+Csh2 h2 0 20p
+Cmh2 h2 r1 1p
+Vh3 vh3 0 0
+Rh3 vh3 xh3 0.08
+Lh3 xh3 h3 60n
+Csh3 h3 0 20p
+Cmh3 h3 r1 1p
+Vh4 vh4 0 0
+Rh4 vh4 xh4 0.08
+Lh4 xh4 h4 60n
+Csh4 h4 0 20p
+Cmh4 h4 r1 1p
+Vret vret 0 0
+Rret vret xret 0.16
+Lret xret ret 60n
+Csret ret 0 20p
+Cmret ret r1 1p
+Vguard vguard 0 3.8
+Rguard vguard xguard 22
+Lguard xguard guard 60n
+Csguard guard 0 20p
+Cmguard guard r1 1p
+Cg0 r0 guard 11.86111244p
+Cg1 r1 guard 12.65518495p
+Cx1a0 r1 r0 7.578759003e-05p
+Cg2 h0 guard 0.2670151209p
+Cx2a0 h0 r0 0.01968241904p
+Cg3 h1 guard 0.2747945371p
+Cx3a0 h1 r0 0.01119498483p
+Cx3a2 h1 h0 1.097526995e-08p
+Cg4 h2 guard 0.2694076544p
+Cx4a0 h2 r0 0.01697887418p
+Cx4a3 h2 h1 1.397091019e-08p
+Cg5 h3 guard 0.2699435614p
+Cx5a0 h3 r0 0.01641508819p
+Cx5a4 h3 h2 7.784638117e-09p
+Cg6 h4 guard 0.269316355p
+Cx6a0 h4 r0 0.01735086468p
+Cx6a5 h4 h3 1.262629276e-08p
+Cg7 m0 guard 0.4729516553p
+Cx7a0 m0 r0 0.02905966424p
+Cx7a1 m0 r1 0.03603534725p
+Cx7a2 m0 h0 0.002393209276p
+Cx7a3 m0 h1 2.466276216e-09p
+Cg8 m1 guard 0.4739304967p
+Cx8a0 m1 r0 0.0220396628p
+Cx8a1 m1 r1 0.0421988001p
+Cx8a2 m1 h0 2.85892497e-09p
+Cx8a3 m1 h1 0.002412517372p
+Cx8a4 m1 h2 5.2644874e-09p
+Cx8a7 m1 m0 1.13996491e-07p
+Cg9 m2 guard 0.471430375p
+Cx9a0 m2 r0 0.03522630465p
+Cx9a1 m2 r1 0.03204384386p
+Cx9a3 m2 h1 6.787891032e-09p
+Cx9a4 m2 h2 0.002409835489p
+Cx9a5 m2 h3 2.776477999e-09p
+Cx9a8 m2 m1 1.704085268e-07p
+Cg10 m3 guard 0.4560715339p
+Cx10a0 m3 r0 0.03277783959p
+Cx10a1 m3 r1 0.05112569264p
+Cx10a4 m3 h2 2.84994778e-09p
+Cx10a5 m3 h3 0.002398303062p
+Cx10a6 m3 h4 2.915659383e-09p
+Cx10a9 m3 m2 1.266090092e-07p
+Cg11 m4 guard 0.4519264124p
+Cx11a0 m4 r0 0.04887643226p
+Cx11a1 m4 r1 0.03994078535p
+Cx11a5 m4 h3 2.344889682e-09p
+Cx11a6 m4 h4 0.002249947803p
+Cx11a10 m4 m3 1.048811162e-07p
+Cg12 ret guard 1.351640455p
+Cx12a1 ret r1 0.08028476426p
+Cx12a7 ret m0 0.002419836019p
+Cx12a8 ret m1 0.002403862214p
+Cx12a9 ret m2 0.002407579819p
+Cx12a10 ret m3 0.002397025383p
+Cx12a11 ret m4 0.002370469738p
+Rtop0 h0 m0 7.76140175
+Rbot0 m0 ret 7.76140175
+Rtop1 h1 m1 29.391178
+Rbot1 m1 ret 29.391178
+Rtop2 h2 m2 7.76140175
+Rbot2 m2 ret 7.76140175
+Rtop3 h3 m3 7.76140175
+Rbot3 m3 ret 7.76140175
+Rtop4 h4 m4 7.76140175
+Rbot4 m4 ret 7.76140175
+Ian r1 m1 PWL(0 0 21537.5n 0 21612.5n 0.00048 39387.5n 0.00048 39462.5n 0)
+.options reltol=2e-5 abstol=2e-11 method=gear maxord=2
+.control
+set wr_singlescale
+set numdgt=12
+tran 2.0n 41100n 0 2.0n
+wrdata wave.dat v(r1) v(r0) v(h1) v(m1) v(ret) v(guard) v(m2) i(vh1) i(vr1)
+quit
+.endc
+.end

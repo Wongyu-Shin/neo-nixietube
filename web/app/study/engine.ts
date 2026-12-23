@@ -6,6 +6,7 @@ import { pairOffset, partsOffset, trajectory } from "./wheel";
 import { guidePath } from "./edgePath";
 import { airBoundary, polished, molten } from "./liquid";
 import { wakeLayer } from "./flare";
+import { combLayer, combExposure } from "./comb";
 import { emissionLayer } from "./emission";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -36,6 +37,7 @@ export type Kind =
   | "turn"
   | "settled"
   | "board"
+  | "comb"
   | "emitter"
   | "gallium"
   | "p10"
@@ -81,7 +83,8 @@ export async function assembly(
   const parts: { mesh: T.Mesh; origin: T.Vector3; group: string }[] = [];
   const materials = new Set<T.Material>();
   const metals = new Map<number, T.MeshStandardMaterial>();
-  const emission = data && kind === "emitter" ? emissionLayer(data) : undefined;
+  const comb = kind === "comb";
+  const emission = data && comb ? combLayer(data) : data && kind === "emitter" ? emissionLayer(data) : undefined;
   const moving = kind === "patch" || kind === "pulse";
   const wake = data && (kind === "flare" || moving) ? wakeLayer(data, moving, kind === "pulse") : undefined;
   const pressure = kind === "pressure",
@@ -102,7 +105,7 @@ export async function assembly(
     opposed = kind === "mirror",
     bubble = kind === "bubble",
     orb = kind === "gallium" || kind === "flare" || moving,
-    panel = kind === "p10" || kind === "fixture" || kind === "emitter",
+    panel = comb || kind === "p10" || kind === "fixture" || kind === "emitter",
     single = kind === "single",
     bench = kind === "bench";
   let sky: T.DataTexture | undefined;
@@ -134,7 +137,16 @@ export async function assembly(
     }
     const old = o.material as T.MeshStandardMaterial;
     materials.add(old);
-    if (board || split || bounce || wheel || settled) old.side = T.FrontSide;
+    if (comb && group === "row") {
+      old.color.setRGB(.63,.59,.51);
+      old.metalness=.86;
+      old.roughness=.35;
+    }
+    if (comb && (group === "mask" || group === "back")) {
+      old.color.setRGB(.075,.087,.095);
+      old.roughness=.49;
+    }
+    if (board || split || bounce || wheel || settled || comb) old.side = T.FrontSide;
     if (rings) {
       old.side = T.FrontSide;
       // The cured joint touches the back of a 200 nm film. At grazing angles
@@ -161,7 +173,7 @@ export async function assembly(
       group === "liquid" ||
       group === "window" ||
       group === "floor" ||
-      group === "back"
+      (group === "back" && !comb)
     ) {
       const m = new T.MeshStandardMaterial({
         color: 0xaacef6,
@@ -272,6 +284,7 @@ export async function assembly(
     throw Error("WebGL2");
   }
   const renderer = new T.WebGLRenderer({ canvas, context: gl, antialias: true });
+  const exposure = comb ? combExposure(renderer) : undefined;
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.toneMapping = T.AgXToneMapping;
   renderer.toneMappingExposure = 1.04;
@@ -282,7 +295,8 @@ export async function assembly(
   scene.environment = target.texture;
   scene.environmentIntensity =
     board || rings || split || bounce || wheel || settled ? 0.88 : sky ? 0.53 : panel || orb ? 0.36 : 0.49;
-  if (sky) scene.environmentRotation.y = mirror!.uniforms.heading.value;
+  if (sky) scene.environmentRotation.y = comb ? -0.75 : mirror!.uniforms.heading.value;
+  if (comb) scene.environmentIntensity=.86;
   environment.dispose();
   pmrem.dispose();
   scene.background = new T.Color(0x0a0c10);
@@ -396,7 +410,10 @@ export async function assembly(
   let current: Setting | undefined,
     index = 0;
   const draw = () => {
-    if (!abort.aborted) renderer.render(scene, camera);
+    if (!abort.aborted) {
+      if (exposure) exposure.draw(scene,camera);
+      else renderer.render(scene, camera);
+    }
   };
   const aim = () => {
     const pcb = (vane || annular) && current?.isolate;
@@ -461,7 +478,7 @@ export async function assembly(
                               : new T.Vector3();
     const dir = new T.Vector3(...dirs[index]).normalize();
     const explosion=(current?.expanded??0)/100;
-    const vertical = quiet ? pcb ? 37 : close ? 6.25 : 41+explosion*39 : vane ? pcb ? 37 : close ? 6.7 : 53+explosion*41 : cell ? close ? 5.95 : (index>=2?28:21)+explosion*27 : turn ? close ? 5.88 : (index===2 ? 28 : 29)+explosion*31 : settled ? close ? 5.55 : 36+explosion*24 : wheel ? close ? 18 : (current?.isolate ? 76:110)+explosion*37 : pcb
+    const vertical = comb ? close ? 22 : 71+explosion*9 : quiet ? pcb ? 37 : close ? 6.25 : 41+explosion*39 : vane ? pcb ? 37 : close ? 6.7 : 53+explosion*41 : cell ? close ? 5.95 : (index>=2?28:21)+explosion*27 : turn ? close ? 5.88 : (index===2 ? 28 : 29)+explosion*31 : settled ? close ? 5.55 : 36+explosion*24 : wheel ? close ? 18 : (current?.isolate ? 76:110)+explosion*37 : pcb
       ? 36
       : bounce
         ? close
@@ -540,7 +557,7 @@ export async function assembly(
                                     : single
                                       ? 113
                                       : 94;
-    const horizontal = quiet ? pcb ? 37 : close ? 8.6 : 52 : vane ? pcb ? 37 : close ? 9 : 96+explosion*4 : cell ? close ? 8.65 : 29 : turn ? close ? 7.0 : 33 : settled ? close ? 6.95 : 39 : wheel ? close ? 21 : (current?.isolate ? 73:118)+explosion*(pairFilm?143:87) : pcb
+    const horizontal = comb ? close ? 17.5 : 68+explosion*25 : quiet ? pcb ? 37 : close ? 8.6 : 52 : vane ? pcb ? 37 : close ? 9 : 96+explosion*4 : cell ? close ? 8.65 : 29 : turn ? close ? 7.0 : 33 : settled ? close ? 6.95 : 39 : wheel ? close ? 21 : (current?.isolate ? 73:118)+explosion*(pairFilm?143:87) : pcb
       ? 36
       : bounce
         ? close
@@ -635,13 +652,13 @@ export async function assembly(
       !current ||
       ((bridge || rings || board) &&
         (s.gap !== current.gap || ((s.focus || rings || board) && s.expanded !== current.expanded))) ||
-      ((split || bounce || wheel || settled) && s.expanded !== current.expanded) ||
+      ((split || bounce || wheel || settled || comb) && s.expanded !== current.expanded) ||
       (wheel && s.isolate!==current.isolate) ||
       ((annular || vane) && s.isolate !== current.isolate) ||
       (board && (s.rim !== current.rim || s.isolate !== current.isolate)) ||
       current.focus !== s.focus ||
       (s.focus && !moving && !turn && (current.x !== s.x || current.digit !== s.digit));
-    emission?.set(s.digit, s.expanded);
+    emission?.set(s.digit, comb && s.isolate ? 100 : s.expanded);
     wake?.set(s);
     flow?.set(s);
     detach?.set(s.x);
@@ -673,7 +690,11 @@ export async function assembly(
         );
       m.position.copy(origin);
       const d = s.expanded / 100000;
-      if (quiet) {
+      if (comb) {
+        m.visible = s.isolate ? g === "row" : !(s.clear && g === "window");
+        const z: Record<string, number> = {back:-23, row:-10, mask:1, cathode:13, wire:13, window:26};
+        m.position.z += (z[g] ?? 0) * d;
+      } else if (quiet) {
         const bottom=["pcb","seat","shim"].includes(g) || m.name==="base";
         m.visible = s.isolate ? g==="pcb" : !(s.clear && !bottom) && !(s.focus && ["upper","cap"].includes(g));
         const offset: Record<string,number>={bottom:14,lid:19};
@@ -962,6 +983,7 @@ export async function assembly(
       control.dispose();
       release();
       target.dispose();
+      exposure?.dispose();
       renderer.dispose();
       canvas.remove();
     },

@@ -221,6 +221,10 @@ export default function Library() {
          ["/gallium/patch","전하 자국과 방울 사이의 거리",["metal-patch-work.csv","metal-patch-moving.csv","metal-patch-speed.csv","metal-patch-gas.csv"]],
          ["/gallium/back","유리 아래 간격",["metal-back-near.step","metal-back-far.step","metal-backing.csv","metal-cycle.csv"]],
          ["/planar/fixture","무전원 고정구",["p10-jig.step","p10-fit.step","p10-witness.dxf","p10-stiffness.csv"]],
+         ["/planar/comb","두 행 표시판",["p10-comb-cases.csv","p10-comb-cases-verify.csv","p10-comb-history.csv","p10-comb-angles.csv"]],
+         ["/planar/comb/field","공간전하와 열선 쌍",["p10-comb-cases-balance.csv","p10-comb-cases-stress.csv","p10-comb-screen.csv","p10-comb-masks.csv"]],
+         ["/planar/comb/clock","가열과 표시",["p10-comb-wave.csv","p10-comb-switch.csv","p10-comb-clock.csv","p10-comb-repeat.csv"]],
+         ["/planar/comb/optics","반사와 발광",["p10-comb-filter.csv","p10-comb-lines.csv","p10-comb-hood.csv"]],
          ["/planar/electrons","평면판과 네온",["p10-gain.csv","p10-events.csv","p10-lines.csv","p10-capacitance.csv"]]
         ].map(([url,name,items])=><div key={String(url)}><h3><Link href={String(url)}>{name} ↗</Link></h3><div className="actions">{(items as string[]).map(v=><Download key={v} file={v}>{v}</Download>)}</div></div>)}
         <p><Link href="/prism/lens">물방울용 프리즘 한 개</Link>와 <Link href="/prism">흐름 관찰용 두 개</Link>의 광학 조건과 도면은 서로 다릅니다. 기록의 열 이름과 단위, 해석 범위는 각 문서의 계산 설명을 보세요.</p>

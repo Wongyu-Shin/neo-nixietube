@@ -268,6 +268,13 @@ export const subjects = {
       "뒤 사선",
     ],
   },
+  comb: {
+    url: "/planar/comb",
+    name: "두 행과 다섯 열의 네온",
+    image: "comb-desk",
+    shots: ["comb-desk","comb-night","comb-face","comb-detail","comb-open","comb-spring"],
+    steps: ["책상 위","어두운 방","전극 모듈","숫자 8","분해","열팽창 스프링"],
+  },
   emitter: {
     url: "/planar/electrons",
     name: "저전압 발광 분포",
@@ -396,7 +403,8 @@ export default function Assembly({
     flare = kind === "flare",
     patch = kind === "patch",
     pulse = kind === "pulse",
-    emission = kind === "emitter",
+    comb = kind === "comb",
+    emission = kind === "emitter" || comb,
     panel = kind === "p10",
     metal = kind === "gallium",
     fit = kind === "fixture",
@@ -484,7 +492,7 @@ export default function Assembly({
         import("./engine"),
         load(url),
         kind === "turn" ||
-        kind === "emitter" ||
+        kind === "emitter" || kind === "comb" ||
         kind === "flare" ||
         kind === "gallium" ||
         kind === "patch" ||
@@ -494,6 +502,7 @@ export default function Assembly({
           ? load(base + "/optics/" + kind + ".bin")
           : undefined,
         [
+          "comb",
           "reader",
           "gallium",
           "flare",
@@ -1307,7 +1316,16 @@ export default function Assembly({
               : "유리에 −100 pC, 금속에 +100 pC가 남았다고 놓고 전자 한 개당 네온이 들뜬 위치를 표시합니다. 앞과 뒤에서 각각 별개로 출발합니다. GLB는 간격 1.60 mm인 조립 형상입니다."}
           </p>
         )}
-        {emission && (
+        {comb && (
+          <p className="hint">
+            {interactive
+              ? setting.expanded || setting.isolate
+                ? "전극 두 개의 숫자가 끊기지 않고 이어집니다. 원래 조립 상태로 돌리면 선택한 숫자가 켜집니다."
+                : `왼쪽에서 ${setting.digit%5+1}번째 열선 한 쌍과 ${setting.digit < 5 ? "윗줄" : "아랫줄"}을 선택했습니다. 24 V 전원, 전극 표면 차이 3.2 eV, 네온 12 Torr, 방출 1 mA, 표시 시간 45%를 가정한 빛의 분포입니다.`
+              : "책상 장면은 외장 예시입니다. 전극 모듈과 분해 장면은 STEP 조립도에서 가져왔습니다."}
+          </p>
+        )}
+        {emission && !comb && (
           <p className="hint">
             {interactive
               ? setting.expanded

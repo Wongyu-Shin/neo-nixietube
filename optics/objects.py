@@ -1,6 +1,6 @@
 """Blender 5 / Cycles one unit per mm, from STEP and the liquid solvers.
 blender -b --factory-startup --python-exit-code 1 -P optics/objects.py -- FOLDER p10 800 48 8 front
-Kinds turn, quiet, coin, vane, through, memory, settled, oildrum, orbitpair, orbit, annular, sleeve, bounce, split, board, rings, pulse, bridge, reader, pressure, mirror, bench, p10, emitter, fixture, gallium, flare, patch, prism, single, bubble. Views front, side, macro, open, glb, film,
+Kinds comb, turn, quiet, coin, vane, through, memory, settled, oildrum, orbitpair, orbit, annular, sleeve, bounce, split, board, rings, pulse, bridge, reader, pressure, mirror, bench, p10, emitter, fixture, gallium, flare, patch, prism, single, bubble. Views front, side, macro, open, glb, film,
 room, close. Supply a CC0 map directory after room or close.
 """
 
@@ -55,7 +55,7 @@ background.inputs["Color"].default_value = (0.18, 0.205, 0.24, 1)
 background.inputs["Strength"].default_value = 0.7
 scene.render.film_transparent = True
 scene.render.image_settings.color_mode = "RGBA"
-if kind in ("p10", "emitter", "flare", "patch", "pulse"):
+if kind in ("p10", "emitter", "flare", "patch", "pulse", "comb"):
     tree = bpy.data.node_groups.new("Lens", "CompositorNodeTree")
     scene.compositing_node_group = tree
     tree.interface.new_socket(
@@ -488,6 +488,10 @@ def render(path):
 
 if kind in ("p10", "emitter"):
     numbers()
+elif kind == "comb":
+    import comb
+
+    comb.make(sys.modules[__name__])
 elif kind == "turn":
     import turn
 

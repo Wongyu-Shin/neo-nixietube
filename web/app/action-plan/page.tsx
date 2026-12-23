@@ -133,6 +133,7 @@ export default function ActionPlan() {
         [<Link key="p2" href="/prism#cost">P2 · 프리즘 두 개</Link>,"49,795원 · 시트와 부자재 추정","한 방울이 둘로 갈라졌다 다시 만나는가"]
        ]}/>
        <Basket/>
+       <p><Link href="/planar/comb/bench#paper">두 행 열선 모형</Link>은 종이 두 장에 인쇄하거나 화면에서 읽습니다. 기준 전극용 유리 한 장과 배송에는 14,580원이 들지만 판독 시험에서는 사지 않아도 됩니다. <Link href="/planar/comb/bench#quote">전문 시험 견적표</Link>에서는 접합과 밀봉, 재작업 비용을 따로 받습니다.</p>
        <p>예를 들어 P1과 P2를 따로 주문해도 프리즘은 두 개면 됩니다. 다만 두 번째 배송비 4,400원이 추가돼 여유분을 포함해 54,855원이 됩니다. P0와 P1은 서로 다른 광학 시험입니다. 두 시험을 다 사기 전에 어떤 움직임을 볼지 결정하세요. 비교용 <Link href="/lab#cost">USB 보드</Link>는 이 장바구니에서 뺐습니다.</p>
       </Section>
       <Section id="flat" n="03 / 11" title="P10 · 열 장의 숫자를 한 판으로 옮기기">
@@ -148,6 +149,14 @@ export default function ActionPlan() {
        <figure className={study.paper}><div className="pair"><Figure name="emitter-1" alt="얇은 전자원 한 줄에 몰린 네온 원자의 들뜸"/><Figure name="emitter-4" alt="같은 주입량을 네 줄에서 공급할 때의 계산"/></div><figcaption>24 V 전자 주입을 가정한 숫자 8. 같은 전류를 한 줄과 네 줄에 나눈 경우의 들뜸 분포를 비교합니다. 주입 전류가 확보되는지도 실물에서 확인해야 합니다.</figcaption></figure>
        <p>자기유지 방전에서는 숫자가 전자를 내보냅니다. 아래 시험표는 기준 적층형 R1과 평면 P10을 같은 기체, 같은 압력, 같은 재료와 같은 외부 구동 조건에서 비교하는 용도입니다. 각기 세 셀, 열 숫자, 스무 번씩 시험합니다. 구조 전체의 차이를 평가하므로 망 각도 하나만의 효과로 해석하지 않습니다. <a href="#strike">전압 집계 규칙</a>을 먼저 확인하세요.</p>
        <LabSheet kind="planar"/>
+       <h3>24 V에서 빛나는 숫자가 필요할 때</h3>
+       <figure className={study.paper}><div className="pair"><Figure name="comb-desk" alt="윗줄의 1과 아랫줄의 6 중 6을 선택한 두 행 표시판"/><Figure name="comb-open" alt="앞 유리와 열선, 가림판과 두 조각 숫자판을 벌린 모습"/></div><figcaption>한 열을 선택한 채 위아래만 바꾸면 1과 6이 교대합니다. 6과 7을 바꿀 때는 다른 열을 데워야 합니다. 두 동작의 시간을 따로 잽니다.</figcaption></figure>
+       <ol>
+       <li>먼저 <Link href="/planar/comb/bench">화면에서 20회</Link> 읽습니다. 실제 크기의 종이로 한 번 더 읽고 큰 화면에서는 맞았던 획을 확인합니다. 위치가 힌트라면 한 글자 크기의 창을 대고 시험합니다.</li>
+       <li><Link href="/planar/comb/optics">조명과 반사</Link>를 바꿔 어느 자리에서 글씨가 사라질지 확인합니다. 주위가 너무 밝으면 차광판으로 줄일 수 있는 반사인지, 앞 유리에 그대로 남는 빛인지 구분합니다.</li>
+       <li>시험을 의뢰한다면 먼저 기존 관찰 용기에서 <Link href="/planar/comb/bench#sample">한 쌍과 숫자 1·6</Link>의 발광선과 전력을 검토합니다. 열선이 필요한 전자를 보내기 전에 식거나 지나치게 늘어나면 열 가닥 조립을 중단합니다.</li>
+       </ol>
+       <div className="actions"><Link href="/viewer?model=comb&digit=6" className="btn">두 행 표시판 3D</Link><Download file="p10-comb-card.pdf">A4 판독표</Download><Link href="/planar/comb/clock" className="btn">6과 7을 바꾸는 시간</Link></div>
        <p><Link href="/planar/electrons#handoff">전자를 외부에서 공급하는 24 V 구조</Link>에서는 숫자가 전자를 받습니다. 이 방식은 별도 장치입니다. 전자원 전원까지 포함한 전력, 총 전류, 선택한 획의 면적과 이웃 숫자의 빛을 함께 측정합니다. 전자원을 껐을 때 빛이 사라지면 직접 점화 기록에 넣지 않습니다.</p>
       </Section>
       <Section id="flow" n="04 / 11" title="빛의 모양과 액체의 흐름 따로 보기">

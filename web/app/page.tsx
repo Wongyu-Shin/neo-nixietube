@@ -43,11 +43,11 @@ export default function Home() {
               <Figure key="f" name="patch-macro-6" alt="은빛 방울이 지나간 자리에 생긴 주황색 발광 영역" />,
             ],
             [
-              "/planar/electrons",
-              "05   /   ELECTRON TRANSPORT",
-              "24 V로 숫자를 그리는 조건",
-              "네온에 외부 전자를 공급하면 어디가 빛나고 어디가 비는지 계산했습니다.",
-              <Figure key="e" name="emitter-room" alt="숫자 8에 모인 전자가 네온을 들뜨게 하는 장면" />,
+              "/planar/comb",
+              "05   /   NEON DISPLAY",
+              "24 V로 두 행의 숫자를 켜려면",
+              "한 열의 가는 선 두 가닥을 달구고, 위아래 숫자 중 하나로 전자를 보냅니다.",
+              <Figure key="e" name="comb-desk" alt="책상 위의 두 행 네온 표시판에서 아랫줄 6이 빛나는 장면" />,
             ],
             [
               "/prism/bubble",

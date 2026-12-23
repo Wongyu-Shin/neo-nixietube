@@ -1,0 +1,10 @@
+{
+  "nx-d65.csv": "https://files.cie.co.at/Publications-datasets/CIE_std_illum_D65.csv",
+  "nx-leds.csv": "https://files.cie.co.at/Publications-datasets/CIE_illum_LEDs.csv",
+  "nx-105.html": "https://leefilters.com/colour/105-orange/",
+  "nx-158.html": "https://leefilters.com/colour/158-deep-orange/",
+  "nx-019.html": "https://leefilters.com/colour/019-fire/",
+  "nx-135.html": "https://leefilters.com/colour/135-deep-golden-amber/",
+  "nx-104.html": "https://leefilters.com/colour/104-deep-amber/",
+  "nx-134.html": "https://leefilters.com/colour/134-golden-amber/"
+}

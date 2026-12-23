@@ -262,3 +262,10 @@ turn 1260 193 1713 face
 turn 1260 193 5000 face
 turn 1260 193 5633 face
 turn 664 68 0 film
+comb 540 4 -1 glb
+comb 1460 268 6 desk
+comb 1280 244 3 night
+comb 1416 244 4 face
+comb 1336 288 8 detail
+comb 1392 208 -1 open
+comb 1300 224 -1 spring

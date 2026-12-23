@@ -52,6 +52,20 @@ struct Region {
   Vec force; // gradient of electric potential
   Vec occupancy_gradient;
   double phi = 0, exit = inf, occupation = 0;
+  bool wire = false, shield = false;
+};
+
+// The tetrahedral shape functions along one ballistic segment are
+// quadratic in its local time. Their exact integrals conserve residence.
+struct Basis {
+  int node[4]{};
+  double coeff[4][3]{};
+  void add(double *grid, double dt, double scale = 1.) const {
+    for (int j=0; j<4; ++j) {
+      const auto p=coeff[j];
+      grid[node[j]] += scale*dt*(p[0]+dt*(.5*p[1]+dt/3.*p[2]));
+    }
+  }
 };
 
 struct Field {
@@ -59,11 +73,16 @@ struct Field {
   double h, dz, gap, volts;
   const double *potential;
   const std::uint8_t *material = nullptr;
+  const double *xs = nullptr, *zs = nullptr;
+  const std::uint8_t *wires = nullptr;
+  int layer = -1;
+  int side = -1, roof = -1;
+  const std::uint8_t *bars = nullptr;
 
   // Split each brick into six tetrahedra by ordering fractional
   // coordinates. Potential is C0, affine in each tetrahedron.
   // Exact parabolas lead from face to face, with no time-step drift.
-  bool cell(Vec r, Vec v, Region &out) const {
+  bool cell(Vec r, Vec v, Region &out, Basis *basis = nullptr) const {
     if (!potential) {
       out.phi = volts * (1 - r[2] / gap);
       out.force = {0, 0, -volts / gap};
@@ -72,19 +91,42 @@ struct Field {
       return true;
     }
     const int sizes[] = {nx, ny, nz}, stride[] = {1, nx, nx * ny};
-    const double inv[] = {1 / h, 1 / h, 1 / dz};
+    double inv[] = {1 / h, 1 / h, 1 / dz};
     int index = 0;
     double f[3], b[3];
     for (int k = 0; k < 3; ++k) {
-      b[k] = v[k] * inv[k];
-      const double q = r[k] * inv[k];
-      const double nearest = std::nearbyint(q);
-      const int n = std::abs(q - nearest) < 1.e-11 ? int(nearest) - (b[k] < 0)
-                                                   : int(std::floor(q));
+      const auto *u = k == 0 ? xs : k == 2 ? zs : nullptr;
+      int n;
+      if (!u) {
+        const double q = r[k] * inv[k];
+        const double nearest = std::nearbyint(q);
+        n = std::abs(q - nearest) < 1.e-11 ? int(nearest) - (v[k] < 0)
+                                            : int(std::floor(q));
+        f[k] = q - n;
+      } else {
+        const auto *next = std::lower_bound(u, u + sizes[k], r[k] - 3.e-13);
+        n = int(next - u) - 1;
+        if (next < u + sizes[k] && *next <= r[k] + 3.e-13 && v[k] >= 0)
+          ++n;
+        if (n < 0 || n >= sizes[k] - 1)
+          return false;
+        inv[k] = 1. / (u[n + 1] - u[n]);
+        f[k] = (r[k] - u[n]) * inv[k];
+      }
       if (n < 0 || n >= sizes[k] - 1)
         return false;
+      b[k] = v[k] * inv[k];
+      if (wires && k == 0)
+        out.wire = wires[n] != 0;
+      if (wires && k == 2)
+        out.wire = out.wire && n == layer;
+      if (bars && k == 0)
+        out.shield = bars[n] != 0;
+      if (side >= 0 && k == 1)
+        out.shield = out.shield || n >= side || n < ny - 1 - side;
+      if (side >= 0 && k == 2)
+        out.shield = out.shield && n == roof;
       index += stride[k] * n;
-      f[k] = q - n;
     }
     int ord[] = {0, 1, 2};
     auto order = [&](int &i, int &j) {
@@ -94,6 +136,7 @@ struct Field {
     order(ord[0], ord[1]);
     order(ord[1], ord[2]);
     order(ord[0], ord[1]);
+    int corner = index;
     double prev = potential[index], a[3];
     out.phi = prev;
     double metal = material ? material[index] : 0.;
@@ -113,12 +156,27 @@ struct Field {
       }
     }
     double c = 1., d = 0., e = 0.;
+    int j = 0;
     for (int k : ord) {
+      if (basis) {
+        basis->node[j] = corner;
+        basis->coeff[j][0] = c - f[k];
+        basis->coeff[j][1] = d - b[k];
+        basis->coeff[j][2] = e - a[k];
+        corner += stride[k];
+        ++j;
+      }
       const double time = exit_time(c - f[k], d - b[k], e - a[k]);
       out.exit = std::min(out.exit, time);
       c = f[k];
       d = b[k];
       e = a[k];
+    }
+    if (basis) {
+      basis->node[3] = corner;
+      basis->coeff[3][0] = c;
+      basis->coeff[3][1] = d;
+      basis->coeff[3][2] = e;
     }
     out.exit = std::min(out.exit, exit_time(c, d, e));
     return true;

@@ -112,7 +112,7 @@ def cloud(api, rgb, centre, extent, power, panel=True):
     api.cycles.volume_max_steps = 512
 
 
-def finish(api):
+def finish(api,fill=True):
     """Small spatial variations of brushed steel and polished cover."""
     if api.view == "glb":
         return
@@ -150,5 +150,6 @@ def finish(api):
         scratch.inputs["Distance"].default_value = amplitude
         link(noise.outputs[0], scratch.inputs["Height"])
         link(scratch.outputs[0], p.inputs["Normal"])
+    if not fill: return
     api.panel((-18, -130, -8), 54, 6, 1160, (1.0, 0.80, 0.63))
     api.panel((51, -98, 16), 3, 57, 1400, (0.8, 0.91, 1.0))

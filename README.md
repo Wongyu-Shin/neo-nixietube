@@ -18,6 +18,14 @@
 
 [![유리 위 갈륨 합금과 양쪽의 가느다란 조명](web/public/optics/gallium-room.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/)
 
+## 두 조각으로 열 숫자를 고르는 24 V 표시판
+
+[![한 열의 두 선을 데워 숫자 6을 선택한 모습](web/public/optics/comb-desk.webp)](https://wongyu-shin.github.io/neo-nixietube/planar/comb/)
+
+- [표시판과 전자 경로](https://wongyu-shin.github.io/neo-nixietube/planar/comb/field/)에서 두 행으로 나눈 금속판과 다섯 쌍의 열선, 가림판 전압을 비교했다. 열선이 전자를 방출할 때의 네온 발광을 계산했다. 기존 냉음극관의 24 V 자기 점화는 입증하지 못했다.
+- [3D 조립체](https://wongyu-shin.github.io/neo-nixietube/viewer/?model=comb&digit=6)에서 숫자를 고른다. [잔열에 따른 구동](https://wongyu-shin.github.io/neo-nixietube/planar/comb/clock/)과 [반사광과 필터](https://wongyu-shin.github.io/neo-nixietube/planar/comb/optics/)에서 속도와 밝기를 비교한다.
+- [종이 판독표와 시험편 견적](https://wongyu-shin.github.io/neo-nixietube/planar/comb/bench/)에서 집에서 확인할 판독성과 전문 시험의 접합·밀봉·발광 조건을 나눴다. STEP은 압력 차가 없는 내부 전극 조립도다.
+
 ## 금속 방울을 벽에서 띄운 채 보여 주는 오브제
 
 [![두 막과 4 mm 방울이 들어간 원통](web/public/optics/oildrum-pair-1200.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/season/#film)

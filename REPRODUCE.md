@@ -9,7 +9,7 @@ macOS에서 Python 3.13, NumPy 2.4.3, SciPy 1.17.1, Pillow 12.1.1, CadQuery 2.7.
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install numpy==2.4.3 scipy==1.17.1 pillow==12.1.1 cadquery==2.7.0 shapely==2.1.2 ezdxf==1.4.3 contourpy==1.3.3 matplotlib==3.10.8 gerbonara==1.6.3 pytest==9.0.2
+python -m pip install numpy==2.4.3 scipy==1.17.1 pillow==12.1.1 cadquery==2.7.0 shapely==2.1.2 ezdxf==1.4.3 contourpy==1.3.3 matplotlib==3.10.8 gerbonara==1.6.3 pytest==9.0.2 fonttools==4.62.1 brotli==1.2.0
 ```
 
 ## 이번 설계만 계산하는 순서
@@ -83,6 +83,26 @@ python scripts/rebuild.py "$work" induction flash uv guide --jobs 2
 `pulse`와 `relay`는 경로마다 입자 수에 따라 시간이 크게 달라진다. 개인용 컴퓨터에서 후속 단계를 모두 실행하면 여러 시간이 걸릴 수 있다. 메모리 부담이 크면 `--jobs 1`을 사용한다. ZIP 안의 반올림한 표는 웹 앱의 계산과 함께 열어 볼 수 있다. 원시 충돌 기록을 다시 얻으려면 빈 작업 폴더에서 선행 단계부터 실행한다. 이력 파일은 같은 계산을 재시작할 때 재사용한다. 매개변수를 바꿨다면 다른 폴더로 분리한다.
 
 P2만 재시작할 때 `python -m sim.compare_flow "$work" --cases 13 14 --jobs 2`처럼 누락된 조건을 지정한다. 0부터 31까지 모두 있으면 `python -m sim.compare_flow "$work"`와 `python -m cad.for_render "$work/geometry" "$work/p13"`을 차례로 실행한다. 시각화 전에 `geometry`를 실행해 둔다.
+
+### 열선과 두 행으로 선택하는 네온 표시판
+
+압력을 견디는 용기를 포함하지 않은 내부 시험편이다. 숫자 모양부터 바꿀 경우 `geometry`의 원본 도안도 함께 변경한다. 비교 기준은 `/planar/comb`에 있다.
+
+```sh
+python scripts/rebuild.py "$work" sources filters neon
+python scripts/rebuild.py "$work" comb-shape
+python scripts/rebuild.py "$work" comb-screen comb-field --jobs 3
+python scripts/rebuild.py "$work" comb-report
+python scripts/rebuild.py "$work" comb-drive --jobs 3 --spice "$(command -v ngspice)"
+NX_CPU=1 python scripts/rebuild.py "$work" render --models comb
+python -m pytest tests/sim/test_comb.py -q
+```
+
+- 종이 판독표와 내부 부품만 확인할 때는 `comb-shape`만 실행한다. A4 글자 외곽선에는 ZIP에 있는 Pretendard와 FontTools, Brotli가 필요하다. 기하학적 간섭과 정면에서 보이는 개구부를 저장한다. 압력 용기, 절연과 봉입 설계는 이 STEP의 검토 대상에서 제외했다.
+- `sources neon`은 충돌과 원자선 자료를 준비한다. `filters`는 `scripts/filters.json`의 표준 광원과 LEE 여섯 제품의 투과율을 내려받는다. 제품 페이지가 바뀌면 `sim/wire_filter.py`가 61개 점의 높이와 공시 투과율을 대조하는 단계에서 멈출 수 있다. 이때 원자료를 우선 비교한다.
+- `comb-screen`은 첫 비탄성 충돌이나 경계까지만 따르는 137조건이다. `comb-field`는 별도 C++ 모듈로 부피 전하를 되먹이며 필라멘트, 전극과 창을 함께 푼다. 초기 시험과 독립이므로 기준 표시판만 재현할 때는 `comb-screen`을 건너뛸 수 있다. `$work/gas`의 각 `beam-*.json`에는 크기와 보존량, `.npz`에는 마지막 발광 위치와 단면이 있다. 이름의 SHA-256 앞 12자리를 16진 정수로 읽고 반복 순번을 더해 난수 시작값을 정한다. 같은 설정을 재사용하므로 소스 변경 시 새 폴더로 시작한다.
+- `comb-report`는 형상과 기체 계산 양쪽이 필요하다. `p10-comb-cases*.csv`는 마지막 반복, `p10-comb-history*.csv`는 전 과정이다. 기준의 열 숫자와 저전압·격자 검토를 구별한다. `angles` 표의 cd 값은 표시 시간 50%, 창 앞의 손실을 적용하기 전이다. 본문에서는 18/20과 0.75를 곱한다. 색 필터는 선마다 투과율을 다시 곱한다. `comb.bin`과 Blender의 3차원 광원은 같은 발광 위치 자료를 사용한다.
+- `comb-drive`는 전극 용량·배선·스위치 파형과 열선의 열수지, 연속 전환을 계산한다. 이 단계에는 아래의 ngspice 47 실행 파일이 필요하다. 여러 시점에서 펄스 폭과 전압을 비교하면 표본화와 반올림의 영향을 분리할 수 있다. 원본 저장소의 `web` 폴더에서 `npx vitest run comb.test`로 판독기, 값의 단위와 자료 연결도 확인한다.
 
 ### 모서리의 전하와 기체 에너지
 
@@ -235,7 +255,7 @@ NX_CPU=1 python scripts/rebuild.py "$work" render --models split
 
 ### 외부 입력과 광학 장면
 
-`sources`만 네트워크로 자료를 받는다. [PyGasMix의 고정 버전](https://github.com/UTA-NURES/PyGasMix/tree/5f056fe099fba1c25ba22d2aa8f88a93992c0231), [NIST 원자선](https://physics.nist.gov/asd), CIE의 [명소시 감도](https://cie.co.at/datatable/cie-spectral-luminous-efficiency-photopic-vision), [암소시 감도](https://cie.co.at/datatable/cie-spectral-luminous-efficiency-scotopic-vision)와 [등색함수](https://cie.co.at/datatable/cie-1931-colour-matching-functions-2-degree-observer), Poly Haven의 [작업실](https://polyhaven.com/a/artist_workshop)과 [호두나무](https://polyhaven.com/a/american_walnut_veneer)를 쓴다. 원본 다운로드 주소와 조회 조건은 `scripts/sources.json`에 있다. `sim/neon_data.py`는 원본 코드에서 수치만 읽는다. NIST 응답은 갱신될 수 있다. 해시가 달라지면 `p10-lines.csv`의 파장과 전이 확률부터 비교한다. 동영상과 외부 원자료는 ZIP에 포함하지 않았다.
+`sources`와 `filters`에서 네트워크로 자료를 받는다. [PyGasMix의 고정 버전](https://github.com/UTA-NURES/PyGasMix/tree/5f056fe099fba1c25ba22d2aa8f88a93992c0231), [NIST 원자선](https://physics.nist.gov/asd), CIE의 [명소시 감도](https://cie.co.at/datatable/cie-spectral-luminous-efficiency-photopic-vision), [암소시 감도](https://cie.co.at/datatable/cie-spectral-luminous-efficiency-scotopic-vision)와 [등색함수](https://cie.co.at/datatable/cie-1931-colour-matching-functions-2-degree-observer), Poly Haven의 [작업실](https://polyhaven.com/a/artist_workshop)과 [호두나무](https://polyhaven.com/a/american_walnut_veneer)를 쓴다. 원본 다운로드 주소와 조회 조건은 `scripts/sources.json`에 있다. `sim/neon_data.py`는 원본 코드에서 수치만 읽는다. NIST 응답은 갱신될 수 있다. 해시가 달라지면 `p10-lines.csv`의 파장과 전이 확률부터 비교한다. 동영상과 외부 원자료는 ZIP에 포함하지 않았다.
 
 Blender 5.0.1, cwebp와 libx264를 지원하는 FFmpeg를 경로에 둔다. 아래 첫 줄로 저해상도 한 장을 확인하고 두 번째 줄로 선택한 물체의 전체 시점을 만든다. `NX_CPU=1`은 Cycles에서 CPU를 사용한다. 장면 단위는 mm다. `optics/views.txt`의 열은 물체, 높이, 최대 샘플 수, 숫자 또는 상태 번호, 시점이다. `render`에서 `--models`를 생략하면 모든 시점과 동영상을 만든다.
 

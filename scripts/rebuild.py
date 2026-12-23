@@ -72,8 +72,13 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
 
     for stage in steps:
         print("==", stage, flush=True)
-        if stage == "sources":
-            for key, url in SOURCES.items():
+        if stage in ("sources", "filters"):
+            urls = (
+                SOURCES
+                if stage == "sources"
+                else json.loads((ROOT / "scripts/filters.json").read_text())
+            )
+            for key, url in urls.items():
                 run(
                     "curl",
                     "--fail",
@@ -84,7 +89,7 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
                     assets / key,
                     url,
                 )
-            if not preview:
+            if stage == "sources" and not preview:
                 key = "artist_workshop_2k.hdr"
                 shutil.copyfile(assets / key, ROOT / "web/public/optics" / key)
         if stage == "check":
@@ -173,6 +178,36 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
             compile_native("neon", gas, "trace")
             compile_native("avalanche", gas, "avalanche")
             module("sim.neon_data", assets, gas)
+        if stage == "comb-screen":
+            compile_native("neon", gas, "trace-filament")
+            studies = "screening digits checks rail retainer guarded".split()
+            module("sim.wire_trials", gas, *studies, "--jobs", jobs)
+            module("sim.wire_report", gas, mesh, "screen")
+        if stage == "comb-field":
+            compile_native("hot", gas, "steady")
+            studies = (
+                "progression small adapt finale offsets variables refine lowest contact tuning "
+                "compensated widths levels cross stress balance verify"
+            ).split()
+            module("sim.wire_runs", gas, *studies, "--jobs", jobs)
+        if stage == "comb-shape":
+            module("cad.hot_panel", mesh)
+            module("cad.comb_card")
+            module("sim.wire_hood")
+        if stage == "comb-report":
+            module("sim.wire_report", gas, mesh, "core", "stress", "balance", "verify")
+            module("sim.wire_light", gas, mesh, assets)
+            module("sim.wire_filter", gas, assets)
+        if stage == "comb-drive":
+            exe = spice.resolve() if spice else shutil.which("ngspice")
+            if not exe and not preview:
+                raise FileNotFoundError(
+                    "Install ngspice or use --spice /path/to/ngspice"
+                )
+            module("sim.wire_heat", gas, "--jobs", jobs)
+            module("sim.wire_circuit", gas, exe or "ngspice")
+            module("sim.wire_clock", gas, exe or "ngspice", "--jobs", jobs)
+            module("sim.wire_repeat", "--jobs", jobs)
         if stage == "emission":
             module("sim.emission", gas)
             module("sim.emission", gas, "--h", 0.1, "--rows", 0, 1, 4, 6)
@@ -489,6 +524,7 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
                             "quiet",
                             "coin",
                             "turn",
+                            "comb",
                         )
                         and v[4] != "glb"
                         else []
@@ -519,7 +555,7 @@ if __name__ == "__main__":
     p.add_argument(
         "steps",
         nargs="+",
-        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split meter bounce sleeve lift orbit settled oilview memory vane vane3d relax current turn attraction oxygen render".split(),
+        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split meter bounce sleeve lift orbit settled oilview memory vane vane3d relax current turn attraction oxygen filters comb-screen comb-field comb-shape comb-report comb-drive render".split(),
     )
     p.add_argument("--jobs", type=int, default=3)
     p.add_argument(
@@ -529,7 +565,7 @@ if __name__ == "__main__":
     p.add_argument(
         "--spice",
         type=Path,
-        help="Optional ngspice executable for split, meter, bounce and current",
+        help="Optional ngspice executable for split, meter, bounce, current and comb-drive",
     )
     args = p.parse_args()
     if args.jobs < 1:

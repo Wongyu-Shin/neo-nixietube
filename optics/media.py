@@ -109,6 +109,8 @@ def assets(directory, kind):
                 ("16", "side"),
             ]
         )
+    elif kind == "comb":
+        photos = [("6","desk"),("3","night"),("4","face"),("8","detail"),("-1","open"),("-1","spring")]
     elif kind == "emitter":
         photos = [(str(n), "macro") for n in (1, 3, 4, 6, 20, 30)] + [
             ("4", v) for v in ("front", "close", "room")
@@ -158,7 +160,7 @@ def assets(directory, kind):
                 else view
             )
         )
-        if kind == "bubble":
+        if kind in ("bubble","comb"):
             name = kind + "-" + view
         if kind == "emitter":
             name = kind + "-" + (num if view == "macro" else view)
