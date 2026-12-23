@@ -1,0 +1,107 @@
+.regions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 14px 28px;
+  align-items: center;
+}
+.regions .disk {
+  max-width: 290px;
+  width: 100%;
+  justify-self: center;
+}
+.matrix {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 3px;
+  text-align: center;
+  color: #bdd0da;
+  font: 500 13px var(--mono);
+  margin: 17px 0;
+}
+.matrix .line {
+  display: contents;
+}
+.matrix button {
+  height: 28px;
+  cursor: pointer;
+  padding: 0;
+  color: #ccdae2;
+  background-color: #1a232c;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+.matrix button[aria-pressed="true"] {
+  border-color: #bab8a5;
+}
+.matrix button:hover {
+  outline: 1px solid #fff;
+}
+.map {
+  position: relative;
+  cursor: crosshair;
+  aspect-ratio: 8/5;
+  background: #0b1018;
+  overflow: hidden;
+}
+.map canvas,
+.map svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+.map canvas {
+  image-rendering: pixelated;
+}
+.maps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 14px;
+  margin: 24px 0 13px;
+}
+.maps h4 {
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 0 0 9px;
+}
+.maps .read {
+  font: 500 14px var(--mono);
+  color: #d4e2ec;
+  display: block;
+  margin: 8px 0;
+}
+.strip {
+  height: 9px;
+  border-radius: 3px;
+  background: linear-gradient(to right, #0b1018, #183552, #318296, #f4ae4b, #fff5ce);
+}
+.ticks {
+  display: flex;
+  justify-content: space-between;
+  font: 500 13px var(--mono);
+  color: #bfcdd9;
+  margin-top: 5px;
+}
+.cross {
+  stroke: #f6f7fb;
+  fill: none;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+@media (max-width: 640px) {
+  .regions,
+  .maps {
+    grid-template-columns: 1fr;
+  }
+  .regions .disk {
+    max-width: 196px;
+    margin: 10px auto 0;
+  }
+  .matrix {
+    gap: 2px;
+  }
+  .matrix button {
+    height: 26px;
+  }
+}

@@ -20,7 +20,7 @@ python -m pip install numpy==2.4.3 scipy==1.17.1 pillow==12.1.1 cadquery==2.7.0 
 work="$(mktemp -d)"
 echo "$work"
 python scripts/rebuild.py "$work" check
-python scripts/rebuild.py "$work" sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split bounce render --preview
+python scripts/rebuild.py "$work" sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split bounce sleeve lift render --preview
 ```
 
 `check`는 계산식의 해석해, 대칭, 힘과 전하 보존, 오차, 파일 인터페이스와 C++ 연산을 단위 시험한다. C++17 컴파일러가 없으면 해당 검사를 건너뛴다. `--preview`는 실행할 명령을 출력할 뿐이다. 셸을 바꾸면 방금 출력한 경로를 다시 `work`로 지정한다.
@@ -64,6 +64,8 @@ python scripts/rebuild.py "$work" induction flash uv guide --jobs 2
 | `rings` | 두 판 사이에 고정됐다 움직이는 접촉선을 따른다. `metal-rings-matrix.csv`의 감도와 유도 용량, `metal-rings-design*.csv`의 두 유전율 비교, `metal-rings-flex.csv`의 휨을 검산한다. `metal-rings-signals.csv`의 합성 신호로 `metal-rings-clock.csv`의 구간을 다시 푼다. STEP과 DXF 4종은 기관용 치수 검토용이다. |
 | `split` | `sources neon` 뒤에 두 금속과 네 전극의 유도 전하·기체·압력·접촉·계측·조립을 계산한다. `meter`도 한 번 실행한다. |
 | `bounce` | 단일 충돌의 전극·궤적·계측과 관 조립을 다시 계산한다. 기체 충돌 자료와 렌더러 없이 실행할 수 있다. |
+| `sleeve` | 관 바깥 전극 13가지와 10개 배치의 오차, 동심원 기판과 두 자국 판별기를 검산한다. 기체 입력은 필요 없다. |
+| `lift` | `sources neon`을 실행한 폴더에서 네온 입자 추적과 유리 위 분포의 반례를 계산한다. |
 | `meter` | ZIP의 `split.json`에서 50 mV 진단과 주기 끝 보정을 재현한다. 별도의 충돌 자료나 Blender가 필요 없다. |
 | `ratio` | 기판 두 장의 교류 응답에서 이동 거리와 무신호의 상한을 구한다. 7,776개 시점 쌍과 1,862개 기판 조건을 다시 풀며 계산된 외부 입력 파일은 필요 없다. |
 | `edge` | 커버 유리 옆면에서 들어온 빛으로 방울 가장자리를 추적한다. 광선, 다층 반사, 휨, 편광의 허용 구간, 집광과 노출 시간을 계산한다. 배포본 안의 `board` 계산표 두 개를 읽는다. |
@@ -109,6 +111,22 @@ NX_CPU=1 python scripts/rebuild.py "$work" render --models bounce
 - `sim/bounce_meter.py`에서 열한 입력을 792조건으로 계산한다. `bounce` 뒤에 `--spice "$(command -v ngspice)"`를 주면 3종 회로를 별도로 확인한다. 설치 정보는 아래의 두 방울 실험과 같다. `metal-bounce-input-*.csv`의 열은 ms, 기준 전압을 뺀 mV, 빈 시험의 mV다. 반면 `metal-bounce-wave.csv`의 out_V는 V다.
 - `cad/bounce.py`는 지름 8 mm인 빈 공간에 둘러친 13개 고체와 시험 구의 형상을 구분한다. STEP에 액체가 없고 GLB에 움직일 수 있는 금속 방울이 있다. `render`에는 공통 광학 자료와 Blender가 필요하다.
 - `tests/sim/test_bounce.py`는 전하·에너지 보존, 각도 해와 회로를, `tests/web/bounce.test.ts`는 결합 운동, 부호와 오차 범위, CSV의 두 시간 구간을 확인한다. 이 시험은 계산의 일관성을 다룬다. 합금이 실제로 얼마나 튀고 대전될지는 직접 측정해야 한다.
+
+### 관 밖의 전극과 방울 주변 네온
+
+```sh
+python scripts/rebuild.py "$work" sleeve --jobs 4
+python scripts/rebuild.py "$work" sources neon
+python scripts/rebuild.py "$work" lift --jobs 4
+NX_CPU=1 python scripts/rebuild.py "$work" render --models sleeve annular
+```
+
+- 같은 환경에서 만든 `gas/wide.bin`과 `gas/loss.bin`이 이미 있으면 기체 계산에 필요한 두 번째 줄을 생략한다. 렌더링에는 별도로 광학 입력이 필요하다. `sleeve`와 `lift`는 서로 독립이다.
+- `sim/sleeve.py`는 전기장 경계를 정하고 `sleeve_gates`는 총 13,050개 자세에서 90개 검출 경계를 평가한다. `sleeve_report`의 경로 292개, 별도 격자 36개와 파형 360개는 전하의 부호, 센서 위치와 회로의 영향이 다르다. 축 전위는 V/pC, 에너지는 1 pC 쌍의 pJ다.
+- `sim/footprint_trials.py`가 29쌍에서 기준 전극을 선택하고 972개 3차원 자세를 평가한다. `annular_audit`가 4단계와 6단계로 두 절연 틈을 국소 세분해 같은 자세를 다시 계산한다. 각 72개 판별 집합의 원판과 고리 양쪽 극점은 JSON의 diskJoint와 ringJoint다. `annular_route`의 전하와 판별값 변화는 fC다. 뒷면의 배선과 절연 틈을 분리했으며 구멍 안의 도금 벽은 빠진다.
+- `cad/annular_cam.py`는 제조 ZIP과 검사용 종이를 만들고 Gerbonara로 가공 자료를 다시 읽는다. `cad/annular.py`와 `cad/bounce.py`는 고체 26개와 10개의 조립 도면을 각각 재검사한다. 중심 높이 2 mm의 GLB에는 움직이는 방울이 추가된다. STEP에는 금속 액체가 없다.
+- `sim/meridian.cpp`가 삼각형을 원주 방향으로 확장한 구역 안에서 전자와 그 자손을 추적한다. `meridian_runs`는 345조건의 원시 배열을 작업 폴더에 저장하고 `meridian_report`는 표와 지도를 만든다. `metal-meridian-cases.csv`의 시간은 ns다. 전자를 더 만드는 충돌과 3p 들뜸을 구분한다. `meridian_glass`는 유리 바닥에서 전자를 꺼낼 수 있는 구역을 바꾼다. `meridian_alias`는 12개 구역의 전하를 선형 계획으로 정하고 세 신호가 일치하는 두 분포의 기체 계산을 따로 수행한다. 고정 전기장과 지정한 전하량, 방출 확률에 조건부인 수치다.
+- `tests/sim/test_sleeve.py`는 외부 입력 없이 작동하도록 인공 충돌표를 만들고 전자·이온·지도 사건 수, 배선 면적과 전하 보존을 검사한다. `tests/web/sleeve.test.ts`는 두 격자의 판별식과 전극 선택, 반환 행렬과 세대 생존을 대조한다. 실물에서는 시료 상태, 초기 전하, 감도, 방출 위치를 각각 검증한다.
 
 ### 유리에 전하가 생기지 않는 대조 실험
 

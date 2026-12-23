@@ -30,7 +30,7 @@ def cell(spec):
     return Vessel(floor=spec[0], eps=spec[1], bore=spec[2])
 
 
-def frame(task):
+def frame(task, build=None):
     spec, target, a, tag = task
     high = target > 10.0
     dz = 0.5 if high else 0.05
@@ -48,7 +48,8 @@ def frame(task):
     out = []
     for u, t in product(offsets, scales):
         d = target + u * dz
-        m = Mesh(cell(spec), Drop(d, t, a), h=h, flip=flip)
+        drop = Drop(d, t, a)
+        m = build(drop, h, flip) if build else Mesh(cell(spec), drop, h=h, flip=flip)
         for x in shifts:
             v = solve(m, x, modes)
             row = dict(

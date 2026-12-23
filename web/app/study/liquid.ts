@@ -105,12 +105,16 @@ const alloy = `
         vec3 glassRay=refract(r,-axis,1./1.5255);
         float A=max(1.e-6,dot(glassRay.xz,glassRay.xz)),B=dot(hit.xz,glassRay.xz);
         float end=height+glassRay.y*(sqrt(B*B+9.*A)-B)/A;
-        float gold=band(end-5.85,1.85,.08)+band(end-10.85,2.85,.08)+band(end-18.85,4.85,.08);
+        float gold=electrode>3.5 ? band(end-8.925,4.925,.08)+band(end-18.925,4.775,.08) : band(end-5.85,1.85,.08)+band(end-10.85,2.85,.08)+band(end-18.85,4.85,.08);
         l=mix(l,vec3(1.,.64,.23)*(.285+sky*.45),clamp(gold,0.,1.));
       }else if(height<0. && r.y<-.0001 && separated<.001){
         float rr=length(where.xz+r.xz*(where.y/-r.y+1./sqrt(1.5255*1.5255-1.+r.y*r.y)));
         float inside=band(rr,1.9,.045)+band(rr-3.525,1.325,.05);
-        l*=.35+inside*vec3(.8,.48,.18);
+        if(electrode>4.5){
+          float d=length(where.xz+r.xz*((where.y+3.)/-r.y+1./sqrt(1.5255*1.5255-1.+r.y*r.y)));
+          float au=band(d,2.3,.045)+band(d-3.575,1.075,.045)+band(d-7.675,2.825,.045);
+          l*=mix(vec3(.19,.146,.102),vec3(.95,.68,.32),au);
+        }else l*=electrode>3.5 ? vec3(.32,.34,.42) : .35+inside*vec3(.8,.48,.18);
       }
       l+=vec3(1.,.83,.63)*top(r,vec3(-6,12.,16),vec2(.7,12),.4);
       l+=vec3(.76,.89,1.)*top(r,vec3(8,30.,30.),vec2(1.5,24),.6);
@@ -126,7 +130,20 @@ export function polished(kind: Kind, sky?: T.DataTexture) {
   const dark = kind === "flare" || kind === "patch" || kind === "pulse";
   return new T.ShaderMaterial({
     uniforms: {
-      electrode: { value: kind === "bounce" ? 3 : diagnostic ? 2 : kind === "gallium" ? 1 : 0 },
+      electrode: {
+        value:
+          kind === "annular"
+            ? 5
+            : kind === "sleeve"
+              ? 4
+              : kind === "bounce"
+                ? 3
+                : diagnostic
+                  ? 2
+                  : kind === "gallium"
+                    ? 1
+                    : 0,
+      },
       twins: { value: kind === "split" ? 1 : 0 },
       strips: { value: kind === "gallium" ? 1 : 0 },
       exposure: { value: dark ? 0.52 : diagnostic ? 0.96 : 1.1 },
@@ -134,7 +151,7 @@ export function polished(kind: Kind, sky?: T.DataTexture) {
       hasSky: { value: !!sky },
       heading: {
         value:
-          ((kind === "bounce"
+          ((kind === "bounce" || kind === "sleeve" || kind === "annular"
             ? 57
             : diagnostic
               ? 36

@@ -83,7 +83,7 @@ def table():
     return tuple(np.array([r[k] for r in path]) for k in ("d", "sleeve", "gain"))
 
 
-def stimulus(case=CASES[3], rate=RATE):
+def stimulus(case=CASES[3], rate=RATE, path=None):
     if not (rate >= 16 and case.width > 0 and (case.tau is None or case.tau > 0)):
         raise ValueError("check rate and times")
     t = np.arange(round(TOTAL * rate) + 1) / rate
@@ -93,7 +93,7 @@ def stimulus(case=CASES[3], rate=RATE):
         + case.speed * after
         - 0.5 * GR * after**2
     )
-    grid, share, gain = table()
+    grid, share, gain = table() if path is None else path
     if y.min() < grid.min() or y.max() > grid.max():
         raise ValueError("outside lookup table")
     fraction = np.clip((t - DROP_END) / EVENT, 0.0, 1.0)

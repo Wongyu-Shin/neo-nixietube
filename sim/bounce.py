@@ -29,6 +29,7 @@ class Vessel:
     bands: tuple[float, ...] = (8.0, 14.0, 24.0)
     guard: bool = True
     support: bool = True
+    radial: tuple[float, ...] = ()
 
     def check(self):
         if not (
@@ -39,6 +40,8 @@ class Vessel:
             and self.eps >= 1
         ):
             raise ValueError("invalid glass or shield")
+        if any(not 0 < x < self.bore + self.wall for x in self.radial):
+            raise ValueError("radial knot")
         if not (self.pad > 0 and 0 < self.slot < self.bore - self.pad):
             raise ValueError("disk and skirt overlap")
         if not (
@@ -112,7 +115,9 @@ class Mesh:
             [side + c.shield, base - c.shield, lid + c.shield], 10
         )
         # All adjacent blocks have exactly the same break points on their seam.
-        rp = grid([0, c.pad, c.pad + c.slot, 2.50, c.bore, side - 0.15, side], h)
+        rp = grid(
+            [0, c.pad, c.pad + c.slot, 2.50, c.bore, side - 0.15, side, *c.radial], h
+        )
         re = grid([side, rmax], h * 1.3)
         bore = rp[rp <= c.bore]
         rc = bore[bore <= 2.5]

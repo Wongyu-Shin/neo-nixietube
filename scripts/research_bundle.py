@@ -37,6 +37,7 @@ INCLUDE = [
     "web/public/lab/metal-split-input-*.csv",
     "web/public/lab/metal-split-*.cir",
     "tests/web/bounce.test.ts",
+    "tests/web/sleeve.test.ts",
     "web/public/lab/metal-bounce-input-*.csv",
     "web/public/lab/metal-bounce-*.cir",
     "web/public/optics/ratio-load.bin",

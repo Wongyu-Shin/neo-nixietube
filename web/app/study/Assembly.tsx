@@ -10,6 +10,26 @@ import s from "./study.module.css";
 import { ringGaps } from "./ringGaps";
 
 export const subjects = {
+  annular: {
+    url: "/gallium/annular",
+    name: "유리 아래 동심원 센서",
+    image: "annular-macro-20",
+    shots: [
+      "annular-macro-20",
+      "annular-front-20",
+      "annular-open-20",
+      "annular-copper-20",
+      "annular-rear-20",
+    ],
+    steps: ["유리와 기판", "조립", "분해", "전극 면", "배선 면"],
+  },
+  sleeve: {
+    url: "/gallium/sleeve",
+    name: "두 띠로 읽는 유리관",
+    image: "sleeve-macro-20",
+    shots: ["sleeve-macro-20", "sleeve-front-20", "sleeve-open-20", "sleeve-aperture-140", "sleeve-side-320"],
+    steps: ["아래 틈", "조립", "분해", "0.3 mm 창", "낙하 중"],
+  },
   bounce: {
     url: "/gallium/bounce",
     name: "충돌 전후의 방울",
@@ -309,7 +329,9 @@ export default function Assembly({
     rings = kind === "rings",
     board = kind === "board",
     split = kind === "split",
-    bounce = kind === "bounce",
+    sleeve = kind === "sleeve",
+    annular = kind === "annular",
+    bounce = kind === "bounce" || sleeve || annular,
     opposed = kind === "mirror",
     bubble = kind === "bubble",
     flare = kind === "flare",
@@ -390,6 +412,8 @@ export default function Assembly({
           "board",
           "split",
           "bounce",
+          "sleeve",
+          "annular",
         ].includes(kind)
           ? load(base + "/optics/artist_workshop_2k.hdr").catch(() => undefined)
           : undefined,
@@ -402,6 +426,7 @@ export default function Assembly({
       }
       api.current = engine;
       engine.change(current.current);
+      if (kind === "annular" && current.current.isolate) engine.look(current.current.rear ? 4 : 3);
       if (kind === "board" && current.current.rim !== undefined) engine.look(2);
       mode("ready");
     }
@@ -492,10 +517,38 @@ export default function Assembly({
                     aria-pressed={setting.x === v && !setting.expanded}
                     onClick={() => {
                       update({ x: v, expanded: 0, isolate: false, clear: v === 14, focus: v <= 2.5 });
-                      pick(v === 32 ? 5 : 0);
+                      pick(
+                        annular
+                          ? v > 3
+                            ? 1
+                            : 0
+                          : sleeve
+                            ? v === 32
+                              ? 4
+                              : v === 14
+                                ? 3
+                                : 0
+                            : v === 32
+                              ? 5
+                              : 0,
+                      );
                     }}
                   >
                     {v} mm
+                  </button>
+                ))}
+              {annular &&
+                ["기판 앞면", "기판 뒷면"].map((v, i) => (
+                  <button
+                    key={v}
+                    aria-pressed={setting.isolate && !!setting.rear === !!i}
+                    onClick={() => {
+                      update({ isolate: true, rear: !!i, expanded: 0, focus: false, clear: false });
+                      pick(3 + i);
+                      api.current?.look(i + 3);
+                    }}
+                  >
+                    {v}
                   </button>
                 ))}
               {split &&
@@ -561,11 +614,20 @@ export default function Assembly({
                 </button>
               )}
               {(rings || board || split ? ["전체", "윗면", "측면"] : ["전체", "정면", "측면"]).map((v, i) => (
-                <button key={i} onClick={() => api.current?.look(i)}>
+                <button
+                  key={i}
+                  onClick={() => {
+                    if (annular) update({ isolate: false });
+                    api.current?.look(i);
+                  }}
+                >
                   {v}
                 </button>
               ))}
-              <button aria-pressed={setting.clear} onClick={() => update({ clear: !setting.clear })}>
+              <button
+                aria-pressed={setting.clear}
+                onClick={() => update({ clear: !setting.clear, ...(annular ? { isolate: false } : {}) })}
+              >
                 {bounce
                   ? "바깥 막과 띠 숨기기"
                   : rings || board || split
@@ -592,39 +654,47 @@ export default function Assembly({
               </button>
               <button
                 aria-pressed={setting.isolate}
-                onClick={() => update({ isolate: !setting.isolate, ...(board ? { focus: false } : {}) })}
+                onClick={() => {
+                  update({ isolate: !setting.isolate, ...(board || annular ? { focus: false } : {}) });
+                  if (annular) api.current?.look(!setting.isolate ? (setting.rear ? 4 : 3) : 0);
+                }}
               >
-                {bounce
-                  ? "전극과 방울만"
-                  : split
-                    ? "전극과 두 방울"
-                    : board
-                      ? "기준·감지 배선"
-                      : rings
-                        ? "원판·고리와 방울"
-                        : bridge
-                          ? "방울만"
-                          : pressure
-                            ? "막과 방울만"
-                            : reader
-                              ? "세 전극만"
-                              : opposed
-                                ? "신호 전극만"
-                                : bubble
-                                  ? "기포만"
-                                  : flare || patch || pulse
-                                    ? "방울과 유리만"
-                                    : bench
-                                      ? "광로만"
-                                      : panel || fit || emission
-                                        ? "전극만"
-                                        : metal
-                                          ? "방울과 센서만"
-                                          : kind === "single"
-                                            ? "방울만"
-                                            : "유로만"}
+                {annular
+                  ? "기판만"
+                  : bounce
+                    ? "전극과 방울만"
+                    : split
+                      ? "전극과 두 방울"
+                      : board
+                        ? "기준·감지 배선"
+                        : rings
+                          ? "원판·고리와 방울"
+                          : bridge
+                            ? "방울만"
+                            : pressure
+                              ? "막과 방울만"
+                              : reader
+                                ? "세 전극만"
+                                : opposed
+                                  ? "신호 전극만"
+                                  : bubble
+                                    ? "기포만"
+                                    : flare || patch || pulse
+                                      ? "방울과 유리만"
+                                      : bench
+                                        ? "광로만"
+                                        : panel || fit || emission
+                                          ? "전극만"
+                                          : metal
+                                            ? "방울과 센서만"
+                                            : kind === "single"
+                                              ? "방울만"
+                                              : "유로만"}
               </button>
-              <button aria-pressed={setting.focus} onClick={() => update({ focus: !setting.focus })}>
+              <button
+                aria-pressed={setting.focus}
+                onClick={() => update({ focus: !setting.focus, ...(annular ? { isolate: false } : {}) })}
+              >
                 {bubble
                   ? "기포 따라가기"
                   : bench
@@ -777,7 +847,11 @@ export default function Assembly({
                       value={setting.x}
                       aria-label="관 안의 방울 높이"
                       onChange={(e) =>
-                        update({ x: +e.target.value, clear: +e.target.value > 3 && +e.target.value < 25 })
+                        update({
+                          x: +e.target.value,
+                          isolate: annular ? false : setting.isolate,
+                          clear: +e.target.value > 3 && +e.target.value < 25,
+                        })
                       }
                     />
                   </label>
@@ -790,7 +864,9 @@ export default function Assembly({
                       step={0.05}
                       value={setting.stretch ?? 1}
                       aria-label="관 안의 방울 세로 배율"
-                      onChange={(e) => update({ stretch: +e.target.value })}
+                      onChange={(e) =>
+                        update({ stretch: +e.target.value, isolate: annular ? false : setting.isolate })
+                      }
                     />
                   </label>
                 </>
@@ -885,13 +961,23 @@ export default function Assembly({
                 key={i}
                 onClick={() => {
                   pick(i);
-                  if (bounce)
+                  if (annular)
                     update({
-                      x: i === 5 ? 32 : 2,
-                      stretch: i === 4 ? 1.25 : 1,
+                      x: 2,
+                      stretch: 1,
+                      expanded: i === 2 ? 100 : 0,
+                      clear: false,
+                      focus: false,
+                      isolate: i >= 3,
+                      rear: i === 4,
+                    });
+                  else if (bounce)
+                    update({
+                      x: sleeve ? (i === 3 ? 14 : i === 4 ? 32 : 2) : i === 5 ? 32 : 2,
+                      stretch: !sleeve && i === 4 ? 1.25 : 1,
                       expanded: i === 2 ? 100 : 0,
                       clear: i === 3,
-                      focus: [0, 3, 4].includes(i),
+                      focus: sleeve ? i === 0 || i === 3 : [0, 3, 4].includes(i),
                       isolate: false,
                     });
                   if (split)
@@ -948,12 +1034,22 @@ export default function Assembly({
         )}
         {bounce && (
           <p className="hint">
-            {interactive ? (
+            {annular && (!interactive || setting.isolate) ? (
+              <>
+                보드 앞면에는 원판 R과 고리 Q, 바깥 차폐 전극 G가 있습니다. 뒤집어 보면 R 단자가 오른쪽에
+                옵니다.
+              </>
+            ) : interactive ? (
               <>
                 안쪽 바닥에서 중심까지 {setting.x.toFixed(1)} mm, 가장 짧은 바닥 틈은{" "}
                 {(setting.x - 0.98 * (setting.stretch ?? 1)).toFixed(3)} mm입니다. 부피를 고정하고 모양을
                 바꿉니다. 14 mm에서는 방울을 가리는 띠를 자동으로 숨깁니다. 층 분리는 부품을 살피기 위한
                 표시입니다.
+              </>
+            ) : sleeve ? (
+              <>
+                두 금색 띠를 한 채널로 묶고 유리 바로 아래의 전극을 없앴습니다. 가는 틈의 중심 높이는 14
+                mm입니다. 광원은 관 밖에 있습니다.
               </>
             ) : (
               <>
@@ -961,7 +1057,7 @@ export default function Assembly({
                 세로 반지름은 구의 1.25배입니다. 광원은 관 밖에 있습니다.
               </>
             )}{" "}
-            <Link href="/gallium/bounce">전하 계산과 치수</Link>
+            <Link href={def.url}>전하 계산과 치수</Link>
           </p>
         )}
         {split && (

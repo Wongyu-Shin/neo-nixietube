@@ -36,7 +36,7 @@ export function choose(cell: number, d: number, x: number) {
   return r;
 }
 
-export function transfer(h: Settings, preError = h.err) {
+export function transfer(h: Settings, preError = h.err, gate?: Pick<Gate, "local" | "ref">) {
   const { cell, d, x, pre, signal, err, old, bias, reverse: b, extra } = h;
   if (
     ![...Object.values(h), preError].every(Number.isFinite) ||
@@ -44,7 +44,7 @@ export function transfer(h: Settings, preError = h.err) {
     b > 1
   )
     throw new RangeError("입력 범위를 확인하세요.");
-  const { local: r, ref } = choose(cell, d, x);
+  const { local: r, ref } = gate ?? choose(cell, d, x);
   const prior = (Math.abs(pre) + preError + old * ref.memory + bias * 0.001 * ref.offset) / ref.lo;
   const loss = [prior * r.approach, old * r.memory, 0.001 * bias * r.offset, err, extra];
   const E = loss.reduce((a, v) => a + v, 0);

@@ -190,3 +190,15 @@ bounce 1360 222 20 open
 bounce 1280 220 20 inside
 bounce 1300 242 20 near
 bounce 1280 201 320 side
+sleeve 540 4 20 glb
+sleeve 1420 224 20 front
+sleeve 1360 228 20 open
+sleeve 1260 184 320 side
+sleeve 1260 218 140 aperture
+sleeve 1620 290 20 macro
+annular 540 4 20 glb
+annular 1450 204 20 copper
+annular 1370 192 20 rear
+annular 1410 236 20 front
+annular 1400 234 20 open
+annular 1660 296 20 macro

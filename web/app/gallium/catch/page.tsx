@@ -330,6 +330,7 @@ export default function Page() {
         </div>
         <p>
           <Link href="/gallium/bounce">한 방울의 궤적과 센서 배치</Link> ·{" "}
+          <Link href="/gallium/sleeve#error">옆면 전극을 바꾼 경우</Link> ·{" "}
           <Link href="/gallium/glass">유리에서 확인된 근거</Link> ·{" "}
           <Link href="/gallium/split">표면이 스스로 대전되지 않을 때</Link>
         </p>

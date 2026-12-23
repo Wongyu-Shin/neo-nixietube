@@ -26,6 +26,11 @@ def assets(directory, kind):
                 "reflect",
             )
         ]
+    elif kind == "annular":
+        photos = [("20", v) for v in ("front", "open", "macro", "copper", "rear")]
+    elif kind == "sleeve":
+        photos = [("20", v) for v in ("front", "open", "macro")]
+        photos += [("140", "aperture"), ("320", "side")]
     elif kind == "bounce":
         photos = [("20", v) for v in ("front", "open", "macro", "near", "inside")]
         photos += [("320", "side")]
@@ -133,7 +138,17 @@ def assets(directory, kind):
             name = kind + "-" + view
         if kind == "emitter":
             name = kind + "-" + (num if view == "macro" else view)
-        if kind in ("patch", "bridge", "pulse", "rings", "board", "split", "bounce"):
+        if kind in (
+            "patch",
+            "bridge",
+            "pulse",
+            "rings",
+            "board",
+            "split",
+            "bounce",
+            "sleeve",
+            "annular",
+        ):
             name = f"{kind}-{view}-{num}"
         if kind == "flare":
             name = "flare-" + view + ("-" + num if view in ("macro", "side") else "")

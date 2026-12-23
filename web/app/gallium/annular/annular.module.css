@@ -1,0 +1,65 @@
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.drawing,
+.board {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 620px;
+  margin: 4px auto;
+  color: #cdd8e0;
+}
+.drawing text,
+.board text {
+  font: 500 13px var(--mono);
+  fill: currentColor;
+}
+.board text {
+  font-size: 1.65px;
+  fill: #eef6fe;
+}
+.bar {
+  display: grid;
+  grid-template-columns: 1.5em minmax(0, 1fr) 4em;
+  align-items: center;
+  gap: 8px;
+  font: 500 15px var(--mono);
+  margin: 12px 0;
+}
+.bar div {
+  position: relative;
+  height: 12px;
+  background: #27323e;
+  border-radius: 3px;
+}
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+.bar i {
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  background: #f9fafb;
+  height: 20px;
+}
+.bar output {
+  text-align: right;
+}
+@media (max-width: 550px) {
+  .pair {
+    grid-template-columns: 1fr;
+  }
+  .board,
+  .pair .drawing {
+    max-width: 284px;
+  }
+  .drawing text {
+    font-size: 15px;
+  }
+}

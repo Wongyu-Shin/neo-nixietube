@@ -46,7 +46,7 @@ def rings():
     return [("R", 0.0, a), ("I", b, c), ("Q", d, e), ("O", f, G)]
 
 
-def legend(economy=False):
+def legend(economy=False, reference="NXL-01"):
     """Rear silkscreen. Mirror through Y axis when viewed from top."""
     glyphs = {
         "R": ["0004242202", "0220"],
@@ -68,7 +68,7 @@ def legend(economy=False):
         (-9.7, -3, "G", 1.4),
         (9.7, 3, "G", 1.4),
         (-9.7, 3, "G", 1.4),
-        (0, 11, "NXL-01", 1.8),
+        (0, 11, reference, 1.8),
         (0, -11, "A2" if economy else "A1", 1.4),
     ]:
         pitch = h * 0.84
@@ -151,9 +151,18 @@ def drill(points, d, plated):
     )
 
 
-def art(economy=False):
+def art(
+    economy=False,
+    *,
+    faces=None,
+    lines=LINES,
+    barrels=BARRELS,
+    reference="NXL-01",
+    pth=PTH,
+):
+    faces = rings() if faces is None else faces
     top = Artwork("Copper,L1,Top")
-    for _, inner, outer in rings()[::-1]:
+    for _, inner, outer in faces[::-1]:
         top.color(True)
         top.dot(2 * outer)
         if inner:
@@ -161,7 +170,7 @@ def art(economy=False):
             top.dot(2 * inner)
     if economy:
         top.color(True)
-        for center in BARRELS:
+        for center in barrels:
             top.dot(LAND, center)
     bottom = Artwork("Copper,L2,Bot")
     bottom.dot(PLANE, square=True)
@@ -170,7 +179,7 @@ def art(economy=False):
         bottom.dot(VOID, p)
     for dark, d in [(False, 2 * MOAT), (True, 0.0)]:
         bottom.color(dark)
-        for a, b in LINES.values():
+        for a, b in lines.values():
             bottom.stroke(TRACE + d, a, b)
             bottom.dot(PAD + d, b)
             bottom.dot(VIA_PAD + d, a)
@@ -181,7 +190,7 @@ def art(economy=False):
         for p in pts:
             rear.dot(PAD_MASK, p)
     silk = Artwork("Legend,Bot")
-    for a, b in legend(economy):
+    for a, b in legend(economy, reference):
         silk.stroke(INK, a, b)
     outline = Artwork("Profile,NP")
     e = PCB / 2
@@ -195,7 +204,7 @@ def art(economy=False):
         "NXL01-B_Mask.gbs": rear.text(),
         "NXL01-B_Silkscreen.gbo": silk.text(),
         "NXL01-Edge_Cuts.gko": outline.text(),
-        "NXL01-PTH.drl": drill(BARRELS, ECONOMY_DRILL if economy else PTH, True),
+        "NXL01-PTH.drl": drill(barrels, ECONOMY_DRILL if economy else pth, True),
         "NXL01-NPTH.drl": drill(HOLES, NPTH, False),
     }
 

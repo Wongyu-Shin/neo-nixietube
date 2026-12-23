@@ -47,7 +47,7 @@ def ink(api, data, side, m, group):
     return api.part(obj, group + " legend", m, group)
 
 
-def foil_relief(api, side):
+def foil_relief(api, side, paths=((0, -12), (4.88, 12))):
     # Height lost above the isolation routed into the rear 35 micrometre copper.
     # Smooth over 60 µm for the assumed partially filling liquid photo-mask.
     import numpy as np
@@ -62,7 +62,7 @@ def foil_relief(api, side):
     grid = (np.arange(n, dtype=np.float32) + 0.5) * 30 / n - 15
     x, y = np.meshgrid(-grid if side else grid, grid)
     copper = np.ones_like(x)
-    for left, right in [(0, -12), (4.88, 12)]:
+    for left, right in paths:
         d = np.minimum.reduce(
             [
                 np.hypot(x - left, y) - 0.35,

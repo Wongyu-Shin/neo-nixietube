@@ -24,6 +24,8 @@
 | --- | --- |
 | 같은 판독값을 만드는 원인은 | [다섯 조건 비교](https://wongyu-shin.github.io/neo-nixietube/gallium/glass/#together)로 실제 분리 면적, 극성, 누설, 계기 감도를 따로 바꾼다. |
 | 한 번 닿고 얼마나 남았나 | [한 방울의 3D 구조와 운동](https://wongyu-shin.github.io/neo-nixietube/gallium/bounce/)에서 충돌 전후 같은 위치를 비교한다. [전압 파형 판독기](https://wongyu-shin.github.io/neo-nixietube/gallium/catch/)로 11가지 예시와 사용자 CSV를 검사한다. 붙은 경우와 읽을 때까지 전하가 사라진 경우를 분리한다. |
+| 센서가 실험을 바꿀까 | [가까운 전극과 옆면 두 띠](https://wongyu-shin.github.io/neo-nixietube/gallium/sleeve/)의 감도와 [네온 속 충돌 지도](https://wongyu-shin.github.io/neo-nixietube/gallium/lift/)를 비교한다. 같은 +40 pC와 20 Torr에서도 측정 전극이 초기 증식의 예측을 바꿀 수 있다. |
+| 같은 세 신호에서 다른 결론이 가능한가 | [동심원 기판과 두 자국](https://wongyu-shin.github.io/neo-nixietube/gallium/annular/)에서 29가지 설계, 전하 분포가 두 종류일 때의 구분, 분포를 모를 때의 반례를 비교한다. 양면 기판의 가공 자료와 A4 검사용 도면을 제공한다. |
 | 접촉대전량이 0이면 | [네 전극과 두 방울](https://wongyu-shin.github.io/neo-nixietube/gallium/split/)은 외부 전압과 분리에 드는 일로 금속에 반대 전하를 나눠 준다. [판과 받침](https://wongyu-shin.github.io/neo-nixietube/gallium/posts/), [기체에서의 전자 귀환](https://wongyu-shin.github.io/neo-nixietube/gallium/twins/)을 따로 계산한다. 수동식 기압계 발광을 증명하는 방법과 구별한다. |
 | 분리 뒤 전하가 남았나 | [움직이는 구간의 전류](https://wongyu-shin.github.io/neo-nixietube/gallium/ammeter/)가 커도 누설이 클 수 있다. [주기 끝 판독기](https://wongyu-shin.github.io/neo-nixietube/gallium/loop/)는 50 mV 진단에서 전압을 원래대로 돌린 시점의 전하량과 오차 범위를 계산한다. |
 | 은빛 흔적은 어느 순간에 생기나 | [산소 이력과 세 사진 대조](https://wongyu-shin.github.io/neo-nixietube/gallium/oxide/)에서 갈륨·인듐 원 논문과 갈륨·인듐·주석 후속 시험을 분리했다. [자국이 방울과 전기적으로 연결될 때](https://wongyu-shin.github.io/neo-nixietube/gallium/streak/)는 같은 전하도 전기장에 미치는 영향이 달라진다. |

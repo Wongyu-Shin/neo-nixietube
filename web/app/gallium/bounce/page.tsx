@@ -82,6 +82,7 @@ export default function Page() {
         <p>
           <Link href="/gallium/glass">실험 근거를 조건별로 고르기</Link> ·{" "}
           <Link href="/gallium/catch">계측기 CSV에서 직접 계산하기</Link> ·{" "}
+          <Link href="/gallium/sleeve">바닥 전극이 없다면</Link> ·{" "}
           <Link href="/viewer?model=bounce">3D 관찰실</Link>
         </p>
       </Section>

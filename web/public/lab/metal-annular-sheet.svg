@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+<title>NXL-02 A1 · 기판과 받침의 실척 확인</title>
+<rect width="210" height="297" fill="white"/>
+<g font-family="sans-serif" fill="#15202c">
+<text x="15" y="20" font-size="6">NXL-02   A1     /     유리 밖의 전하 감지 기판</text>
+<text x="15" y="30" font-size="3.6">A4에 배율 100%로 인쇄하고 검은 선이 100 mm인지 잽니다. 페이지 맞춤은 끕니다.</text>
+<path d="M15 37v6m0 -3h100m0 -3v6" fill="none" stroke="black" stroke-width=".18"/>
+<text x="120" y="41" font-size="3.6">100 mm</text>
+<text x="15" y="56" font-size="4.8">01    실물 크기     1 ∶ 1</text>
+<g transform="translate(36 82) scale(1 -1)">
+<rect x="-15" y="-15" width="30" height="30" fill="none" stroke="#192132" stroke-width=".12"/>
+<circle cx="-12.5" cy="-12.5" r="1.1" fill="#243541"/>
+<circle cx="-12.5" cy="-12.5" r="0.13" fill="white"/>
+<circle cx="-12.5" cy="12.5" r="1.1" fill="#243541"/>
+<circle cx="-12.5" cy="12.5" r="0.13" fill="white"/>
+<circle cx="12.5" cy="-12.5" r="1.1" fill="#243541"/>
+<circle cx="12.5" cy="-12.5" r="0.13" fill="white"/>
+<circle cx="12.5" cy="12.5" r="1.1" fill="#243541"/>
+<circle cx="12.5" cy="12.5" r="0.13" fill="white"/>
+<circle cx="0" cy="0" r="10.5" fill="#6f8082"/>
+<circle cx="0" cy="0" r="4.85" fill="white"/>
+<circle cx="0" cy="0" r="4.65" fill="#223950"/>
+<circle cx="0" cy="0" r="2.5" fill="white"/>
+<circle cx="0" cy="0" r="2.3" fill="#c75b22"/>
+<circle r="2.5" fill="none" stroke="#f7f7f7" stroke-dasharray=".28 .15" stroke-width=".10"/>
+<circle r="4.0" fill="none" stroke="#f7f7f7" stroke-dasharray=".28 .15" stroke-width=".10"/>
+<circle r="8.05" fill="none" stroke="#f7f7f7" stroke-dasharray=".28 .15" stroke-width=".10"/>
+<circle cx="-1.6" cy="0.0" r="0.15" fill="white"/>
+<circle cx="4.3" cy="0.0" r="0.15" fill="white"/>
+<circle cx="0.0" cy="6.3" r="0.15" fill="white"/>
+<circle cx="0.0" cy="-6.3" r="0.15" fill="white"/>
+<circle cx="-5.0" cy="-5.0" r="0.15" fill="white"/>
+<circle cx="-5.0" cy="5.0" r="0.15" fill="white"/>
+<circle cx="5.0" cy="-5.0" r="0.15" fill="white"/>
+<circle cx="5.0" cy="5.0" r="0.15" fill="white"/>
+</g>
+<g transform="translate(92 82) scale(-1 -1)">
+<rect x="-15" y="-15" width="30" height="30" fill="none" stroke="#192132" stroke-width=".12"/>
+<circle cx="-12.5" cy="-12.5" r="1.1" fill="#243541"/>
+<circle cx="-12.5" cy="-12.5" r="0.13" fill="white"/>
+<circle cx="-12.5" cy="12.5" r="1.1" fill="#243541"/>
+<circle cx="-12.5" cy="12.5" r="0.13" fill="white"/>
+<circle cx="12.5" cy="-12.5" r="1.1" fill="#243541"/>
+<circle cx="12.5" cy="-12.5" r="0.13" fill="white"/>
+<circle cx="12.5" cy="12.5" r="1.1" fill="#243541"/>
+<circle cx="12.5" cy="12.5" r="0.13" fill="white"/>
+<path d="M-1.6 0H-12.0" stroke="#c75b22" stroke-width=".30"/>
+<circle cx="-1.6" cy="0.0" r="0.35" fill="#c75b22"/>
+<path d="M4.3 0H12.0" stroke="#223950" stroke-width=".30"/>
+<circle cx="4.3" cy="0.0" r="0.35" fill="#223950"/>
+<circle cx="-12.0" cy="0.0" r="0.8" fill="#c75b22"/>
+<circle cx="12.0" cy="0.0" r="0.8" fill="#223950"/>
+<circle cx="-12.0" cy="-3.0" r="0.8" fill="#6f8082"/>
+<circle cx="-12.0" cy="3.0" r="0.8" fill="#6f8082"/>
+<circle cx="12.0" cy="-3.0" r="0.8" fill="#6f8082"/>
+<circle cx="12.0" cy="3.0" r="0.8" fill="#6f8082"/>
+<circle cx="0.0" cy="6.3" r="0.35" fill="#6f8082"/>
+<circle cx="0.0" cy="-6.3" r="0.35" fill="#6f8082"/>
+<circle cx="-5.0" cy="-5.0" r="0.35" fill="#6f8082"/>
+<circle cx="-5.0" cy="5.0" r="0.35" fill="#6f8082"/>
+<circle cx="5.0" cy="-5.0" r="0.35" fill="#6f8082"/>
+<circle cx="5.0" cy="5.0" r="0.35" fill="#6f8082"/>
+<circle cx="-1.6" cy="0.0" r="0.15" fill="white"/>
+<circle cx="4.3" cy="0.0" r="0.15" fill="white"/>
+<circle cx="0.0" cy="6.3" r="0.15" fill="white"/>
+<circle cx="0.0" cy="-6.3" r="0.15" fill="white"/>
+<circle cx="-5.0" cy="-5.0" r="0.15" fill="white"/>
+<circle cx="-5.0" cy="5.0" r="0.15" fill="white"/>
+<circle cx="5.0" cy="-5.0" r="0.15" fill="white"/>
+<circle cx="5.0" cy="5.0" r="0.15" fill="white"/>
+</g>
+<circle cx="143" cy="82" r="4" fill="#435164"/>
+<circle cx="143" cy="82" r="2.5" fill="white"/>
+<circle cx="179" cy="82" r="5" fill="#a7b6b9"/>
+<circle cx="179" cy="82" r="4" fill="white"/>
+<text x="21" y="105" font-size="3.6">앞면   30 × 30</text>
+<text x="77" y="105" font-size="3.6">뒷면   좌우 반전</text>
+<text x="134" y="105" font-size="3.6">받침</text>
+<text x="171" y="105" font-size="3.6">관 벽</text>
+<text x="15" y="116" font-size="3.6">종이끼리만 겹쳐 보세요. 받침은 앞면의 진한 고리에, 바깥 차폐 통은 회색 영역에 놓입니다.</text>
+<text x="15" y="132" font-size="4.8">02    세 배 확대     3 ∶ 1</text>
+<g transform="translate(57 188) scale(3 -3)">
+<rect x="-15" y="-15" width="30" height="30" fill="none" stroke="#192132" stroke-width=".12"/>
+<circle cx="-12.5" cy="-12.5" r="1.1" fill="#243541"/>
+<circle cx="-12.5" cy="-12.5" r="0.13" fill="white"/>
+<circle cx="-12.5" cy="12.5" r="1.1" fill="#243541"/>
+<circle cx="-12.5" cy="12.5" r="0.13" fill="white"/>
+<circle cx="12.5" cy="-12.5" r="1.1" fill="#243541"/>
+<circle cx="12.5" cy="-12.5" r="0.13" fill="white"/>
+<circle cx="12.5" cy="12.5" r="1.1" fill="#243541"/>
+<circle cx="12.5" cy="12.5" r="0.13" fill="white"/>
+<circle cx="0" cy="0" r="10.5" fill="#6f8082"/>
+<circle cx="0" cy="0" r="4.85" fill="white"/>
+<circle cx="0" cy="0" r="4.65" fill="#223950"/>
+<circle cx="0" cy="0" r="2.5" fill="white"/>
+<circle cx="0" cy="0" r="2.3" fill="#c75b22"/>
+<circle r="2.5" fill="none" stroke="#f7f7f7" stroke-dasharray=".28 .15" stroke-width=".10"/>
+<circle r="4.0" fill="none" stroke="#f7f7f7" stroke-dasharray=".28 .15" stroke-width=".10"/>
+<circle r="8.05" fill="none" stroke="#f7f7f7" stroke-dasharray=".28 .15" stroke-width=".10"/>
+<circle cx="-1.6" cy="0.0" r="0.15" fill="white"/>
+<circle cx="4.3" cy="0.0" r="0.15" fill="white"/>
+<circle cx="0.0" cy="6.3" r="0.15" fill="white"/>
+<circle cx="0.0" cy="-6.3" r="0.15" fill="white"/>
+<circle cx="-5.0" cy="-5.0" r="0.15" fill="white"/>
+<circle cx="-5.0" cy="5.0" r="0.15" fill="white"/>
+<circle cx="5.0" cy="-5.0" r="0.15" fill="white"/>
+<circle cx="5.0" cy="5.0" r="0.15" fill="white"/>
+</g>
+<g transform="translate(153 188) scale(-3 -3)">
+<rect x="-15" y="-15" width="30" height="30" fill="none" stroke="#192132" stroke-width=".12"/>
+<circle cx="-12.5" cy="-12.5" r="1.1" fill="#243541"/>
+<circle cx="-12.5" cy="-12.5" r="0.13" fill="white"/>
+<circle cx="-12.5" cy="12.5" r="1.1" fill="#243541"/>
+<circle cx="-12.5" cy="12.5" r="0.13" fill="white"/>
+<circle cx="12.5" cy="-12.5" r="1.1" fill="#243541"/>
+<circle cx="12.5" cy="-12.5" r="0.13" fill="white"/>
+<circle cx="12.5" cy="12.5" r="1.1" fill="#243541"/>
+<circle cx="12.5" cy="12.5" r="0.13" fill="white"/>
+<path d="M-1.6 0H-12.0" stroke="#c75b22" stroke-width=".30"/>
+<circle cx="-1.6" cy="0.0" r="0.35" fill="#c75b22"/>
+<path d="M4.3 0H12.0" stroke="#223950" stroke-width=".30"/>
+<circle cx="4.3" cy="0.0" r="0.35" fill="#223950"/>
+<circle cx="-12.0" cy="0.0" r="0.8" fill="#c75b22"/>
+<circle cx="12.0" cy="0.0" r="0.8" fill="#223950"/>
+<circle cx="-12.0" cy="-3.0" r="0.8" fill="#6f8082"/>
+<circle cx="-12.0" cy="3.0" r="0.8" fill="#6f8082"/>
+<circle cx="12.0" cy="-3.0" r="0.8" fill="#6f8082"/>
+<circle cx="12.0" cy="3.0" r="0.8" fill="#6f8082"/>
+<circle cx="0.0" cy="6.3" r="0.35" fill="#6f8082"/>
+<circle cx="0.0" cy="-6.3" r="0.35" fill="#6f8082"/>
+<circle cx="-5.0" cy="-5.0" r="0.35" fill="#6f8082"/>
+<circle cx="-5.0" cy="5.0" r="0.35" fill="#6f8082"/>
+<circle cx="5.0" cy="-5.0" r="0.35" fill="#6f8082"/>
+<circle cx="5.0" cy="5.0" r="0.35" fill="#6f8082"/>
+<circle cx="-1.6" cy="0.0" r="0.15" fill="white"/>
+<circle cx="4.3" cy="0.0" r="0.15" fill="white"/>
+<circle cx="0.0" cy="6.3" r="0.15" fill="white"/>
+<circle cx="0.0" cy="-6.3" r="0.15" fill="white"/>
+<circle cx="-5.0" cy="-5.0" r="0.15" fill="white"/>
+<circle cx="-5.0" cy="5.0" r="0.15" fill="white"/>
+<circle cx="5.0" cy="-5.0" r="0.15" fill="white"/>
+<circle cx="5.0" cy="5.0" r="0.15" fill="white"/>
+</g>
+<text x="13" y="241" font-size="3.4">앞면    주황 R · 진한 고리 Q · 바깥 G</text>
+<text x="110" y="241" font-size="3.4">뒷면    왼쪽 Q · 오른쪽 R · 위아래 G</text>
+<text x="15" y="253" font-size="3.6">네 모서리 체결 구멍 지름 2.20 mm · 중심 간격 25 mm · 도금 구멍 완성 지름 0.30 mm</text>
+<text x="15" y="262" font-size="3.6">뒷면에서 넓은 차폐면과 보호막을 생략했습니다. 옆면 감지 띠 S는 이 기판에 연결하지 않습니다.</text>
+<text x="15" y="275" font-size="3.4">치수 대조용 종이 모형입니다. 제작에는 Gerber와 드릴 자료의 적합성을 따로 확인하세요.</text>
+</g></svg>

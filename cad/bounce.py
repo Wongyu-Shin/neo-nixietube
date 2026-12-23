@@ -29,35 +29,43 @@ def annulus(r0, r1, z0, z1):
     return cylinder(r1, z0, z1).cut(cylinder(r0, z0 - 0.01, z1 + 0.01)).clean()
 
 
-def parts(c=CELL):
+def parts(c=CELL, base=True):
     r = c.bore + c.wall
     t = c.height + c.wall
     y = -c.floor
     yield "glass", "wall", annulus(c.bore, r, 0, c.height)
     yield "glass", "floor", cylinder(r, y, 0.0)
     yield "glass", "lid", cylinder(r, c.height, t)
-    yield "ground", "disk", cylinder(c.pad, y - FOIL, y)
-    yield "ground", "skirt", annulus(c.pad + c.slot, r - 0.15, y - FOIL, y)
+    if base:
+        yield "ground", "disk", cylinder(c.pad, y - FOIL, y)
+        yield "ground", "skirt", annulus(c.pad + c.slot, r - 0.15, y - FOIL, y)
     for i, (a, b) in enumerate(zip((c.view, *c.bands[:-1]), c.bands)):
         yield "sense", "band" + str(i + 1), annulus(r, r + FOIL, a, b - c.slot)
     yield "guard", "guard", annulus(r, r + FILM, c.bands[-1], c.height)
     radius = r + c.shield
     bottom, top = y - c.shield, t + c.shield
-    yield "glass", "seat", annulus(2.50, c.bore, bottom, y - FOIL)
+    yield "glass", "seat", annulus(2.50, c.bore, bottom, y - (FOIL if base else 0.0))
     yield "shield", "screen", annulus(radius, radius + FILM, bottom, top)
     yield "shield", "back", cylinder(radius + FILM, bottom - FILM, bottom)
     yield "shield", "cap", cylinder(radius + FILM, top, top + FILM)
 
 
-def export(folder):
+def export(folder, name="bounce"):
+    if name not in ("sleeve", "bounce"):
+        raise ValueError("geometry")
+    pair = name == "sleeve"
+    cell = Vessel(bands=(14.15, 24.0)) if pair else CELL
+    export_parts(folder, name, cell, list(parts(cell, base=not pair)))
+
+
+def export_parts(folder, name, cell, items, **extra):
     folder.mkdir(exist_ok=True, parents=True)
     PUBLIC.mkdir(exist_ok=True, parents=True)
-    items = list(parts())
-    path = PUBLIC / "metal-bounce.step"
+    path = PUBLIC / f"metal-{name}.step"
     cq.exporters.export(cq.Compound.makeCompound([o for _, _, o in items]), str(path))
     solids = cq.importers.importStep(str(path)).val().Solids()
     assert len(items) == len(solids)
-    with (PUBLIC / "metal-bounce-fit.csv").open("w", newline="") as file:
+    with (PUBLIC / f"metal-{name}-fit.csv").open("w", newline="") as file:
         writer = csv.writer(file)
         writer.writerow(["i", "j", "distance_mm", "overlap_mm3"])
         contacts = set()
@@ -73,7 +81,7 @@ def export(folder):
             writer.writerow([i, j, round(d, 7), round(vol, 10)])
         assert len(contacts) == len(items)
     payload = []
-    with (PUBLIC / "metal-bounce-parts.csv").open("w", newline="") as file:
+    with (PUBLIC / f"metal-{name}-parts.csv").open("w", newline="") as file:
         writer = csv.writer(file)
         writer.writerow(
             [
@@ -89,7 +97,11 @@ def export(folder):
         )
         for i, (o, (group, key, original)) in enumerate(zip(solids, items)):
             assert abs(o.Volume() - original.Volume()) < 1e-6 and o.isValid()
-            v, f = o.tessellate(0.0005, 0.035)
+            v, f = (
+                o.tessellate(0.002, 0.07)
+                if group == "pcb"
+                else o.tessellate(0.0005, 0.035)
+            )
             points, ix = np.unique(
                 np.round([tuple(p) for p in v], 7), axis=0, return_inverse=True
             )
@@ -107,10 +119,10 @@ def export(folder):
                     len(f),
                 ]
             )
-    data = dict(parts=payload, a=0.98, body=CELL.height)
-    (folder / "bounce.json").write_text(json.dumps(data, separators=(",", ":")) + "\n")
+    data = dict(parts=payload, a=0.98, body=cell.height, **extra)
+    (folder / f"{name}.json").write_text(json.dumps(data, separators=(",", ":")) + "\n")
     print(path, len(items), len(contacts))
 
 
 if __name__ == "__main__":
-    export(Path(sys.argv[1]))
+    export(Path(sys.argv[1]), *sys.argv[2:])

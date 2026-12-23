@@ -168,8 +168,8 @@ class Reading:
         return v[:, 0].min(), v[:, 1].max()
 
 
-def solve(mesh: Mesh, dx=0.50, modes=2, angles=16):
-    """Total sleeve signal. Disk, skirt, shield and upper guard grounded."""
+def weighting(mesh: Mesh, excitations, dx=0.50, modes=2, angles=16):
+    """One floating-metal weighting solution per column of channel voltages."""
     K, jmin = stiffness(mesh, dx, modes, angles)
     n = len(mesh.p)
     ext = len(mesh.cell.names)
@@ -186,8 +186,19 @@ def solve(mesh: Mesh, dx=0.50, modes=2, angles=16):
         shape=(ids.size, ids.max() + 1),
     ).tocsr()
     A = (P.T @ K @ P).tocsr()
-    v = np.zeros(A.shape[0])
-    v[3:ext] = 1.0
+    excitations = np.asarray(excitations)
+    if excitations.ndim != 2 or excitations.shape[0] != ext:
+        raise ValueError("one voltage per external electrode")
+    v = np.zeros((A.shape[0], excitations.shape[1]))
+    v[:ext] = excitations
     v[ext:] = splu(A[ext:, ext:].tocsc()).solve(-(A @ v)[ext:])
-    w = (P @ v).reshape(modes + 1, n)
-    return Reading(float(v[ext]), mesh.r, w[:, mesh.face], (A @ v)[:ext], jmin)
+    w = (P @ v).reshape(modes + 1, n, -1)
+    return v[ext].copy(), w[:, mesh.face], (A @ v)[:ext], jmin
+
+
+def solve(mesh: Mesh, dx=0.50, modes=2, angles=16):
+    """Total sleeve signal. All remaining electrodes are at reference."""
+    excitation = np.zeros((len(mesh.cell.names), 1))
+    excitation[3:] = 1.0
+    node, w, cap, jmin = weighting(mesh, excitation, dx, modes, angles)
+    return Reading(float(node[0]), mesh.r, w[:, :, 0].copy(), cap[:, 0], jmin)

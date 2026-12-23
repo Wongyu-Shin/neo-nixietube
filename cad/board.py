@@ -41,8 +41,8 @@ def bore(part, xy, d):
     ).clean()
 
 
-def line(name, d=0.0):
-    (x, y), (a, b) = cam.LINES[name]
+def line(name, d=0.0, lines=cam.LINES):
+    (x, y), (a, b) = lines[name]
     body = (
         cq.Workplane("XY")
         .center((x + a) / 2, 0.0)

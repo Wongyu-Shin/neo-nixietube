@@ -73,8 +73,8 @@ def number(net):
     return round(net, 5)
 
 
-def check(layers, economy=False):
-    bore = 0.15 if economy else 0.10
+def check(layers, economy=False, *, annular=False):
+    bore = 0.15 if economy or annular else 0.10
     minimum = 0.169 if economy else 0.199
     ref = box(0, 0, 30, 30)
     assert (
@@ -104,9 +104,14 @@ def check(layers, economy=False):
     assert ref.contains(front.union(back)) and ref.boundary.distance(back) > 0.44
     a = sorted(front.geoms, key=lambda s: s.bounds[2])
     b = list(back.geoms)
-    assert len(a) == 4 and len(b) == 3
+    assert len(a) == (3 if annular else 4) and len(b) == 3
     assert min_gap(a) > minimum and min_gap(b) > 0.249
-    for ring, (r, R) in zip(a, [(0, 3.6), (3.8, 4.38), (4.58, 5.18), (5.38, 10.5)]):
+    cuts = (
+        [(0, 2.30), (2.5, 4.65), (4.85, 10.5)]
+        if annular
+        else [(0, 3.6), (3.8, 4.38), (4.58, 5.18), (5.38, 10.5)]
+    )
+    for ring, (r, R) in zip(a, cuts):
         disk = (
             Point(15, 15)
             .buffer(R, quad_segs=512)
@@ -144,9 +149,17 @@ def check(layers, economy=False):
         points.append(
             [rear[j], number(hole.centroid.x - 15), number(hole.centroid.y - 15)]
         )
-    assert nets == [["R"], ["G"] * 2, ["Q"], ["G"] * 4] and min(margin) > (
-        0.169 if economy else 0.189
+    expected = (
+        [["R"], ["Q"], ["G"] * 6] if annular else [["R"], ["G"] * 2, ["Q"], ["G"] * 4]
     )
+    if annular:
+        support = (
+            Point(15, 15)
+            .buffer(4, quad_segs=512)
+            .difference(Point(15, 15).buffer(2.5, quad_segs=512))
+        )
+        assert support.distance(layers["PTH"]) > 0.149
+    assert nets == expected and min(margin) > (0.169 if economy else 0.189)
     for metal in a + b:
         assert metal.difference(layers["PTH"]).geom_type == "Polygon"
         assert metal.difference(layers["PTH"]).buffer(-0.08).geom_type == "Polygon"
