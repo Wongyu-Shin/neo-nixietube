@@ -71,6 +71,24 @@ export default function Home() {
           ))}
         </div>
         <div className="studyLinks">
+          <Link href="/gallium/rail" className="work">
+            <Icon name="cube" size={27} />
+            <div>
+              <h3>두 줄 위에서 색이 바뀌는 금속 방울</h3>
+              <p>60 mm를 따라가며 빛을 보고, 두 가닥에 걸친 방울을 뒤집어 봅니다.</p>
+            </div>
+            <Icon name="arrow" />
+          </Link>
+          <Link href="/gallium/rail/water" className="work">
+            <Icon name="lab" size={27} />
+            <div>
+              <h3>물 한 방울로 먼저 확인하기</h3>
+              <p>도안대로 두 줄을 놓고 사진에 여섯 곳을 찍어 물의 부피를 추정합니다.</p>
+            </div>
+            <Icon name="arrow" />
+          </Link>
+        </div>
+        <div className="studyLinks">
           <Link href="/gallium/season#film" className="work">
             <Icon name="book" size={27} />
             <div>

@@ -331,6 +331,23 @@ python scripts/rebuild.py "$work" render --models head
 - `web/app/gallium/force/decision.ts`와 `gauge/records.ts`는 거리 두 곳의 조건부 상한과 판독 정수 범위를 처리한다. 오차가 실제로 보장되는지 파일 자체로 확인할 수 없다. 포화, 미확인 배경, 대기 부족, 교정판을 분리한다. `tests/web/head.test.ts`가 같은 입력에서 파이썬의 시정수와 판정 경계를 검산한다.
 - `cad/head_pack.py`는 STEP을 다시 읽어 교차 부피, 통로, 간격을 검사한다. `metal-force-head-*.step`은 mm, `head-*.glb`는 m이다. `-air`는 빈 공간, `-cut`은 실제로 반을 자른 모형이다. STEP 파일의 생성 일시와 Cycles의 장치별 잡음은 비교에서 제외한다. 계산 CSV·JSON은 같은 환경에서 수치와 행 순서를 대조한다.
 
+### 두 유리관 위의 방울과 뒤판 조명
+
+```sh
+python scripts/rebuild.py "$work" rail --jobs 4
+python -m pytest tests/sim/test_rail.py
+python scripts/rebuild.py "$work" sources render --models rail
+```
+
+첫 줄은 외부 자료 없이 표면 형상, 광선, 물 시험, 도면과 GLB를 만든다. Python에 NumPy, SciPy, CadQuery, trimesh와 인쇄물 의존성이 필요하다. 마지막 줄의 배경과 목재 자료를 받아 두었다면 `sources`를 뺀다. 같은 작업 폴더에서 Blender Cycles로 12장, 흰 광원으로 검산할 6장과 121프레임을 만든다. 가속기와 Cycles 버전에 따라 픽셀의 난수 오차가 달라진다. 이 두 단계의 결과로 `metal-rail-*.csv` 26개가 생긴다. `probe`, `scan`, `frame`, `frame-check`는 광선 추적과 영상 변환 단계에서 쓴다.
+
+- `sim/rail_cap.py`와 `rail_shape`에서 길이 mm, 질량 g, 표면장력 N/m, 밀도 kg/m³, 힘 mN을 쓴다. 표면 계산의 x는 두 관을 가로지르는 방향, y는 관의 길이 방향, z는 위쪽이다. CAD와 조명은 (X,Y,Z) = (y,−x,z)다. `rail_cases`의 `basePressure`는 기준점 z = origin에서 안팎의 압력 차이 Pa다. `lineY`는 두 접촉선 전체가 길이 방향으로 당기는 힘이다. `rail_law`는 첫 이탈과 두 이동 규칙을 따로 푼다. `rail_strength`의 고유값은 에너지 변화의 부호만 비교한다. 격자에 따른 값의 크기는 고유 진동수가 아니다.
+- `rail_light`와 `rail_guard`는 높은 쪽 표면에서 한 번 반사된 광선의 유효 면적을 mm²로 계산한다. `rail_mask`는 직사광을 막는 입구 높이를 찾고 두 누적합으로 151가지 평판 조합을 비교한다. 밝기와 색은 공칭 치수에서 구한다. `metal-rail-baffles.csv`와 `metal-rail-mask.csv`의 match는 위치마다 목표 구역에서 온 빛의 비율을 낸 뒤 평균한 값이다.
+- `rail_water`에서 `length`는 앞 관 윗면보다 높은 물의 가로 폭, `above`는 관 윗면부터 잰 높이, `ul`은 µL다. `rail_interpolate`는 표 밖의 81개 점에서 직접 푼 값과 보간 결과를 비교한다. 웹의 `caliper.ts`는 사면체 내부를 평면으로 잘라 부피와 각도 범위를 계산한다. 사진의 x와 y는 왼쪽 위 원점에서 오른쪽과 아래 방향의 픽셀 수다. 도안의 50 mm 선으로 배율을 확인한다.
+- `cad/rail_pack.py`는 101개 고체의 STEP을 다시 읽고 교집합 부피를 검사한다. GLB에는 닫힌 금속 방울도 담는다. STEP 생성 시각과 인쇄물 메타데이터는 실행 시각에 따라 달라진다. `optics/rail.py`는 같은 CAD를 삼각형으로 바꾼 자료와 더 조밀한 방울을 쓴다. 0.5 mm씩 옮긴 영상의 재생 속도는 25 fps다. 접촉선 속도를 측정한 기록으로 쓰지 않는다.
+- 연구 묶음에는 1,346 × 756, 25 fps의 `rail-flow.mp4`가 들어 있다. `python -m sim.rail_frames`만 실행하면 FFmpeg로 MP4를 다시 읽어 측정 창 3개와 문턱값 4개의 12가지 조합만 저장한다. 압축 전 이미지와의 비교까지 유지하려면 광선 추적을 마친 뒤 `python -m sim.rail_frames "$work/geometry"`를 쓴다. `rail-stroke`의 PNG 121장까지 합쳐 24조합, 총 2,904행이다. 두 색의 점수가 한 설계선 부근에서 순방향으로 한 번만 교차하는지 검사한다. 색 점수는 8비트 표시값의 차이로, 선형 광량과 구분한다.
+- `sim/rail_probe.py`는 `$work/geometry/sample0.npy`부터 `sample5.npy`까지의 선형 녹색 채널로 적분한다. 차례로 128회 방울, 256회 방울, 256회 빈 셀을 비교하며 짝수는 세로 칸막이만, 홀수는 경사판과 아래 가림판도 쓴다. 선형 영상은 아래 행부터 쌓인다. `tests/web/rail.test.ts`는 길이와 간격, 접촉선 힘, 조명 선택과 조립도를 검증한다. 가정에서 출력하는 파일은 `web/public/lab/metal-rail-water.pdf` 한 장이다.
+
 ### 전반사로 유리 표면의 전하와 잔막 읽기
 
 ```sh

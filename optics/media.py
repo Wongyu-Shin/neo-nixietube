@@ -28,11 +28,11 @@ def assets(directory, kind):
         ]
     elif kind in ("quiet","coin"):
         photos=[("0",v) for v in (("whole","open","macro","bare") if kind=="quiet" else ("bare","copper","rear"))]
-    elif kind in ("loupe", "head", "tilt"):
+    elif kind in ("loupe", "head", "tilt", "rail"):
         photos = [
             (n,v) for row in Path("optics/views.txt").read_text().splitlines()
             if row.startswith(kind + " ")
-            for _,_,_,n,v in [row.split()] if v not in ("glb","movie")
+            for _,_,_,n,v in [row.split()] if v not in ("glb","movie","probe")
         ]
     elif kind == "transit":
         photos=[("1430","whole"),("5800","detail")]+[(str(x),"face") for x in (0,900,1430,5800)]
@@ -196,6 +196,7 @@ def assets(directory, kind):
             "loupe",
             "head",
             "tilt",
+            "rail",
         ):
             name = f"{kind}-{view}-{num}"
         if kind == "flare":
@@ -242,9 +243,9 @@ def assets(directory, kind):
                 "-framerate","25","-i",frames/"%03d.png","-frames:v",str(n),
                 "-an","-c:v","libx264","-preset","slow","-crf","14","-g","5","-pix_fmt","yuv420p",
                 "-movflags","+faststart",dest/("transit-"+tag+".mp4")],check=True)
-    if kind in ("orbit", "oildrum", "turn"):
-        frames = directory / {"orbit":"wheel","oildrum":"oil","turn":"turn"}[kind]
-        expected = 166 if kind == "turn" else (
+    if kind in ("orbit", "oildrum", "turn", "rail"):
+        frames = directory / {"orbit":"wheel","oildrum":"oil","turn":"turn","rail":"rail-stroke"}[kind]
+        expected = 121 if kind == "rail" else 166 if kind == "turn" else (
             147
             if kind == "orbit"
             else len(
@@ -262,7 +263,7 @@ def assets(directory, kind):
                 "-loglevel",
                 "error",
                 "-framerate",
-                "25" if kind == "turn" else "20",
+                "25" if kind in ("turn","rail") else "20",
                 "-i",
                 frames / "%03d.png",
                 "-frames:v",

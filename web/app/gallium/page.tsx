@@ -67,6 +67,8 @@ export default function Gallium() {
           필요합니다.
         </p>
         <div className="actions">
+          <Link className="btn" href="/gallium/rail">두 가닥 위의 금속 방울 · 영상과 3D</Link>
+          <Link className="btn" href="/gallium/rail/water">집에서 물로 시험하기</Link>
           <Link className="btn" href="/gallium/season#film">4 mm 방울의 움직임 보기</Link>
           <Link className="btn primary" href="/gallium/glass">유리에서 정말 덜 대전될까 <Icon name="arrow" /></Link>
           <Link className="btn" href="/gallium/tilt">전하의 부호를 두 각도에서 읽기</Link>

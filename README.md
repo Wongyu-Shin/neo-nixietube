@@ -81,6 +81,14 @@
 
 ## 전하의 합과 힘을 넘어 부호가 남은 위치까지 읽기
 
+[![두 유리관에 걸친 은빛 방울의 단면](web/public/optics/rail-section-0.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/rail/)
+
+[두 가닥 위에서 색이 바뀌는 금속 방울](https://wongyu-shin.github.io/neo-nixietube/gallium/rail/)은 창과 접촉면을 분리한 오브제 설계다. 3D 모형에서 방울을 들어 올리면 유리관과 닿은 두 면이 보인다. [60 mm 이동 영상](web/public/optics/rail-flow.mp4)의 빛은 고정된 뒤판의 반사광이다. 실물의 흐름과 자발 방전은 아직 확인하지 않았다.
+
+- [접촉 폭](https://wongyu-shin.github.io/neo-nixietube/gallium/rail/shape/)과 [아래로 빠지는 경계](https://wongyu-shin.github.io/neo-nixietube/gallium/rail/load/)에서 시작해 [잘 움직이는 표면에서 얻을 전하와 필요한 일](https://wongyu-shin.github.io/neo-nixietube/gallium/rail/slide/)을 비교한다. 면적당 남는 전하는 실험 입력이다.
+- [세로 칸막이](https://wongyu-shin.github.io/neo-nixietube/gallium/rail/color/)는 위치에 따라 비치는 빛을 나눈다. [기울어진 가림판](https://wongyu-shin.github.io/neo-nixietube/gallium/rail/shade/)은 두 관에 걸리는 긴 색선을 줄인다. 평평한 판 두 개로 바꿨을 때의 손실도 계산했다.
+- [집에서는 물로](https://wongyu-shin.github.io/neo-nixietube/gallium/rail/water/) 시작한다. [A4 도안](web/public/lab/metal-rail-water.pdf)으로 PTFE 튜브 두 가닥을 놓고 사진에서 점 여섯 개를 고른다. 촬영 기기와 받침을 갖춘 경우 예산은 10,166원이다. 합금·밀봉 가공 비용은 별도다.
+
 [![액정 아래 두 경로로 빛을 보내는 교정대](web/public/optics/tilt-bench-0.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/tilt/)
 
 [액정 전하 판독기](https://wongyu-shin.github.io/neo-nixietube/gallium/tilt/)는 유리 위 전하를 아홉 곳으로 나눠 읽는 실험실 제안이다. [이온의 이동](https://wongyu-shin.github.io/neo-nixietube/gallium/tilt/field/)과 [두 방향의 전반사](https://wongyu-shin.github.io/neo-nixietube/gallium/tilt/reflection/)를 계산한다. 부호가 섞여 총전하가 0일 때도 가상 사진으로 복원한다. 합금의 대전량을 실측한 결과는 아직 없다.

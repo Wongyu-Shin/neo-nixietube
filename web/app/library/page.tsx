@@ -189,15 +189,22 @@ export default function Library() {
     <Paper
       index="05  /  LIBRARY"
       title="자료실"
-      summary="도면과 계산 파일을 내려받고, 각 판단을 뒷받침하는 논문·제작 기록·사양서를 확인하세요. 문헌과 판매 정보는 2026년 12월 20~22일에 검토했습니다."
+      summary="도면과 계산 파일을 내려받고, 각 판단을 뒷받침하는 논문·제작 기록·사양서를 확인하세요. 문헌과 판매 정보는 2026년 12월 20~24일에 검토했습니다."
       sections={toc}
     >
       <Section id="files" n="01 / 05" title="다시 계산할 수 있는 파일">
-        <p>집에서 쓰는 것은 첫 행과 두 번째 행의 인쇄물입니다. 금속·광학 시험용 STEP은 전문 기관과 치수를 검토하는 용도입니다. 감압 용기나 밀봉 제작 사양으로 사용할 수 없습니다.</p>
+        <p>집에서는 숫자와 흐름의 인쇄물, 두 관 위의 물 시험지를 사용합니다. 금속·광학 시험용 STEP은 전문 기관과 치수를 검토하는 용도입니다. 감압 용기나 밀봉 제작 사양으로 사용할 수 없습니다.</p>
         {[
          ["/planar","평면 숫자 P10",["p10-print.svg","p10.step","p10-carrier.step","p10-cut.dxf","p10-request.txt"]],
          ["/prism/bubble","은빛 흐름 P0 · P1 · P2",["prism-bubble.svg","prism-print.svg","flow-print.svg","prism.step","prism-check.csv","prism-bubble.csv"]],
          ["/gallium","합금과 유리",["metal-protocol.txt","metal-cell.step","metal-fusion.csv","metal-loft.csv","metal-tracks.csv"]],
+         ["/gallium/rail","두 지지선과 밀폐 셀",["metal-rail-cell.step","metal-rail-parts.csv"]],
+         ["/gallium/rail/shape","방울의 모양과 접촉 폭",["level","flat","shell"].map(k=>"metal-rail-"+k+".csv")],
+         ["/gallium/rail/load","간격과 무게중심별 지지력",["height","peak","modes"].map(k=>"metal-rail-"+k+".csv")],
+         ["/gallium/rail/slide","각도 분포와 접촉선의 힘",["stroke","line"].map(k=>"metal-rail-"+k+".csv")],
+         ["/gallium/rail/color","칸막이와 반사색",["optics","positions","rays","spectrum","frame","frame-check"].map(k=>"metal-rail-"+k+".csv")],
+         ["/gallium/rail/shade","차광판과 밝기 검산",["baffles","aim","mesh","tolerance","probe","scan","mask-choices","mask"].map(k=>"metal-rail-"+k+".csv")],
+         ["/gallium/rail/water","두 관 위의 물과 사진 판독",["water.pdf","water.csv","photo.csv","interpolate.csv"].map(k=>"metal-rail-"+k)],
          ["/gallium/force","유리 표면과 힘의 지도",["metal-force-maps.csv","metal-force-ring.csv","metal-force-check.csv"]],
          ["/gallium/tilt/field","전하와 액정, 이온 이동",["runs","pairs","depth","state","transfer","start"].map(k=>"metal-tilt-"+k+".csv")],
          ["/gallium/tilt/reflection","전반사와 파동 검산",["strips","reflection","wave","wave-read","wave-test"].map(k=>"metal-tilt-"+k+".csv")],
@@ -286,6 +293,8 @@ export default function Library() {
             </a>
           ))}
         </div>
+        <p><Link href="/gallium/rail">두 줄 위의 방울</Link>에서 금속과 접촉한 두 면을 회전해 봅니다. <Link href="/gallium/rail/water#read">사진으로 물방울을 재는 도구</Link>에서는 관의 지름으로 실제 길이를 구합니다.</p>
+        <div className="actions"><a className="btn" href={base+"/optics/rail-cell.glb"} download>두 관과 방울 GLB</a><a className="btn" href={base+"/optics/rail-flow.mp4"} download>관 위의 색 이동 MP4</a></div>
         <p><Link href="/gallium/tilt/bench">두 반사광으로 유리를 읽는 교정대</Link>는 광원, 카메라, 액정과 전극을 190개 부품으로 나눴습니다.</p>
         <div className="actions"><a className="btn" href={base+"/optics/tilt-bench.glb"} download>교정용 측정대 GLB</a></div>
         <p><Link href="/gallium/force/head#parts">유리 밖 검출기</Link>는 부품별 조립·공기 영역과 실제 절단면을 별도 파일로 제공합니다.</p>
