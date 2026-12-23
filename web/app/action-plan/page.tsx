@@ -167,6 +167,7 @@ export default function ActionPlan() {
         <li>실험실에는 <Link href="/gallium/center#lab">가라앉는 강구와 두 막의 대조 시험</Link>을 먼저 요청합니다. 기포는 복원 방향이 반대입니다. 정지 후 출발과 누출 방지, 장기 구동까지 확인한 뒤에 합금 셀을 검토합니다.</li>
        </ol>
        <figure className={study.paper}><div className="pair"><Figure name="settled-whole-28800" alt="정지한 합금 방울을 담은 유리 용기"/><Figure name="settled-detail-28800" alt="유리 바닥 위 은빛 방울의 8시간 뒤 옆모습"/></div><figcaption>정지한 뒤의 첫 검사는 평판에서 합니다. <Link href="/gallium/park#film">아래에서 본 고리</Link>가 1분과 8시간 사이에 어떻게 바뀌는지 계산하고, 같은 위치에서 오일 두께와 움직이기 시작한 각도를 따로 기록합니다.</figcaption></figure>
+       <p>검은 고리가 접촉한 자리처럼 보이면 <Link href="/gallium/halo#camera">흐림과 가장자리 잘림</Link>을 먼저 비교합니다. 연구실에서 광량을 교정한 뒤 <Link href="/gallium/halo#area">면적 상한</Link>을 구합니다. 반사광만으로 유리에 남은 전하까지 결정할 수는 없습니다.</p>
        <Notebook/>
       </Section>
       <Section id="metal" n="05 / 11" title="갈륨이 유리에 남긴 전하를 추적하는 순서">

@@ -27,6 +27,8 @@
 
 - [밤새 멈춘 방울과 유리 사이](https://wongyu-shin.github.io/neo-nixietube/gallium/park/)에서 오일이 빠지는 속도와 [8시간 뒤의 3D 모형](https://wongyu-shin.github.io/neo-nixietube/viewer/?model=settled)을 비교한다. 평판 계산에서 가장 얇은 곳은 중심에서 0.932 mm 떨어진 고리다. 고리의 예상 두께 0.56 µm는 막이 이어지는 경우에 한한다.
 
+- [검은 고리와 가까운 면적](https://wongyu-shin.github.io/neo-nixietube/gallium/halo/#camera)에서 카메라 흐림과 잘림을 비교하고 [반사광으로 면적과 전하의 상한](https://wongyu-shin.github.io/neo-nixietube/gallium/halo/#area)을 계산한다. 기준 조건에서 프리즘 내부 80°로 한 번 읽었을 때 10 nm 이하인 면적의 계산 범위는 0~0.0212 mm²다. 광학 상수와 허용 오차를 바꾸면 범위도 달라진다.
+
 ## 갈륨과 유리에서 먼저 확인할 것
 
 [유리와 합금에서 확인된 근거](https://wongyu-shin.github.io/neo-nixietube/gallium/glass/)를 재료·운동·측정량별로 고른다. 유리와 합금이 떨어진 뒤 실제 전하를 비교할 자료가 부족하다. 잔류막 관찰과 다른 고분자의 전하 측정을 구분한다. 장치가 있다면 [현상별 시험 선택](https://wongyu-shin.github.io/neo-nixietube/gallium/#diagnosis)에서 시작한다. 갈륨 합금이 유리에 남기는 전하가 적다는 가설은 접촉 직후와 방전 뒤를 구분해야 판정할 수 있다. 지금까지 확인한 필름 실험과 산화막 관찰만으로 유리 위 대전량을 정할 수 없다.

@@ -63,6 +63,7 @@ export default function Page() {
         </p>
         <div className={s.rel}>
           <a href="#images">합성 원본으로 시험</a>
+          <Link href="/gallium/halo">오일막과 가까운 면적</Link>
           <Link href="/gallium/measure">전하 추정</Link>
           <Link href="/gallium/slide">표면 전류</Link>
           <Link href="/prism/lens">가정용 물방울 시연</Link>

@@ -7,6 +7,7 @@ import { Icon, Brand, nav, archive } from "./ui";
 const directory = [
   ...nav.slice(1),
   ["/gallium/glass","갈륨은 유리에서 덜 대전될까 · 수은 · 갈린스탄 · 접촉 대전량 · 필름 · 마찰전기 · Kapton · FEP · 산화막"],
+  ["/gallium/halo","유리 아래 검은 고리 · 접촉 면적 · 오일 · 갈륨 · 프리즘 · 광량 · 전하 상한 계산기"],
   ["/gallium/park","정지 후 8시간 · 유리와 갈륨 방울 · 얇은 오일막 · 윤활 · 배유 · 접촉 · 마찰전기"],
   ["/viewer?model=settled","유리 위에 멈춘 방울 · 평판 시험 · 유리조 · 3D 관찰실 · GLB"],
   ["/gallium/season","4 mm 방울과 온도 · 실리콘 오일 · 18~30°C · 장식 조명 · 액체금속 · 3D · 동영상"],

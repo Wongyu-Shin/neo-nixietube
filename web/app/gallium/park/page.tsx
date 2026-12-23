@@ -356,7 +356,8 @@ export default function Page() {
           <Link href="/prism/bubble">기포와 반사광을 쓰는 대체안</Link>입니다.
         </p>
         <div className="actions">
-          <Link href="/gallium/season" className="btn primary">
+          <Link href="/gallium/halo#camera" className="btn primary">유리 아래에서 검은 고리 보기 <Icon name="arrow"/></Link>
+          <Link href="/gallium/season" className="btn">
             회전 중으로 돌아가기 <Icon name="arrow" />
           </Link>
           <Link href="/gallium/optics" className="btn">

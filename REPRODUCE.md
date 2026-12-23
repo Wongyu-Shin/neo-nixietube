@@ -138,6 +138,17 @@ python -m pytest tests/sim/test_settled.py -q
 - `web/public/lab/metal-orbit-rest.csv`에서 0번의 28,800초를 찾는다. 가운데 두께 center는 약 9.913 µm, 최소 두께 gap은 0.561 µm, 최소점 반경 r은 0.932 mm다. force 열은 받은 하중을 중력과 부력의 차로 나눈 비다. `-audit.csv`는 시간표가 더 성겨서 마지막 자릿수가 약간 달라진다. 이 계산은 전원 차단 직후의 낙하, 막 파열, 실제 접촉과 재출발을 검증하지 않는다.
 - `sources`와 `settled`를 마치고 `NX_CPU=1 python scripts/rebuild.py "$work" render --models settled`를 실행하면 아래쪽 단면 `-film.csv`와 위쪽 `-shape.csv`로 유리 용기 속 방울을 다시 그린다. 3D 모형은 8시간, 옆모습은 처음과 1분, 8시간이다.
 
+### 프리즘으로 잰 오일 두께와 면적
+
+```bash
+python scripts/rebuild.py "$work" settled oilview
+python -m pytest tests/sim/test_oilview.py -q
+```
+
+- `oilview`는 `settled`에서 만든 `metal-orbit-rest-film.csv`를 읽는다. 이미 있으면 `settled`를 다시 실행할 필요가 없다. `sim/oil_light.py`의 흡수식과 `sim/interface.py`의 진폭 재귀가 같은지 먼저 확인한다. 각도는 유리 안에서 법선 기준의 도 단위다.
+- `sim/oil_area.py`는 70~80°에서 561조합을 시험하고 두께별 부등식을 만든다. 129개 광학 표본에서 간격 0.25 nm로 재확인하고 두께 사이에는 2차 미분 상한을 더한다. `sim/oil_box.py`는 별도 실수식으로 광학 변수에 구간을 적용한다. `sim/oil_report.py`에서 여섯 단면을 대조하고 브라우저 데이터와 카메라 검사를 내보낸다.
+- 결과는 `metal-orbit-prism-*.csv` 여섯 파일과 `web/app/gallium/orbit-prism.json`이다. `-area.csv`에서 scene 1, choice 1, range, limit 10, sign 1은 8시간 뒤 고정 표면을 80° 한 곳에서 읽은 상한이다. 오차는 손실 환산 면적의 2%에 0.002 mm²를 더한다. 계수 w는 각도별로 무차원이며 b는 시야 넓이 9 mm²에 곱한다. `tests/web/oilview.test.ts`에서 각 시각과 판독 조건, 단위 변환, 별도 해상도의 광량과 촬영 오차를 확인한다.
+
 ### 관 밖의 전극과 방울 주변 네온
 
 ```sh

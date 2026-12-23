@@ -1,0 +1,78 @@
+.maps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  margin: 16px auto;
+}
+.camera {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 7px;
+  background: #15181c;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(132px, 100%), 1fr));
+  gap: 12px;
+  margin: 1rem 0;
+}
+.fields label {
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.fields input {
+  box-sizing: border-box;
+  width: 100%;
+  font: 500 16px var(--mono, monospace);
+  padding: 10px 9px;
+  color: #ffca92;
+  background: #12191f;
+  border: 1px solid #475567;
+  border-radius: 6px;
+  margin: 5px auto;
+}
+.fields input[aria-invalid="true"] {
+  border-color: #fa7351;
+}
+.maps dl {
+  grid-template-columns: 1fr !important;
+}
+.maps dl div {
+  padding: 7px 0;
+}
+.strong {
+  color: #fbc697;
+  letter-spacing: 0.01em;
+}
+.spread {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.spread button {
+  cursor: pointer;
+  border: 1px solid #566476;
+  border-radius: 8px;
+  min-height: 38px;
+  padding: 8px 14px;
+  background: #171f28;
+  color: #fff;
+}
+@media (max-width: 690px) {
+  .maps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .maps dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .maps canvas {
+    max-width: 390px;
+    justify-self: center;
+  }
+}
