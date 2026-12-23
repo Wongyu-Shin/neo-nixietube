@@ -91,6 +91,15 @@ def integral(t, v):
     return np.r_[0.0, np.cumsum(0.5 * (v[:-1] + v[1:]) * np.diff(t))]
 
 
+def integral_at(t, v, queries):
+    """Integrate a piecewise linear voltage only up to each requested time."""
+    if np.any(np.diff(t) <= 0) or np.any(queries < t[0]) or np.any(queries > t[-1]):
+        raise ValueError("time outside samples")
+    idx = np.searchsorted(t, queries, side="right") - 1
+    stop = np.interp(queries, t, v)
+    return integral(t, v)[idx] + (queries - t[idx]) * (v[idx] + stop) * 0.5
+
+
 def digitize(
     p,
     t,
@@ -102,6 +111,8 @@ def digitize(
     clock=0.0,
     mode="box",
     parts=False,
+    *,
+    partial=False,
 ):
     """Example sequential converter schedule. 'box' uses a rectangular
     aperture centred on each timestamp. This is not a delta-sigma filter.
@@ -125,7 +136,12 @@ def digitize(
     if queries[0] < mark[0] or queries[-1] > mark[-1]:
         raise ValueError("clock out of range")
     cap = np.interp(queries, mark, p.c * adc)
-    resistor = np.interp(queries, mark, p.conductance * integral(mark, adc))
+    # Legacy C/R reader interpolates accumulated charge; A/B uses the
+    # area up to the query, matching the alternate browser reader.
+    if partial:
+        resistor = p.conductance * integral_at(mark, adc, queries)
+    else:
+        resistor = np.interp(queries, mark, p.conductance * integral(mark, adc))
     return (cap, resistor) if parts else cap + resistor
 
 

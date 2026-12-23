@@ -236,7 +236,7 @@ def export(model, items, mesh, name, group, palette=COLORS):
         name=group,
         baseColorFactor=rgb + [alpha],
         roughnessFactor=0.08 if group == "drop" else 0.34,
-        metallicFactor=1.0 if group in ("gold", "drop", "mark", "wire", "left", "right") else 0.15,
+        metallicFactor=1.0 if group in ("gold", "drop", "mark", "wire", "left", "right", "shield", "channelA", "channelB") else 0.15,
         alphaMode="BLEND" if alpha < 255 else "OPAQUE",
     )
     mesh.visual = trimesh.visual.TextureVisuals(material=m)

@@ -96,6 +96,15 @@
 - [밝기 CSV 판독기](https://wongyu-shin.github.io/neo-nixietube/gallium/tilt/read/)에서는 이온 농도나 시각이 다를 때의 오차를 본다. [투명 잔막](https://wongyu-shin.github.io/neo-nixietube/gallium/tilt/skin/)에서는 360곳의 밝기로 아홉 전하와 27곳의 막 두께를 함께 추정한다.
 - [교정판과 촬영 횟수](https://wongyu-shin.github.io/neo-nixietube/gallium/tilt/calibration/)에서 합금 없이 부호를 확인한다. [3D 조립도와 비용](https://wongyu-shin.github.io/neo-nixietube/gallium/tilt/bench/)은 국내 비교품 소계만 666,800원이다. 가정용 첫 시험에서는 [종이와 거울](https://wongyu-shin.github.io/neo-nixietube/gallium/loupe/desk/)로 반사광을 먼저 확인한다.
 
+## 두 관에서 같은 순간의 전하를 읽기
+
+[![두 선을 서로 반대 구간에서만 드러낸 조립도](web/public/optics/stagger-split--14.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/stagger/#rig)
+
+[3D 전극과 이동 기록](https://wongyu-shin.github.io/neo-nixietube/gallium/stagger/#rig)에서 ‘앞쪽 + 뒤쪽 −’와 ‘숨은 네 구간’을 도착 시점에 비교한다. 두 경우 모두 유리에 두 부호가 남는다. [두 부호가 꼭 필요한 조건](https://wongyu-shin.github.io/neo-nixietube/gallium/stagger/proof/)은 첫 경우에만 확인된다. [네 구간의 반례](https://wongyu-shin.github.io/neo-nixietube/gallium/stagger/blind/)에서는 전하의 절댓값 합이 약 30.21 pC인데 계산한 두 도착 신호가 모두 0이다. 실제 갈륨 합금이 남긴 양은 별도로 측정해야 한다.
+
+- [117개 전극 배치](https://wongyu-shin.github.io/neo-nixietube/gallium/stagger/design/)에서 두 부호를 가려내기와 한 부호의 전하량을 제한하기에 유리한 구조를 비교한다.
+- [모의 전압 파일](https://wongyu-shin.github.io/neo-nixietube/gallium/stagger/decode/)로 회로 오차를 계산한다. [금속 모형을 이용한 교정](https://wongyu-shin.github.io/neo-nixietube/gallium/stagger/calibrate/)에서 실제 계기에 요구되는 정밀도를 확인하고 [480개 조건과 대조 실험](https://wongyu-shin.github.io/neo-nixietube/gallium/stagger/audit/)으로 넘어간다.
+
 ## 방울이 지나간 관의 가운데만 읽을 수 있다면
 
 [![두 유리관 위의 갈륨 합금과 관 속 금속선](web/public/optics/core-inner-7.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/core/)

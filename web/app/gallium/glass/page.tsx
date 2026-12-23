@@ -52,6 +52,9 @@ export default function Page() {
           금속판이 받는 힘을 확인하고, <Link href="/gallium/force/meter">거리 두 곳의 힘</Link>을 비교합니다.
         </p>
         <p>
+          한 순간에 서로 다른 두 곳에서 읽으려면 <Link href="/gallium/stagger">두 관의 감지선을 엇갈리게 놓습니다</Link>. <Link href="/gallium/stagger/blind">유리에 전하가 남아도 두 신호가 모두 0이 되는 경우</Link>를 먼저 시험한 뒤 <Link href="/gallium/stagger/decode">모의 전압</Link>에서 구별되는지 봅니다.
+        </p>
+        <p>
           <Link href="/gallium/core">유리관 속의 가는 선과 두 황동관</Link>은 순전하가 0일 때, 양전하와 음전하가 서로 가렸을 가능성을 확인하는 설계입니다. <Link href="/gallium/core/clip">공개 영상 속 금속의 위치</Link>와 <Link href="/gallium/core/meter">전압을 전하로 복원하는 과정</Link>을 따로 확인할 수 있습니다.
         </p>
         <p>

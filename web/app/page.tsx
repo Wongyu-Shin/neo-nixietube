@@ -71,6 +71,24 @@ export default function Home() {
           ))}
         </div>
         <div className="studyLinks">
+          <Link href="/gallium/stagger#rig" className="work">
+            <Icon name="cube" size={27} />
+            <div>
+              <h3>유리에 남은 두 부호를 한 번에 읽기</h3>
+              <p>두 관 위에서 방울을 옮겨 보세요. 도착 때 두 신호가 모두 0이어도 전하가 남을 수 있습니다.</p>
+            </div>
+            <Icon name="arrow" />
+          </Link>
+          <Link href="/gallium/stagger/design#select" className="work">
+            <Icon name="lab" size={27} />
+            <div>
+              <h3>감지선을 어디까지 가릴까</h3>
+              <p>117가지 배치에서 전하 부호를 구별하거나 약한 대전의 한도를 재는 데 유리한 쪽을 찾습니다.</p>
+            </div>
+            <Icon name="arrow" />
+          </Link>
+        </div>
+        <div className="studyLinks">
           <Link href="/gallium/core" className="work">
             <Icon name="cube" size={27} />
             <div>

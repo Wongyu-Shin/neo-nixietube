@@ -26,6 +26,7 @@ export default function Page() {
           mm에서는 방울의 영향이 약해진 C를 확인합니다.{" "}
           <Link href="/gallium/core/polarity#cancel">두 번 읽는 이유와 계수</Link>부터 살펴볼 수 있습니다.
         </p>
+        <p>두 관의 가는 선을 따로 읽는 A·B 형식의 파일은 <Link href="/gallium/stagger/decode#read">엇갈린 전극의 판독기</Link>에서 엽니다. 채널이 나타내는 전극과 계수가 다릅니다.</p>
         <Plate view="uncover" alt="두 관의 속 전극과 오른쪽 황동관 앞의 방울">
           금속 방울의 중심이 +7 mm일 때입니다. 합금과 전극은 실제로는 유리로 분리됩니다. 오른쪽 굵은 관이
           시작하는 단면이 +10 mm입니다.

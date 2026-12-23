@@ -86,18 +86,19 @@ export function clamp(load: number, delta: number, mismatch: number, spring: num
   const force = Math.max(0, load - combined * move);
   return { force, wire, combined, move, extension: load / wire, travel: load / combined };
 }
-export function sag(tension: number, offset: number, angle: number, wireDiameter = 0.3) {
+export function sag(tension: number, offset: number, angle: number, wireDiameter = 0.3, unsupported = 40) {
   if (
-    ![tension, offset, angle, wireDiameter].every(Number.isFinite) ||
+    ![tension, offset, angle, wireDiameter, unsupported].every(Number.isFinite) ||
     Math.min(tension, offset, angle) < 0 ||
-    wireDiameter <= 0
+    wireDiameter <= 0 ||
+    unsupported <= 0
   )
     throw Error("치수 범위를 확인하세요.");
   const E = 110000,
     rho = 8.44e-6;
   const w = (d: number, r: number) => (rho * 9.80665 * Math.PI * (d * d - r * r)) / 4;
   const EI = (d: number, r: number) => (E * Math.PI * (d ** 4 - r ** 4)) / 64;
-  const cantilever = (w(0.8, 0.6) * 40 ** 4) / (8 * EI(0.8, 0.6));
+  const cantilever = (w(0.8, 0.6) * unsupported ** 4) / (8 * EI(0.8, 0.6));
   const L = 114,
     weight = w(wireDiameter, 0),
     stiff = EI(wireDiameter, 0);
@@ -110,7 +111,7 @@ export function sag(tension: number, offset: number, angle: number, wireDiameter
       : u < 0.002
         ? untensioned * (1 - (61 / 150) * u * u)
         : (weight / tension) * ((L * L) / 8 - (1 - 1 / Math.cosh(u)) / (k * k));
-  const misalignment = offset + 40 * Math.tan((angle * Math.PI) / 180);
+  const misalignment = offset + unsupported * Math.tan((angle * Math.PI) / 180);
   const bore = 0.1 - misalignment - cantilever;
   const inside = 0.3 - wireDiameter / 2 - misalignment - cantilever - sag;
   return {

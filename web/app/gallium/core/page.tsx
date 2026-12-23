@@ -133,6 +133,7 @@ export default function Page() {
           </p>
         </div>
         <div className="actions">
+          <Link className="btn" href="/gallium/stagger">두 부호를 같은 순간에 읽기</Link>
           <Link className="btn" href="/gallium/core/polarity#test">
             전하 부호와 누설 바꾸기
           </Link>

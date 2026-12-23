@@ -67,6 +67,8 @@ export default function Gallium() {
           필요합니다.
         </p>
         <div className="actions">
+          <Link className="btn" href="/gallium/stagger">양·음 전하가 함께 남는지 3D로 보기</Link>
+          <Link className="btn" href="/gallium/stagger/blind">신호 두 개가 모두 0이라면</Link>
           <Link className="btn" href="/gallium/core">유리관 속 전극 · 두 부호와 상쇄</Link>
           <Link className="btn" href="/gallium/core/work">대전량과 중력의 한계</Link>
           <Link className="btn" href="/gallium/rail">두 가닥 위의 금속 방울 · 영상과 3D</Link>

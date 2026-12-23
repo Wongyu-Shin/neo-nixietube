@@ -372,6 +372,21 @@ python scripts/rebuild.py "$work" sources render --models core
 - `sim.core_network`는 61개 위치에서 C와 R의 2×2 용량 행렬을 다시 계산한다. `sim.core_amp`는 400가지 동작점과 600가지 교정 조건을 검사한다. 전압 CSV의 `out_V`는 출력에서 기준을 뺀 실제 부호다. `t_s`는 출발을 0으로 둔 초다. 웹 판독기는 출발 5 ms 전까지를 기준으로 삼고 그 마지막 시점부터 적분한다. `--spice /실행파일/경로/ngspice`를 core 단계에 추가하면 +7 mm 용량을 고정한 별도 회로 계산도 실행한다. 생략할 때는 두 회로 파일만 새로 쓰고 기존 비교 수치는 갱신하지 않는다. 이 비교는 ngspice 47로 실행했다.
 - `cad.core_pack`은 18개 고체를 STEP으로 검사한 뒤 방울을 포함하는 두 GLB를 만든다. Blender는 같은 부품에서 가져온 삼각형과 별도 표면 격자를 쓴다. 촬영한 갈륨 시연은 렌더링 자료와 분리했다. 원본 영상의 URL, SHA-256, 판독 좌표는 `web/app/gallium/core/frames.ts`에 있다. `tests/web/core.test.ts`는 192가지 판독, 실제 출력 방향을 쓴 모의 전압 CSV, 9개 단면, 두 GLB, 교정, 처짐과 에너지 하한을 검산한다.
 
+### 두 관에서 같은 시각의 전하를 따로 읽는 전극
+
+앞의 유리관 속 전극과 같은 환경을 쓴다. `rail/stroke.json`과 고정된 방울 형상이 이미 들어 있어 `core`의 계산 결과를 다시 만들 필요는 없다.
+
+```sh
+python scripts/rebuild.py "$work" stagger --jobs 2
+python -m pytest tests/sim/test_stagger.py
+python scripts/rebuild.py "$work" sources render --models stagger
+```
+
+- `sim.stagger_runs`는 234개 설계 끝점, 122개 이동 자세와 검산용 144개 조건에서 중복을 지워 480개 해를 `$work/stagger`에 기록한다. 전극 A는 y가 양수인 관, B는 y가 음수인 관이다. `metal-stagger-audit.csv`의 left_mm와 right_mm는 각각 A와 B에 노출된 부분의 중심 x다. test_A_pC, test_B_pC는 방울 중심 x가 +30 mm일 때 −9~+1 mm에서 양수, +1~+11 mm에서 음수인 예시의 값이다. 미기입 칸은 평가하지 않은 조건이다.
+- `sim.stagger_report`가 만드는 `kernels` 표의 release_from_mm는 1 mm 칸이 시작할 때의 방울 중심 x다. `A_on_B_pC`는 B가 든 두 번째 관에 1 µC/m²를 남긴 경우, 방울 전위를 0으로 놓았을 때 A가 읽는 값이다. 방울을 띄우면 B_A × (방울 전하 + 두 관의 drop 항 합)을 더한다. 이 B_A는 첫 채널의 결합 용량과 방울 자체 용량의 비다. 처음 방울 전하가 0이 아니면 출발 값도 뺀다. `direct` 표는 출발을 빼기 전이며 opposite에서만 초기 +40 pC를 쓴다. `blind`는 양끝의 차와 순전하가 모두 0인 무늬를 만든 뒤 적분 간격과 격자를 바꿔 직접 계산한 값이다. 표의 peak는 원래 61개 위치의 최대 절댓값이다.
+- `sim.stagger_collar`가 독립된 금속 비교체 28건을 계산한다. `sim.stagger_readout`은 5개 속도, 두 표면과 네 분포에서 순차 판독 위상을 16개씩 바꾼다. `metal-stagger-{soda,af}-{pair,flat,rails,miss}.csv`에서 시간 t_s는 초, 채널은 A와 B, out_V는 공통 기준을 뺀 반전 출력 그대로다. `--spice /실행파일/경로/ngspice`를 첫 줄 끝에 붙이면 가운데 위치의 정전용량으로 고정한 두 경우를 독립 계산한다. 생략하면 .cir 두 개만 새로 만들고 기존 spice 표는 갱신하지 않는다.
+- `cad.core_pack --stagger`가 고체 18개의 접촉과 형상을 검토한 뒤 두 GLB와 STEP을 쓴다. Blender Cycles로 네 시점을 다시 만들 때는 같은 작업 폴더 안의 삼각형 자료를 쓴다. `tests/web/stagger.test.ts`는 전극 배치·부호·입력 오류·회로의 단위·GLB와 CSV의 일치를 확인한다.
+
 ### 전반사로 유리 표면의 전하와 잔막 읽기
 
 ```sh

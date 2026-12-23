@@ -33,6 +33,7 @@ export async function mount<V extends Pose>(
     pack: { parts: Record<string, string>; colors: Record<string, number> };
     shift: (v: V, key: string, group: string) => number[];
     visibility: (v: V, key: string, group: string) => boolean;
+    overlay?: (scene: T.Scene) => { change: (v: V, bounds: T.Box3) => void; dispose: () => void };
     label: string;
   },
 ): Promise<Engine<V> | undefined> {
@@ -119,6 +120,7 @@ export async function mount<V extends Pose>(
   });
   model.scale.setScalar(1000);
   scene.add(model);
+  const overlay = options.overlay?.(scene);
   el.replaceChildren(renderer.domElement);
   renderer.domElement.setAttribute("aria-label", options.label);
   renderer.domElement.setAttribute("role", "img");
@@ -185,6 +187,7 @@ export async function mount<V extends Pose>(
       box.min.set(47, -6, -6);
       box.max.set(65, 6, 6);
     }
+    overlay?.change(v, box);
     const c = box.getCenter(new T.Vector3());
     const reset = stage !== v.stage || revision !== v.reset;
     const dir = reset
@@ -211,6 +214,7 @@ export async function mount<V extends Pose>(
     renderer.domElement.removeEventListener("webglcontextlost", lost);
     obs.disconnect();
     nav.dispose();
+    overlay?.dispose();
     target.dispose();
     for (const m of materials) m.dispose();
     for (const g of geometries) g.dispose();

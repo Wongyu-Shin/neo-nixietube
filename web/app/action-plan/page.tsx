@@ -226,6 +226,12 @@ export default function ActionPlan() {
          <li><Link href="/gallium/core/meter#convert">모의 전압 파일</Link>에서 ‘두 부호 기록’을 열고 ‘이 값으로 판독표 채우기’를 누릅니다. 판독 오차를 키우며 어느 시점부터 부호가 불분명해지는지 확인합니다.</li>
          <li><Link href="/gallium/core/fixture#sag">선의 처짐</Link>과 <Link href="/gallium/core/circuit#sample">입력 전류와 시간차</Link>를 비교합니다. 마른 모형에서 계기 오차를 확인한 뒤에만 기관용 시편을 검토합니다. <Link href="/gallium/core/work#minimum">중력이 줄 수 있는 일</Link>도 함께 대조합니다.</li>
        </ol>
+       <figure className={study.paper} id="stagger"><div className="pair"><Figure name="stagger-split--14" alt="중간을 기준으로 서로 반대쪽에서만 드러나는 가는 금속선"/><Figure name="stagger-crown-1" alt="두 감지 구간의 경계 위를 지나는 방울"/></div><figcaption>방울은 같은 유리에 닿게 두고, 속 전극만 바꿔 <Link href="/gallium/stagger#rig">같은 시각의 두 신호</Link>를 비교합니다. 검은 공간은 유리를 숨겨 안쪽을 보여 준 자리입니다.</figcaption></figure>
+       <ol>
+         <li><Link href="/gallium/stagger/decode#read">전압 판독</Link>에서 ‘앞쪽 + 뒤쪽 −’를 고른 뒤 ‘숨은 네 구간’으로 바꿉니다. 모의 전압 두 파일의 도착 판정과 <Link href="/gallium/stagger/blind#motion">이동 중 신호</Link>가 어떻게 다른지 봅니다.</li>
+         <li>신호가 사라져도 전하가 남는 이유를 <Link href="/gallium/stagger/blind#change">네 구간 중 하나를 바꿔서</Link> 확인합니다. 전하가 작은지, 두 부호가 섞였는지에 따라 <Link href="/gallium/stagger/design#select">117가지 배치의 순위</Link>도 바뀝니다.</li>
+         <li>시편을 의뢰하기 전에 <Link href="/gallium/stagger/calibrate">얼마나 작은 용량을 검증해야 하는지</Link>를 먼저 확인합니다. 감도를 검증하지 못했다면 <Link href="/gallium/stagger/audit#bench">대조 시험</Link>에서 멈춥니다.</li>
+       </ol>
        <figure className={study.paper}><div className="pair"><Figure name="tilt-bench-0" alt="양쪽 반사 각도에 맞춘 두 광원과 두 촬영 경로"/><Figure name="tilt-comb-0" alt="시료 유리 아래의 두 빗살 전극"/></div><figcaption>전하의 합과 힘만으로 부호가 남은 위치를 알기 어려우면, 아래 빗살 사이에 전기장을 걸고 두 방향의 반사광을 읽습니다. 오른쪽 두 빗살의 전압을 바꾸면 가로 전기장의 방향이 바뀝니다.</figcaption></figure>
        <p><Link href="/gallium/tilt">전하가 섞인 아홉 위치</Link>에서 출발해 <Link href="/gallium/tilt/skin">잔막만 있어도 나타나는 신호</Link>를 확인합니다. 가정에서는 가상 사진과 CSV로 먼저 비교합니다. <Link href="/gallium/tilt/bench">190개 부품의 3D 도면</Link>은 시설 검토용입니다. 국내 비교품 소계가 66만 원을 넘어 가정용 첫 구매에서 제외했습니다.</p>
        <figure className={study.paper}><div className="pair"><Figure name="head-open-0" alt="유리창과 검출기 부품의 배치"/><Figure name="head-dry-1" alt="유리창을 금속 교정판으로 바꾼 비교 시험"/></div><figcaption><Link href="/gallium/force/head#parts">빈 검출기의 3D 조립도</Link>에서 왼쪽 시료를 바꿔 봅니다. 실제 합금을 준비하기 전에 <Link href="/gallium/force/travel#empty">공기가 막을 미는 시간</Link>과 <Link href="/gallium/force/gauge#control">초기 전기력의 상한</Link>부터 확인합니다. 금속 교정판의 신호에는 유리 전하 판정을 쓰지 않습니다.</figcaption></figure>

@@ -335,3 +335,7 @@ core 1120 240 7 sleeves
 core 1100 192 7 uncover
 core 1180 260 7 fixture
 core 1120 244 7 apart
+stagger 1232 320 -5 path
+stagger 1232 224 -14 split
+stagger 1170 240 30 joint
+stagger 1380 368 1 crown

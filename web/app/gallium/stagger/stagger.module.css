@@ -1,0 +1,86 @@
+.map {
+  display: grid;
+  grid-template-columns: 2.5em repeat(13, 1fr);
+  gap: 3px;
+  min-width: 445px;
+  line-height: 1;
+  font: 500 13px/1.25 system-ui;
+  align-items: center;
+  text-align: center;
+  margin: 0.6em 0 1.2em;
+}
+.scroll {
+  width: 100%;
+  overflow: auto;
+}
+.map button {
+  appearance: none;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  height: 30px;
+  position: relative;
+  cursor: pointer;
+}
+.map button:hover,
+.map button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -1px;
+  z-index: 1;
+}
+.map button[aria-pressed="true"] {
+  border: 2px solid #f7d49f;
+  outline: 1px solid #070e19;
+}
+.map button[aria-pressed="true"]::after {
+  position: absolute;
+  content: "";
+  border: 2px solid white;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: #0f2431;
+}
+.map button[data-ok="false"] {
+  background-image: linear-gradient(45deg, transparent 45%, #ebdad0a8 46%, #ebdad0a8 54%, transparent 55%);
+}
+.map span {
+  color: #dbe1ee;
+}
+.wave {
+  margin: 15px 0;
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+  background: #09121b;
+}
+.inputs {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  margin-block: 16px;
+}
+.caps {
+  margin: 12px 0;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  line-height: 1.45;
+  font-size: 14px;
+}
+.caps i {
+  background: linear-gradient(90deg, #222942, #1c777f, #8af0bc);
+  height: 10px;
+  flex: 1;
+  border-radius: 4px;
+}
+@media (max-width: 600px) {
+  .map button {
+    height: 26px;
+  }
+}

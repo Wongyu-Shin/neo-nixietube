@@ -1,12 +1,17 @@
 import type { Reading } from "./charge";
 
 type Lead = "C" | "R";
-type Point = { t: number; v: number };
+export type Point = { t: number; v: number };
 export type Sampling = { mid: number; end: number; cf: number; r: number; maxGap: number };
 export const timing: Sampling = { mid: 370, end: 600, cf: 47, r: 1, maxGap: 5 };
 export const rawHeader = "t_s,channel,out_V";
 const value = (s: string) => (/^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(s) ? Number(s) : NaN);
 export function readCapture(raw: string) {
+  const [C, R] = readPair(raw, "C", "R");
+  return { C, R };
+}
+
+export function readPair(raw: string, first: string, second: string): [Point[], Point[]] {
   if (raw.length > 1024 * 1024) throw Error("1 MiB 이하의 CSV를 사용하세요.");
   const lines = raw
     .replace(/^\uFEFF/, "")
@@ -14,7 +19,7 @@ export function readCapture(raw: string) {
     .split(/\r?\n/);
   if (lines.length < 2 || lines[0].trim() !== rawHeader)
     throw Error("머리글이 t_s,channel,out_V인 CSV가 필요합니다.");
-  const points: { C: Point[]; R: Point[] } = { C: [], R: [] };
+  const points: [Point[], Point[]] = [[], []];
   let last = -Infinity;
   lines.slice(1).forEach((line, index) => {
     const col = line.split(",").map((v) => v.trim()),
@@ -23,14 +28,14 @@ export function readCapture(raw: string) {
       ch = col[1];
     if (
       col.length !== 3 ||
-      (ch !== "C" && ch !== "R") ||
+      (ch !== first && ch !== second) ||
       !Number.isFinite(t) ||
       !Number.isFinite(v) ||
       Math.abs(t) > 120
     )
       throw Error(index + 2 + "행의 시각, 채널과 전압을 확인하세요.");
     if (Math.abs(v) > 1.25) throw Error(index + 2 + "행이 ±1.25 V 판독 범위를 벗어납니다.");
-    const pts = points[ch];
+    const pts = points[ch === first ? 0 : 1];
     if (t < last || (pts.length && pts[pts.length - 1].t >= t))
       throw Error(index + 2 + "행의 시각이 중복되거나 이전 값보다 이릅니다.");
     last = t;

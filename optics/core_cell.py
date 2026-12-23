@@ -49,16 +49,24 @@ def make(api):
     api.panel((-12, 78, 9), 42, 34, 5500, (0.34, 0.63, 1.0))
     if view in ("whole", "apart", "fixture"):
         api.panel((31, -96, 17), 7, 85, 7200, (1.0, 0.74, 0.50))
-    for row in api.cad("core-cell"):
+    for row in api.cad(api.kind + "-cell"):
         g, k = row["group"], row["name"]
-        if view in ("sleeves", "uncover", "bottom") and g not in (
+        if view in (
+            "sleeves",
+            "uncover",
+            "bottom",
+            "path",
+            "split",
+            "joint",
+            "crown",
+        ) and g not in (
             "tube",
             "left",
             "right",
             "wire",
         ):
             continue
-        if view == "uncover" and g == "tube":
+        if view in ("uncover", "split", "joint") and g == "tube":
             continue
         bevel = dict(
             base=0.29,
@@ -75,8 +83,8 @@ def make(api):
                 tube=33, window=33, holder=8.0, guide=8.0, left=8.0, right=8.0, wire=8.0
             ).get(g, 0.0)
             obj.location.y += -4 if g in ("tube", "window") else 0.0
-    if view != "fixture":
-        d = np.load(api.folder / "core-soda.npz")
+    if view not in ("fixture", "joint"):
+        d = np.load(api.folder / (api.kind + "-soda.npz"))
         conductor(api, 1.0)
         for node in api.metal.node_tree.nodes:
             if node.type == "BSDF_METALLIC":
@@ -97,16 +105,28 @@ def make(api):
         "uncover": ((29.0, -41, 7.2), (8.5, 0, 1.0), 8.7, 1.8, -5),
         "fixture": ((75, -58, 32), (54, 0, 0.5), 13.0, 1.7, 0),
         "inner": ((pos + 4.0, -56, 17), (pos, 0, 1.74), 9.0, 1.74, -6),
+        "path": ((-8, -59, 52), (0, 0, 1.1), 14.0, 1.91, -7),
+        "split": ((0, -22, 96), (-1.8, 0, 0.4), 15.5, 2.0, -8),
+        "joint": ((29, -14, 25), (0, -0.60, 0.0), 5.8, 1.88, -29),
+        "crown": ((23, -32, 16), (1.3, 0, 1.65), 7.4, 1.8, -9),
     }
     api.camera(*camera[view])
-    if view in ("fixture", "inner", "whole"):
+    if view in ("fixture", "inner", "whole", "crown", "joint"):
         lens = api.scene.camera.data
         lens.dof.use_dof = True
         focus = {
+            "crown": (pos, -1.3, 1.24),
+            "joint": (0.0, -1.5, 0.15),
             "fixture": (54.0, -1.5, 0.0),
             "inner": (pos, -1.6, 2.0),
             "whole": (pos, 0.0, 2.0),
         }[view]
         lens.dof.focus_distance = (Vector(camera[view][0]) - Vector(focus)).length
-        lens.dof.aperture_fstop = {"fixture": 20.0, "inner": 38.0, "whole": 8.0}[view]
+        lens.dof.aperture_fstop = {
+            "fixture": 20.0,
+            "inner": 38.0,
+            "whole": 8.0,
+            "crown": 38.0,
+            "joint": 34.0,
+        }[view]
         lens.dof.aperture_blades = 9

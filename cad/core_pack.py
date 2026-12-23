@@ -1,4 +1,4 @@
-"""Glass, insulating guides, backplate and three independent pickup pairs.
+"""Glass, insulating guides, backplate and straight or offset coaxial pickups.
 Geometric envelopes at zero deflection. Coordinates in mm, tube axes parallel X.
 """
 
@@ -21,7 +21,8 @@ from .rail_pack import (
     entry,
 )
 from sim.core_mesh import state
-from sim.core_report import save, table, LAB
+from sim.core_report import LAB
+from sim import core_report, stagger_files
 
 COLORS = dict(
     base=0x253646,
@@ -37,7 +38,7 @@ COLORS = dict(
 )
 
 
-def carriage():
+def carriage(stagger=False):
     for part in vessel():
         if part.group != "core":
             yield part
@@ -62,15 +63,19 @@ def carriage():
             yield Body(group + along, group, plate)
         group = "left" if hand < 0 else "right"
         for pos in (-1, 1):
+            # A (y positive) exposes [-10,0], B exposes [0,10]. Keep
+            # the two shoulders at ±55 to reuse the guides and tension.
+            edge = 0.0 if stagger and pos == hand else hand * 10.0
             arm = cq.Solid.makeCylinder(
-                0.4, 45.0, (10.0 * hand, 1.5 * pos, 0), (hand, 0, 0)
+                0.4, 55.0 - abs(edge), (edge, 1.5 * pos, 0), (hand, 0, 0)
             )
             arm = arm.cut(rod(1.5 * pos, 0.30, 132))
             yield Body(group + str(pos), group, arm)
 
 
-def inspect(parts):
-    cnt, tests, solids = verify_step(parts, LAB / "metal-core-cell.step")
+def inspect(parts, stagger=False):
+    name = "stagger" if stagger else "core"
+    cnt, tests, solids = verify_step(parts, LAB / f"metal-{name}-cell.step")
     gaps = {}
     for hand, sgn in [("left", -1), ("right", 1)]:
         for i in ("-1", "1"):
@@ -82,29 +87,53 @@ def inspect(parts):
                 d = solids[hand + i].distance(solids[other])
                 assert abs(d - nom) < 1e-6, (hand, i, other, d)
                 gaps[k] = round(float(d), 4)
-    w = solids["left1"].distance(solids["right1"])
-    assert abs(w - 20) < 1e-6
+    for pos in (-1, 1):
+        left, right = solids["left" + str(pos)], solids["right" + str(pos)]
+        w = left.distance(right)
+        assert abs(w - (10 if stagger else 20)) < 1e-6
+        assert (
+            abs(left.BoundingBox().xmax - (-10.0 if not stagger or pos == 1 else 0.0))
+            < 1e-6
+        )
+        assert (
+            abs(right.BoundingBox().xmin - (10.0 if not stagger or pos == -1 else 0.0))
+            < 1e-6
+        )
     gaps["span"] = round(float(w), 4)
     return dict(pairs=cnt, tests=tests, gaps=gaps)
 
 
-def main(work):
-    parts = list(carriage())
+def main(work, stagger=False):
+    name = "stagger" if stagger else "core"
+    files = stagger_files if stagger else core_report
+    colors = (
+        dict(COLORS, channelA=COLORS["left"], channelB=COLORS["right"], shield=0x979FAE)
+        if stagger
+        else COLORS
+    )
+    parts = list(carriage(stagger))
     LAB.mkdir(exist_ok=True, parents=True)
-    stats = inspect(parts)
+    stats = inspect(parts, stagger)
     scene = trimesh.Scene()
     names = {}
     data = []
     logs = []
     for part in parts:
         v = convert(part)
-        export(scene, names, v, part.key, part.group, COLORS)
+        group = part.group
+        if stagger:
+            group = {
+                "left": "shield",
+                "right": "shield",
+                "wire": "channelA" if part.key == "wire1" else "channelB",
+            }.get(group, group)
+        export(scene, names, v, part.key, group, colors)
         data.append(entry(part.key, part.group, v))
         a, b = v.bounds
         logs.append(
             dict(
                 part=part.key,
-                group=part.group,
+                group=group,
                 xmin_mm=a[0],
                 xmax_mm=b[0],
                 ymin_mm=a[1],
@@ -117,28 +146,30 @@ def main(work):
         )
     if work:
         work.mkdir(exist_ok=True, parents=True)
-        (work / "core-cell.json").write_text(json.dumps(data))
+        (work / f"{name}-cell.json").write_text(json.dumps(data))
     for kind in ("soda", "af"):
         g, z = state(kind, True)
         view = bead(g, z, 40, 160, 18)
         if work:
             m = bead(g, z, 72, 288, 24)
-            np.savez(work / ("core-" + kind + ".npz"), v=m.vertices, t=m.faces)
+            np.savez(work / (name + "-" + kind + ".npz"), v=m.vertices, t=m.faces)
         current = scene.copy()
         manifest = dict(names)
         export(current, manifest, view, "bead", "drop", COLORS)
-        dst = LAB.parent / ("optics/core-" + kind + ".glb")
+        dst = LAB.parent / ("optics/" + name + "-" + kind + ".glb")
         dst.parent.mkdir(parents=True, exist_ok=True)
         current.export(str(dst))
         check = trimesh.load_scene(dst)
         assert set(manifest) == set(check.geometry)
         assert all(obj.is_volume for obj in check.geometry.values())
         print(kind, stats, view.volume, flush=True)
-    save("pack", dict(**stats, parts=manifest, colors=COLORS))
-    table("parts", logs)
+    files.save("pack", dict(**stats, parts=manifest, colors=colors))
+    files.table("parts", logs)
 
 
 if __name__ == "__main__":
     args = argparse.ArgumentParser()
     args.add_argument("dir", nargs="?", type=Path)
-    main(args.parse_args().dir)
+    args.add_argument("--stagger", action="store_true")
+    cli = args.parse_args()
+    main(cli.dir, cli.stagger)

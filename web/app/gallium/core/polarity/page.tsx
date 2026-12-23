@@ -167,6 +167,7 @@ R의 방울 성분 = Br × q
           움직임 자체도 달라질 수 있습니다. 반대 부호를 구별하지 못했다면 곧바로 대전량이 작다고 판단하지
           말고, <Link href="/gallium/core/meter">이전 전하와 계기 오차를 나누는 대조 시험</Link>을 확인합니다.
         </p>
+        <p>중간에 보인 전하가 도착할 때도 남았을지는 이 두 시점만으로 정할 수 없습니다. <Link href="/gallium/stagger/proof">두 관의 전극을 따로 연결하는 방법</Link>에서는 같은 순간 유리에 두 부호가 필요해지는 조건을 구합니다.</p>
         <Path here="polarity" />
       </Section>
     </Paper>
