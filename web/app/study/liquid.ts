@@ -19,7 +19,7 @@ const alloy = `
  varying vec3 where,up,center;
  uniform float strips,exposure,electrode,heading,depth,separated,showPads,twins;
  uniform float bath;
- uniform bool hasSky, drum, cup;
+ uniform bool hasSky, drum, cup, jar, lowerRings, shutter, cassette;
  uniform sampler2D studio;
  vec3 reflectedRoom(vec3 r) {
     // Signed latitude and azimuth in Three's +Y-up coordinate system.
@@ -38,7 +38,7 @@ const alloy = `
  }
  vec3 reflection(float c){
     vec3 n=vec3(1.583936,1.253868,.914204),k=vec3(6.169122,5.473805,4.640827);
-    if(drum || cup){n/=bath;k/=bath;}
+    if(drum || cup || jar){n/=bath;k/=bath;}
     float s=1.-c*c;
     vec3 t=n*n-k*k-s;
     vec3 ab=sqrt(t*t+4.*n*n*k*k);
@@ -50,6 +50,93 @@ const alloy = `
  float band(float x,float w,float softness){
     float d=min(w*.95,softness);
     return 1.-smoothstep(w-d,w+d,abs(x));
+ }
+ // Interval of a ray inside a finite cylinder. The two radii let a ray
+ // in glass find the next oil interface, even after bouncing off copper.
+ vec2 jarInterval(vec3 p,vec3 d,float radius,float halfHeight){
+    float a=max(1e-12,dot(d.xz,d.xz));
+    float b=dot(p.xz,d.xz);
+    float discr=b*b+a*(radius*radius-dot(p.xz,p.xz));
+    if(discr<0.)return vec2(1e8,-1e8);
+    vec2 ends=(-b+vec2(-1.,1.)*sqrt(discr))/a;
+    vec2 caps=(vec2(-halfHeight,halfHeight)-sign(d.y)*p.y)/max(abs(d.y),1e-8);
+    return vec2(max(ends.x,caps.x),min(ends.y,caps.y));
+ }
+ vec3 fromCell(vec3 source,vec3 dir){
+    vec3 p=source-vec3(0,cassette?5.8:shutter?6.5:4.5,0),l=vec3(0),gain=vec3(1);
+    bool inside=true;
+    for(int i=0;i<14;i++){
+      vec2 oil=jarInterval(p,dir,10.,4.5);
+      vec2 glass=shutter?jarInterval(p-vec3(0.,.5,0.),dir,12.,6.):jarInterval(p,dir,12.,6.5);
+      bool back=!inside && oil.x>.00001 && oil.x<oil.y && oil.x<glass.y;
+      bool outFace=!(inside||back);
+      float stepLength=inside?oil.y:back?oil.x:glass.y;
+      p+=dir*max(stepLength,0.);
+      bool under=shutter && outFace && p.y<0.;
+      bool endFace=abs(abs(p.y)-(outFace?(under?5.5:6.5):4.5))<.0002;
+      vec3 axis=endFace?vec3(0.,sign(p.y),0.):normalize(vec3(p.x,0.,p.z));
+      vec3 norm=back?axis:-axis;
+      vec3 bounce=reflect(dir,norm);
+      if(outFace && endFace){
+        float radius=length(p.xz);
+        float metalPad=shutter?1.:band(radius,9.,.024);
+        if(under){
+          // A specular round trip across the dry gap. Follow the
+          // transmitted branch except on total internal reflection.
+          vec3 ray=refract(dir,norm,1.515);
+          if(dot(ray,ray)>.5) {
+            vec2 slope=ray.xz/max(1.e-5,-ray.y);
+            vec2 xy=p.xz+.45*slope;
+            bool covered=xy.x>=-15.+depth && xy.x<=26.+depth && abs(xy.y)<=17.6;
+            float pad=length(p.xz+slope*(cassette?.30:1.));
+            vec3 finish=covered?vec3(.51,.53,.54):pad<14.?vec3(.92,.70,.36):vec3(.04);
+            float ci=-dir.y,ct=-ray.y;
+            float rs=(1.515*ci-ct)/(1.515*ci+ct),rp=(ci-1.515*ct)/(ci+1.515*ct);
+            float T=1.-.5*(rs*rs+rp*rp);
+            gain*=finish*T*T;
+            p.xz+=slope*(cassette?.6:covered?.9:2.);
+            if(length(p.xz)>12.) break;
+          }
+          dir=bounce;
+          p+=dir*.00002;
+          continue;
+        }
+        if(lowerRings){
+          metalPad=p.y>.0?0.:clamp(band(radius,1.25,.02)+band(radius-2.1,.75,.02)+band(radius-3.95,1.,.02),0.,1.);
+        }
+        vec3 tint=mix(vec3(.48,.53,.57),vec3(.91,.43,.18),metalPad);
+        gain*=tint;
+        l+=gain*.075;
+        dir=bounce;
+      }else{
+        float ratio=inside?bath/1.515:back?1.515/bath:1.515;
+        float ci=max(.00001,-dot(dir,norm));
+        vec3 beyond=refract(dir,norm,ratio);
+        if(dot(beyond,beyond)>.5){
+          float ct=max(.00001,-dot(beyond,norm));
+          float rs=(ratio*ci-ct)/(ratio*ci+ct),rp=(ci-ratio*ct)/(ci+ratio*ct);
+          float F=.5*(rs*rs+rp*rp);
+          if(outFace){
+            vec3 studioLight=reflectedRoom(beyond);
+            vec3 target=sign(beyond.x)*vec3(17.,0.,0.);
+            float tx=(target.x-p.x)*sign(beyond.x)/max(abs(beyond.x),.00001);
+            vec3 beam=p+tx*beyond;
+            float shine=step(0.,tx)*band(beam.z-3.,1.7,.35)*band(beam.y-4.,17.,1.2);
+            studioLight+=shine*(beyond.x>0.?vec3(3.3,5.2,7.8):vec3(7.4,4.4,2.3));
+            l+=gain*(1.-F)*studioLight;
+            gain*=F;
+            dir=bounce;
+          }else{
+            dir=beyond;
+            inside=!inside;
+            gain*=1.-F;
+          }
+        }else dir=bounce;
+      }
+      if(max(gain.x,max(gain.y,gain.z))<.004)break;
+      p+=dir*.00002;
+    }
+    return l+gain*vec3(.21,.23,.25);
  }
  float top(vec3 ray,vec3 box,vec2 hw,float blur){
     if(ray.y<1e-5)return 0.;
@@ -155,6 +242,9 @@ const alloy = `
       l+=throughput*vec3(.057,.068,.079);
       if(separated>.001 || showPads<.5) l=reflectedRoom(r);
     }
+    if(jar){
+      l=(separated>.001 || showPads<.5)?reflectedRoom(r):fromCell(where,r);
+    }
     if(electrode>2.5){
       // First hit of the reflected ray with the floor or the concentric glass.
       // Only the static reference geometry casts these highlights.
@@ -214,7 +304,11 @@ export function polished(kind: Kind, sky?: T.DataTexture) {
       hasSky: { value: !!sky },
       drum: { value: kind === "orbit" || kind === "orbitpair" || kind === "oildrum" },
       cup: {value:kind === "settled"},
-      bath: {value:kind === "oildrum" || kind === "settled"?1.403:1.47},
+      jar: {value:kind === "through" || kind === "memory" || kind === "vane" || kind==="quiet" || kind==="coin"},
+      shutter: {value:kind === "vane" || kind==="quiet" || kind==="coin"},
+      cassette:{value:kind==="quiet" || kind==="coin"},
+      lowerRings: {value:kind === "memory"},
+      bath: {value:kind === "oildrum" || kind === "settled" || kind === "through" || kind === "memory" || kind === "vane" || kind==="quiet" || kind==="coin"?1.403:1.47},
       heading: {
         value:
           ((kind === "bounce" || kind === "sleeve" || kind === "annular"

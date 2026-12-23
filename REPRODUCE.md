@@ -20,7 +20,7 @@ python -m pip install numpy==2.4.3 scipy==1.17.1 pillow==12.1.1 cadquery==2.7.0 
 work="$(mktemp -d)"
 echo "$work"
 python scripts/rebuild.py "$work" check
-python scripts/rebuild.py "$work" sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split bounce sleeve lift orbit render --preview
+python scripts/rebuild.py "$work" sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split bounce sleeve lift orbit settled oilview memory vane vane3d relax current render --preview
 ```
 
 `check`는 계산식의 해석해, 대칭, 힘과 전하 보존, 오차, 파일 인터페이스와 C++ 연산을 단위 시험한다. C++17 컴파일러가 없으면 해당 검사를 건너뛴다. `--preview`는 실행할 명령을 출력할 뿐이다. 셸을 바꾸면 방금 출력한 경로를 다시 `work`로 지정한다.
@@ -148,6 +148,26 @@ python -m pytest tests/sim/test_oilview.py -q
 - `oilview`는 `settled`에서 만든 `metal-orbit-rest-film.csv`를 읽는다. 이미 있으면 `settled`를 다시 실행할 필요가 없다. `sim/oil_light.py`의 흡수식과 `sim/interface.py`의 진폭 재귀가 같은지 먼저 확인한다. 각도는 유리 안에서 법선 기준의 도 단위다.
 - `sim/oil_area.py`는 70~80°에서 561조합을 시험하고 두께별 부등식을 만든다. 129개 광학 표본에서 간격 0.25 nm로 재확인하고 두께 사이에는 2차 미분 상한을 더한다. `sim/oil_box.py`는 별도 실수식으로 광학 변수에 구간을 적용한다. `sim/oil_report.py`에서 여섯 단면을 대조하고 브라우저 데이터와 카메라 검사를 내보낸다.
 - 결과는 `metal-orbit-prism-*.csv` 여섯 파일과 `web/app/gallium/orbit-prism.json`이다. `-area.csv`에서 scene 1, choice 1, range, limit 10, sign 1은 8시간 뒤 고정 표면을 80° 한 곳에서 읽은 상한이다. 오차는 손실 환산 면적의 2%에 0.002 mm²를 더한다. 계수 w는 각도별로 무차원이며 b는 시야 넓이 9 mm²에 곱한다. `tests/web/oilview.test.ts`에서 각 시각과 판독 조건, 단위 변환, 별도 해상도의 광량과 촬영 오차를 확인한다.
+
+### 오일 속 금속과 유리의 전하 판독
+
+연구 ZIP에는 초기 검사에 필요한 `metal-orbit-rest-film.csv`, `metal-orbit-rest-shape.csv`와 24점 응답표가 들어 있다. 형상을 변경할 때는 먼저 `settled`를 실행한다. 다음 명령은 광학 계산 `oilview`와 독립적이다.
+
+```sh
+python scripts/rebuild.py "$work" settled memory vane relax
+python -m pytest tests/sim/test_memory.py tests/sim/test_vane.py -q
+python -m pip install gmsh==4.14.1 pyamg==5.3.0
+python scripts/rebuild.py "$work" vane3d
+python scripts/rebuild.py "$work" current --jobs 3 --spice "$(command -v ngspice)"
+NX_CPU=1 python scripts/rebuild.py "$work" sources render --models memory through vane quiet coin
+```
+
+- `memory`는 바깥 전극이 유리에 접한 정지·통과 상태를 계산한다. `sim/oil_shell.py`의 단위는 mm·pF·pC·V·초다. 각 전극 전하의 변화와 전극에서 유리로 흐른 양을 더한 값이 외부 전선의 적산값이다. `metal-orbit-memory-*.csv`와 `metal-orbit-gate-*.csv`에 저장한다. 이동 중의 판독 예시는 33행이다. `cad/through.py`로 두 용기를 만든다.
+- `vane`은 건조 상태의 공기 틈과 외부 셔터를 계산한다. `metal-vane-alias.csv`의 바깥쪽 전하는 안쪽 고리와 정확히 같은 전위를 만들도록 구했다. `metal-vane-gap.csv`에서 공기 간격을 달리한 일곱 경우를 확인한다. NXL-03 기판의 납땜면과 도금 구멍을 포함한 공간 계산은 `vane3d`다. 수백만 사면체를 푸는 선택 단계이며 Gmsh와 PyAMG가 이 단계에만 필요하다. Gmsh는 운영체제에 따라 OpenGL 시스템 라이브러리도 필요하다. 삼각형 분할, 희소행렬 풀이와 제조 파일의 메타데이터는 환경에 따라 달라질 수 있다.
+- `relax`는 두 재료의 시간비, 8시간 형상의 고정 상태, 도착 직후부터 막의 두께가 바뀌는 상태를 비교한다. 표준 시간은 오일 24.437558초이며 거의 같은 값의 유효 자리 차이에 주의한다. `metal-vane-early-trace.csv`의 채널 0과 1은 R과 Q다. 한 채널에서는 Q를 공통 전위로 고정한다. 24개 시각 중 맨 앞의 기준값도 포함한다. NXL-04를 만드는 `cad/coin_cam.py`와 두 고정식 조립체를 만드는 `cad/quiet.py`가 이어진다. NXL-03 기판의 제조 자료는 `vane` 단계에서 나온다.
+- `current`는 원래 24점 판독기의 전달 함수와 회로를 대조한 다음 전류 오차를 포함해 시간별 계수를 다시 구한다. ngspice 47은 아래 두 방울 실험과 같은 실행 파일이다. 미설치 환경에서는 `--spice`와 실행 경로를 함께 생략한다. 이때 여섯 CIR은 생성하고 저장된 독립 회로 대조표는 갱신하지 않는다. 단독으로 CIR을 열 때는 각 회로를 빈 폴더에서 실행한다. 출력 파일명은 모두 `trace.dat`이다.
+- `metal-vane-current-*.csv`는 168개 후보, `metal-vane-corners*.csv`는 14개 변수의 동시 변화, `metal-vane-window-*.csv`는 두 채널 22 pF의 검산 자료다. 마지막 표에서 n=22, uv=10, current=0.02가 홈페이지의 기본 조합이다. `-inputs.csv` 좌표는 오일과 유리 시간, 공기 틈, R·Q 배율, 표면 전도도, 유리 두께, 오일과 유리의 비유전율, 세 전극 끝, 시작 때의 형상 경과 시간, 배유 시간 순서다. 좌표 −1과 1이 각 변화 범위의 양끝이다. `-hold.csv`의 i가 0~187이면 vertex, 188 이상이면 188을 뺀 inside 좌표다. `vane-window.json`의 mesh는 간격별 두 대각선 방향을 번갈아 기록한다.
+- 홈페이지의 전압 파일은 `seconds,R_V,Q_V` 순서다. 입력 크기 4 MB 이하, 0초부터 한 채널당 표본 간격 62.5 ms 이내다. 회로의 등가 저항은 1,000 TΩ으로 고정한다. `tests/web/current.test.ts`에서 양·음·0의 모의 신호, 포화, 시각 오류를 확인한다. 3D 조립도는 센서부터 쌓으며 고정식 기판의 측정 장면은 무거운 방울이 아래에 가도록 조립체를 뒤집어 렌더한다. 투명 전도막의 흡수와 산란은 생략했다. 정밀 광학 이미지는 Cycles에서 계산했고 웹에서 조작하는 GLB는 같은 좌표의 단순화된 메시와 실시간 재질을 사용한다.
 
 ### 관 밖의 전극과 방울 주변 네온
 

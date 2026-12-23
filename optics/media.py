@@ -26,6 +26,14 @@ def assets(directory, kind):
                 "reflect",
             )
         ]
+    elif kind in ("quiet","coin"):
+        photos=[("0",v) for v in (("whole","open","macro","bare") if kind=="quiet" else ("bare","copper","rear"))]
+    elif kind == "vane":
+        photos = [("0", v) for v in ("whole","copper","rear","open","macro")]+[("30",v) for v in ("whole","bare")]
+    elif kind == "through":
+        photos = [("45", "whole"), ("45","open")]+[(z,"profile") for z in ("25","45","65")]
+    elif kind == "memory":
+        photos = [("28800", v) for v in ("open","face","whole")]
     elif kind == "settled":
         photos = [
             ("0", "profile"),
@@ -166,6 +174,11 @@ def assets(directory, kind):
             "orbitpair",
             "oildrum",
             "settled",
+            "through",
+            "memory",
+            "vane",
+            "quiet",
+            "coin",
         ):
             name = f"{kind}-{view}-{num}"
         if kind == "flare":

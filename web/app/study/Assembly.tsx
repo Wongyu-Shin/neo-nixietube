@@ -10,6 +10,31 @@ import s from "./study.module.css";
 import { ringGaps } from "./ringGaps";
 
 export const subjects = {
+  quiet:{
+    url:"/gallium/relax",name:"고정식 감지기 · 두 선",
+    image:"quiet-whole-0",shots:["quiet-whole-0","quiet-bare-0","quiet-open-0","quiet-macro-0","vane-copper-0","vane-rear-0"],
+    steps:["전체","받침 안쪽","분해","방울 표면","기판 앞면","기판 뒷면"],
+  },
+  coin:{
+    url:"/gallium/relax",name:"고정식 감지기 · 한 선",
+    image:"coin-bare-0",shots:["coin-bare-0","coin-copper-0","coin-rear-0"],
+    steps:["받침 안쪽","기판 앞면","기판 뒷면"],
+  },
+  vane:{
+    url:"/gallium/vane",name:"유리 아래를 오가는 차폐판",
+    image:"vane-bare-30",shots:["vane-bare-30","vane-whole-0","vane-whole-30","vane-open-0","vane-macro-0","vane-copper-0","vane-rear-0"],
+    steps:["덮개 안쪽","닫힘","열림","분해","방울 표면","기판 앞면","기판 뒷면"],
+  },
+  through: {
+    url:"/gallium/pass",name:"두 전극 사이를 지나는 방울",
+    image:"through-whole-45",shots:["through-whole-45","through-open-45","through-profile-25","through-profile-45","through-profile-65"],
+    steps:["전체","분해","2.5 mm","4.5 mm","6.5 mm"],
+  },
+  memory: {
+    url:"/gallium/memory",name:"오일 속 방울과 세 전극",
+    image:"memory-whole-28800",shots:["memory-whole-28800","memory-open-28800","memory-face-28800"],
+    steps:["전체","분해","바닥과 반사광"],
+  },
   settled: {
     url:"/gallium/park", name:"유리 위에 멈춘 방울",
     image:"settled-detail-28800",shots:["settled-detail-28800","settled-whole-28800","settled-profile-0","settled-profile-60","settled-profile-28800"],
@@ -352,7 +377,10 @@ export default function Assembly({
     board = kind === "board",
     split = kind === "split",
     sleeve = kind === "sleeve",
-    settled = kind === "settled",
+    quiet = kind === "quiet" || kind === "coin",
+    vane = kind === "vane" || quiet,
+    through = kind === "through", cell=through || kind === "memory",
+    settled = kind === "settled" || cell,
     oil = kind === "oildrum", two = oil || kind === "orbitpair",
     wheel = kind === "orbit" || two,
     annular = kind === "annular",
@@ -378,6 +406,8 @@ export default function Assembly({
     ...(bridge ? { x: 2, gap: 3 } : {}),
     ...(rings ? { gap: 3 } : {}),
     ...(split ? { x: 14 } : {}),
+    ...(through ? {x:4.5} : {}),
+    ...(vane ? {x:30, clear:kind !== "quiet"} : {}),
     ...(bounce ? { x: 2, stretch: 1 } : {}),
     ...(wheel ? {x:oil?1200:two?120:60}:{}),
     ...(board
@@ -458,6 +488,11 @@ export default function Assembly({
           "orbitpair",
           "oildrum",
           "settled",
+          "memory",
+          "through",
+          "vane",
+          "quiet",
+          "coin",
         ].includes(kind)
           ? load(base + "/optics/artist_workshop_2k.hdr").catch(() => undefined)
           : undefined,
@@ -471,6 +506,8 @@ export default function Assembly({
       api.current = engine;
       engine.change(current.current);
       if (kind === "annular" && current.current.isolate) engine.look(current.current.rear ? 4 : 3);
+      if (vane && current.current.isolate) engine.look(current.current.rear ? 3 : 2);
+      if (vane && current.current.focus) engine.look(1);
       if (kind === "board" && current.current.rim !== undefined) engine.look(2);
       mode("ready");
     }
@@ -555,6 +592,10 @@ export default function Assembly({
         {interactive ? (
           <>
             <div className="picks">
+              {vane && !quiet && [0,30].map((x,i)=><button key={x} aria-pressed={setting.x===x && !setting.isolate && !setting.expanded}
+                onClick={()=>{update({x,isolate:false,expanded:0,focus:false});pick(setting.clear && i ? 0 : i+1);api.current?.look(0)}}>{i?"셔터 열기":"셔터 닫기"}</button>)}
+              {through && [2.5,4.5,6.5].map((x,i)=><button key={x} aria-pressed={setting.x===x && !setting.expanded}
+                 onClick={()=>{update({x,expanded:0,isolate:false});pick(i+2);api.current?.look(1)}}>{x} mm</button>)}
               {bounce &&
                 [32, 14, 2, 2.5].map((v, i) => (
                   <button
@@ -582,15 +623,15 @@ export default function Assembly({
                     {v} mm
                   </button>
                 ))}
-              {annular &&
+              {(annular || vane) &&
                 ["기판 앞면", "기판 뒷면"].map((v, i) => (
                   <button
                     key={v}
                     aria-pressed={setting.isolate && !!setting.rear === !!i}
                     onClick={() => {
                       update({ isolate: true, rear: !!i, expanded: 0, focus: false, clear: false });
-                      pick(3 + i);
-                      api.current?.look(i + 3);
+                      pick((quiet?kind==="quiet"?4:1:vane?5:3) + i);
+                      api.current?.look(i + (vane?2:3));
                     }}
                   >
                     {v}
@@ -636,11 +677,11 @@ export default function Assembly({
                 {two && <button aria-pressed={speed===5} onClick={()=>scale(speed===1?5:1)}>5배속</button>}
                 <button onClick={()=>{api.current?.look(3)}}>뒤에서</button>
               </>}
-              {(opposed || reader || rings || board || split || bounce || wheel || settled) && (
+              {(opposed || reader || rings || board || split || bounce || wheel || settled || vane) && (
                 <button
                   onClick={() => {
                     update({ expanded: 0, clear: false, isolate: false, focus: false });
-                    if (split || bounce || wheel || settled) api.current?.look(0);
+                    if (split || bounce || wheel || settled || vane) api.current?.look(0);
                   }}
                 >
                   조립 상태
@@ -663,7 +704,7 @@ export default function Assembly({
                   유리 속 광선
                 </button>
               )}
-              {(settled ? ["전체","정면","윗면"] : rings || board || split ? ["전체", "윗면", "측면"] : ["전체", "정면", "측면"]).map((v, i) => (
+              {(cell || vane ? ["전체","정면","윗면","밑면"] : settled ? ["전체","정면","윗면"] : rings || board || split ? ["전체", "윗면", "측면"] : ["전체", "정면", "측면"]).map((v, i) => (
                 <button
                   key={i}
                   onClick={() => {
@@ -676,9 +717,12 @@ export default function Assembly({
               ))}
               <button
                 aria-pressed={setting.clear}
-                onClick={() => update({ clear: !setting.clear, ...(annular ? { isolate: false } : {}) })}
+                onClick={() => {
+                  if(vane){update({clear:!setting.clear,isolate:false,focus:false});pick(quiet ? kind==="coin" || setting.clear?0:1 : setting.clear ? setting.x>=15?2:1 : 0);api.current?.look(0);}
+                  else update({ clear: !setting.clear, ...(annular ? { isolate: false } : {}) });
+                }}
               >
-                {settled ? "유리조 숨기기":wheel ? "투명창 숨기기" : bounce
+                {vane ? (setting.clear?"덮개 올리기":"덮개 걷기") : cell ? "유리 숨기기" : settled ? "유리조 숨기기":wheel ? "투명창 숨기기" : bounce
                   ? "바깥 막과 띠 숨기기"
                   : rings || board || split
                     ? "윗판 숨기기"
@@ -705,11 +749,12 @@ export default function Assembly({
               <button
                 aria-pressed={setting.isolate}
                 onClick={() => {
-                  update({ isolate: !setting.isolate, ...(board || annular ? { focus: false } : {}) });
+                  update({ isolate: !setting.isolate, ...(board || annular || vane ? { focus: false } : {}) });
+                  if (vane) api.current?.look(!setting.isolate ? (setting.rear ? 3 : 2) : 0);
                   if (annular) api.current?.look(!setting.isolate ? (setting.rear ? 4 : 3) : 0);
                 }}
               >
-                {settled ? "방울만":wheel ? "회전부만" : annular
+                {vane ? "기판만" : settled ? "방울만":wheel ? "회전부만" : annular
                   ? "기판만"
                   : bounce
                     ? "전극과 방울만"
@@ -743,9 +788,12 @@ export default function Assembly({
               </button>
               <button
                 aria-pressed={setting.focus}
-                onClick={() => update({ focus: !setting.focus, ...(annular ? { isolate: false } : {}) })}
+                onClick={() => {
+                  if(vane){update({focus:!setting.focus, isolate:false,clear:false,expanded:0});pick(quiet ? (kind==="coin" || setting.focus?0:3) : setting.focus?setting.x>=15?2:1:4);api.current?.look(setting.focus?0:1);}
+                  else update({ focus: !setting.focus, ...(annular ? { isolate: false } : {}) });
+                }}
               >
-                {settled ? "방울 확대": bubble
+                {settled || vane ? "방울 확대": bubble
                   ? "기포 따라가기"
                   : bench
                     ? "귀환 프리즘"
@@ -882,10 +930,14 @@ export default function Assembly({
                   min={0}
                   max={100}
                   value={setting.expanded}
-                  onChange={(e) => {play(false);update({ expanded: +e.target.value })}}
+                  onChange={(e) => {play(false);update({ expanded: +e.target.value, ...(vane?{clear:false,focus:false,isolate:false}:{}) })}}
                 />
               </label>
               {wheel && <label>궤도 시간 <output>{(two?setting.x/10:7.5+setting.x/20).toFixed(2)} s</output><input type="range" aria-label="궤도 시간" min={0} max={two?3000:146} step={1} value={Math.floor(setting.x)} onChange={(e)=>{play(false);update({x:+e.target.value})}}/></label>}
+              {vane && !quiet && <label>셔터 위치 <output>{setting.x.toFixed(1)} mm</output>
+                <input type="range" aria-label="셔터 위치" min={0} max={30} step={.5} value={setting.x} onChange={e=>update({x:+e.target.value,isolate:false})}/></label>}
+              {through && (<label>방울 중심 높이 <output>{setting.x.toFixed(3)} mm</output>
+              <input type="range" aria-label="방울 중심 높이" min={2.5} max={6.5} step={.125} value={setting.x} onChange={e=>update({x:+e.target.value})}/></label>)}
               {bounce && (
                 <>
                   <label>
@@ -1012,6 +1064,9 @@ export default function Assembly({
                 key={i}
                 onClick={() => {
                   pick(i);
+                  if(quiet) update({expanded:i===2&&kind==="quiet"?100:0,clear:kind==="coin"?i===0:i===1,focus:i===3,isolate:i>=def.shots.length-2,rear:i===def.shots.length-1});
+                  else if(vane) update({x: i===2 || i===0 ? 30 : i===3 ? 15 : 0, expanded:i===3?100:0,clear:i===0,focus:i===4,isolate:i>=5,rear:i===6});
+                  if(cell) update({x:through && i>=2 ? 2.5+2*(i-2):4.5, expanded:i===1?100:0, clear:false, focus:false,isolate:false});
                   if (annular)
                     update({
                       x: 2,
@@ -1083,7 +1138,10 @@ export default function Assembly({
             ))}
           </div>
         )}
-        {settled && <p className="hint">{interactive ? "8시간 뒤의 표면입니다. 방울 확대와 윗면을 차례로 누르고 돌려 보세요. 3D에서는 벽과 윗면에서 빛이 반사·굴절되는 경로를 최대 일곱 번 따라갑니다. 층을 분리하면 주변 반사만 남깁니다." : "처음, 1분, 8시간을 같은 옆모습으로 비교하세요. 위로 비치는 상까지 포함해 광선을 추적했습니다. 아래쪽 오일 두께는 본문의 단면에서 확대해 볼 수 있습니다."}</p>}
+        {quiet && <p className="hint">{interactive ? "덮개를 걷으면 유리 받침과 전극이 보입니다. 층을 분리해 구리색 간격 고리를 찾거나, 방울 확대를 눌러 금속과 오일의 경계를 보세요." : kind==="coin" ? "R 한 선만 측정합니다. Q를 전기적으로 G에 묶는 연결은 기판 바깥에 있습니다." : "위에서부터 나사, 누름판, 기준 전극, 유리조, 받침과 간격 고리, 기판, 뒷판입니다. 나사산과 전선은 생략했습니다."}</p>}
+        {vane && !quiet && <p className="hint">{interactive ? "셔터를 닫으면 판이 전극을 가립니다. 덮개를 올리고 층을 분리해 판이 지나가는 틈을 보세요. 방울 확대는 옆면으로 이동합니다." : "금속판이 유리와 전극 사이를 30 mm 움직입니다. 기판 뒷면은 R 단자가 오른쪽에 오도록 뒤집었습니다. 방울 표면은 중력이 구리색 뚜껑 쪽을 향할 때의 모양입니다."}</p>}
+        {cell && <p className="hint">{interactive? through?"높이를 선택하면 방울의 중심이 그 위치로 옮겨집니다. 방울을 확대하거나 층을 분리해 양쪽 구리판을 비교하세요.":"층을 분리하고 밑면으로 돌리면 중심 원판과 양옆의 두 고리를 볼 수 있습니다. 방울은 8시간 뒤의 단면을 돌려 만든 모양입니다.":through?"높이는 아래 유리의 안쪽부터 잽니다. 측정 중 찍고 싶은 세 위치와 구리판 구조를 살펴보세요.":"분해 장면은 바닥에서 올려다본 모습입니다. 구리색 부분이 측정 전극이고 바깥 은색은 기준 전극입니다."}</p>}
+        {settled && !cell && <p className="hint">{interactive ? "8시간 뒤의 표면입니다. 방울 확대와 윗면을 차례로 누르고 돌려 보세요. 3D에서는 벽과 윗면에서 빛이 반사·굴절되는 경로를 최대 일곱 번 따라갑니다. 층을 분리하면 주변 반사만 남깁니다." : "처음, 1분, 8시간을 같은 옆모습으로 비교하세요. 위로 비치는 상까지 포함해 광선을 추적했습니다. 아래쪽 오일 두께는 본문의 단면에서 확대해 볼 수 있습니다."}</p>}
         {oil && <p className="hint">{interactive ? "24°C, 시작 깊이 +4 mm입니다. 시간을 옮기고, 측면에서 방울이 두 막의 가운데로 다가오는지 살펴보세요." : "출발 후 120초, 4 mm 방울을 굴절률 1.403의 실리콘 오일에 넣고 계산했습니다. 막의 장력은 두 쪽 다 15 N/m입니다."}</p>}
         {two && !oil && <p className="hint">{interactive ? "측면에서 궤도 시간을 0초에서 300초로 옮겨 보세요. 앞쪽으로 4 mm 치우쳐 있던 방울이 중앙으로 돌아옵니다. 뒤쪽 막은 불투명하고 앞쪽 막과 보호판은 투명합니다." : "앞뒤 막의 장력은 15 N/m, 조립 장면은 출발 12초 뒤입니다. 두 막과 투명 외판 사이의 공간은 외부 공기와 통합니다. 분해 장면에서는 두 막을 평평하게 펼쳤습니다."}</p>}
         {wheel && !two && <p className="hint">{interactive ? "궤도 재생은 곡면 저항을 넣은 지름 2 mm 방울의 7.50~14.80초입니다. 방울 따라가기를 켜고 드래그하면 반사광을 가까이서 볼 수 있습니다." : "광선 추적 사진은 벽 저항을 빼고 계산한 10.5초입니다. 기포는 지름 4 mm로 놓았습니다. 분해 장면은 비어 있습니다."}</p>}

@@ -58,6 +58,8 @@ def legend(economy=False, reference="NXL-01"):
         "L": ["040020"],
         "1": ["031410", "0020"],
         "2": ["042422020020"],
+        "3": ["04242000", "0222"],
+        "4": ["040222", "2420"],
         "0": ["0004242000"],
         "-": ["0222"],
     }
@@ -159,6 +161,8 @@ def art(
     barrels=BARRELS,
     reference="NXL-01",
     pth=PTH,
+    spare=(),
+    round_opening=None,
 ):
     faces = rings() if faces is None else faces
     top = Artwork("Copper,L1,Top")
@@ -183,8 +187,13 @@ def art(
             bottom.stroke(TRACE + d, a, b)
             bottom.dot(PAD + d, b)
             bottom.dot(VIA_PAD + d, a)
+        for point in spare:
+            bottom.dot(VIA_PAD + d, point)
     mask = Artwork("Soldermask,Top")
-    mask.dot(FRONT, square=True)
+    if round_opening is not None:
+        mask.dot(2 * round_opening)
+    else:
+        mask.dot(FRONT, square=True)
     rear = Artwork("Soldermask,Bot")
     for pts in PADS.values():
         for p in pts:

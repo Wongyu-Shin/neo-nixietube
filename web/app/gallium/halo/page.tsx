@@ -371,6 +371,7 @@ export default function Page() {
           마지막 두께 inf는 무한대로 이어지는 구간입니다.
         </p>
         <div className="actions">
+          <Link className="btn primary" href="/gallium/memory">전하가 있어도 전선에 안 잡히는 경우</Link>
           {Object.entries({
             scan: "두께별 반사광",
             shots: "6개 단면 · 5각도",

@@ -27,6 +27,11 @@ export type Kind =
   | "orbit"
   | "orbitpair"
   | "oildrum"
+  | "quiet"
+  | "coin"
+  | "vane"
+  | "through"
+  | "memory"
   | "settled"
   | "board"
   | "emitter"
@@ -83,7 +88,10 @@ export async function assembly(
     rings = kind === "rings",
     board = kind === "board",
     split = kind === "split",
-    settled = kind === "settled",
+    quiet = kind === "quiet" || kind === "coin",
+    vane = kind === "vane" || quiet,
+    cell = kind === "through" || kind === "memory",
+    settled = kind === "settled" || cell || vane,
     oil = kind === "oildrum", pairFilm = oil || kind === "orbitpair",
     wheel = kind === "orbit" || pairFilm,
     annular = kind === "annular",
@@ -152,7 +160,7 @@ export async function assembly(
         roughness: 0.16,
         metalness: 0.5,
         transparent: true,
-        opacity: settled ? .047 : wheel ? (group==="cell"?.17:.034) : bounce
+        opacity: cell ? .158 : settled ? .047 : wheel ? (group==="cell"?.17:.034) : bounce
           ? group === "shield"
             ? 0.068
             : group === "guard"
@@ -281,7 +289,7 @@ export async function assembly(
   const edge = new T.DirectionalLight(0xb5d9ff, 1.28);
   edge.position.set(36, 27, -12);
   scene.add(key, edge);
-  if (annular) {
+  if (annular || vane) {
     // Illuminate the connector labels when the PCB is flipped over.
     const under = new T.DirectionalLight(0xfaf6ea, 2.2);
     under.position.set(12, -46, 6);
@@ -298,7 +306,7 @@ export async function assembly(
   control.rotateSpeed = 0.67;
   control.minDistance = 11;
   control.maxDistance = bench ? 1200 : 520;
-  const dirs = settled ? [[.275,.27,1],[0,.013,1],[0,1,.0001]]:wheel?[[.34,.23,1],[0,0,1],[1,.17,.07],[-.46,.2,-1]] : annular
+  const dirs = quiet ? [[.295,.37,1],[0,.014,1],[0,1,.0001],[0,-1,.0001]] : vane ? [[-.39,.68,1],[.015,.024,1],[0,1,.0001],[0,-1,.0001]] : cell ? [[.285,.34,1],[0,.009,1],[0,1,.0001],[0,-1,.0001]] : settled ? [[.275,.27,1],[0,.013,1],[0,1,.0001]]:wheel?[[.34,.23,1],[0,0,1],[1,.17,.07],[-.46,.2,-1]] : annular
     ? [
         [0.28, 0.29, 1],
         [0, 0, 1],
@@ -383,7 +391,8 @@ export async function assembly(
     if (!abort.aborted) renderer.render(scene, camera);
   };
   const aim = () => {
-    const pcb = annular && current?.isolate;
+    const pcb = (vane || annular) && current?.isolate;
+    if (vane) geometry.rotation.y = pcb && index===3 ? Math.PI : 0;
     const close = !pcb && !!current?.focus;
     const rimView =
       board && index === 2 && current?.rim !== undefined && close && !current.expanded && !current.isolate;
@@ -393,7 +402,11 @@ export async function assembly(
       camera.updateProjectionMatrix();
     }
     const position=wheel ? trajectory(current?.x??0,pairFilm,oil) : undefined;
-    const centre = settled ? new T.Vector3(0,close ? 1.73 : 3,0) : position
+    const centre = quiet ? pcb ? new T.Vector3(0,-.45,0) : close
+      ? new T.Vector3(0,8.57,0)
+      : new T.Vector3(0,4.7+(current?.expanded??0)*.118,0) : vane ? pcb ? new T.Vector3(0,-.45,0) : close
+      ? new T.Vector3(0,9.25+(current?.expanded??0)*.23,0)
+      : new T.Vector3(20.5,3.7+(current?.expanded??0)*.112,0) : cell ? new T.Vector3(0,close ? kind === "through" ? (current?.x ?? 4.5) : 1.73 : 4.5,0) : settled ? new T.Vector3(0,close ? 1.73 : 3,0) : position
       ? close ? new T.Vector3(position.x,position.y,position.z)
               : new T.Vector3(0,current?.isolate?0:-11,-8+(current?.expanded??0)*(pairFilm?.29:.05))
       : pcb
@@ -440,7 +453,7 @@ export async function assembly(
                               : new T.Vector3();
     const dir = new T.Vector3(...dirs[index]).normalize();
     const explosion=(current?.expanded??0)/100;
-    const vertical = settled ? close ? 5.55 : 36+explosion*24 : wheel ? close ? 18 : (current?.isolate ? 76:110)+explosion*37 : pcb
+    const vertical = quiet ? pcb ? 37 : close ? 6.25 : 41+explosion*39 : vane ? pcb ? 37 : close ? 6.7 : 53+explosion*41 : cell ? close ? 5.95 : (index>=2?28:21)+explosion*27 : settled ? close ? 5.55 : 36+explosion*24 : wheel ? close ? 18 : (current?.isolate ? 76:110)+explosion*37 : pcb
       ? 36
       : bounce
         ? close
@@ -519,7 +532,7 @@ export async function assembly(
                                     : single
                                       ? 113
                                       : 94;
-    const horizontal = settled ? close ? 6.95 : 39 : wheel ? close ? 21 : (current?.isolate ? 73:118)+explosion*(pairFilm?143:87) : pcb
+    const horizontal = quiet ? pcb ? 37 : close ? 8.6 : 52 : vane ? pcb ? 37 : close ? 9 : 96+explosion*4 : cell ? close ? 8.65 : 29 : settled ? close ? 6.95 : 39 : wheel ? close ? 21 : (current?.isolate ? 73:118)+explosion*(pairFilm?143:87) : pcb
       ? 36
       : bounce
         ? close
@@ -616,7 +629,7 @@ export async function assembly(
         (s.gap !== current.gap || ((s.focus || rings || board) && s.expanded !== current.expanded))) ||
       ((split || bounce || wheel || settled) && s.expanded !== current.expanded) ||
       (wheel && s.isolate!==current.isolate) ||
-      (annular && s.isolate !== current.isolate) ||
+      ((annular || vane) && s.isolate !== current.isolate) ||
       (board && (s.rim !== current.rim || s.isolate !== current.isolate)) ||
       current.focus !== s.focus ||
       (s.focus && !moving && (current.x !== s.x || current.digit !== s.digit));
@@ -624,7 +637,7 @@ export async function assembly(
     wake?.set(s);
     flow?.set(s);
     if (mirror) {
-      mirror.uniforms.depth.value = reader ? s.x : 0;
+      mirror.uniforms.depth.value = quiet ? 30 : reader || vane ? s.x : 0;
       mirror.uniforms.separated.value = s.expanded / 100;
       mirror.uniforms.showPads.value = settled ? Number(!s.clear && !s.isolate) : wheel || bounce ? Number(!s.clear) : s.isolate ? 0 : 1;
     }
@@ -651,7 +664,27 @@ export async function assembly(
         );
       m.position.copy(origin);
       const d = s.expanded / 100000;
-      if (settled) {
+      if (quiet) {
+        const bottom=["pcb","seat","shim"].includes(g) || m.name==="base";
+        m.visible = s.isolate ? g==="pcb" : !(s.clear && !bottom) && !(s.focus && ["upper","cap"].includes(g));
+        const offset: Record<string,number>={bottom:14,lid:19};
+        const levels: Record<string,number>={seat:11,post:16,fastener:29,cap:25,upper:22,window:16,drop:16,shim:5,bottom:-6};
+        m.position.y += (offset[m.name] ?? levels[g] ?? 0)*d;
+      } else if (vane) {
+        const cover = ["drop","window","upper"].includes(g) || m.name==="bezel";
+        m.visible = s.isolate ? g==="pcb" : !(s.clear && cover) && !(s.focus && g==="upper");
+        if (g==="slide") m.position.x += s.x*.001;
+        const offset: Record<string,number>={bezel:18,lid:28,bottom:20};
+        const lift = offset[m.name] ?? (g==="window" || g==="drop" ? 23 : g==="upper" ? 34 : g==="support" ? -12 : g==="slide" ? 10 : 0);
+        m.position.y+=lift*d;
+      } else if (cell) {
+        m.visible = !(s.isolate && g !== "drop") && !(s.clear && g === "window");
+        if (g === "drop" && kind === "through") m.position.y = s.x * .001;
+        if (g === "upper") m.position.y += d*12;
+        if (g === "lower") m.position.y -= d*12;
+        if (m.name === "floor") m.position.y -= d*6;
+        if (m.name === "lid") m.position.y += d*6;
+      } else if (settled) {
         m.visible = !(s.isolate && g !== "drop") && !(s.clear && g === "window");
         if(g==="window") m.position.y += d*10;
         if(g==="case") m.position.y -= d*12;

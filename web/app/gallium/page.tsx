@@ -114,6 +114,12 @@ export default function Gallium() {
           사라지는 시간을 바꿔 보세요. 생성량이 작다는 해석을 언제 보류해야 할지 알 수 있습니다.
         </p>
         <p>
+          오일로 감싼 방울에서는 또 다른 착시가 생깁니다. <Link href="/gallium/memory#pair">같은 양의 전하가 가까이 붙어 있을 때</Link>는
+          신호가 천분의 일 가까이 줄고, <Link href="/gallium/vane#dry">전하가 유리 바깥에만 있어도</Link> 안쪽에 있는 것처럼 보일 수 있습니다.
+          <Link href="/gallium/relax">방울이 반대편에 닿은 뒤 시간을 재는 방법</Link>과
+          <Link href="/gallium/current">전압 파일을 이용한 판독</Link>에서 이 두 문제를 시험합니다.
+        </p>
+        <p>
           유리와의 마찰로 생기는 전하가 아예 0이라면 어떨까요. <Link href="/gallium/split">연결된 금속을 바깥 전극으로 대전한 뒤 나누는 설계</Link>에서는
           외부 전원이 전하의 이동을 유도합니다. 빛에 필요한 에너지 중 상당 부분은 두 방울을 움직이는 일에서 옵니다.{" "}
           <Link href="/gallium/loop">마지막에 전극에 남은 전하를 읽는 방법</Link>으로 이 가정을 검증할 수 있습니다.
@@ -159,6 +165,11 @@ export default function Gallium() {
             <Link href="/gallium/season">4 mm로 키워 18~30°C에서 비교</Link>
             <Link href="/gallium/park">유리와 방울 사이에 남는 오일막</Link>
             <Link href="/gallium/halo">오일 속 검은 고리와 전하의 상한</Link>
+            <Link href="/gallium/memory">전하가 있는데도 보이지 않는 경우</Link>
+            <Link href="/gallium/pass">방울이 지나갈 때 읽는 두 전극</Link>
+            <Link href="/gallium/vane">판을 움직일 때 드러나는 안팎의 혼동</Link>
+            <Link href="/gallium/relax">유리와 오일의 시간 차이로 분리하기</Link>
+            <Link href="/gallium/current">26분 판독과 실제 회로의 한계</Link>
             <Link href="/gallium/track">영상 속 기포와 방울의 속도 측정</Link>
             <Link href="/viewer?model=oildrum">회전 원통 3D 관찰실</Link>
           </div>

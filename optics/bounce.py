@@ -17,9 +17,11 @@ def circuit(api, data):
     core = api.surface("Laminate", (0.285, 0.20, 0.08), 0, 0.50, grain=0.01)
     if not glb:
         laminate(core)
+    traces=((-1.70,-12),(5.75,12)) if api.kind=="coin" else ((-2.28,-12),(5.75,12)) if api.kind in ("vane","quiet") else ((-1.60, -12), (4.30, 12))
+    branches=((-2.28,-9.15),) if api.kind in ("vane","quiet") else ()
     surfaces = {
         "core": core,
-        "rear": foil_relief(api, 0, ((-1.60, -12), (4.30, 12))),
+        "rear": foil_relief(api, 0, traces, branches),
         "mask": api.surface("Resist", (0.008, 0.053, 0.04), 0.08, 0.31, grain=0.006),
     }
     silk = api.surface("Silkscreen", (0.87, 0.91, 0.89), 0, 0.56, grain=0.007)
@@ -33,7 +35,7 @@ def circuit(api, data):
             if api.view == "rear":
                 ob.rotation_euler.y = radians(180)
                 ob.location.z = -4 - data["rear"] - ob.location.z
-            if api.view == "open":
+            if api.view == "open" and api.kind == "annular":
                 ob.location.z -= 15.5
 
 

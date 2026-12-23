@@ -73,8 +73,8 @@ def number(net):
     return round(net, 5)
 
 
-def check(layers, economy=False, *, annular=False):
-    bore = 0.15 if economy or annular else 0.10
+def check(layers, economy=False, *, annular=False, shutter=False, coin=False):
+    bore = 0.15 if economy or annular or shutter or coin else 0.10
     minimum = 0.169 if economy else 0.199
     ref = box(0, 0, 30, 30)
     assert (
@@ -89,8 +89,9 @@ def check(layers, economy=False, *, annular=False):
     silk = layers["gbo"]
     via = list(layers["PTH"].geoms)
     holes = list(layers["NPTH"].geoms)
-    assert len(via) == 8 and len(holes) == 4 and len(pads) == 6
-    assert mask.symmetric_difference(box(3.6, 3.6, 26.4, 26.4)).area < 1e-7
+    assert len(via) == (9 if shutter else 8) and len(holes) == 4 and len(pads) == 6
+    opening = Point(15,15).buffer(14.3,quad_segs=512) if (shutter or coin) else box(3.6, 3.6, 26.4, 26.4)
+    assert mask.symmetric_difference(opening).area < 1e-7
     assert mask.contains(front) and mask.distance(layers["NPTH"]) > 0.4
     assert silk.distance(layers["gbs"]) > 0.25 and ref.contains(silk)
     assert layers["gbs"].distance(layers["PTH"]) > 1.0
@@ -104,13 +105,17 @@ def check(layers, economy=False, *, annular=False):
     assert ref.contains(front.union(back)) and ref.boundary.distance(back) > 0.44
     a = sorted(front.geoms, key=lambda s: s.bounds[2])
     b = list(back.geoms)
-    assert len(a) == (3 if annular else 4) and len(b) == 3
+    assert len(a) == (3 if annular or coin else 4) and len(b) == 3
     assert min_gap(a) > minimum and min_gap(b) > 0.249
     cuts = (
         [(0, 2.30), (2.5, 4.65), (4.85, 10.5)]
         if annular
         else [(0, 3.6), (3.8, 4.38), (4.58, 5.18), (5.38, 10.5)]
     )
+    if coin:
+        cuts=[(0,2.5),(2.70,9.5),(9.7,14.)]
+    if shutter:
+        cuts=[(0,3.08),(3.28,8.60),(8.80,9.50),(9.70,14.)]
     for ring, (r, R) in zip(a, cuts):
         disk = (
             Point(15, 15)
@@ -150,8 +155,10 @@ def check(layers, economy=False, *, annular=False):
             [rear[j], number(hole.centroid.x - 15), number(hole.centroid.y - 15)]
         )
     expected = (
-        [["R"], ["Q"], ["G"] * 6] if annular else [["R"], ["G"] * 2, ["Q"], ["G"] * 4]
+        [["R"], ["Q"], ["G"] * 6] if annular or coin else [["R"], ["G"] * 2, ["Q"], ["G"] * 4]
     )
+    if shutter:
+        expected=[["R"],["Q"],["R"],["G"]*6]
     if annular:
         support = (
             Point(15, 15)

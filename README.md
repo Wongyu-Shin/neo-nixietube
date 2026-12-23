@@ -29,6 +29,14 @@
 
 - [검은 고리와 가까운 면적](https://wongyu-shin.github.io/neo-nixietube/gallium/halo/#camera)에서 카메라 흐림과 잘림을 비교하고 [반사광으로 면적과 전하의 상한](https://wongyu-shin.github.io/neo-nixietube/gallium/halo/#area)을 계산한다. 기준 조건에서 프리즘 내부 80°로 한 번 읽었을 때 10 nm 이하인 면적의 계산 범위는 0~0.0212 mm²다. 광학 상수와 허용 오차를 바꾸면 범위도 달라진다.
 
+## 유리의 전하를 읽기 위한 계측 시험
+
+[![유리조 위의 전극과 아래로 이동한 방울](web/public/optics/quiet-whole-0.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/relax/)
+
+금속과 벽에 각각 반대 부호로 40 pC가 있는 모의 시료에서, 두 전하가 가까우면 한 전극에는 9.81 fC만 보인다. 같은 시료에서 방울을 중앙으로 옮기면 9,970 fC 가까이 보인다. [표면에 남은 전하](https://wongyu-shin.github.io/neo-nixietube/gallium/memory/)와 [방울이 지나갈 때의 두 전선](https://wongyu-shin.github.io/neo-nixietube/gallium/pass/)에서 위치, 시간과 초기 전하를 바꿀 수 있다.
+
+[움직이는 금속판](https://wongyu-shin.github.io/neo-nixietube/gallium/vane/#dry)만으로는 유리 안쪽 고리의 1 pC와 바깥쪽에 퍼진 약 0.922 pC를 구별하지 못한다. [고정식 두 기판](https://wongyu-shin.github.io/neo-nixietube/gallium/relax/#cell)은 오일과 유리의 전하가 서로 다른 속도로 줄어드는 경우를 이용한다. [원시 전압 CSV](https://wongyu-shin.github.io/neo-nixietube/gallium/current/#volts)에서는 22 pF, 시간비 5배, 두 채널의 예시를 시험한다. 12분 46초 기준으로 전압 오차 10 µV와 보정 후 잔여 전류 0.02 fA를 요구한다. 이 수치들은 밀봉 시편을 맡기기 전에 확인할 계측 목표다. 기체 속 맨유리에서 일어나는 접촉 대전의 증거로 쓰지 않는다.
+
 ## 갈륨과 유리에서 먼저 확인할 것
 
 [유리와 합금에서 확인된 근거](https://wongyu-shin.github.io/neo-nixietube/gallium/glass/)를 재료·운동·측정량별로 고른다. 유리와 합금이 떨어진 뒤 실제 전하를 비교할 자료가 부족하다. 잔류막 관찰과 다른 고분자의 전하 측정을 구분한다. 장치가 있다면 [현상별 시험 선택](https://wongyu-shin.github.io/neo-nixietube/gallium/#diagnosis)에서 시작한다. 갈륨 합금이 유리에 남기는 전하가 적다는 가설은 접촉 직후와 방전 뒤를 구분해야 판정할 수 있다. 지금까지 확인한 필름 실험과 산화막 관찰만으로 유리 위 대전량을 정할 수 없다.

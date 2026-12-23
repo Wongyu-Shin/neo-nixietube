@@ -359,6 +359,28 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
             module("cad.rings", mesh)
         if stage == "oilview":
             module("sim.oil_report")
+        if stage == "relax":
+            module("sim.vane_time")
+            module("sim.vane_early")
+            module("sim.vane_seat")
+            module("cad.coin_cam")
+            module("cad.quiet", mesh)
+        if stage == "current":
+            options = ["--spice", spice.resolve()] if spice else []
+            module("sim.vane_amp", *options)
+            module("sim.vane_current")
+            module("sim.vane_corners", "--jobs", jobs)
+            module("sim.vane_window", "--jobs", jobs)
+        if stage == "vane":
+            module("sim.vane_report")
+            module("cad.vane_cam")
+            module("cad.vane", mesh)
+        if stage == "vane3d":
+            module("sim.vane_3d")
+        if stage == "memory":
+            module("sim.oil_memory")
+            module("sim.oil_gate")
+            module("cad.through", mesh)
         if stage == "settled":
             module("sim.orbit_stop")
         if stage == "orbit":
@@ -372,7 +394,7 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
             module("sim.orbit_season")
             module("sim.orbit_oil")
             module("sim.orbit_pressure")
-            module("cad.orbit",mesh)
+            module("cad.orbit", mesh)
         if stage == "sleeve":
             module("sim.sleeve_gates", "--jobs", jobs)
             module("sim.sleeve_report", "--jobs", jobs)
@@ -454,6 +476,11 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
                             "orbitpair",
                             "oildrum",
                             "settled",
+                            "through",
+                            "memory",
+                            "vane",
+                            "quiet",
+                            "coin",
                         )
                         and v[4] != "glb"
                         else []
@@ -484,7 +511,7 @@ if __name__ == "__main__":
     p.add_argument(
         "steps",
         nargs="+",
-        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split meter bounce sleeve lift orbit settled oilview render".split(),
+        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split meter bounce sleeve lift orbit settled oilview memory vane vane3d relax current render".split(),
     )
     p.add_argument("--jobs", type=int, default=3)
     p.add_argument(
@@ -492,7 +519,9 @@ if __name__ == "__main__":
     )
     p.add_argument("--models", nargs="+", choices=KIND)
     p.add_argument(
-        "--spice", type=Path, help="Optional ngspice executable for split, meter and bounce"
+        "--spice",
+        type=Path,
+        help="Optional ngspice executable for split, meter, bounce and current",
     )
     args = p.parse_args()
     if args.jobs < 1:
