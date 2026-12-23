@@ -209,6 +209,8 @@ export default function Library() {
          ["/gallium/flash","눈에 도착하는 광자",["metal-flash.csv","metal-flash-spot.csv","metal-flash-light.csv","metal-flash-lines.csv","metal-flash-control.csv"]],
          ["/gallium/uv","진공 자외선과 형광",["metal-uv.csv","metal-uv-delay.csv","metal-uv-peaks.csv","metal-uv-cylinder.csv"]],
          ["/gallium/guide","집광판과 통로",["metal-guide.csv","metal-guide-route.csv","metal-guide-bridge.csv","metal-guide-window.csv","metal-guide-repeat.csv"]],
+         ["/gallium/transit","위 유리에서 바닥까지의 흐름",["cases","path","fit","oil","flux","rays","shell"].map(k=>"metal-transit-"+k+".csv")],
+         ["/gallium/transit/measure","세 눈금과 윤곽 점검",["held","free"].flatMap(k=>["metal-transit-"+k+".pdf","metal-transit-pixels-"+k+".csv",...["600","900"].map(r=>"metal-transit-paper-"+k+"-"+r+".csv")])],
          ["/gallium/measure","유도 센서와 전하 복원",["metal-window.csv","metal-ambiguity.csv","metal-design.csv"]],
          ["/gallium/pressure","막과 유리의 접촉",["metal-dry.step","metal-pin.step","metal-pore.step","metal-vents.csv","metal-squeeze.csv","metal-pressure-designs.csv","metal-pressure-post.csv","metal-pressure-ranges.csv","metal-pressure-finite.csv","metal-pressure-holdout.csv","metal-pressure-charge.csv","metal-pressure-mesh.csv"]],
          ["/gallium/timing","첫 측정과 역산 검증",["metal-timing.csv"]],

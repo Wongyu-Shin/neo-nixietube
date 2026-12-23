@@ -1,12 +1,13 @@
 import * as T from "three";
+import { transitSurface } from "./transitTime";
 import { slices } from "./turnTime";
 
 // One indexed surface for the whole sequence, with two shared poles.
 // GLB local Y is depth from the window. The imported rotation turns it down.
-export function turning(buffer: ArrayBuffer) {
-  const at = slices(buffer);
+export function turning(buffer: ArrayBuffer, travel = false) {
+  const at = travel ? transitSurface(buffer) : slices(buffer);
   const m = 112,
-    stride = 3,
+    stride = travel ? 1 : 3,
     k = at(0, stride).length - 2;
   const a = m * k,
     b = a + 1;
@@ -23,12 +24,14 @@ export function turning(buffer: ArrayBuffer) {
   shape.setIndex(index);
   shape.setAttribute("position", pos.setUsage(T.DynamicDrawUsage));
   shape.setAttribute("normal", norm.setUsage(T.DynamicDrawUsage));
-  shape.boundingSphere = new T.Sphere(new T.Vector3(0, 2, 0), 4);
-  let old = -1;
-  function set(ms: number) {
-    if (old === ms) return;
+  shape.boundingSphere = new T.Sphere(new T.Vector3(0, travel ? 4.5 : 2, 0), travel ? 6 : 4);
+  let old = -1,
+    mode = false;
+  function set(ms: number, free = false) {
+    if (old === ms && mode === free) return;
+    mode = free;
     old = ms;
-    const line = at(ms, stride);
+    const line = at(ms, stride, free);
     for (let j = 0; j < k; j++) {
       const [r, z] = line[j + 1];
       const dr = line[j + 2][0] - line[j][0],

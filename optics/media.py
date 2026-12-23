@@ -28,6 +28,8 @@ def assets(directory, kind):
         ]
     elif kind in ("quiet","coin"):
         photos=[("0",v) for v in (("whole","open","macro","bare") if kind=="quiet" else ("bare","copper","rear"))]
+    elif kind == "transit":
+        photos=[("1430","whole"),("5800","detail")]+[(str(x),"face") for x in (0,900,1430,5800)]
     elif kind == "turn":
         photos=[("3400","whole"),("5600","detail")]+[(str(x),"face") for x in (0,1713,5000,5633)]
     elif kind == "vane":
@@ -184,6 +186,7 @@ def assets(directory, kind):
             "quiet",
             "coin",
             "turn",
+            "transit",
         ):
             name = f"{kind}-{view}-{num}"
         if kind == "flare":
@@ -210,6 +213,17 @@ def assets(directory, kind):
             ],
             check=True,
         )
+    if kind=="transit":
+        info=json.loads(Path("web/app/gallium/transit-poses.json").read_text())
+        for tag in ("held","free"):
+            frames=directory/("transit-"+tag)
+            n=info[tag]["frames"]
+            if not all((frames/f"{i:03d}.png").is_file() for i in range(n)):
+                raise FileNotFoundError(frames)
+            subprocess.run(["ffmpeg","-hide_banner","-y","-loglevel","error",
+                "-framerate","25","-i",frames/"%03d.png","-frames:v",str(n),
+                "-an","-c:v","libx264","-preset","slow","-crf","14","-g","5","-pix_fmt","yuv420p",
+                "-movflags","+faststart",dest/("transit-"+tag+".mp4")],check=True)
     if kind in ("orbit", "oildrum", "turn"):
         frames = directory / {"orbit":"wheel","oildrum":"oil","turn":"turn"}[kind]
         expected = 166 if kind == "turn" else (

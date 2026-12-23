@@ -107,6 +107,24 @@ export default function Home() {
           </Link>
         </div>
         <div className="studyLinks">
+          <Link href="/gallium/transit#pair" className="work">
+            <Icon name="cube" size={27} />
+            <div>
+              <h3>은빛 방울이 내려오는 시간</h3>
+              <p>같은 모양으로 출발한 두 방울과 오일의 움직임을 비교합니다.</p>
+            </div>
+            <Icon name="arrow" />
+          </Link>
+          <Link href="/gallium/transit/measure" className="work">
+            <Icon name="lab" size={27} />
+            <div>
+              <h3>영상에서 세 눈금 읽기</h3>
+              <p>앞 유리의 눈금이 판정을 바꾸는지 영상과 좌표로 확인합니다.</p>
+            </div>
+            <Icon name="arrow" />
+          </Link>
+        </div>
+        <div className="studyLinks">
           <Link href="/gallium/avalanche" className="work">
             <Icon name="book" size={27} />
             <div>

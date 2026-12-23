@@ -174,6 +174,23 @@ python scripts/rebuild.py "$work" sources render --models turn
 - `metal-turn-infinite.csv`는 틈을 일정하게 한 평면 해다. shorted만 두께 2 mm 유리 뒤에 0 V 전극을 둔다. `metal-turn-static.csv`와 `metal-turn-density.csv`는 오일 속 도체의 순전하를 독립적으로 바꾼 정지 비교다. 각 면의 전위는 V, 힘은 µN, 압력은 Pa, 장은 MV/m, 좌표는 mm다. `metal-turn-charged-trace.csv`의 force와 front는 방울 전체 및 유리 쪽 부분의 수직력을 각각 부력을 뺀 무게로 나눈 값이다. energy는 위치에 대한 에너지 미분으로 얻은 같은 비율이다. used는 이번 흐름 계산에 쓴 예측값, split은 다시 계산한 힘과 예측값의 국소 차이 절댓값을 전부 더한 비율이다. scale 0인 9개 국소 띠 대조군에는 독립적인 곡면 전기장 해가 없다. 38개 곡면 계산의 check는 두 수직력 비율 간 최대 차이다.
 - `tests/sim/test_turn.py`에서 구의 해석해·기하학·전위 커널·압력 미분·전하 보존을 대조한다. `tests/web/turn.test.ts`는 단면별 체적, 폐곡면, 각 시각과 전하·밀도 전환을 검사한다.
 
+### 유리를 떠난 방울의 이동과 세 눈금 측정
+
+```sh
+python scripts/rebuild.py "$work" transit --jobs 3
+python -m pytest tests/sim/test_transit.py -q
+node scripts/transit_check.mjs
+node scripts/transit_paper.mjs
+python scripts/rebuild.py "$work" sources render --models transit
+```
+
+- `transit`은 연구 묶음의 `turn.bin`과 `orbit-turn.json`에서 출발한다. 원시 형상이 필요하면 먼저 `turn`을 재생성한다. `sim.transit_run`이 28개 궤적을 계산하고 `sim.transit_view`가 표면 880개, `sim.transit_report`가 유체·형상·광선 표를 만든다. 마지막에 `cad.transit_card`와 두 판독기도 실행한다. Node.js 22.18 이상, FFmpeg, Poppler의 pdftoppm을 설치한다. 재생성한 형상이 기본 예제와 다른 경우에는 함께 제공한 MP4가 옛 형상이므로 해당 조건의 영상을 새로 렌더링하고 판독한다.
+- `transit.bin`은 리틀 엔디언 float32이다. 구속 조건 631개와 자유 조건 249개를 이어서 저장했다. 각 시각은 천장 쪽에서 내려오는 241쌍의 (반경, 높이) mm이다. `transit-poses.json`에는 밀리초, 질량중심 mm, 위·아래 틈 mm, 윤곽 중간 mm, 구에 대한 표면적비, 질량중심 속도 mm/s 순으로 쓴다. `transit.glb`는 한 시각의 정적 형상이다. 3D 화면에서는 바이너리 단면을 보간해 회전시킨다.
+- `metal-transit-cases.csv`의 first·centre·last는 질량중심이 3·4.5·6 mm를 지나는 시각이다. y3·y6·y7은 가장 높은 점과 낮은 점의 중간이 지나는 시각이다. sweep은 y6−y3, tail은 y7−y6, ratio는 tail/sweep이다. close는 바닥과 최소 거리가 100 µm인 시각이다. 표의 시각 단위는 초다. early·late는 첫 단계와 마지막 단계의 속도 mm/s이다. 계산은 아래쪽 틈이 90 µm 이하일 때까지 진행하고 영상은 100 µm에서 끝낸다.
+- `path`는 시간에 따른 형상·에너지, `oil`은 축 오른쪽의 오일 속도, `flux`는 순간 단면의 위아래 유량, `fit`은 분리 단면을 맞춘 오차 µm, `shell`은 동심구 저항 검산이다. `rays`와 `transit.json`의 projections는 표면의 가장 앞과 뒤에서 굴절한 광선의 극값을 구한다. 형상이 방사 방향으로 여러 겹이 되거나 벽과 닿은 경우에는 적용하지 않는다.
+- 두 Node.js 명령만 실행하면 유체 계산 없이도 재현할 수 있다. `transit_check.mjs`는 두 MP4에서 25 fps, 940 × 752 해상도로 각각 149장과 53장을 읽는다. `transit_paper.mjs`는 두 A4 외곽선을 600·900 dpi로 다시 읽는다. 전자는 MP4에 포함된 음영까지, 후자는 알려진 좌표로 인쇄한 외곽선과 픽셀화만 검증한다. 종이는 유리 앞면에 투영한 점의 볼록껍질이다. 프린터·실제 카메라·합금에 대한 정확도 보증은 아니다.
+- 형상 비교는 MP4에서 읽은 좌표를 먼저 구한 뒤 한다. 세 눈금 기록의 위치 오차와 시간 오차를 각 경계에 독립 적용한다. 예제 4 mm와 2 mm 두께의 유리, 14 mm 오일 통로, 9 mm 높이에 한정한다. 앞뒤가 다른 경로와 수평으로 벗어난 운동은 별도 판독한다. 배경·밝기 문턱은 예제 영상에 맞췄다. 소프트웨어 환경마다 몇 픽셀과 경계 시각이 달라질 수 있다.
+
 ### 프리즘으로 잰 오일 두께와 면적
 
 ```bash

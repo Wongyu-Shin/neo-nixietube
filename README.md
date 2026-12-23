@@ -47,6 +47,14 @@
 
 [고리의 폭과 전하를 조절](https://wongyu-shin.github.io/neo-nixietube/gallium/attraction/#spread)해 총전하가 같은 경우와 면적당 전하가 같은 경우를 비교한다. 폭을 줄이면 두 가정이 예측하는 힘은 반대로 변한다. [방울의 전기장과 유막을 함께 계산한 24개 조건](https://wongyu-shin.github.io/neo-nixietube/gallium/attraction/#time)은 가정한 전하가 남아 있을 때의 민감도다. 40 pC의 생성이나 8시간 보존을 관측한 결과로 쓰지 않는다.
 
+## 용기 속을 가로지르는 시간
+
+[![금속 방울과 오일이 든 유리 용기](web/public/optics/transit-whole-1430.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/transit/)
+
+[위 유리에서 바닥 앞까지](https://wongyu-shin.github.io/neo-nixietube/gallium/transit/#pair) 같은 오일과 같은 4 mm 방울의 움직임을 비교한다. 반대편까지 0.1 mm 남는 시각은 표면이 구속되면 5.93초, 표면의 전단력이 없으면 2.12초다. 출발점은 이미 유리와 약 0.106 mm 떨어져 있다. 이전 분리 모형과 출발 속도가 달라 전체 반전 시간으로 합산할 수 없다.
+
+[세 눈금 분석기](https://wongyu-shin.github.io/neo-nixietube/gallium/transit/measure/)에서 202장의 광선 추적 영상과 내 촬영 자료를 읽을 수 있다. 앞면 눈금만 사용하면 자유 표면에서 바닥 쪽 1 mm와 가운데 3 mm의 시간 비율이 0.887로 바뀌어 고정 조건 범위에 들어간다. 굴절과 깊이를 보정하면 0.709다. 두 가정이 겹치는 촬영 오차를 확인한 뒤에만 움직임을 비교한다. 이 비교로 대전량이나 실제 산화막의 유무를 정할 수 없다.
+
 ## 유리의 전하를 읽기 위한 계측 시험
 
 [![유리조 위의 전극과 아래로 이동한 방울](web/public/optics/quiet-whole-0.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/relax/)

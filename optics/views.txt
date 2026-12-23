@@ -269,3 +269,12 @@ comb 1416 244 4 face
 comb 1336 288 8 detail
 comb 1392 208 -1 open
 comb 1300 224 -1 spring
+transit 540 4 1430 glb
+transit 1450 216 1430 whole
+transit 1392 255 5800 detail
+transit 1152 144 0 face
+transit 1152 144 900 face
+transit 1152 144 1430 face
+transit 1152 144 5800 face
+transit 752 84 0 film
+transit 752 84 1 film

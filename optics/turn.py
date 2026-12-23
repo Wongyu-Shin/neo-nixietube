@@ -31,10 +31,25 @@ def sample(times, values, seconds):
     return values[i - 1] * (1 - u) + values[i] * u
 
 
+def transit(tag):
+    info = json.loads(Path("web/app/gallium/transit-poses.json").read_text())
+    times = np.array(info[tag]["series"])[:, 0] * 0.001
+    values = np.fromfile("web/public/optics/transit.bin", dtype="<f4").reshape(
+        -1, info[tag]["width"], 2
+    )
+    offset = len(info["held"]["series"]) if tag == "free" else 0
+    return times, values[offset : offset + len(times)], info[tag]["frames"]
+
+
 def make(api):
     glb = api.view == "glb"
     film = api.view == "film"
-    times, values = profiles()
+    passage = api.kind == "transit"
+    if passage:
+        tag = "free" if film and api.state == 1 else "held"
+        times, values, frames = transit(tag)
+    else:
+        times, values = profiles()
     glass = api.surface("Outer glass", (0.992, 0.998, 1.0), 0, 0.004, 1.515)
     bath = api.surface("Inner glass", (0.999, 1.0, 1.0), 0, 0.004, 1.515 / 1.403)
     black = api.surface("Lacquer", (0.016, 0.026, 0.032), 0.46, 0.205, grain=0.002)
@@ -55,13 +70,35 @@ def make(api):
         inner = api.box("Cavity", (0, 0, 4.5), (20.0, 14.0, 9.0), bath, "window", 0.13)
         inner.data.flip_normals()
         api.box("Walnut", (0, 0, -13.255), (760, 760, 18), walnut(api, path), bevel=0)
-        api.box("Flag", (0, 26, 4.5), (110, 0.1, 62), api.black, bevel=0.0)
+        backdrop = api.black
+        if passage:
+            backdrop = api.surface(
+                "Petrol enamel", (0.012, 0.029, 0.041), 0.13, 0.46, grain=0.003
+            )
+            b = backdrop.node_tree.nodes.get("Principled BSDF")
+            b.inputs["Emission Color"].default_value = (0.126, 0.223, 0.251, 1)
+            b.inputs["Emission Strength"].default_value = 0.265
+            api.background.inputs["Strength"].default_value = 0.105
+        api.box("Flag", (0, 26, 4.5), (110, 0.1, 62), backdrop, bevel=0.0)
         api.panel((-14, -19, 11), 2.3, 34, 960, (1, 0.56, 0.22), (0, 0, 7))
         api.panel((-21, 4, 13), 5, 29, 980, (1, 0.85, 0.66), (0, 0, 7))
         api.panel((17, -11, 7), 1.15, 40, 560, (0.32, 0.81, 1.0), (0, 0, 6))
         api.panel((13, 6, 10), 3, 39, 425, (0.34, 0.68, 1.0), (0, 0, 7))
         api.panel((-5, 11, 29), 25, 8, 1150, (0.97, 0.99, 1.0), (0, 0, 5))
         api.panel((-1, -43, 10), 32, 14, 185, (0.87, 0.94, 1.0), (0, 0, 4))
+        if passage and api.view != "whole":
+            for loc, w, col, m in [
+                ((-12, -14, 6), 5, (1, 0.51, 0.16), 1.47),
+                ((-16, -9, 6), 1.0, (1, 0.92, 0.78), 0.83),
+                ((12, -14, 6), 4.5, (0.1, 0.66, 1), 1.08),
+                ((14, -7, 6), 1.0, (0.69, 1.0, 1.0), 0.71),
+            ]:
+                card = api.surface("Strip", col, 0, 0.45)
+                bsdf = card.node_tree.nodes.get("Principled BSDF")
+                bsdf.inputs["Emission Color"].default_value = (*col, 1)
+                bsdf.inputs["Emission Strength"].default_value = m
+                panel = api.box("Light card", loc, (w, 0.12, 18), card, bevel=0.01)
+                panel.rotation_euler.z = np.arctan2(loc[0], -loc[1])
     api.box("Upper", (0, 0, 11.46), (25.3, 19.3, 0.91), black, "case", 0.15)
     api.box("Hairline", (0, 0, 11.97), (25.1, 19.1, 0.105), band, "case", 0.034)
     api.box("Top", (0, 0, 12.35), (25.3, 19.3, 0.65), black, "case", 0.145)
@@ -92,6 +129,17 @@ def make(api):
             "face": ((0, -101, 6.7), (0, 0, 6.88), 5.69, 1.55, 0, 48),
             "film": ((0, -101, 6.7), (0, 0, 6.88), 5.69, 1.55, 0, 48),
         }[api.view]
+        if passage and api.view in ("face", "film"):
+            eye, aim, span, ratio, stop = (0, -155, 4.5), (0, 0, 4.5), 10.8, 1.25, 42
+        if passage and api.view == "detail":
+            eye, aim, span, ratio, roll, stop = (
+                (7, -90, 1.8),
+                (0, 0, 2.13),
+                5.8,
+                1.6,
+                0,
+                49,
+            )
         api.camera(eye, aim, span, ratio, roll)
         lens = api.scene.camera.data.dof
         lens.use_dof = True
@@ -99,12 +147,15 @@ def make(api):
         lens.aperture_fstop = stop
         lens.aperture_blades = 9
     if film:
-        dst = api.folder / "turn"
+        dst = api.folder / ("transit-" + tag if passage else "turn")
         dst.mkdir(parents=True, exist_ok=True)
         # 141 frames at 25 frames/s, then a one-second expansion of the final 35 ms.
-        for i, t in enumerate(
-            np.r_[np.arange(141) / 25, np.linspace(5.6, times[-1], 26)[1:]]
-        ):
+        timing = (
+            np.arange(frames) / 25
+            if passage
+            else np.r_[np.arange(141) / 25, np.linspace(5.6, times[-1], 26)[1:]]
+        )
+        for i, t in enumerate(timing):
             obj = alloy(sample(times, values, t))
             api.render(dst / f"{i:03d}.png")
             mesh = obj.data

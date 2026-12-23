@@ -35,6 +35,7 @@ export type Kind =
   | "through"
   | "memory"
   | "turn"
+  | "transit"
   | "settled"
   | "board"
   | "comb"
@@ -96,7 +97,7 @@ export async function assembly(
     quiet = kind === "quiet" || kind === "coin",
     vane = kind === "vane" || quiet,
     cell = kind === "through" || kind === "memory",
-    turn = kind === "turn",
+    transit=kind==="transit", turn = kind === "turn" || transit,
     settled = kind === "settled" || cell || vane || turn,
     oil = kind === "oildrum", pairFilm = oil || kind === "orbitpair",
     wheel = kind === "orbit" || pairFilm,
@@ -126,7 +127,7 @@ export async function assembly(
       : undefined;
   const air = bubble ? airBoundary() : undefined;
   const flow = kind === "gallium" && data && mirror ? molten(data, mirror) : undefined;
-  const detach = turn && data ? turning(data) : undefined;
+  const detach = turn && data ? turning(data,transit) : undefined;
   const tint = new T.Color(0xff5c14);
   geometry.traverse((o) => {
     if (!(o instanceof T.Mesh)) return;
@@ -431,7 +432,7 @@ export async function assembly(
       ? new T.Vector3(0,8.57,0)
       : new T.Vector3(0,4.7+(current?.expanded??0)*.118,0) : vane ? pcb ? new T.Vector3(0,-.45,0) : close
       ? new T.Vector3(0,9.25+(current?.expanded??0)*.23,0)
-      : new T.Vector3(20.5,3.7+(current?.expanded??0)*.112,0) : cell ? new T.Vector3(0,close ? kind === "through" ? (current?.x ?? 4.5) : 1.73 : 4.5,0) : turn ? new T.Vector3(0,close ? 6.85 : 4.5,0) : settled ? new T.Vector3(0,close ? 1.73 : 3,0) : position
+      : new T.Vector3(20.5,3.7+(current?.expanded??0)*.112,0) : cell ? new T.Vector3(0,close ? kind === "through" ? (current?.x ?? 4.5) : 1.73 : 4.5,0) : turn ? new T.Vector3(0,close && !transit ? 6.85 : 4.5,0) : settled ? new T.Vector3(0,close ? 1.73 : 3,0) : position
       ? close ? new T.Vector3(position.x,position.y,position.z)
               : new T.Vector3(0,current?.isolate?0:-11,-8+(current?.expanded??0)*(pairFilm?.29:.05))
       : pcb
@@ -478,7 +479,7 @@ export async function assembly(
                               : new T.Vector3();
     const dir = new T.Vector3(...dirs[index]).normalize();
     const explosion=(current?.expanded??0)/100;
-    const vertical = comb ? close ? 22 : 71+explosion*9 : quiet ? pcb ? 37 : close ? 6.25 : 41+explosion*39 : vane ? pcb ? 37 : close ? 6.7 : 53+explosion*41 : cell ? close ? 5.95 : (index>=2?28:21)+explosion*27 : turn ? close ? 5.88 : (index===2 ? 28 : 29)+explosion*31 : settled ? close ? 5.55 : 36+explosion*24 : wheel ? close ? 18 : (current?.isolate ? 76:110)+explosion*37 : pcb
+    const vertical = comb ? close ? 22 : 71+explosion*9 : quiet ? pcb ? 37 : close ? 6.25 : 41+explosion*39 : vane ? pcb ? 37 : close ? 6.7 : 53+explosion*41 : cell ? close ? 5.95 : (index>=2?28:21)+explosion*27 : turn ? close ? transit?11.5:5.88 : (index===2 ? 28 : 29)+explosion*31 : settled ? close ? 5.55 : 36+explosion*24 : wheel ? close ? 18 : (current?.isolate ? 76:110)+explosion*37 : pcb
       ? 36
       : bounce
         ? close
@@ -557,7 +558,7 @@ export async function assembly(
                                     : single
                                       ? 113
                                       : 94;
-    const horizontal = comb ? close ? 17.5 : 68+explosion*25 : quiet ? pcb ? 37 : close ? 8.6 : 52 : vane ? pcb ? 37 : close ? 9 : 96+explosion*4 : cell ? close ? 8.65 : 29 : turn ? close ? 7.0 : 33 : settled ? close ? 6.95 : 39 : wheel ? close ? 21 : (current?.isolate ? 73:118)+explosion*(pairFilm?143:87) : pcb
+    const horizontal = comb ? close ? 17.5 : 68+explosion*25 : quiet ? pcb ? 37 : close ? 8.6 : 52 : vane ? pcb ? 37 : close ? 9 : 96+explosion*4 : cell ? close ? 8.65 : 29 : turn ? close ? transit?9.0:7.0 : 33 : settled ? close ? 6.95 : 39 : wheel ? close ? 21 : (current?.isolate ? 73:118)+explosion*(pairFilm?143:87) : pcb
       ? 36
       : bounce
         ? close
@@ -661,7 +662,7 @@ export async function assembly(
     emission?.set(s.digit, comb && s.isolate ? 100 : s.expanded);
     wake?.set(s);
     flow?.set(s);
-    detach?.set(s.x);
+    detach?.set(s.x,s.tick===1);
     if (mirror) {
       mirror.uniforms.depth.value = quiet ? 30 : reader || vane ? s.x : 0;
       mirror.uniforms.separated.value = s.expanded / 100;

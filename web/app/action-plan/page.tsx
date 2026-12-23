@@ -185,6 +185,19 @@ export default function ActionPlan() {
         </div>
         <figcaption>같은 방울을 옆에서 봅니다. 중심이 0.1 mm 움직인 시각과 위쪽 틈이 0.1 mm 열린 시각을 따로 적으세요. 두 숫자는 <Link href="/gallium/turn#gap">기준 계산에서 약 5.32초</Link> 차이 납니다. <Link href="/gallium/attraction#test">전하가 고리에 남은 경우</Link>는 고리의 폭과 전하량을 같이 봅니다.</figcaption>
        </figure>
+       <h3>출발한 뒤의 3 mm와 마지막 1 mm를 나눠 잽니다</h3>
+       <figure className={study.paper}>
+        <div className="pair">
+         <Figure name="transit-face-900" alt="용기 위쪽 3 mm를 지나가는 방울"/>
+         <Figure name="transit-face-5800" alt="바닥에 접근하며 아랫면이 평평해진 방울"/>
+        </div>
+        <figcaption><Link href="/gallium/transit#pair">표면을 구속한 계산</Link>에서 0.90초와 5.80초입니다. 9 mm 높이의 용기 안에서 4 mm 방울이 보이는 시간입니다. 조명을 만들기 전 이 움직임을 정면으로 보고 원하는 속도를 고릅니다.</figcaption>
+       </figure>
+       <ol>
+        <li><Link href="/gallium/transit/measure#card">종이 윤곽</Link>을 100%로 인쇄합니다. 중앙선과 앞면 9 mm가 실제로 몇 픽셀인지 기록합니다.</li>
+        <li><Link href="/gallium/transit/measure#mine">영상 분석기</Link>에서 제공 영상으로 먼저 3, 6, 7 mm를 읽습니다. ‘앞면 자’와 굴절 보정의 판정이 왜 다른지 확인합니다.</li>
+        <li>실물은 같은 내부 치수의 밀봉품 옆면을 촬영한 자료가 있을 때 비교합니다. 마지막 눈금까지 오지 않은 방울도 따로 기록합니다. 한 번의 판독으로 대전이나 산화막을 판단하지 않습니다.</li>
+       </ol>
        <p><Link href="/gallium/oxygen#lab">오일 속 산소 대조 실험</Link>에서는 녹아 있는 산소, 기포, 유리의 시작 전위를 따로 기록합니다. 외관상 맑은 오일도 산소를 품을 수 있습니다.</p>
        <p>먼저 <Link href="/gallium/memory#pair">방울과 벽의 전하가 서로 가려지는 경우</Link>와 <Link href="/gallium/vane#dry">바깥 얼룩의 신호</Link>를 확인합니다. 밀봉 용기를 주문하기 전에 같은 유리의 건조·습윤 상태와 오일의 완화 시간을 재고, <Link href="/gallium/current#volts">빈 회로 전압 파일</Link>로 1 pC가 구분되는지 검증합니다. 이 정밀 측정은 가정용 예산과 분리합니다.</p>
        <Notebook/>

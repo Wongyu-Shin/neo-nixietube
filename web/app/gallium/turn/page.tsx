@@ -79,6 +79,7 @@ export default function Turn() {
           장면 여섯 개를 비교할 수 있습니다.
         </p>
         <Assembly kind="turn" />
+        <p>위 유리에서 떨어진 다음은 <Link href="/gallium/transit">바닥까지 오일이 흘러가는 계산</Link>에서 이어집니다. 두 계산이 공유하는 마지막 단면에서 속도가 얼마나 바뀌는지도 확인할 수 있습니다.</p>
         <details>
           <summary>계산한 단면이 어떻게 영상이 되나요?</summary>
           <p>

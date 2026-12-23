@@ -332,12 +332,12 @@ export function polished(kind: Kind, sky?: T.DataTexture) {
       hasSky: { value: !!sky },
       drum: { value: kind === "orbit" || kind === "orbitpair" || kind === "oildrum" },
       cup: {value:kind === "settled"},
-      lidOn: {value:kind === "turn"},
+      lidOn: {value:kind === "turn" || kind === "transit"},
       jar: {value:kind === "through" || kind === "memory" || kind === "vane" || kind==="quiet" || kind==="coin"},
       shutter: {value:kind === "vane" || kind==="quiet" || kind==="coin"},
       cassette:{value:kind==="quiet" || kind==="coin"},
       lowerRings: {value:kind === "memory"},
-      bath: {value:kind === "turn" || kind === "oildrum" || kind === "settled" || kind === "through" || kind === "memory" || kind === "vane" || kind==="quiet" || kind==="coin"?1.403:1.47},
+      bath: {value:kind === "turn" || kind === "transit" || kind === "oildrum" || kind === "settled" || kind === "through" || kind === "memory" || kind === "vane" || kind==="quiet" || kind==="coin"?1.403:1.47},
       heading: {
         value:
           ((kind === "bounce" || kind === "sleeve" || kind === "annular"
