@@ -96,6 +96,16 @@
 - [밝기 CSV 판독기](https://wongyu-shin.github.io/neo-nixietube/gallium/tilt/read/)에서는 이온 농도나 시각이 다를 때의 오차를 본다. [투명 잔막](https://wongyu-shin.github.io/neo-nixietube/gallium/tilt/skin/)에서는 360곳의 밝기로 아홉 전하와 27곳의 막 두께를 함께 추정한다.
 - [교정판과 촬영 횟수](https://wongyu-shin.github.io/neo-nixietube/gallium/tilt/calibration/)에서 합금 없이 부호를 확인한다. [3D 조립도와 비용](https://wongyu-shin.github.io/neo-nixietube/gallium/tilt/bench/)은 국내 비교품 소계만 666,800원이다. 가정용 첫 시험에서는 [종이와 거울](https://wongyu-shin.github.io/neo-nixietube/gallium/loupe/desk/)로 반사광을 먼저 확인한다.
 
+## 방울이 지나간 관의 가운데만 읽을 수 있다면
+
+[![두 유리관 위의 갈륨 합금과 관 속 금속선](web/public/optics/core-inner-7.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/core/)
+
+[유리관 속 전극](https://wongyu-shin.github.io/neo-nixietube/gallium/core/#rig)은 밀봉된 합금과 분리된 통로에 가는 선 두 개를 넣고 양쪽을 황동관으로 감싼다. [공개 영상에서 관 기준으로 이동을 재고](https://wongyu-shin.github.io/neo-nixietube/gallium/core/clip/) [전극 길이](https://wongyu-shin.github.io/neo-nixietube/gallium/core/window/)와 [공간별 전기장](https://wongyu-shin.github.io/neo-nixietube/gallium/core/field/)을 바꿔 본다.
+
+- [두 부호 시험](https://wongyu-shin.github.io/neo-nixietube/gallium/core/polarity/)에서는 통과하는 방울의 중간과 끝을 비교한다. 유리에 +30.21 pC와 −30.21 pC가 남는 가상 입력에서 양전하와 음전하가 각각 필요했던 시점을 판별한다. 이 입력이 실제 합금에서 생겼는지, 두 부호가 동시에 남았는지는 확인할 항목이다.
+- [전압 CSV](https://wongyu-shin.github.io/neo-nixietube/gallium/core/meter/#convert)를 복원하고 [증폭기](https://wongyu-shin.github.io/neo-nixietube/gallium/core/circuit/)의 판독 시각·잔류 전류와 [검산](https://wongyu-shin.github.io/neo-nixietube/gallium/core/audit/)의 구간별 오차를 비교한다. [조립과 비용](https://wongyu-shin.github.io/neo-nixietube/gallium/core/fixture/)은 황동선의 장력과 5°C 변화로 생기는 차이를 보여 준다.
+- [중력과 에너지 하한](https://wongyu-shin.github.io/neo-nixietube/gallium/core/work/#minimum)에서 0.22 g이 수직 60 mm를 움직이는 동안 쓸 수 있는 일은 129.45 µJ다. 맨유리 형상에 폭 3.02 mm 이상으로 단일 부호가 고르게 남고 방울이 반대 전하를 유지할 때, FEP 실험의 133.24 µC/m²를 그대로 넣으면 저장 에너지가 최소 132.01 µJ다. 이 조건에서는 중력 이외의 에너지원이나 분포 변화가 필요하다. `python3 sim/core_certificate.py`로 정수와 분수를 써서 다시 확인한다.
+
 ## 갈륨과 유리에서 먼저 확인할 것
 
 [유리와 합금에서 확인된 근거](https://wongyu-shin.github.io/neo-nixietube/gallium/glass/)를 재료·운동·측정량별로 고른다. 유리와 합금이 떨어진 뒤 실제 전하를 비교할 자료가 부족하다. 잔류막 관찰과 다른 고분자의 전하 측정을 구분한다. 장치가 있다면 [현상별 시험 선택](https://wongyu-shin.github.io/neo-nixietube/gallium/#diagnosis)에서 시작한다. 갈륨 합금이 유리에 남기는 전하가 적다는 가설은 접촉 직후와 방전 뒤를 구분해야 판정할 수 있다. 지금까지 확인한 필름 실험과 산화막 관찰만으로 유리 위 대전량을 정할 수 없다.

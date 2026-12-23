@@ -52,6 +52,9 @@ export default function Page() {
           금속판이 받는 힘을 확인하고, <Link href="/gallium/force/meter">거리 두 곳의 힘</Link>을 비교합니다.
         </p>
         <p>
+          <Link href="/gallium/core">유리관 속의 가는 선과 두 황동관</Link>은 순전하가 0일 때, 양전하와 음전하가 서로 가렸을 가능성을 확인하는 설계입니다. <Link href="/gallium/core/clip">공개 영상 속 금속의 위치</Link>와 <Link href="/gallium/core/meter">전압을 전하로 복원하는 과정</Link>을 따로 확인할 수 있습니다.
+        </p>
+        <p>
           <Link href="/gallium/rail">방울을 두 유리관 위에 올리는 설계</Link>에서는 금속이 닿는 곳과 밖에서 들여다보는 창을 분리합니다. <Link href="/gallium/rail/slide#budget">코팅에 따라 남는 전하와 필요한 일</Link>에서 두 표면의 대전 밀도가 다를 때 선택이 어떻게 바뀌는지 계산합니다.
         </p>
         <Grid

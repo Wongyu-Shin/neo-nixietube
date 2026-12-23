@@ -188,6 +188,7 @@ export default function Page() {
             </Link>
           ))}
         </div>
+        <p>관 안의 봉을 빼고 <Link href="/gallium/core#rig">양쪽에서 금속관으로 감싼 가는 전극</Link>을 넣어 봅니다. 아까 본 은빛 방울이 통과한 뒤에 유리가 어떤 부호를 띠는지 조사합니다.</p>
         <Path here="" />
       </Section>
     </Paper>

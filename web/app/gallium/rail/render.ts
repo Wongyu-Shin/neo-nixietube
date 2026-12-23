@@ -4,14 +4,38 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import pack from "./pack.json";
 import { shift, visibility, type State } from "./view";
-export type Engine = { change: (v: State) => void; dispose: () => void; zoom: (scale: number) => void };
+export type Engine<V = State> = {
+  change: (v: V) => void;
+  dispose: () => void;
+  zoom: (scale: number) => void;
+};
 export async function start(
   el: HTMLDivElement,
   source: ArrayBuffer,
-
   abort: AbortSignal,
   lost: () => void,
 ): Promise<Engine | undefined> {
+  return mount<State>(el, source, abort, lost, {
+    pack,
+    shift,
+    visibility,
+    label: "두 지지선, 은빛 방울과 광원 3D 조립도",
+  });
+}
+
+type Pose = Pick<State, "angle" | "pos" | "wet" | "lift" | "reset"> & { stage: string };
+export async function mount<V extends Pose>(
+  el: HTMLDivElement,
+  source: ArrayBuffer,
+  abort: AbortSignal,
+  lost: () => void,
+  options: {
+    pack: { parts: Record<string, string>; colors: Record<string, number> };
+    shift: (v: V, key: string, group: string) => number[];
+    visibility: (v: V, key: string, group: string) => boolean;
+    label: string;
+  },
+): Promise<Engine<V> | undefined> {
   const model = (await new GLTFLoader().parseAsync(source, "")).scene;
   if (abort.aborted) return;
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
@@ -40,8 +64,8 @@ export async function start(
     scene.add(a);
   }
 
-  const groups: Record<string, string> = pack.parts;
-  const colors: Record<string, number> = pack.colors;
+  const groups: Record<string, string> = options.pack.parts;
+  const colors: Record<string, number> = options.pack.colors;
   const positions: { m: T.Mesh; group: string; key: string }[] = [];
   const materials = new Set<T.Material>(),
     geometries = new Set<T.BufferGeometry>();
@@ -96,7 +120,7 @@ export async function start(
   model.scale.setScalar(1000);
   scene.add(model);
   el.replaceChildren(renderer.domElement);
-  renderer.domElement.setAttribute("aria-label", "두 지지선, 은빛 방울과 광원 3D 조립도");
+  renderer.domElement.setAttribute("aria-label", options.label);
   renderer.domElement.setAttribute("role", "img");
   const nav = new OrbitControls(camera, renderer.domElement);
   nav.enableDamping = false;
@@ -119,7 +143,8 @@ export async function start(
       return Math.abs(a.x) * d.x + Math.abs(a.y) * d.y + Math.abs(a.z) * d.z;
     };
     const half =
-      0.56 * Math.max(span(0, 1, 0), (span(1, 0, 0) * h) / w, stage === "tube" ? 10 : stage === "whole" ? 48 : 0);
+      0.56 *
+      Math.max(span(0, 1, 0), (span(1, 0, 0) * h) / w, stage === "tube" ? 10 : stage === "whole" ? 48 : 0);
     camera.top = half;
     camera.bottom = -half;
     camera.right = (half * w) / h;
@@ -132,9 +157,9 @@ export async function start(
   obs.observe(el);
   nav.addEventListener("change", draw);
   renderer.domElement.addEventListener("webglcontextlost", lost);
-  const change = (v: State) => {
+  const change = (v: V) => {
     for (const { m, key, group } of positions) {
-      m.visible = visibility(v, key, group);
+      m.visible = options.visibility(v, key, group);
       if (group === "drop") {
         const mat = m.material as T.MeshStandardMaterial;
         const wet = v.wet && (v.stage === "tube" || v.stage === "single");
@@ -143,7 +168,7 @@ export async function start(
           mat.needsUpdate = true;
         }
       }
-      m.position.fromArray(shift(v, key, group)).multiplyScalar(0.001);
+      m.position.fromArray(options.shift(v, key, group)).multiplyScalar(0.001);
     }
     model.updateMatrixWorld(true);
     box.makeEmpty();
@@ -151,6 +176,14 @@ export async function start(
     if (v.stage === "tube") {
       box.min.set(v.pos - 6, -2, -3.5);
       box.max.set(v.pos + 6, 5 + v.lift, 3.5);
+    }
+    if (v.stage === "pickup") {
+      box.min.set(v.pos - 7, -1.5, -3.5);
+      box.max.set(v.pos + 7, 5.7, 3.5);
+    }
+    if (v.stage === "exit") {
+      box.min.set(47, -6, -6);
+      box.max.set(65, 6, 6);
     }
     const c = box.getCenter(new T.Vector3());
     const reset = stage !== v.stage || revision !== v.reset;

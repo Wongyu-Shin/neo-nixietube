@@ -179,6 +179,7 @@ export default function Page() {
           다음 단계에서는 전하가 작아도 보이도록{" "}
           <Link href="/gallium/rail/color">실제로 흐르는 금속 표면에 색을 반사</Link>시킵니다.
         </p>
+        <p><Link href="/gallium/core/work#stroke">전기장 전체에 드는 일</Link>은 구간마다 다릅니다. 처음 55 mm와 마지막 5 mm를 비교한 뒤, <Link href="/gallium/core/circuit">실제 출력에서 전하를 다시 읽는 방법</Link>을 확인합니다.</p>
         <Path here="slide" />
       </Section>
     </Paper>

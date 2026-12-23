@@ -132,8 +132,7 @@ def housing():
         )
 
 
-def inspect(parts):
-    dst = LAB / "metal-rail-cell.step"
+def verify_step(parts, dst):
     assert all(p.shape.isValid() and len(p.shape.Solids()) == 1 for p in parts)
     cq.exporters.export(
         cq.Compound.makeCompound([p.shape.Solids()[0] for p in parts]), str(dst)
@@ -158,6 +157,11 @@ def inspect(parts):
             tested += 1
             vol = sum(abs(v.Volume()) for v in a.shape.intersect(b.shape).Solids())
             assert vol < 1e-8, (a.key, b.key, vol)
+    return count, tested, keys
+
+
+def inspect(parts):
+    count, tested, keys = verify_step(parts, LAB / "metal-rail-cell.step")
     gaps = {
         key: keys[m].distance(keys[n])
         for key, m, n in [
@@ -217,14 +221,14 @@ def entry(name, group, t):
     return dict(name=name, group=group, v=t.vertices.tolist(), t=t.faces.tolist())
 
 
-def export(model, items, mesh, name, group):
+def export(model, items, mesh, name, group, palette=COLORS):
     items[name] = group
     mesh = mesh.copy()
     mesh.apply_transform(
         [[0.001, 0, 0, 0], [0, 0, 0.001, 0], [0, -0.001, 0, 0], [0, 0, 0, 1]]
     )
     rgb = [
-        round(255 * ((((COLORS[group] >> s) % 256) / 255 + 0.055) / 1.055) ** 2.4)
+        round(255 * ((((palette[group] >> s) % 256) / 255 + 0.055) / 1.055) ** 2.4)
         for s in [16, 8, 0]
     ]
     alpha = {"window": 36, "tube": 140}.get(group, 255)
@@ -232,7 +236,7 @@ def export(model, items, mesh, name, group):
         name=group,
         baseColorFactor=rgb + [alpha],
         roughnessFactor=0.08 if group == "drop" else 0.34,
-        metallicFactor=1.0 if group in ("gold", "drop", "mark") else 0.15,
+        metallicFactor=1.0 if group in ("gold", "drop", "mark", "wire", "left", "right") else 0.15,
         alphaMode="BLEND" if alpha < 255 else "OPAQUE",
     )
     mesh.visual = trimesh.visual.TextureVisuals(material=m)

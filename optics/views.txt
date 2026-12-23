@@ -329,3 +329,9 @@ rail 864 256 3 probe
 rail 864 256 4 probe
 rail 864 256 5 probe
 rail 756 120 0 movie
+core 1152 240 7 whole
+core 1350 360 7 inner
+core 1120 240 7 sleeves
+core 1100 192 7 uncover
+core 1180 260 7 fixture
+core 1120 244 7 apart

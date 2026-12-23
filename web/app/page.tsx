@@ -71,6 +71,24 @@ export default function Home() {
           ))}
         </div>
         <div className="studyLinks">
+          <Link href="/gallium/core" className="work">
+            <Icon name="cube" size={27} />
+            <div>
+              <h3>유리관 속에서 전하를 두 번 읽기</h3>
+              <p>선을 드러내고 방울을 옮기며 유리에 남은 양전하와 음전하를 구분합니다.</p>
+            </div>
+            <Icon name="arrow" />
+          </Link>
+          <Link href="/gallium/core/work#minimum" className="work">
+            <Icon name="lab" size={27} />
+            <div>
+              <h3>중력만으로 어디까지 가능할까</h3>
+              <p>수직 60 mm와 기울기 11.71°를 비교하고, 에너지에 따라 대전량의 한계를 봅니다.</p>
+            </div>
+            <Icon name="arrow" />
+          </Link>
+        </div>
+        <div className="studyLinks">
           <Link href="/gallium/rail" className="work">
             <Icon name="cube" size={27} />
             <div>
