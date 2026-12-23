@@ -226,15 +226,15 @@ export const evidence: Evidence[] = [
   },
   {
     id: "film",
-    who: "잔류물 박리 연구 · 2025",
+    who: "Jung 등 · 2025, 그림 1·3·7",
     url: "https://www.nature.com/articles/s41467-025-66383-7",
     metals: ["egain"],
     glass: true,
     read: "surface",
     move: "other",
     pair: "갈륨·인듐 합금 산화막과 유리 등",
-    result: "떼어낼 때의 국소 각도를 바꾸어 막의 잔류를 제어",
-    limit: "일반 유리에서 굴리는 접촉각으로 그대로 쓸 수 없음",
+    result: "유리 위에서 느리게 들어도 분리와 잔류가 모두 관찰됨. 현미경의 30°와 50°에서 접촉선 거동이 다름",
+    limit: "전하를 읽지 않음. 굴리는 각도나 재료 공통의 박리 임계값으로 쓸 수 없음",
   },
   {
     id: "kim",

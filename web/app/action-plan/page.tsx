@@ -216,6 +216,15 @@ export default function ActionPlan() {
        <Notebook/>
       </Section>
       <Section id="metal" n="05 / 11" title="갈륨이 유리에 남긴 전하를 추적하는 순서">
+       <figure className={study.paper} id="peel">
+         <div className="pair"><Figure name="peel-duet-0" alt="유리에서 물러나는 둥근 방울과 가운데가 가늘게 늘어난 방울"/><Figure name="peel-layers-260" alt="유리 밑면에 붙일 세 전극을 분리해 본 모습"/></div>
+         <figcaption>같은 설정 속도에서 갈륨 합금이 유리에서 떨어지는 모양이 다릅니다. 먼저 접촉부가 사라지는지 살펴보고, 그 자리에 남은 전하를 재는 방법을 시험합니다.</figcaption>
+       </figure>
+       <ol>
+         <li><Link href="/gallium/peel#view">입체로 복원한 ②와 ③</Link>을 비교하세요. 아래가 물러난 경우와 목이 끊어진 경우를 구분합니다. <Link href="/gallium/peel/skin#depth">숨은 깊이</Link>를 바꿔도 같은 판단이 가능한지 확인합니다.</li>
+         <li><Link href="/gallium/peel/read#reader">전하 판독기</Link>에서 ‘약한 신호 · 이동’과 ‘약한 신호 · 정지’를 차례로 고르고 모든 소실 시간으로 검산하세요. 처음 양을 정할 수 있는지 비교합니다.</li>
+         <li><Link href="/gallium/peel/test#cost">독립 반복 수와 소요량</Link>을 정해 의뢰 기록지를 저장합니다. 집에서는 영상·기포 대조까지만 확인합니다. 실제 금속은 제품별 취급과 회수, 밀봉 시험을 담당할 기관의 견적을 따로 받습니다.</li>
+       </ol>
        <figure className={study.paper}><div className="pair"><Figure name="gallium-join" alt="은빛 방울 두 개의 합류"/><Figure name="gallium-open" alt="관찰창과 접촉 바닥, 아래의 전하 감지 전극을 분리한 형상"/></div><figcaption>같은 외관을 얻더라도 합금의 반사광과 기체에서 나온 섬광을 구별해야 합니다. 관찰용 빛을 켜는 실험과 모든 외부광을 끄는 실험을 분리합니다.</figcaption></figure>
        <p>유리에 남은 전하의 합이 작다면 <Link href="/gallium/force#draw">같은 합을 갖는 여러 무늬</Link>를 그려 봅니다. 이어서 <Link href="/gallium/force/meter#load">두 거리의 힘과 포착 전하</Link>를 넣어 양전하와 음전하가 섞인 경우를 검토합니다. 계기 오차보다 작은 힘은 대전이 약하다는 근거로 쓰지 않습니다.</p>
        <figure className={study.paper}><div className="pair"><Figure name="rail-section-0" alt="두 관의 안쪽을 따라 휘어진 은빛 방울"/><Figure name="rail-water-0" alt="휴대폰으로 포착할 물방울과 튜브의 옆모습"/></div><figcaption>왼쪽은 <Link href="/gallium/rail">금속을 작은 두 관에 걸친 오브제</Link>, 오른쪽은 집에서 관의 정렬과 사진 판독을 연습할 물방울입니다.</figcaption></figure>

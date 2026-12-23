@@ -10,7 +10,7 @@
 
 1. [평면 숫자판](https://wongyu-shin.github.io/neo-nixietube/planar/)에서 지름이 작은 원통에 전극을 포개야 한다는 제약을 풀었다. 선택한 숫자에 따라 빛나는 위치가 달라진다. [실제 크기 판독 시험](https://wongyu-shin.github.io/neo-nixietube/planar/bench/)으로 읽기 편한지 확인한 뒤에만 [고정구와 절단](https://wongyu-shin.github.io/neo-nixietube/planar/fixture/)을 검토한다.
 2. [방전 원리](https://wongyu-shin.github.io/neo-nixietube/discharge/)에서 방전이 스스로 유지되는 조건을 확인한다. [24 V 외부 전자원](https://wongyu-shin.github.io/neo-nixietube/planar/electrons/)은 다른 방식으로, 전자를 별도로 공급했을 때의 네온 들뜸과 공간 분포를 계산했다. 숫자 전극의 극성도 달라진다. 저전압 냉음극 점화, 가열을 포함한 전체 소비전력, 실제 조도와 수명은 시편으로 판정한다.
-3. [갈륨 합금과 유리](https://wongyu-shin.github.io/neo-nixietube/gallium/)에서는 합금이 흐르는지, 자국을 남기는지, 전하가 생기고 떨어져 남는지, 그 전하가 빛을 내는지 따로 검토한다. 수은과 같은 조건의 맨유리 비교값이 부족하다. 고분자 필름에서 얻은 값을 옮겨 쓰면 안 된다.
+3. [갈륨 합금과 유리](https://wongyu-shin.github.io/neo-nixietube/gallium/)에서는 합금이 흐르는지, 자국을 남기는지, 전하가 생기고 떨어져 남는지, 그 전하가 빛을 내는지 따로 검토한다. 수은과 같은 조건의 맨유리 비교값이 부족하다. 고분자 필름에서 얻은 값을 옮겨 쓰면 안 된다. [산화막이 벗겨지는 실제 윤곽과 전하 판독](https://wongyu-shin.github.io/neo-nixietube/gallium/peel/)에서 실험의 출발점을 볼 수 있다.
 4. [접촉 면적의 상하한](https://wongyu-shin.github.io/neo-nixietube/gallium/optics/), [움직이는 방울의 신호](https://wongyu-shin.github.io/neo-nixietube/gallium/measure/), [양면 판독과 전하 부호](https://wongyu-shin.github.io/neo-nixietube/gallium/sign/), [첫 측정 시각과 전하 범위](https://wongyu-shin.github.io/neo-nixietube/gallium/timing/), [표면 누설](https://wongyu-shin.github.io/neo-nixietube/gallium/decay/), [이동 중 재결합](https://wongyu-shin.github.io/neo-nixietube/gallium/slide/), [세 판으로 전하 역산](https://wongyu-shin.github.io/neo-nixietube/gallium/reader/) 순으로 원인을 좁힌다. [기체 증폭](https://wongyu-shin.github.io/neo-nixietube/gallium/avalanche/)과 [유리 뒤 공간](https://wongyu-shin.github.io/neo-nixietube/gallium/back/), [방울이 더 움직인 거리](https://wongyu-shin.github.io/neo-nixietube/gallium/patch/)를 바꿔 보는 계산은 실제 대전량을 넣기 전의 가설 시험이다. 대전이 약하면 [방울의 무게로 마른 두 면을 접촉시키는 방법](https://wongyu-shin.github.io/neo-nixietube/gallium/pressure/)도 비교한다.
 5. 가정에서는 [기포와 종이 가림판](https://wongyu-shin.github.io/neo-nixietube/prism/bubble/), [물방울과 줄무늬](https://wongyu-shin.github.io/neo-nixietube/prism/lens/), [두 프리즘 사이의 흐름](https://wongyu-shin.github.io/neo-nixietube/prism/)으로 미감을 따로 평가한다. 부품 공유와 배송을 반영하는 [예산표와 관찰 CSV](https://wongyu-shin.github.io/neo-nixietube/action-plan/#budget)가 있다. 실제 합금의 취급, 밀봉, 기체, 통전 시험은 전문 기관 의뢰 범위다. 수은은 쓰지 않는다.
 
@@ -95,6 +95,16 @@
 
 - [밝기 CSV 판독기](https://wongyu-shin.github.io/neo-nixietube/gallium/tilt/read/)에서는 이온 농도나 시각이 다를 때의 오차를 본다. [투명 잔막](https://wongyu-shin.github.io/neo-nixietube/gallium/tilt/skin/)에서는 360곳의 밝기로 아홉 전하와 27곳의 막 두께를 함께 추정한다.
 - [교정판과 촬영 횟수](https://wongyu-shin.github.io/neo-nixietube/gallium/tilt/calibration/)에서 합금 없이 부호를 확인한다. [3D 조립도와 비용](https://wongyu-shin.github.io/neo-nixietube/gallium/tilt/bench/)은 국내 비교품 소계만 666,800원이다. 가정용 첫 시험에서는 [종이와 거울](https://wongyu-shin.github.io/neo-nixietube/gallium/loupe/desk/)로 반사광을 먼저 확인한다.
+
+## 유리에 금속이 남을 때와 막이 벗겨질 때
+
+[![넓은 고정부와 좁은 고정부 아래에서 다른 모양이 되는 은빛 방울](web/public/optics/peel-duet-0.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/peel/#view)
+
+갈륨·인듐 합금 방울이 유리에서 움직여도 산화막 일부가 바닥에 붙어 있을 수 있다. [Jung 등, 2025](https://www.nature.com/articles/s41467-025-66383-7)의 보충 영상 6편을 분석했다. 두 실험의 설정 속도는 초당 3 µm로 같다. 넓게 잡은 방울의 밑면은 좁아졌다. 가늘게 잡은 방울은 가운데가 끊어졌고 유리에 금속이 남았다. 처음 부피와 화면에서 읽은 속도도 달라서 고정 폭 하나로 결과를 설명할 수 없다. 이 논문은 대전량을 측정하지 않았다.
+
+- [583개 윤곽과 3D](https://wongyu-shin.github.io/neo-nixietube/gallium/peel/#view)에서 방울을 돌리고 실제 시간으로 재생하거나 원하는 순간을 GLB로 저장한다. [경계와 표식](https://wongyu-shin.github.io/neo-nixietube/gallium/peel/edge/)을 따로 추적한 다음 [보이지 않는 깊이](https://wongyu-shin.github.io/neo-nixietube/gallium/peel/skin/)와 [표면장력만으로 예측한 윤곽](https://wongyu-shin.github.io/neo-nixietube/gallium/peel/mechanics/)을 검토한다.
+- [전극과 정지 시점 11,168가지](https://wongyu-shin.github.io/neo-nixietube/gallium/peel/panel/)를 비교했다. [전하 판독기](https://wongyu-shin.github.io/neo-nixietube/gallium/peel/read/#reader)에서 합금의 전압이 매번 변하고 유리 전하가 사라지는 시간이 미지인 모의 기록을 판독한다. 유리에 처음 남기는 양을 0.05 µC/m²로 가정하고 판독 오차를 각각 ±5 fC까지 허용했다. 균일한 전하가 한 가지 시간 상수로 줄어든다면, 멈추지 않은 예에서는 양과 음 모두 상한을 정할 수 없다. 전극 경계 반경을 0.6·1.2·1.9 mm로 두고 분리 뒤 280번 자세에서 60초간 추가로 읽는 예에서는 약 +0.012~+0.266 µC/m²가 남는다. 모의 기록과 양립하는 초깃값의 범위다.
+- [시험 순서와 비용](https://wongyu-shin.github.io/neo-nixietube/gallium/peel/test/)은 집에서 하는 광학 확인, 합금이 필요 없는 회로 대조, 전문 기관의 밀폐 시편 측정을 구분한다. [근거와 검산](https://wongyu-shin.github.io/neo-nixietube/gallium/peel/audit/)에서 원본, 수치표, 다시 계산하는 명령을 확인한다.
 
 ## 두 관에서 같은 순간의 전하를 읽기
 

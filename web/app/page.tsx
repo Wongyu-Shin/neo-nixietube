@@ -71,6 +71,24 @@ export default function Home() {
           ))}
         </div>
         <div className="studyLinks">
+          <Link href="/gallium/peel#view" className="work">
+            <Icon name="cube" size={27} />
+            <div>
+              <h3>유리에서 떨어지는 갈륨 합금</h3>
+              <p>같은 설정 속도에서 한 방울은 깨끗이 떨어지고 다른 방울은 끊어집니다. 영상에서 얻은 입체를 직접 돌려 보세요.</p>
+            </div>
+            <Icon name="arrow" />
+          </Link>
+          <Link href="/gallium/peel/read#reader" className="work">
+            <Icon name="lab" size={27} />
+            <div>
+              <h3>전하가 사라졌을까, 놓쳤을까</h3>
+              <p>유리 두께와 측정 시점을 바꿔 보세요. 같은 세 전극으로도 모의 전하의 상한을 정할 수 없는 경우가 생깁니다.</p>
+            </div>
+            <Icon name="arrow" />
+          </Link>
+        </div>
+        <div className="studyLinks">
           <Link href="/gallium/stagger#rig" className="work">
             <Icon name="cube" size={27} />
             <div>

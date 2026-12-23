@@ -372,6 +372,36 @@ python scripts/rebuild.py "$work" sources render --models core
 - `sim.core_network`는 61개 위치에서 C와 R의 2×2 용량 행렬을 다시 계산한다. `sim.core_amp`는 400가지 동작점과 600가지 교정 조건을 검사한다. 전압 CSV의 `out_V`는 출력에서 기준을 뺀 실제 부호다. `t_s`는 출발을 0으로 둔 초다. 웹 판독기는 출발 5 ms 전까지를 기준으로 삼고 그 마지막 시점부터 적분한다. `--spice /실행파일/경로/ngspice`를 core 단계에 추가하면 +7 mm 용량을 고정한 별도 회로 계산도 실행한다. 생략할 때는 두 회로 파일만 새로 쓰고 기존 비교 수치는 갱신하지 않는다. 이 비교는 ngspice 47로 실행했다.
 - `cad.core_pack`은 18개 고체를 STEP으로 검사한 뒤 방울을 포함하는 두 GLB를 만든다. Blender는 같은 부품에서 가져온 삼각형과 별도 표면 격자를 쓴다. 촬영한 갈륨 시연은 렌더링 자료와 분리했다. 원본 영상의 URL, SHA-256, 판독 좌표는 `web/app/gallium/core/frames.ts`에 있다. `tests/web/core.test.ts`는 192가지 판독, 실제 출력 방향을 쓴 모의 전압 CSV, 9개 단면, 두 GLB, 교정, 처짐과 에너지 하한을 검산한다.
 
+### 유리에서 떨어지는 액체금속의 윤곽과 전하 추정
+
+[보충 영상과 수치표](https://www.nature.com/articles/s41467-025-66383-7)는 ZIP에 넣지 않는다. 이미 계산한 전하 판독을 되풀이할 때는 `samples.json`과 CSV가 들어 있어 원본을 받을 필요가 없다. 숫자는 순서대로 프레임 번호, 80번부터 경과한 초, A·B·C 전극에서 읽은 전하(pC)다. 전하 증폭기의 원전압을 넣지 않는다. 반전 부호, 이득과 기준선, 시간차, 누설을 먼저 교정한다.
+
+```sh
+python -m sim.peel_inverse web/public/lab/metal-peel-example.csv --error-fc 5
+python -m sim.peel_continuous web/public/lab/metal-peel-example.csv --error-fc 5 --all-rates
+python -m sim.peel_continuous web/public/lab/metal-peel-opposite.csv --zones 2 --error-fc 5 --all-rates
+```
+
+첫 명령은 소멸 시간 후보 57개를 검사한다. 둘째는 모든 양의 시간 상수와 전하가 사라지지 않는 극한을 다룬다. 기본값은 유리 전면이 같은 전하 밀도를 갖는다고 둔다. 세 번째는 안쪽과 바깥쪽의 넓이를 반씩 나눠 서로 다른 밀도를 허용한다. 두 구역은 같은 속도로 전하를 잃는다. 공통으로 금속 전위를 시각별로, 계측기의 영점과 선형 드리프트를 전극별로 허용한다. `--error-fc`는 교정 뒤 각 값의 최대 오차다.
+
+- `--scenario`는 example·opposite의 경우 hold, moving·split·compact·offset·void는 파일명과 같고 slide·thick-clean은 thick을 쓴다. 15행인 moving을 제외하면 20행이다. 멈춘 동안 같은 프레임 번호가 반복된다. 시각과 프레임 순서를 바꾸면 거부한다. 형상과 전극이 바뀌면 전기장과 시간표를 먼저 계산한다.
+- `outer_low`와 `outer_high`는 면적 평균 초기 전하 밀도(µC/m²)를 바깥에서 감싼다. 수치 오차는 별도다. 고정 시간에서 찾은 예의 양 끝이 `low`와 `high`다. `closed=false`이면 허용 간격 내로 좁히지 못했다. 양쪽 바깥 경계가 null이면 조건을 만족한 구간이 없다. `tail=both`이면 사라지는 시간이 매우 짧아질 때 양과 음 모두 무한히 커질 수 있다는 뜻이다. 무한대는 문자열로 출력한다. 수치 표와 모의 기록을 실물 대전량으로 사용하지 않는다.
+
+전체 재계산은 별도 복사본에서 실행한다. `peel-sources`는 출판사에서 AVI 6개와 XLSX 1개를 받아 SHA-256으로 대조한다. 미리 받은 파일은 원래 이름으로 `$work/peel`에 둔다. `--verify-clock`에는 ffprobe가 필요하다. 시각은 0번부터 해독한 프레임 기준이다. AVI의 평균 속도와 표기 프레임 수를 그대로 쓰지 않는다.
+
+```sh
+python -m pip install opencv-python-headless==4.13.0.92 gmsh==4.14.1
+python scripts/rebuild.py "$work" peel-sources
+python -m sim.peel_sources "$work/peel" --verify-clock
+python scripts/rebuild.py "$work" peel
+PEEL_ORIGINALS="$work/peel" python -m pytest tests/sim/test_peel.py -q
+python scripts/rebuild.py "$work" sources render --models peel
+```
+
+- `sim.peel_report`가 2,876장을 해독해 윤곽 583개, 경계와 표식, 형상 가정을 바꾼 계산을 기록한다. `sim.peel_field`와 `sim.peel_eccentric`은 전극과 액체 사이의 전기장을 구한다. `sim.peel_joint`는 배치 698개와 정지 조건 16개를 조합한다. 정지 후 같은 형상을 유지하는 구간과 전기 신호는 모의시험이다. `sim.peel_balance`는 중력과 표면장력으로 모양을 대조하고, `sim.peel_continuous`는 소멸 시간 전체에 대한 경계를 갱신한다.
+- 네 번째 줄에 `--spice /경로/ngspice`를 더하면 고정 정전용량의 증폭기 회로를 별도로 계산해 `metal-peel-spice.csv`를 쓴다. ngspice 47로 확인했다. 생략하면 이 표는 갱신하지 않고 `metal-peel-check.cir`를 생성한다. 회로 적분용 299행의 `metal-peel-source.csv`는 위 판독기에 바로 넣을 수 없다.
+- 마지막 명령은 정지 장면 일곱 장을 다시 그릴 때만 사용한다. Blender의 설정은 `optics/views.txt`와 `optics/peel.py`를 따른다. 웹 저장소에서는 `tests/web/peel.test.ts`가 표의 수치, 두 전하 판독 알고리즘과 GLB로 저장할 삼각형의 폐곡면·부피를 대조한다.
+
 ### 두 관에서 같은 시각의 전하를 따로 읽는 전극
 
 앞의 유리관 속 전극과 같은 환경을 쓴다. `rail/stroke.json`과 고정된 방울 형상이 이미 들어 있어 `core`의 계산 결과를 다시 만들 필요는 없다.

@@ -339,3 +339,10 @@ stagger 1232 320 -5 path
 stagger 1232 224 -14 split
 stagger 1170 240 30 joint
 stagger 1380 368 1 crown
+peel 1220 320 0 duet
+peel 1280 312 1150 neck
+peel 1180 256 276 pads
+peel 1280 256 260 layers
+peel 1140 286 125 wide
+peel 1190 370 276 tip
+peel 1170 280 270 rise

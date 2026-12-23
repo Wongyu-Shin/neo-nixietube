@@ -342,11 +342,12 @@ export default function Page() {
           <a href="https://www.nature.com/articles/s41467-025-66383-7#Fig3">
             Jung 등, Nature Communications 2025
           </a>
-          은 갈륨·인듐 합금의 산화막을 떼는 현상을 관찰했습니다. 분리가 충분히 느린 조건인 100 µm/s 미만에서
-          산화막과 기판 사이 국소 각도가 40°보다 작으면 박리에 실패했고, 40° 이상이면 깨끗한 박리가
-          관측됐습니다.{" "}
-          <a href="https://www.nature.com/articles/s41467-025-66383-7#Fig7">접촉선의 현미경 분석</a>은
-          굽힘으로 인한 파괴를 설명합니다.
+          은 초당 100 µm보다 천천히 당기는 조건에서 합금 산화막이 기판에서 떨어지는 각도의 영향을 조사했습니다.
+          본문은 40°를 경계로 설명합니다. 영상에서 30°는 실패했고 50°는 성공했습니다. 한편{" "}
+          <a href="https://www.nature.com/articles/s41467-025-66383-7#Fig7">그림 7과 측정표</a>에는
+          아크릴 35°에서도 매끈한 굽힘 반경이 기록돼 있습니다.{" "}
+          <Link href="/gallium/peel/mechanics#threshold">재료별 측정과 공개 심사 답변</Link>을 대조하고,
+          <Link href="/gallium/peel/edge#pace">막대와 접촉선이 따로 움직이는 속도</Link>를 비교했습니다.
         </p>
         <p>
           이 시험에서 판을 잡아당기는 속도와 굴러가는 방울의 중심 속도는 다릅니다. 국소 산화막 각도도 위에서

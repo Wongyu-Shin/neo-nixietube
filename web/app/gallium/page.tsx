@@ -67,6 +67,8 @@ export default function Gallium() {
           필요합니다.
         </p>
         <div className="actions">
+          <Link className="btn" href="/gallium/peel">유리에서 실제로 떨어지는 방울 · 영상 6편과 3D</Link>
+          <Link className="btn" href="/gallium/peel/read#reader">세 전극에서 전하가 0에 가깝게 보일 때</Link>
           <Link className="btn" href="/gallium/stagger">양·음 전하가 함께 남는지 3D로 보기</Link>
           <Link className="btn" href="/gallium/stagger/blind">신호 두 개가 모두 0이라면</Link>
           <Link className="btn" href="/gallium/core">유리관 속 전극 · 두 부호와 상쇄</Link>
@@ -780,8 +782,10 @@ export default function Gallium() {
           <a href="https://assets.thermofisher.com/DirectWebViewer/private/document.aspx?prd=ALFAA14634~~PDF~~MTR~~CGV4~~EN~~2026-08-05+11%3A23%3A28~~Gallium+Indium+Tin+eutectic~~#page=2">
             Thermo ALFAA14634의 2026년 8월 안전자료
           </a>
-          는 심한 피부·눈 손상 경고를 표시합니다. 이 경고를 다른 모든 합금에 일괄 적용하지 않습니다. 정확한
-          제품의 국내 안전자료와 실제 파손 조건을 확인합니다.
+          는 심한 피부·눈 손상 경고를 표시합니다.{" "}
+          <a href="https://www.sigmaaldrich.com/KR/ko/product/aldrich/495425">국내 495425 제품 정보</a>에는
+          H290·H302와 함께 장기 또는 반복 노출에 따른 장기 손상(H372), 수생 생물에 대한 장기적인 유해성(H412)도
+          표시돼 있습니다. 제품별로 조성과 위험 분류가 다르므로 국내 안전자료와 실제 파손 조건을 확인합니다.
         </p>
         <div className={s.subtle}>
           <p>
