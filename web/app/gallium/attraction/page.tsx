@@ -322,6 +322,7 @@ export default function Page() {
           </a>
           과 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4441711/">전기로 방울을 옮길 때의 오일막 변화</a>는
           전기장과 유막을 함께 살펴야 하는 선례입니다. 이 연구들의 외부 전압을 여기의 고정 전하와 바꿔 쓸 수는 없습니다.
+          <Link href="/gallium/oxygen#field">전기력이 산소의 공급에 미치는 영향</Link>에서는 같은 압력 계산으로 산화막이 새로 생길 수 있는 양을 비교합니다.
         </p>
       </Section>
       <Section id="files" n="08 / 08" title="다시 계산하고 검토하기">

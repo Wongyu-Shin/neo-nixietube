@@ -137,7 +137,7 @@ export default function Page() {
         </p>
         <p>
           <Link href="/gallium/attraction#spread">고리 가장자리까지 고려한 힘 계산</Link>에서는 마지막 행의 면적에 넣은
-          40 pC가 만드는 인력이 평평한 틈 0.561 µm에서 1.55 mN에서 0.73 mN으로 줄어듭니다.{" "}
+          틈이 평평하고 두께가 0.561 µm일 때 40 pC가 만드는 인력은 1.55 mN에서 0.73 mN으로 줄어듭니다.{" "}
           <Link href="/gallium/attraction#time">방울이 움직이는 동안에는</Link> 유막과 금속의 형상을 함께 갱신합니다.
         </p>
         <p>

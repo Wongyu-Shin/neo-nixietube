@@ -14,6 +14,8 @@
 4. [접촉 면적의 상하한](https://wongyu-shin.github.io/neo-nixietube/gallium/optics/), [움직이는 방울의 신호](https://wongyu-shin.github.io/neo-nixietube/gallium/measure/), [양면 판독과 전하 부호](https://wongyu-shin.github.io/neo-nixietube/gallium/sign/), [첫 측정 시각과 전하 범위](https://wongyu-shin.github.io/neo-nixietube/gallium/timing/), [표면 누설](https://wongyu-shin.github.io/neo-nixietube/gallium/decay/), [이동 중 재결합](https://wongyu-shin.github.io/neo-nixietube/gallium/slide/), [세 판으로 전하 역산](https://wongyu-shin.github.io/neo-nixietube/gallium/reader/) 순으로 원인을 좁힌다. [기체 증폭](https://wongyu-shin.github.io/neo-nixietube/gallium/avalanche/)과 [유리 뒤 공간](https://wongyu-shin.github.io/neo-nixietube/gallium/back/), [방울이 더 움직인 거리](https://wongyu-shin.github.io/neo-nixietube/gallium/patch/)를 바꿔 보는 계산은 실제 대전량을 넣기 전의 가설 시험이다. 대전이 약하면 [방울의 무게로 마른 두 면을 접촉시키는 방법](https://wongyu-shin.github.io/neo-nixietube/gallium/pressure/)도 비교한다.
 5. 가정에서는 [기포와 종이 가림판](https://wongyu-shin.github.io/neo-nixietube/prism/bubble/), [물방울과 줄무늬](https://wongyu-shin.github.io/neo-nixietube/prism/lens/), [두 프리즘 사이의 흐름](https://wongyu-shin.github.io/neo-nixietube/prism/)으로 미감을 따로 평가한다. 부품 공유와 배송을 반영하는 [예산표와 관찰 CSV](https://wongyu-shin.github.io/neo-nixietube/action-plan/#budget)가 있다. 실제 합금의 취급, 밀봉, 기체, 통전 시험은 전문 기관 의뢰 범위다. 수은은 쓰지 않는다.
 
+[오일 속 산소와 정전기의 첫 2초](https://wongyu-shin.github.io/neo-nixietube/gallium/oxygen/)에서는 기름이 유리를 덮은 상태에서도 금속의 어느 부분이 드러나는지에 따라 산소가 모이는 순서가 바뀐다. 유리에 남은 전하를 따로 측정하고 공급량과 대조하는 방법을 담았다.
+
 [![유리 위 갈륨 합금과 양쪽의 가느다란 조명](web/public/optics/gallium-room.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/)
 
 ## 금속 방울을 벽에서 띄운 채 보여 주는 오브제

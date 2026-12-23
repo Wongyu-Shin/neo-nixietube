@@ -108,6 +108,7 @@ export default function Page() {
           이미 있던 막은 이 계산과 무관하게 남습니다.
         </p>
         <Inventory />
+        <p>기름을 넣은 용기에는 이 계산에 빠진 산소가 있습니다. <Link href="/gallium/oxygen">실리콘 오일에 녹아 있던 산소가 고리에 도착하는 시간</Link>을 따로 계산합니다.</p>
         <details>
           <summary>왜 0.5 nm와 180 L를 보나요?</summary>
           <p>

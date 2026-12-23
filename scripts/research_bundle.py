@@ -18,6 +18,8 @@ INCLUDE = [
     "tests/web/vane.test.ts",
     "tests/web/current.test.ts",
     "tests/web/turn.test.ts",
+    "tests/web/oxygen.test.ts",
+    "web/public/lab/metal-oxygen.bin",
     "web/public/optics/turn.bin",
     "web/public/lab/metal-vane-*.cir",
     "web/public/lab/metal-orbit-rest-film.csv",

@@ -117,6 +117,7 @@ export default function Gallium() {
           <Link href="/gallium/turn#gap">밤새 멈춘 4 mm 방울을 뒤집으면</Link> 중심이 0.1 mm 내려온 뒤에도 약 5초 동안
           유리 가까이에 금속이 남는 계산이 나옵니다. <Link href="/gallium/attraction#spread">전하가 좁은 고리에 있을 때</Link>는
           총전하와 면적당 전하 중 어느 쪽이 일정한지에 따라 방울을 붙드는 힘이 다르게 바뀝니다.
+          <Link href="/gallium/oxygen#film">오일에 녹은 산소가 들어오는 첫 2초</Link>도 살펴보세요. 같은 크기의 고리라도 주변 금속의 상태에 따라 산소 공급량이 달라집니다.
         </p>
         <p>
           오일로 감싼 방울에서는 또 다른 착시가 생깁니다. <Link href="/gallium/memory#pair">같은 양의 전하가 가까이 붙어 있을 때</Link>는
@@ -172,6 +173,7 @@ export default function Gallium() {
             <Link href="/gallium/halo">오일 속 검은 고리와 전하의 상한</Link>
             <Link href="/gallium/turn">움직임과 실제로 떨어지는 순간</Link>
             <Link href="/gallium/attraction">유리 전하가 당기는 힘과 오일막</Link>
+            <Link href="/gallium/oxygen">기포가 없어도 남는 산소와 전하의 영향</Link>
             <Link href="/gallium/memory">전하가 있는데도 보이지 않는 경우</Link>
             <Link href="/gallium/pass">방울이 지나갈 때 읽는 두 전극</Link>
             <Link href="/gallium/vane">판을 움직일 때 드러나는 안팎의 혼동</Link>

@@ -250,6 +250,15 @@ NX_CPU=1 python scripts/rebuild.py "$work" render --models pressure mirror
 - `rings`를 마치면 `python scripts/rebuild.py "$work" render --models rings`로 동심원 전극과 액적을 함께 그린다. `web/public/optics/rings.bin`은 간격 순서에 맞춘 단면이며 GLB에는 3 mm 상태가 들어 있다. 간격 목록은 `web/app/study/ringGaps.ts`와 대조한다.
 - WebP와 MP4는 경로 추적으로 만든다. GLB는 웹에서 회전하는 형상이다. 광원, 금속 반사율, 거칠기, 노출은 특정 시편에 맞춘 교정값이 아니다. 웹에서 분리해 보는 형상과 발광·유체의 바이너리 자료를 한 세트로 보관한다. 인쇄물은 눈금을 실측한 다음 쓴다.
 
+### 실리콘 오일의 용존 산소
+
+`python scripts/rebuild.py "$work" oxygen --jobs 3`을 실행한다. `turn`과 같은 무전하 방울의 반지름과 시간별 틈에서 시작한다. 외부 자료를 다시 받을 필요가 없다. `sim/oxygen_report.py`는 상태를 `$work/oxygen/separation.npz`에 저장하고 `sim/oil_oxygen.py`로 52가지 전달 문제를 푼다. 길이는 µm, 시간은 s, 확산계수는 µm²/s, 속도 상수는 µm/s다. rate가 빈 칸이면 흡수 경계다. 용존량은 신에츠 KF-96 시험자료 28쪽 그림 28의 분젠 계수 0.28, 산소 분압 0.2095 atm, 기준 몰부피 22.414 L/mol에서 구한다. 공기 기포로 추정한 확산계수를 산소 단독의 값으로 바꿀 때 생기는 오차는 별도다.
+
+- `metal-oxygen-film.csv`의 stock은 처음 틈의 평균 두께, depth는 같은 산소량을 처음 농도로 담을 기름의 두께, nm은 전량이 Ga₂O₃가 될 때의 환산량, error는 전체 초기 재고 대비 수지 오차다. static이면 형상을 고정하고 external은 유입부 농도 비율이다. 2초 이후 결과는 격자와 바깥 공급 조건 변화에 민감하다.
+- `oil-oxygen.json`의 offset에서 `metal-oxygen.bin`을 읽는다. 경우별 처음 52시각, 유리에서 금속 쪽으로 두께 비율을 등분한 12층, 중심 반경 924.494415 µm에서 좌우 100 µm까지 201점 순으로 쌓았다. 1바이트를 255로 나누면 초기 대비 농도다. offset이 음수이면 수렴 검사용 표만 있다.
+- `sim/oxygen_pull.py`는 원래 전하량을 고정하고 전기장, 틈의 유동, 용존 산소 순으로 전달한다. 역방향 화학 피드백은 포함하지 않는다. `oil-pull.json`과 `metal-oxygen-pull.csv`는 각자 같은 격자의 0 pC와 비교한다. 최소 틈 0.1 µm 이후 값은 비워 둔다.
+- `tests/sim/test_oxygen.py`는 무반응 보존, 유한 반응 상한 및 고정한 틈의 독립 급수해를 확인한다. `tests/web/oxygen.test.ts`는 모든 지도의 오프셋과 전하가 바꾼 공급량을 확인한다.
+
 ## 이전 적층형·고체 셀 재현
 
 R1·R2는 초기 CAD와 같은 Arial 글꼴이 필요하다. 글꼴 파일은 배포하지 않는다. 글꼴을 대체하면 전극 치수와 가림이 달라질 수 있어 배포한 STEP과 대조한다.
