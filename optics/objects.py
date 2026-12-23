@@ -1,6 +1,6 @@
 """Blender 5 / Cycles one unit per mm, from STEP and the liquid solvers.
 blender -b --factory-startup --python-exit-code 1 -P optics/objects.py -- FOLDER p10 800 48 8 front
-Kinds head, loupe, comb, transit, turn, quiet, coin, vane, through, memory, settled, oildrum, orbitpair, orbit, annular, sleeve, bounce, split, board, rings, pulse, bridge, reader, pressure, mirror, bench, p10, emitter, fixture, gallium, flare, patch, prism, single, bubble. Views front, side, macro, open, glb, film,
+Kinds tilt, head, loupe, comb, transit, turn, quiet, coin, vane, through, memory, settled, oildrum, orbitpair, orbit, annular, sleeve, bounce, split, board, rings, pulse, bridge, reader, pressure, mirror, bench, p10, emitter, fixture, gallium, flare, patch, prism, single, bubble. Views front, side, macro, open, glb, film,
 room, close. Supply a CC0 map directory after room or close.
 """
 
@@ -492,6 +492,10 @@ elif kind == "comb":
     import comb
 
     comb.make(sys.modules[__name__])
+elif kind == "tilt":
+    import tilt
+
+    tilt.make(sys.modules[__name__])
 elif kind == "head":
     import head
 

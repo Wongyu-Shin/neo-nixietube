@@ -305,3 +305,8 @@ head 1120 144 0 pads
 head 1120 144 0 profile
 head 1120 144 0 cut
 head 1120 144 1 dry
+tilt 1120 144 0 bench
+tilt 1120 180 0 prism
+tilt 1080 144 0 comb
+tilt 1000 144 0 focus
+tilt 1080 180 0 sandwich

@@ -79,6 +79,15 @@
 - [배기구와 이동](https://wongyu-shin.github.io/neo-nixietube/gallium/force/travel/)에서 1,440개 예비 조건을 비교했다. [원형 창의 판정 한계](https://wongyu-shin.github.io/neo-nixietube/gallium/force/window/)는 300 → 65 µm, 반경 오차 50 µm에서 약 7.85배다. 유리 한 면에 고정된 전하, 평행한 틈, 접지 경계가 필요하다.
 - [24비트 기록과 배경 오차](https://wongyu-shin.github.io/neo-nixietube/gallium/force/gauge/)는 계기 자체의 힘과 초기 전기장의 영향을 구분한다. 입력 예시는 계산값이다. 빈 기체실에서 실제 합금을 접촉시키고 회수하는 장치나 실측값은 포함하지 않는다.
 
+## 전하의 합과 힘을 넘어 부호가 남은 위치까지 읽기
+
+[![액정 아래 두 경로로 빛을 보내는 교정대](web/public/optics/tilt-bench-0.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/tilt/)
+
+[액정 전하 판독기](https://wongyu-shin.github.io/neo-nixietube/gallium/tilt/)는 유리 위 전하를 아홉 곳으로 나눠 읽는 실험실 제안이다. [이온의 이동](https://wongyu-shin.github.io/neo-nixietube/gallium/tilt/field/)과 [두 방향의 전반사](https://wongyu-shin.github.io/neo-nixietube/gallium/tilt/reflection/)를 계산한다. 부호가 섞여 총전하가 0일 때도 가상 사진으로 복원한다. 합금의 대전량을 실측한 결과는 아직 없다.
+
+- [밝기 CSV 판독기](https://wongyu-shin.github.io/neo-nixietube/gallium/tilt/read/)에서는 이온 농도나 시각이 다를 때의 오차를 본다. [투명 잔막](https://wongyu-shin.github.io/neo-nixietube/gallium/tilt/skin/)에서는 360곳의 밝기로 아홉 전하와 27곳의 막 두께를 함께 추정한다.
+- [교정판과 촬영 횟수](https://wongyu-shin.github.io/neo-nixietube/gallium/tilt/calibration/)에서 합금 없이 부호를 확인한다. [3D 조립도와 비용](https://wongyu-shin.github.io/neo-nixietube/gallium/tilt/bench/)은 국내 비교품 소계만 666,800원이다. 가정용 첫 시험에서는 [종이와 거울](https://wongyu-shin.github.io/neo-nixietube/gallium/loupe/desk/)로 반사광을 먼저 확인한다.
+
 ## 갈륨과 유리에서 먼저 확인할 것
 
 [유리와 합금에서 확인된 근거](https://wongyu-shin.github.io/neo-nixietube/gallium/glass/)를 재료·운동·측정량별로 고른다. 유리와 합금이 떨어진 뒤 실제 전하를 비교할 자료가 부족하다. 잔류막 관찰과 다른 고분자의 전하 측정을 구분한다. 장치가 있다면 [현상별 시험 선택](https://wongyu-shin.github.io/neo-nixietube/gallium/#diagnosis)에서 시작한다. 갈륨 합금이 유리에 남기는 전하가 적다는 가설은 접촉 직후와 방전 뒤를 구분해야 판정할 수 있다. 지금까지 확인한 필름 실험과 산화막 관찰만으로 유리 위 대전량을 정할 수 없다.

@@ -75,6 +75,7 @@ export default function Page() {
         <p>
           이 장에서 쓰는 EGaIn은 갈륨과 인듐의 이원 공정합금입니다. 갈린스탄 계열에는 주석도 있습니다. 배합과
           물성이 다른 두 합금의 결과는 서로 옮겨 쓸 수 없습니다.{" "}
+          남은 투명한 막은 <Link href="/gallium/tilt/skin">전하가 없어도 사진에서 전하처럼 보일 수 있습니다.</Link>{" "}
           <Link href="/gallium/sign">표면에 따라 대전 방향까지 달라지는 이유</Link>도 별도로 봐야 합니다.
         </p>
       </Section>

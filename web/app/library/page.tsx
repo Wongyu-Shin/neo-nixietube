@@ -199,6 +199,12 @@ export default function Library() {
          ["/prism/bubble","은빛 흐름 P0 · P1 · P2",["prism-bubble.svg","prism-print.svg","flow-print.svg","prism.step","prism-check.csv","prism-bubble.csv"]],
          ["/gallium","합금과 유리",["metal-protocol.txt","metal-cell.step","metal-fusion.csv","metal-loft.csv","metal-tracks.csv"]],
          ["/gallium/force","유리 표면과 힘의 지도",["metal-force-maps.csv","metal-force-ring.csv","metal-force-check.csv"]],
+         ["/gallium/tilt/field","전하와 액정, 이온 이동",["runs","pairs","depth","state","transfer","start"].map(k=>"metal-tilt-"+k+".csv")],
+         ["/gallium/tilt/reflection","전반사와 파동 검산",["strips","reflection","wave","wave-read","wave-test"].map(k=>"metal-tilt-"+k+".csv")],
+         ["/gallium/tilt/read","밝기에서 전하 복원",["blind","decode","noise"].map(k=>"metal-tilt-"+k+".csv")],
+         ["/gallium/tilt/skin","투명 잔막에 의한 오차",["film","basis","profiles","row-noise"].map(k=>"metal-tilt-"+k+".csv")],
+         ["/gallium/tilt/calibration","교정판 전압과 촬영 횟수",["drive","upper","substitute","standard","modes","dose","ensemble"].map(k=>"metal-tilt-"+k+".csv")],
+         ["/gallium/tilt/bench","전반사 측정대와 초점",["parts.csv","focus.csv","bench.step","guide.svg"].map(k=>"metal-tilt-"+k)],
          ["/gallium/force/head","유리 밖 검출기와 교정판",["cell.step","cell-air.step","reference.step","reference-air.step","parts.csv","shape.csv","mesh.csv","plate.csv"].map(t=>"metal-force-head-"+t)],
          ["/gallium/force/travel","막의 이동과 배기구",["schedule","travel","grid","modes","corners","ports","breath","refine","ranges","lifetime"].map(t=>"metal-force-head-"+t+".csv")],
          ["/gallium/force/window","유리와 지지벽, 압력 보상",["cell","clamp","thermal","limits","rear","wall","edge","alignment","disk","proof"].map(t=>"metal-force-head-"+t+".csv")],
@@ -280,6 +286,8 @@ export default function Library() {
             </a>
           ))}
         </div>
+        <p><Link href="/gallium/tilt/bench">두 반사광으로 유리를 읽는 교정대</Link>는 광원, 카메라, 액정과 전극을 190개 부품으로 나눴습니다.</p>
+        <div className="actions"><a className="btn" href={base+"/optics/tilt-bench.glb"} download>교정용 측정대 GLB</a></div>
         <p><Link href="/gallium/force/head#parts">유리 밖 검출기</Link>는 부품별 조립·공기 영역과 실제 절단면을 별도 파일로 제공합니다.</p>
         <div className="actions">
           {Object.entries({"head-cell":"유리형","head-cell-cut":"유리형 단면","head-reference":"교정판","head-reference-cut":"교정판 단면"}).map(([key,label])=><a key={key} className="btn" href={base+"/optics/"+key+".glb"} download>{label} GLB</a>)}

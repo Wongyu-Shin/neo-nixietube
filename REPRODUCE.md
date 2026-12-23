@@ -331,6 +331,21 @@ python scripts/rebuild.py "$work" render --models head
 - `web/app/gallium/force/decision.ts`와 `gauge/records.ts`는 거리 두 곳의 조건부 상한과 판독 정수 범위를 처리한다. 오차가 실제로 보장되는지 파일 자체로 확인할 수 없다. 포화, 미확인 배경, 대기 부족, 교정판을 분리한다. `tests/web/head.test.ts`가 같은 입력에서 파이썬의 시정수와 판정 경계를 검산한다.
 - `cad/head_pack.py`는 STEP을 다시 읽어 교차 부피, 통로, 간격을 검사한다. `metal-force-head-*.step`은 mm, `head-*.glb`는 m이다. `-air`는 빈 공간, `-cut`은 실제로 반을 자른 모형이다. STEP 파일의 생성 일시와 Cycles의 장치별 잡음은 비교에서 제외한다. 계산 CSV·JSON은 같은 환경에서 수치와 행 순서를 대조한다.
 
+### 전반사로 유리 표면의 전하와 잔막 읽기
+
+```sh
+python scripts/rebuild.py "$work" tilt --jobs 3
+python -m pytest tests/sim/test_tilt.py
+python scripts/rebuild.py "$work" render --models tilt
+```
+
+첫 줄은 NumPy·SciPy와 CadQuery·trimesh로 계산표 27개, 웹 입력 11개, 교정대 STEP·GLB와 인쇄용 SVG를 만든다. 이전 단계의 생성 파일이나 액체금속은 필요 없다. 세 번째 줄은 같은 작업 폴더에서 Blender Cycles로 다섯 장면을 만든다. 이 입체도에는 부품과 광축 표시가 들어간다. 편광과 이온 이동에 따른 신호는 다음의 별도 계산으로 재현한다.
+
+- `sim/tilt_cell.py`는 전위와 회전, 양·음 이온 수송을 x–z 단면에서 SI 단위로 푼다. `tilt_runs`의 단일 통과 기본값과 `tilt_paths`의 반사 기본값은 시료 두께가 각각 100, 155 µm다. `metal-tilt-state.csv`의 전기장은 kV/m, 각도는 도, 시각은 ms, 간격은 µm다. `tilt_checks`가 초기 변화율을 독립 계산한다.
+- `tilt_decode`와 `tilt_modal`은 주기 1.8 mm에 9점인 입력으로 광선과 파동을 비교한다. 밝기 `left`와 `right`는 0~1, 반차 `half_pp`는 %p, 전하 밀도는 µC/m²다. `tilt_null`은 교정판의 9줄 또는 18줄 전압, `tilt_dose`는 교정 반복 및 잡음 표를 쓴다. 이동 지령은 ms, V다. 정해진 씨앗으로 난수를 생성한다. 촬영 횟수는 독립 반복 가정이다.
+- `tilt_skin`과 `tilt_rows`는 무전하를 포함한 네 입력과 아홉 잔막을 조합한다. `metal-tilt-basis.csv`의 처음 아홉 수치 열은 %p/(µC/m²), 다음 27열은 %p/nm다. `tests/web/tilt.test.ts`는 TypeScript 역변환, 잘못된 CSV의 거부, 두 줄 동시 복원과 Python 기준값을 대조한다. 7자리로 저장한 밝기의 반올림 차이가 있다.
+- `cad/tilt_pack.py`는 mm 단위 STEP을 다시 열고 교집합과 틈, m 단위 GLB의 닫힌 면과 체적을 확인한다. STEP 생성 시각은 매번 바뀐다. `sim/tilt_bench.py`의 렌즈는 얇은 렌즈이며 출력한 센서 기울기는 실제 렌즈와 센서의 조합으로 시험해야 한다. SVG의 100 mm 선으로 출력 배율을 확인한다.
+
 ### 실리콘 오일의 용존 산소
 
 `python scripts/rebuild.py "$work" oxygen --jobs 3`을 실행한다. `turn`과 같은 무전하 방울의 반지름과 시간별 틈에서 시작한다. 외부 자료를 다시 받을 필요가 없다. `sim/oxygen_report.py`는 상태를 `$work/oxygen/separation.npz`에 저장하고 `sim/oil_oxygen.py`로 52가지 전달 문제를 푼다. 길이는 µm, 시간은 s, 확산계수는 µm²/s, 속도 상수는 µm/s다. rate가 빈 칸이면 흡수 경계다. 용존량은 신에츠 KF-96 시험자료 28쪽 그림 28의 분젠 계수 0.28, 산소 분압 0.2095 atm, 기준 몰부피 22.414 L/mol에서 구한다. 공기 기포로 추정한 확산계수를 산소 단독의 값으로 바꿀 때 생기는 오차는 별도다.

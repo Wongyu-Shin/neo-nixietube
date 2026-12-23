@@ -61,6 +61,7 @@ export default function Page() {
           </p>
         </div>
         <div className="picks">
+          <Link className="btn" href="/gallium/tilt">빛으로 양·음 위치 구별하기</Link>
           <Link className="btn" href="/gallium/force/head">전기력 검출기 3D</Link>
           <a className="btn primary" href="#draw">
             직접 그리기

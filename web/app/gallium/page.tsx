@@ -69,6 +69,8 @@ export default function Gallium() {
         <div className="actions">
           <Link className="btn" href="/gallium/season#film">4 mm 방울의 움직임 보기</Link>
           <Link className="btn primary" href="/gallium/glass">유리에서 정말 덜 대전될까 <Icon name="arrow" /></Link>
+          <Link className="btn" href="/gallium/tilt">전하의 부호를 두 각도에서 읽기</Link>
+          <Link className="btn" href="/gallium/tilt/skin">잔막을 전하로 잘못 읽는 경우</Link>
           <Link className="btn" href="/gallium/force/head">유리 밖 검출기 3D</Link>
           <Link className="btn" href="/gallium/force">두 부호가 섞인 표면 그리기</Link>
           <Link className="btn" href="/gallium/glass#ledger">재료별 근거 찾기</Link>

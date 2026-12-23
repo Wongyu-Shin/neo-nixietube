@@ -405,6 +405,19 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
             module("sim.oxygen_pull", "--jobs", jobs)
         if stage == "attraction":
             module("sim.turn_charge", "--jobs", jobs)
+        if stage == "tilt":
+            module("sim.tilt_runs", "--jobs", jobs)
+            module("sim.tilt_paths", "--jobs", jobs)
+            module("sim.tilt_decode", "--jobs", jobs)
+            module("sim.tilt_null", "--jobs", jobs)
+            module("sim.tilt_dose")
+            module("sim.tilt_modal", "--jobs", jobs)
+            module("sim.tilt_skin", "--jobs", jobs)
+            module("sim.tilt_rows", "--jobs", jobs)
+            module("sim.tilt_checks")
+            module("sim.tilt_bench")
+            module("cad.tilt_pack", mesh)
+            module("cad.tilt_guide", mesh)
         if stage == "head":
             module("sim.head_range", "--jobs", jobs)
             module("sim.head_report")
@@ -587,7 +600,7 @@ if __name__ == "__main__":
     p.add_argument(
         "steps",
         nargs="+",
-        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split meter bounce sleeve lift orbit settled oilview memory vane vane3d relax current turn transit loupe force head attraction oxygen filters comb-screen comb-field comb-shape comb-report comb-drive render".split(),
+        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split meter bounce sleeve lift orbit settled oilview memory vane vane3d relax current turn transit loupe force head tilt attraction oxygen filters comb-screen comb-field comb-shape comb-report comb-drive render".split(),
     )
     p.add_argument("--jobs", type=int, default=3)
     p.add_argument(
