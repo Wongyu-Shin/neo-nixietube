@@ -50,11 +50,11 @@ export default function Home() {
               <Figure key="e" name="comb-desk" alt="책상 위의 두 행 네온 표시판에서 아랫줄 6이 빛나는 장면" />,
             ],
             [
-              "/prism/bubble",
-              "06   /   PAPER OPTICS",
-              "공기 방울에 비친 은빛",
-              "사각 병과 종이 한 장으로 곡면의 빛이 움직이는 모습을 비교하세요.",
-              <Figure key="a" name="bubble-macro" alt="가느다란 띠가 양옆에 비친 기포" />,
+              "/gallium/bowl#view",
+              "06   /   LIQUID MIRRORS",
+              "한 방울이 여섯으로 보이는 관",
+              "갈륨 합금의 은빛을 여섯 방향에서 봅니다. 손잡이를 돌리고 안쪽 방울을 따라가 보세요.",
+              <Figure key="a" name="bowl-six-0" alt="검은 관의 거울 두 장 안에서 여섯 갈래로 비치는 방울" />,
             ],
           ].map(([url, tag, title, body, pic]) => (
             <Link key={String(url)} href={String(url)}>
@@ -71,6 +71,22 @@ export default function Home() {
           ))}
         </div>
         <div className="studyLinks">
+          <Link href="/gallium/bowl/paper#read" className="work">
+            <Icon name="lab" size={27} />
+            <div>
+              <h3>종이 원판으로 색 바꾸기</h3>
+              <p>방울이 어떤 색을 가릴지 A4 한 장으로 확인하세요. 사진 속 원판의 각도도 읽습니다.</p>
+            </div>
+            <Icon name="arrow" />
+          </Link>
+          <Link href="/prism/bubble" className="work">
+            <Icon name="lab" size={27} />
+            <div>
+              <h3>공기 방울에 비친 은빛</h3>
+              <p>사각 병과 종이 한 장으로 곡면의 빛이 움직이는 모습을 비교하세요.</p>
+            </div>
+            <Icon name="arrow" />
+          </Link>
           <Link href="/gallium/cups#rig" className="work">
             <Icon name="cube" size={27} />
             <div>

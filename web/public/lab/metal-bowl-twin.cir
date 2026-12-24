@@ -1,0 +1,27 @@
+Kinematic discrimination test / analogue equations in SI units, no bias
+* Numeric analog x=m, v=m/s, h=m. Only port is in physical V.
+* A reciprocal controlled current and force enforce energy balance.
+.param mass=3.3394380619146e-05 grav=9.80665 ell=0.00236257873169477 fac=1
+.param cap=1e-12 gamma=1.94989728158366e-07
+.param spring=0.342188946785461 drag=0
+.param stationary=38.6048338710966 per_m=2542.50947397013
+Cx x 0 1 IC=0.00199368789523154
+Bdx 0 x I=V(v)
+Cv v 0 {mass*fac} IC=0
+Bforce v 0 I=mass*grav*sin(V(x)/ell)+drag*V(v)+spring*V(h)+gamma*V(port)
+Ch h 0 1 IC=0
+Bdh 0 h I=V(v)-(stationary+per_m*abs(V(v)))*V(h)
+Cport port 0 {cap} IC=0
+Gind 0 port v 0 {gamma}
+Bloss port 0 I=cap*(stationary+per_m*abs(V(v)))*V(port)
+Vgate gate 0 PWL(0 0 24.000000000m 0 24.000010000m 1 112m 1)
+Bshunt port 0 I=cap*V(gate)*V(port)/0.00025
+.option reltol=1e-8 abstol=1e-18 vntol=1e-10 gmin=1e-18 numdgt=15
+.control
+set wr_singlescale
+set numdgt=15
+tran 5u 112m 0 5u uic
+wrdata check.dat V(x) V(v) V(h) V(port)
+quit
+.endc
+.end

@@ -47,6 +47,12 @@ export default function Page() {
           양쪽에 남은 전하는 <Link href="/gallium/cups">방울과 유리판을 별도 관으로 옮겨 재는 방법</Link>으로 확인할 수 있을지 검토합니다.
         </p>
         <p>
+          <Link href="/gallium/bowl/motion">코팅한 곡면을 따라 움직이는 방울</Link>은 아래로 완전히 내려오기 전에 방향을 바꿉니다.
+          <Link href="/gallium/bowl/turn">그때 필요한 힘</Link>을 구하더라도 전기력이 얼마였는지는 정해지지 않습니다.
+          <Link href="/gallium/bowl/switch">전기적 연결만 바꾸는 실험</Link>과
+          <Link href="/gallium/bowl/reader">두 번의 촬영을 대조하는 방법</Link>으로 구분할 수 있는 조건을 살펴봅니다.
+        </p>
+        <p>
           서로 다른 표면이 닿을 때 전자나 이온, 대전된 물질 조각이 이동할 수 있습니다. 이를 접촉대전이라고
           합니다. 문지르는 동작은 새 접촉면을 만들고 다시 떼는 역할을 합니다. 서로 반대인 전하가 가까이 붙어
           있으면 멀리서 보는 전기장은 작습니다. 빛을 내기 위해서는 둘이 충분히 떨어지고 전하가 그때까지 남아야

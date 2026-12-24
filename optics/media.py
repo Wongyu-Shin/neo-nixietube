@@ -28,11 +28,11 @@ def assets(directory, kind):
         ]
     elif kind in ("quiet","coin"):
         photos=[("0",v) for v in (("whole","open","macro","bare") if kind=="quiet" else ("bare","copper","rear"))]
-    elif kind in ("loupe", "head", "tilt", "rail", "core", "stagger", "peel", "cups"):
+    elif kind in ("loupe", "head", "tilt", "rail", "core", "stagger", "peel", "cups", "bowl"):
         photos = [
             (n,v) for row in Path("optics/views.txt").read_text().splitlines()
             if row.startswith(kind + " ")
-            for _,_,_,n,v in [row.split()] if v not in ("glb","movie","probe")
+            for _,_,_,n,v in [row.split()] if v not in ("glb","movie","probe","film")
         ]
     elif kind == "transit":
         photos=[("1430","whole"),("5800","detail")]+[(str(x),"face") for x in (0,900,1430,5800)]
@@ -201,6 +201,7 @@ def assets(directory, kind):
             "stagger",
             "peel",
             "cups",
+            "bowl",
         ):
             name = f"{kind}-{view}-{num}"
         if kind == "flare":
@@ -228,6 +229,9 @@ def assets(directory, kind):
             ],
             check=True,
         )
+    if kind == "bowl":
+        from bowl_media import render
+        render(directory, dest)
     if kind == "loupe":
         frames = directory / "loupe-stroke"
         if not all((frames / f"{i:03d}.png").is_file() for i in range(149)):

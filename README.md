@@ -26,6 +26,15 @@
 - [3D 조립체](https://wongyu-shin.github.io/neo-nixietube/viewer/?model=comb&digit=6)에서 숫자를 고른다. [잔열에 따른 구동](https://wongyu-shin.github.io/neo-nixietube/planar/comb/clock/)과 [반사광과 필터](https://wongyu-shin.github.io/neo-nixietube/planar/comb/optics/)에서 속도와 밝기를 비교한다.
 - [종이 판독표와 시험편 견적](https://wongyu-shin.github.io/neo-nixietube/planar/comb/bench/)에서 집에서 확인할 판독성과 전문 시험의 접합·밀봉·발광 조건을 나눴다. STEP은 압력 차가 없는 내부 전극 조립도다.
 
+## 거울 두 장과 은빛 한 방울
+
+[![검은 관 안쪽에서 여섯 방향으로 비친 방울](web/public/optics/bowl-six-0.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/bowl/)
+
+- [손잡이를 돌리는 3D](https://wongyu-shin.github.io/neo-nixietube/gallium/bowl/#view)에서 거울 속 여섯 상과 안쪽의 방울 하나를 나란히 본다. 외부 조명이 금속에 비치며 생기는 선이다. [두 가지 마찰 모형](https://wongyu-shin.github.io/neo-nixietube/gallium/bowl/drive/)을 선택하면 돌린 후에도 방울이 기울어져 있는 경우와 아래로 돌아오는 경우를 비교할 수 있다.
+- 집에서는 [한 장짜리 색 표적](web/public/lab/metal-bowl-shutter.pdf)을 실제 크기로 뽑아 [브라우저에서 사진의 위치와 색](https://wongyu-shin.github.io/neo-nixietube/gallium/bowl/paper/#read)을 읽는다. 그다음 [거울과 종이](https://wongyu-shin.github.io/neo-nixietube/gallium/bowl/bench/)로 상의 간격을 시험한다. 두 장의 판을 구할 수 있는지와 예산을 확인한 뒤 진행한다. 실제 합금은 전문 밀폐·누설·충격 검증이 필요한 연구 단계다.
+- [고속 촬영 6편 중 곡면 영상의 97개 윤곽](https://wongyu-shin.github.io/neo-nixietube/gallium/bowl/motion/)을 같은 부피의 3차원 형상으로 복원했다. 갈륨을 증착한 곡면과 맨유리는 서로 다른 계면이다. [영상만으로 전기력을 분리할 수 없는 예](https://wongyu-shin.github.io/neo-nixietube/gallium/bowl/switch/)와 [13쌍의 위치를 대조하는 판독기](https://wongyu-shin.github.io/neo-nixietube/gallium/bowl/reader/)를 함께 제공한다.
+- [실험 자료와 다시 계산할 파일](https://wongyu-shin.github.io/neo-nixietube/gallium/bowl/audit/)에서 원본 DOI와 파일 지문, 조립체와 회로, 수치표를 확인한다. 조명과 카메라를 바꾼 광선 추적과 실제 촬영에서 추출한 값은 출처를 구분했다.
+
 ## 금속 방울을 벽에서 띄운 채 보여 주는 오브제
 
 [![두 막과 4 mm 방울이 들어간 원통](web/public/optics/oildrum-pair-1200.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/season/#film)

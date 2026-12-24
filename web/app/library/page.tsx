@@ -198,6 +198,17 @@ export default function Library() {
          ["/planar","평면 숫자 P10",["p10-print.svg","p10.step","p10-carrier.step","p10-cut.dxf","p10-request.txt"]],
          ["/prism/bubble","은빛 흐름 P0 · P1 · P2",["prism-bubble.svg","prism-print.svg","flow-print.svg","prism.step","prism-check.csv","prism-bubble.csv"]],
          ["/gallium","합금과 유리",["metal-protocol.txt","metal-cell.step","metal-fusion.csv","metal-loft.csv","metal-tracks.csv"]],
+         ["/gallium/bowl","회전식 거울과 곡면 시편",["view.step","parts.csv"].map(k=>"metal-bowl-"+k)],
+         ["/gallium/bowl/bench","실물 크기로 놓는 거울과 표적",["cradle.pdf","card.pdf","cross.pdf","shutter.pdf"].map(k=>"metal-bowl-"+k)],
+         ["/gallium/bowl/optics","거울 배치와 상의 겹침",["approach.csv","contacts.csv","visibility.csv","ghost.csv","hysteresis.csv"].map(k=>"metal-bowl-"+k)],
+         ["/gallium/bowl/gloss","유광판과 편광",["aim.csv","corners.csv","reflect.csv","warp.csv"].map(k=>"metal-bowl-"+k)],
+         ["/gallium/bowl/proof","교점과 시야의 오차",["anchor.csv","centres.csv","clear.csv"].map(k=>"metal-bowl-"+k)],
+         ["/gallium/bowl/motion","방울의 고속 촬영 분석",["controls.csv","roll.csv","variants.csv","flight.csv","strike.csv"].map(k=>"metal-bowl-"+k)],
+         ["/gallium/bowl/turn","아래 방향과 숨은 두께",["descent.csv","direction.csv","turn.csv","envelopes.csv","uncertainty.csv"].map(k=>"metal-bowl-"+k)],
+         ["/gallium/bowl/force","접촉 마찰과 회전 운동",["laws.csv","forecast.csv","transfer.csv","dahl.csv","drive.csv"].map(k=>"metal-bowl-"+k)],
+         ["/gallium/bowl/spots","색점 설계와 위치 오차",["ink.csv","margin.csv","stress.csv","paired.csv","double.csv"].map(k=>"metal-bowl-"+k)],
+         ["/gallium/bowl/switch","전기 연결과 에너지",["twin.cir","switch.csv","split.csv"].map(k=>"metal-bowl-"+k)],
+         ["/gallium/bowl/reader","시각 오차와 두 궤적 읽기",["camera.csv","noise.csv","pair-24.csv","pair-36.csv","pair-40.csv"].map(k=>"metal-bowl-"+k)],
          ["/gallium/cups","왕복하는 시편과 두 감지관",["cell.step","parts.csv","weights.csv","mesh.csv","proof.csv","limit.csv","cycle.csv","map.bin"].map(k=>"metal-cups-"+k)],
          ["/gallium/cups/return","왕복 전압 기록과 신호 대조",["in","out","inSlow","outFast","blank","moving","seam","bare","stained","loss","reverse","one","small","none"].map(k=>"metal-cups-leg-"+k+".csv")],
          ["/gallium/cups/limits","전하의 오차와 숨은 전하 반례",["glass.bin","metal.bin","hidden.csv","intervals.csv","linear.csv","filter.csv"].map(k=>"metal-cups-"+k)],
@@ -320,6 +331,9 @@ export default function Library() {
         <div className="actions"><a className="btn" href={base+"/optics/tilt-bench.glb"} download>교정용 측정대 GLB</a></div>
         <p><Link href="/gallium/force/head#parts">유리 밖 검출기</Link>는 부품별 조립·공기 영역과 실제 절단면을 별도 파일로 제공합니다.</p>
         <div className="actions">
+          <a className="btn" href={base+"/optics/bowl-view.glb"} download>거울과 회전식 홈 GLB</a>
+          <a className="btn" href={base+"/optics/bowl-roll.mp4"} download>방울의 흔들림 MP4</a>
+          <a className="btn" href={base+"/optics/bowl-drive.mp4"} download>두 접촉 모형 MP4</a>
           {Object.entries({"head-cell":"유리형","head-cell-cut":"유리형 단면","head-reference":"교정판","head-reference-cut":"교정판 단면"}).map(([key,label])=><a key={key} className="btn" href={base+"/optics/"+key+".glb"} download>{label} GLB</a>)}
         </div>
         <h3>시편과 계산 환경</h3>

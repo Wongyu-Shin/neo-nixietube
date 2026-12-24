@@ -122,7 +122,7 @@ export default function ActionPlan() {
         </div>
         <p>첫 질문에는 자와 화면이 있으면 됩니다. 두 번째 질문은 <Link href="/gallium#fusion">합금 두 방울이 합쳐지는 영상</Link>과 <Link href="/prism/bubble#move">기포의 반사광</Link>을 같은 크기로 보고 시작합니다. 거울 같은 표면을 원하는지, 갈라졌다 합쳐지는 동작이 더 중요한지 먼저 정합니다. 지출은 그다음입니다.</p>
         <p className="call">금속을 직접 만지거나 압력을 낮추는 일, 유리 가공과 기체 방전은 전문 시설에서 검토합니다. 가정용 첫 시험에는 금속 합금, 유리 용기, 전극 전원과 코팅제가 필요 없습니다. <Link href="/lab#rules">작업 장소와 중단 조건</Link></p>
-        <div className="actions"><Link className="btn primary" href="/planar/bench">판독 시험 열기</Link><a href="#budget" className="btn">재료비 계산</a><a href="#metal" className="btn">갈륨과 유리의 실험 순서</a></div>
+        <div className="actions"><Link className="btn primary" href="/planar/bench">판독 시험 열기</Link><a href="#bowl" className="btn">한 방울과 두 거울</a><a href="#budget" className="btn">재료비 계산</a><a href="#metal" className="btn">갈륨과 유리의 실험 순서</a></div>
       </Section>
       <Section id="budget" n="02 / 11" title="국내에서 첫 시편을 사는 비용">
        <p>처음 한 번의 지출에 5만 원을 제안합니다. 시험마다 선택을 더하거나 뺄 수 있습니다. 한도를 넘으면 만들기 쉬운 실험부터 하나씩 진행합니다. 이 금액에 전문 제작과 시험 비용은 포함하지 않았습니다.</p>
@@ -160,6 +160,21 @@ export default function ActionPlan() {
        <p><Link href="/planar/electrons#handoff">전자를 외부에서 공급하는 24 V 구조</Link>에서는 숫자가 전자를 받습니다. 이 방식은 별도 장치입니다. 전자원 전원까지 포함한 전력, 총 전류, 선택한 획의 면적과 이웃 숫자의 빛을 함께 측정합니다. 전자원을 껐을 때 빛이 사라지면 직접 점화 기록에 넣지 않습니다.</p>
       </Section>
       <Section id="flow" n="04 / 11" title="빛의 모양과 액체의 흐름 따로 보기">
+       <figure className={study.paper} id="bowl">
+         <div className="pair"><Figure name="bowl-bench-0" alt="둥근 거울 관과 탁상 받침"/><Figure name="bowl-kiss-27" alt="손잡이를 돌리면 세 쌍이 되는 은빛 무늬"/></div>
+         <figcaption>한 방울이 여섯 곳에 비칩니다. 오른쪽에서 다가가는 두 점은 같은 방울의 상입니다. 실제 합금이 쪼개지거나 두 방울이 합쳐지는 장면은 아래에서 따로 봅니다.</figcaption>
+       </figure>
+       <ol>
+         <li><Link href="/gallium/bowl#view">거울 속 무늬와 3D</Link>를 함께 열고 손잡이를 양쪽으로 움직입니다. 방울의 이동을 보려는지, 종이만 바꿔도 생기는 대칭 무늬가 좋은지 구분합니다.</li>
+         <li><Link href="/gallium/bowl/paper#read">A4 색 표적</Link>에서 ‘예제 다섯 장 읽기’를 누릅니다. 30°에서 초록, 15°에서 분홍이 우세한지 확인합니다. 색이 마음에 들면 한 장만 인쇄해서 원판으로 같은 동작을 해 봅니다.</li>
+         <li><Link href="/gallium/bowl/bench">거울 두 장의 치수와 비용</Link>을 입력해 종이 받침을 출력합니다. <Link href="/gallium/bowl/photo#reader">교점 사진</Link>을 읽지 못하면 판의 휨과 시야부터 봅니다. 두 단계가 모두 맞아야 실물 크기에서도 색 변화가 보일지 시험할 이유가 있습니다.</li>
+       </ol>
+       <figure className={study.paper}>
+        <div className="pair"><Figure name="bowl-pathdisk-30" alt="중앙 초록 타원이 가려진 기울어진 방울"/><Figure name="bowl-relaxdisk-30" alt="방울이 아래로 내려와 드러난 초록 타원"/></div>
+        <figcaption>같은 각도로 돌리고 0.5초 뒤입니다. 왼쪽은 벽에 끌린 채로 남은 가정이고 오른쪽은 수직으로 돌아온 가정입니다. 색점까지 함께 돌려야 두 경우가 구분됩니다.</figcaption>
+       </figure>
+       <p><Link href="/gallium/bowl/drive">두 시나리오를 동시에 재생</Link>하고 <Link href="/gallium/bowl/spots">조립 오차를 바꿔</Link> 보세요. 잘 구분되지 않으면 인쇄와 거울 배치부터 고칩니다. 움직임의 원인을 알고 싶다면 <Link href="/gallium/bowl/switch">전기 연결을 바꾸고</Link> <Link href="/gallium/bowl/reader">촬영 시각이 다른 예제</Link>에서 잘못된 판단이 얼마나 생기는지 비교합니다. 이 단계의 합금과 회로는 화면에서만 다룹니다.</p>
+       <div className="actions"><Download file="metal-bowl-shutter.pdf">A4 색 표적</Download><Download file="metal-bowl-card.pdf">검은 원 세 줄</Download><Download file="metal-bowl-cross.pdf">사진용 교점</Download></div>
        <figure className={study.paper}><div className="pair"><Figure name="bubble-room" alt="책상 위 작은 병에 놓인 기포 장면"/><Figure name="bubble-open" alt="앞과 옆의 종이 면을 벌린 배치"/></div><figcaption>병의 앞면에 시선을 맞추고 양옆의 빛을 바꿉니다. 카메라를 옮기면 반사광 자체가 바뀝니다. 같은 위치에서 한 번에 한 조건만 바꿉니다.</figcaption></figure>
        <ol>
         <li><b>움직이는 거울.</b> <Link href="/prism/bubble#build">뚜껑 없는 PET 병에 가림판을 씌우는 순서</Link>를 따라갑니다. 처음에는 30 cm 앞에서 기포 하나를 관찰합니다. 반사 띠가 보이면 1 m로 물러서서 맨눈으로도 보이는지 살핍니다. 양쪽 가림판을 같은 조명에서 번갈아 봅니다.</li>

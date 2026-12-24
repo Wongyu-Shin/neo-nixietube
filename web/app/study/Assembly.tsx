@@ -377,6 +377,7 @@ export function Subjects({ active }: { active: string }) {
           {v.name}
         </Link>
       ))}
+      <Link href="/gallium/bowl#view">거울 속 여섯 방울</Link>
       <Link href="/gallium/cups#rig">방울과 유리판 · 왕복</Link>
       <Link href="/gallium/peel#view">유리에서 박리</Link>
       <Link href="/gallium/stagger#rig">엇갈린 감지선</Link>

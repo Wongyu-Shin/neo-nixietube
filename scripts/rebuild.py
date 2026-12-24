@@ -29,13 +29,18 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
     ]:
         env[key] = "1"
 
-    def run(*args):
+    def run(*args, environment=None):
         print("+", shlex.join(map(str, args)), flush=True)
         if not preview:
-            subprocess.run(args, cwd=ROOT, check=True, env=env)
+            subprocess.run(args, cwd=ROOT, check=True, env=env if environment is None else environment)
 
     def module(name, *args):
-        run(sys.executable, "-m", name, *map(str, args))
+        run_env = env
+        if name in {"cad.bowl_card", "cad.bowl_cross", "cad.bowl_shutter"}:
+            # Use the bundled font's modification time for derived TrueType subsets.
+            run_env = env.copy()
+            run_env.setdefault("SOURCE_DATE_EPOCH", "1699201241")
+        run(sys.executable, "-m", name, *map(str, args), environment=run_env)
 
     def compile_native(name, folder, output):
         run(
@@ -415,6 +420,29 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
             options = ["--spice", spice.resolve()] if spice else []
             module("sim.core_amp", *options)
             module("cad.core_pack", mesh)
+        if stage == "bowl-sources":
+            module("sim.bowl_sources", work / "bowl", "--download")
+        if stage == "bowl":
+            options = ["--spice", spice.resolve()] if spice else []
+            module("sim.bowl_report", work / "bowl", *options)
+            module("sim.bowl_optics")
+            module("sim.bowl_chord")
+            module("cad.bowl_pack", mesh)
+            module("cad.bowl_card")
+            module("sim.bowl_turn", work / "bowl")
+            module("sim.bowl_depth", work / "bowl")
+            module("sim.bowl_forecast")
+            module("sim.bowl_drive")
+            module("sim.bowl_spots")
+            module("sim.bowl_stress")
+            module("sim.bowl_pair")
+            module("cad.bowl_shutter")
+            module("sim.bowl_gloss_report")
+            module("sim.bowl_centres")
+            module("sim.bowl_clear")
+            module("sim.bowl_anchor")
+            module("sim.bowl_chart")
+            module("cad.bowl_cross")
         if stage == "cups":
             sock, bare = work / "cups" / "socket", work / "cups" / "bare"
             module("sim.cup_runs", sock, "--socket", "--jobs", jobs)
@@ -610,6 +638,7 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
                             "stagger",
                             "peel",
                             "cups",
+                            "bowl",
                             "loupe",
                             "comb",
                         )
@@ -649,7 +678,7 @@ if __name__ == "__main__":
     p.add_argument(
         "steps",
         nargs="+",
-        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split meter bounce sleeve lift orbit settled oilview memory vane vane3d relax current turn transit loupe force head tilt rail core stagger peel-sources peel cups attraction oxygen filters comb-screen comb-field comb-shape comb-report comb-drive render".split(),
+        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split meter bounce sleeve lift orbit settled oilview memory vane vane3d relax current turn transit loupe force head tilt rail core stagger peel-sources peel cups bowl-sources bowl attraction oxygen filters comb-screen comb-field comb-shape comb-report comb-drive render".split(),
     )
     p.add_argument("--jobs", type=int, default=3)
     p.add_argument(
@@ -659,7 +688,7 @@ if __name__ == "__main__":
     p.add_argument(
         "--spice",
         type=Path,
-        help="Optional ngspice executable for split, meter, bounce, current, core, stagger, peel, cups and comb-drive",
+        help="Optional ngspice executable for split, meter, bounce, current, core, stagger, peel, cups, bowl and comb-drive",
     )
     args = p.parse_args()
     if args.jobs < 1:

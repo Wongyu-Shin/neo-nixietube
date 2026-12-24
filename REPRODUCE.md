@@ -402,6 +402,34 @@ python scripts/rebuild.py "$work" sources render --models peel
 - 네 번째 줄에 `--spice /경로/ngspice`를 더하면 고정 정전용량의 증폭기 회로를 별도로 계산해 `metal-peel-spice.csv`를 쓴다. ngspice 47로 확인했다. 생략하면 이 표는 갱신하지 않고 `metal-peel-check.cir`를 생성한다. 회로 적분용 299행의 `metal-peel-source.csv`는 위 판독기에 바로 넣을 수 없다.
 - 마지막 명령은 정지 장면 일곱 장을 다시 그릴 때만 사용한다. Blender의 설정은 `optics/views.txt`와 `optics/peel.py`를 따른다. 웹 저장소에서는 `tests/web/peel.test.ts`가 표의 수치, 두 전하 판독 알고리즘과 GLB로 저장할 삼각형의 폐곡면·부피를 대조한다.
 
+### 두 거울과 방울 하나의 움직임
+
+먼저 위의 Python 환경에 OpenCV를 더한다. 명령행에서 `ngspice`를 찾을 수 있게 설치하거나 `bowl` 뒤에 `--spice /경로/ngspice`를 붙인다. 교차 검산에는 ngspice 47을 썼다. 아래 명령은 이 절만 처음부터 확인할 때 쓴다.
+
+```sh
+python -m pip install opencv-python-headless==4.13.0.92
+work="$(mktemp -d)"
+python scripts/rebuild.py "$work" bowl-sources
+python scripts/rebuild.py "$work" bowl
+BOWL_ORIGINALS="$work/bowl" python -m pytest tests/sim/test_bowl.py -q
+```
+
+- `bowl-sources`는 [Joshipura 등](https://doi.org/10.1021/acsami.8b13099)의 부록 세 건과 [Chen과 Lee](https://doi.org/10.1021/acsami.9b12493)의 부록 네 건을 출판사 보관소에서 받는다. 원본은 연구 묶음에 넣지 않는다. ACS Figshare에 표시된 조건은 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)이다. 원본 파일을 갖고 있으면 `$work/bowl/`에 원래 이름으로 두고 다운로드를 생략한다. `sim/bowl_sources.py`와 `web/app/gallium/bowl/sources.json`에 파일 지문과 그림 크기가 있다.
+- 여섯 영상의 1,352장을 읽는다. C2와 C3의 시각은 컨테이너의 재생 속도 대신 화면에 표시된 촬영 번호를 확인해 3,600 Hz와 500 Hz로 복원한다. `metal-bowl-roll.csv`의 27~123번은 0부터 센 C3 장면이다. `bowl_volume`은 영상 평면에 수직인 두께를 조절해 한 가지 부피 보존 입체를 구성한다. `bowl_depth`에서 같은 부피와 옆모습으로 얻을 수 있는 중심 범위를 계산한다.
+- `bowl_turn`은 낙하와 되돌림의 하한을 구한다. `bowl_forecast`와 `bowl_drive`는 장면을 시간순으로 자른 뒤 접촉 가정을 다시 맞춘다. 회전 시나리오는 공개 영상에 없는 새 입력이다. `bowl_switch`의 140개 전환 중 4개는 `bowl_net`에서 초·미터·볼트 단위의 회로로 따로 검산한다. `metal-bowl-pair-36.csv`는 두 시각이 0.25 ms 어긋난 합성 예제다. 전극 기록이 있는 원자료로 해석하지 않는다.
+- `bowl_aperture`와 `bowl_chord`는 투명창과 유한한 거울의 가림을, `bowl_gloss`와 `bowl_flex`는 편광과 휨을 계산한다. `bowl_pair`는 ±30°가 같은 뒤판을 쓰는 조건에서 판독이 실패하는 조합을 찾는다. `metal-bowl-double.csv`의 위치 등 16개 입력은 −1~1로 정규화돼 있고 `worst`에서 물리 단위로 변환한다.
+- `cad.bowl_pack`은 부품 81개가 들어간 STEP과 방울을 포함한 GLB를 만든다. STEP 파일의 첫 부분에는 실행 시각이 찍힌다. PDF 네 개에서 글꼴에 들어가는 시각은 `SOURCE_DATE_EPOCH`를 지정하지 않으면 동봉한 글꼴의 수정 시각으로 고정한다. 표적 치수는 100% 배율에서 50 mm 선으로 확인한다. `cradle`, `card`, `cross`는 실제 크기, `shutter`는 24배다.
+- 새 폴더에서 위 단계를 실행한 뒤 실험 그룹의 JSON 26개와 CSV 40개, CIR 한 개, GLB 한 개, 사진 판독용 WebP 일곱 개 및 인쇄 PDF 네 개를 대조한다. STEP은 작성 시각을 제외하고 비교한다. 브라우저 화면의 이미지 판독과 CSV 검사는 전체 저장소에서 `cd web` 후 `./node_modules/.bin/vitest run tests/web/bowl.test.ts`로 실행한다. 5개 광선 추적 장면에서 해상도·회전·색 차이를 바꾼 240건을 검산한다.
+
+렌더링에는 Blender와 Poppler의 `pdftocairo`, `cwebp`, FFmpeg가 필요하다. 데이터와 인쇄물만 확인하는 경우에는 생략한다. 방울 표면은 갈륨·인듐의 가시광 드루드 근사와 얇은 산화층을 쓴다. 외부 광원과 유리창, 거울의 광선을 추적한 장면이다. 발광 스펙트럼을 측정한 자료가 아니다.
+
+```sh
+python scripts/rebuild.py "$work" sources
+python scripts/rebuild.py "$work" render --models bowl
+```
+
+`optics/views.txt`에서 크기·표본 수를 바꿀 수 있다. `NX_CPU=1`은 CPU 전용 실행이다. 기존 작업과 모형·해상도·재질이 같을 때만 `NX_RESUME=1`로 완성된 연속 장면 PNG를 재사용한다. `optics/bowl_sheet.py`는 인쇄 PDF의 254 dpi 면을 종이와 가림 원판에 입힌다. 나머지 장면에서는 홈과 조립품을 직접 움직인다. 연속 장면은 회전 61장, 촬영 운동 97장, 새 손잡이 입력 151장씩 두 묶음이다. `optics/bowl_media.py`는 각 WebP를 독립적으로 압축해 NBL1 헤더, 장면 수와 시작 오프셋, 마지막 바이트 다음의 오프셋을 붙인다. 수치는 리틀엔디언 32비트다. 20배 느린 MP4에서 건너뛴 촬영 번호에는 직전 장면을 유지한다. 웹·동영상 전체는 GitHub 저장소에서 받는다.
+
 ### 유리와 액체금속을 따로 옮기는 두 감지관
 
 저장된 `web/app/gallium/peel/shapes.json`에서 두 번째 영상의 분리 이후 윤곽을 가져온다. 전하 기록은 시험용으로 만든 전압이다. 원영상을 다시 읽으려면 먼저 앞의 박리 재현 절차를 실행한다. 유리와 금속의 전하량을 추정하는 일은 저장된 계산표만으로 실행할 수 있다.

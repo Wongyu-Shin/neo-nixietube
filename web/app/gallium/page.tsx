@@ -67,6 +67,9 @@ export default function Gallium() {
           필요합니다.
         </p>
         <div className="actions">
+          <Link className="btn" href="/gallium/bowl#view">방울 하나와 거울 두 장 · 3D</Link>
+          <Link className="btn" href="/gallium/bowl/drive">방울이 돌아오지 않을 때의 무늬</Link>
+          <Link className="btn" href="/gallium/bowl/switch">멈춘 원인이 전기력인지 구별하려면</Link>
           <Link className="btn" href="/gallium/cups#rig">유리와 방울을 각각 다른 관에 넣기 · 3D</Link>
           <Link className="btn" href="/gallium/cups/return#reader">앞뒤로 움직인 전압 기록과 오염 대조</Link>
           <Link className="btn" href="/gallium/peel">유리에서 실제로 떨어지는 방울 · 영상 6편과 3D</Link>
