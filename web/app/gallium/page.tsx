@@ -67,6 +67,8 @@ export default function Gallium() {
           필요합니다.
         </p>
         <div className="actions">
+          <Link className="btn" href="/gallium/shell#view">유리 너머에서 당기는 힘 · 3D 압력 지도</Link>
+          <Link className="btn" href="/gallium/shell/wall">방울과 유리의 전하가 서로 다르면</Link>
           <Link className="btn" href="/gallium/bowl#view">방울 하나와 거울 두 장 · 3D</Link>
           <Link className="btn" href="/gallium/bowl/drive">방울이 돌아오지 않을 때의 무늬</Link>
           <Link className="btn" href="/gallium/bowl/switch">멈춘 원인이 전기력인지 구별하려면</Link>

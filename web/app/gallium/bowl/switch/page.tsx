@@ -112,6 +112,11 @@ export default function Page() {
           0.00026까지입니다. 그때는 10% 예측을 버립니다. 전압 하나만 보고 전하량, 전력 또는 발광을 판단하지
           않습니다.
         </p>
+        <p>
+          Γ와 C를 따로 가정하지 않고 <Link href="/gallium/shell">전극과 방울의 모양에서 같이 계산</Link>할 수 있습니다.
+          두 원판의 크기와 간격을 바꾸고, 방울이 늘어날 때도 <Link href="/gallium/shell/search">목표 10%와 남은 틈 20 µm</Link>를 동시에 지키는지 확인합니다.
+          <Link href="/gallium/shell/support">중력과 지지점</Link> 때문에 잃을 수 있는 차이도 함께 봅니다.
+        </p>
       </Section>
       <Section id="when" n="04 / 05" title="차이가 큰 시각과 읽기 좋은 시각이 다릅니다">
         <Schedule />

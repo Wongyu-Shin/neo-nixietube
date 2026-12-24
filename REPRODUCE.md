@@ -402,6 +402,26 @@ python scripts/rebuild.py "$work" sources render --models peel
 - 네 번째 줄에 `--spice /경로/ngspice`를 더하면 고정 정전용량의 증폭기 회로를 별도로 계산해 `metal-peel-spice.csv`를 쓴다. ngspice 47로 확인했다. 생략하면 이 표는 갱신하지 않고 `metal-peel-check.cir`를 생성한다. 회로 적분용 299행의 `metal-peel-source.csv`는 위 판독기에 바로 넣을 수 없다.
 - 마지막 명령은 정지 장면 일곱 장을 다시 그릴 때만 사용한다. Blender의 설정은 `optics/views.txt`와 `optics/peel.py`를 따른다. 웹 저장소에서는 `tests/web/peel.test.ts`가 표의 수치, 두 전하 판독 알고리즘과 GLB로 저장할 삼각형의 폐곡면·부피를 대조한다.
 
+### 유리 밖 전극과 갈륨 방울
+
+이 절은 이전 실험에서 얻은 방울의 크기와 비교 강성을 고정한 채 새 전하를 가정한다. 원본 영상이 없어도 수치 계산이 가능하다. ZIP과 저장소의 파일을 다시 쓰므로 새 폴더에서 실행한다. 위 Python 환경에 CadQuery, trimesh, SciPy, Pillow, Matplotlib, fontTools, Brotli와 아래 렌더링 의존성을 준비한다. 회로 대조에는 ngspice 47을 썼다.
+
+```sh
+work="$(mktemp -d)"
+python -m pytest tests/sim/test_shell.py -q
+python scripts/rebuild.py "$work" shell --jobs 2 --preview
+python scripts/rebuild.py "$work" shell --jobs 2 --spice "$(command -v ngspice)"
+python -m pytest tests/sim/test_shell.py -q
+```
+
+- 원본과 같은 설정에서 다시 검산하려면 한 폴더에서 계산 중인 표를 수정하지 않는다. 광학 계산은 특히 오래 걸린다. 전체 명령에 앞서 `python -m sim.shell_guard`와 `python -m sim.shell_leads`만 실행하면 경계의 부호와 배선 용량을 빠르게 확인할 수 있다. 원본 표는 `web/public/lab/metal-shell-*.csv`, 화면용 자료는 `web/app/gallium/shell/*.json`이다. 표마다 각도가 도 또는 라디안, 거리가 mm 또는 µm이므로 [자료실](https://wongyu-shin.github.io/neo-nixietube/gallium/shell/audit/#data)의 열 설명을 따른다.
+- `shell_field`, `shell_cap`, `shell_atlas`는 구형 방울의 전하 전달과 두 전극을 계산한다. `shell_space`는 같은 곡면에서 정지한 외부 도체에 허용된 전하 분포 공간을 넓혀 상한을 비교한다. `shell_surface`는 부피와 중심을 고정한 채 전기 압력과 표면장력의 평형을 풀고 `shell_plane`은 무한 평판의 푸리에 응답을 쓴다. 두 해법은 서로 다른 유리 형상을 다룬다.
+- `shell_trials`, `shell_map`은 21개 모양과 압력 지도를 만든다. `shell_search`, `shell_repeat`, `shell_edge` 순으로 768가지 형상의 낮은 차수와 높은 차수를 비교한다. 비어 있는 열은 미수렴을 포함한다. 한 경로에서 풀리지 않았다는 이유만으로 평형이 없다고 결론 내릴 수 없다.
+- `shell_modes`의 강성은 힘과 에너지 및 선형 응답에서 각각 계산한다. `shell_support`는 구 궤적의 수직 하중과 받침을 보정한다. `shell_circuit`은 `metal-shell-{point,wide,sheet}.cir`를 생성하고 945개 주파수·손실·형상 조건을 비교한다. `shell_width`, `shell_stock`, `shell_window`, `shell_fraction`과 `shell_guard`는 신호 기울기와 잔류 전하 비를 바꾼다. 145 µm 평판, 처음 틈 49 µm, 유전율 4.6, 폭 1.25 mm, 전하 90 pC, 반대 전하 45%의 k400 열이 36차와 72차에서 서로 다른 부호인지 확인한다. `shell_leads`의 90개 공기 중 전선은 원통 두 개만의 비교다.
+- `shell_slit`의 파동 계산은 렌더링에 의존하지 않는다. `shell_sight`, `shell_sections`, `shell_round`, `shell_three`, `shell_fan`은 파장과 편광에 따라 단면별 밝기를 계산한다. `shell_contrast`는 이동만으로 가능한 구의 혼합과 형상의 차이를 선형계획법으로 비교한다. `shell_blind`는 보지 않은 구 높이와 촘촘한 격자의 대조군이다. `cad.shell_card`는 A4 한 장, `sim.shell_photo`는 카메라와 종이 변형을 바꾼 시험용 영상 다섯 장을 만든다.
+- `cad.shell_pack`의 STEP 네 개에는 처음 틈을 재는 완전한 구가 있다. GLB 네 개에는 변형된 삼각형 표면이 들어 있다. 좌표는 mm로 저장한다. STEP의 생성 시각과 광선 추적 결과의 미세한 장치 차이는 물성 비교에 쓰지 않는다. 저장소에서는 `web` 디렉터리에서 `npx vitest run shell.test`로 계산표 44개의 필터, 보정 실패, 광학 구분, 전기 판정을 검사한다.
+- 정지 장면 14장과 시점 81개씩 두 묶음을 새로 만들려면 먼저 같은 작업 폴더에 `python scripts/rebuild.py "$work" sources`로 광원 자료를 준비한다. Blender와 cwebp가 있는 환경에서 `NX_CPU=1 python scripts/rebuild.py "$work" render --models shell`을 실행한다. `optics/shell_cell.py`가 금속 형상을 만들고 `optics/shell_media.py`가 두 묶음을 NBL1으로 저장한다. 각 프레임은 시점만 바꿔 별도로 계산한다. 높이각은 −70°부터 +70°까지 1.75° 간격이다.
+
 ### 두 거울과 방울 하나의 움직임
 
 먼저 위의 Python 환경에 OpenCV를 더한다. 명령행에서 `ngspice`를 찾을 수 있게 설치하거나 `bowl` 뒤에 `--spice /경로/ngspice`를 붙인다. 교차 검산에는 ngspice 47을 썼다. 아래 명령은 이 절만 처음부터 확인할 때 쓴다.

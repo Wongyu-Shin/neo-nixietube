@@ -1,8 +1,8 @@
 export type Reel = "spin" | "roll";
-export type Take = Reel | "past" | "combined";
+export type Take = Reel | "past" | "combined" | "shell-bowl" | "shell-sheet";
 export function indexes(buffer: ArrayBuffer, kind: Take) {
   const a = new DataView(buffer);
-  const count = kind === "spin" ? 61 : kind === "roll" ? 97 : 151;
+  const count = kind === "spin" ? 61 : kind === "roll" ? 97 : kind.startsWith("shell-") ? 81 : 151;
   const offset = 8 + (count + 1) * 4;
   if (
     a.byteLength <= offset ||
@@ -27,7 +27,8 @@ export function indexes(buffer: ArrayBuffer, kind: Take) {
   });
 }
 export async function reel(kind: Take, base: string, signal: AbortSignal) {
-  const response = await fetch(base + "/optics/bowl-" + kind + ".bin", { signal });
+  const file = kind.startsWith("shell-") ? kind : "bowl-" + kind;
+  const response = await fetch(base + "/optics/" + file + ".bin", { signal });
   if (!response.ok) throw Error();
   const buffer = await response.arrayBuffer(),
     limits = indexes(buffer, kind);

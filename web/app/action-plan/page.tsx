@@ -240,6 +240,18 @@ export default function ActionPlan() {
          <li><Link href="/gallium/peel/read#reader">전하 판독기</Link>에서 ‘약한 신호 · 이동’과 ‘약한 신호 · 정지’를 차례로 고르고 모든 소실 시간으로 검산하세요. 처음 양을 정할 수 있는지 비교합니다.</li>
          <li><Link href="/gallium/peel/test#cost">독립 반복 수와 소요량</Link>을 정해 의뢰 기록지를 저장합니다. 집에서는 영상·기포 대조까지만 확인합니다. 실제 금속은 제품별 취급과 회수, 밀봉 시험을 담당할 기관의 견적을 따로 받습니다.</li>
        </ol>
+       <h3 id="shell">유리에서 떨어진 뒤에는 틈과 전하를 함께 봅니다</h3>
+       <figure className={study.paper}>
+         <div className="pair"><Figure name="shell-stack-4" alt="유리와 두 원판 위쪽에 놓인 은빛 방울"/><Figure name="shell-throat-4" alt="변형된 방울과 유리 사이로 빛이 지나가는 틈"/></div>
+         <figcaption>왼쪽에서 유리가 방울과 전극 사이를 가릅니다. 오른쪽은 같은 평판을 옆에서 본 모습입니다. 전하를 넣으면 금속 표면이 아래로 당겨져 틈이 좁아질 수 있습니다.</figcaption>
+       </figure>
+       <ol>
+         <li><Link href="/gallium/shell#view">3D 압력 지도</Link>에서 곡면과 평판을 바꾸고 같은 자리를 눌러 보세요. 흰색 띠는 주변 조명이 비치는 곳입니다. 색으로 바꿔야 가장 강한 힘의 위치를 확인할 수 있습니다.</li>
+         <li><Link href="/gallium/shell/card#read">A4 판독기</Link>에서 인쇄 원본을 읽습니다. B와 D의 가운데가 같은데도 양끝에서 약 1.36 mm 차이가 나는지 확인합니다. 집에서는 금속을 꺼낼 필요가 없습니다.</li>
+         <li><Link href="/gallium/shell/trace#three">세 곳의 밝기</Link>에서 ‘구 21 µm’를 고르고 실제 조명 반각을 바꾸세요. 멀쩡한 구를 변형됐다고 판단할 수 있다면 광원을 먼저 고정합니다.</li>
+         <li><Link href="/gallium/shell/wall#response">유리 위 자국</Link>에 반대 전하 40%와 60%를 번갈아 둡니다. 그다음 <Link href="/gallium/shell/leads#calculator">전선과 누설</Link>을 바꿔도 두 경우를 가릴 수 있는지 봅니다. 작은 차이만 남으면 <Link href="/gallium/shell/audit#data">계산 해상도와 수치</Link>를 먼저 검산합니다.</li>
+       </ol>
+       <div className="actions"><Download file="metal-shell-card.pdf">틈을 180배 키운 비교판</Download><Link className="btn" href="/gallium/shell/cover#shop">국내 평판 가격과 두께</Link></div>
        <figure className={study.paper} id="cups">
          <div className="pair"><Figure name="cups-centre-0" alt="유리판을 떠난 갈륨 합금과 그림자"/><Figure name="cups-pocket-49" alt="금속관 중심에 들어간 방울"/></div>
          <figcaption>두 면이 분리됐다는 것을 확인한 뒤에는 양쪽에 남은 전하를 따로 봅니다. 두 관의 입구에서 전극까지 얼마나 떨어져야 할까요?</figcaption>

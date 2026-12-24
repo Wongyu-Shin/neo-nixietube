@@ -26,6 +26,15 @@
 - [3D 조립체](https://wongyu-shin.github.io/neo-nixietube/viewer/?model=comb&digit=6)에서 숫자를 고른다. [잔열에 따른 구동](https://wongyu-shin.github.io/neo-nixietube/planar/comb/clock/)과 [반사광과 필터](https://wongyu-shin.github.io/neo-nixietube/planar/comb/optics/)에서 속도와 밝기를 비교한다.
 - [종이 판독표와 시험편 견적](https://wongyu-shin.github.io/neo-nixietube/planar/comb/bench/)에서 집에서 확인할 판독성과 전문 시험의 접합·밀봉·발광 조건을 나눴다. STEP은 압력 차가 없는 내부 전극 조립도다.
 
+## 방울과 유리에 남은 전하를 구분하기
+
+[![곡면 전극 안의 은빛 방울과 유리](web/public/optics/shell-cup-2.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/shell/)
+
+- [3D 압력 지도](https://wongyu-shin.github.io/neo-nixietube/gallium/shell/#view)에서 방울을 돌려 보고 표면을 짚는다. 곡면과 평판에서 같은 전하를 주어도 압력이 최대인 곳이 다르다. 전하를 크게 하면 방울이 길어져 유리에 닿을 수 있다.
+- [유리 위 자국의 역할](https://wongyu-shin.github.io/neo-nixietube/gallium/shell/wall/#response)에서 방울을 +90 pC로 두고 자국을 −36 pC에서 −54 pC로 바꾸면 계산한 가로 힘의 방향이 바뀐다. 전하량은 시험 입력이다. 마른 유리에서 합금이 실제로 얻는 값은 [동시 측정](https://wongyu-shin.github.io/neo-nixietube/gallium/cups/)이 필요하다.
+- [180배로 그린 A4](web/public/lab/metal-shell-card.pdf)에서 가운데 틈이 같은 두 윤곽의 양 끝을 비교한다. [사진 판독](https://wongyu-shin.github.io/neo-nixietube/gallium/shell/card/#read), [실물 크기에서 빛이 퍼지는 계산](https://wongyu-shin.github.io/neo-nixietube/gallium/shell/trace/#three), [전선 길이와 누설](https://wongyu-shin.github.io/neo-nixietube/gallium/shell/leads/) 순서로 실패 원인을 좁힌다.
+- [계산표 44개와 원자료 필터](https://wongyu-shin.github.io/neo-nixietube/gallium/shell/audit/#data)에서 전극 768개, 표면의 안정성, 틈의 밝기와 회로 검산을 확인한다. 모형의 범위와 다시 계산하는 방법은 [재현 문서](REPRODUCE.md#유리-밖-전극과-갈륨-방울)를 따른다.
+
 ## 거울 두 장과 은빛 한 방울
 
 [![검은 관 안쪽에서 여섯 방향으로 비친 방울](web/public/optics/bowl-six-0.webp)](https://wongyu-shin.github.io/neo-nixietube/gallium/bowl/)

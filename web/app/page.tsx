@@ -71,6 +71,22 @@ export default function Home() {
           ))}
         </div>
         <div className="studyLinks">
+          <Link href="/gallium/shell#view" className="work">
+            <Icon name="cube" size={27} />
+            <div>
+              <h3>유리 너머 은빛 방울의 힘</h3>
+              <p>‘압력 지도’에서 방울을 돌리고 표면을 눌러 보세요. 전하가 방울을 잡아당기는 곳에 색이 나타납니다.</p>
+            </div>
+            <Icon name="arrow" />
+          </Link>
+          <Link href="/gallium/shell/card#read" className="work">
+            <Icon name="lab" size={27} />
+            <div>
+              <h3>방울이 늘어났을까, 내려왔을까</h3>
+              <p>가운데 틈이 같은 두 방울을 구별해 보세요. 종이에 확대한 윤곽을 사진으로 읽습니다.</p>
+            </div>
+            <Icon name="arrow" />
+          </Link>
           <Link href="/gallium/bowl/paper#read" className="work">
             <Icon name="lab" size={27} />
             <div>

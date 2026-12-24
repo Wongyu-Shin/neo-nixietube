@@ -36,7 +36,7 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
 
     def module(name, *args):
         run_env = env
-        if name in {"cad.bowl_card", "cad.bowl_cross", "cad.bowl_shutter"}:
+        if name in {"cad.bowl_card", "cad.bowl_cross", "cad.bowl_shutter", "cad.shell_card"}:
             # Use the bundled font's modification time for derived TrueType subsets.
             run_env = env.copy()
             run_env.setdefault("SOURCE_DATE_EPOCH", "1699201241")
@@ -420,6 +420,34 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
             options = ["--spice", spice.resolve()] if spice else []
             module("sim.core_amp", *options)
             module("cad.core_pack", mesh)
+        if stage == "shell":
+            module("sim.shell_atlas")
+            module("sim.shell_space")
+            module("sim.shell_trials")
+            module("sim.shell_map")
+            module("sim.shell_search")
+            module("sim.shell_repeat", "--jobs", jobs)
+            module("sim.shell_edge")
+            module("sim.shell_modes")
+            module("sim.shell_support")
+            options = ["--spice", spice.resolve()] if spice else []
+            module("sim.shell_circuit", *options)
+            module("sim.shell_width", "--jobs", jobs)
+            module("sim.shell_stock")
+            module("sim.shell_window")
+            module("sim.shell_fraction")
+            module("sim.shell_guard")
+            module("sim.shell_leads")
+            module("sim.shell_sight", "--jobs", jobs)
+            module("sim.shell_sections", "--jobs", jobs)
+            module("sim.shell_round", "--jobs", jobs)
+            module("sim.shell_three", "--jobs", jobs)
+            module("sim.shell_fan", "--jobs", jobs)
+            module("sim.shell_contrast")
+            module("sim.shell_blind", "--jobs", jobs)
+            module("cad.shell_pack")
+            module("cad.shell_card")
+            module("sim.shell_photo")
         if stage == "bowl-sources":
             module("sim.bowl_sources", work / "bowl", "--download")
         if stage == "bowl":
@@ -639,6 +667,7 @@ def build(work, steps, jobs, preview=False, models=(), spice=None):
                             "peel",
                             "cups",
                             "bowl",
+                            "shell",
                             "loupe",
                             "comb",
                         )
@@ -678,7 +707,7 @@ if __name__ == "__main__":
     p.add_argument(
         "steps",
         nargs="+",
-        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split meter bounce sleeve lift orbit settled oilview memory vane vane3d relax current turn transit loupe force head tilt rail core stagger peel-sources peel cups bowl-sources bowl attraction oxygen filters comb-screen comb-field comb-shape comb-report comb-drive render".split(),
+        choices="check sources geometry planar metal sensing sliding pressure merge prism bubble neon emission feedback patch reader bridge facing liner flex streak kinetic pulse relay recheck induction flash uv guide rings rim board edge ratio split meter bounce sleeve lift orbit settled oilview memory vane vane3d relax current turn transit loupe force head tilt rail core stagger peel-sources peel cups bowl-sources bowl shell attraction oxygen filters comb-screen comb-field comb-shape comb-report comb-drive render".split(),
     )
     p.add_argument("--jobs", type=int, default=3)
     p.add_argument(
@@ -688,7 +717,7 @@ if __name__ == "__main__":
     p.add_argument(
         "--spice",
         type=Path,
-        help="Optional ngspice executable for split, meter, bounce, current, core, stagger, peel, cups, bowl and comb-drive",
+        help="Optional ngspice executable for split, meter, bounce, current, core, stagger, peel, cups, bowl, shell and comb-drive",
     )
     args = p.parse_args()
     if args.jobs < 1:

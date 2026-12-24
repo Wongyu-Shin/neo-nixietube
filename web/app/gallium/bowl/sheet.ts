@@ -64,7 +64,7 @@ function blobs({ width: w, height: h, data }: Pixels, level: number) {
   return dots.sort((a, b) => b.a - a.a).slice(0, 12);
 }
 // Map a unit rectangle to its quadrilateral projection.
-export function plane(points: Point[]) {
+export function plane(points: Point[], height = 119) {
   if (points.length !== 4 || !points.every((q) => Number.isFinite(q.x) && Number.isFinite(q.y)))
     throw Error("모서리 4개를 확인하세요.");
   const [p, q, r, s] = points;
@@ -86,7 +86,7 @@ export function plane(points: Point[]) {
     D = (1 + h) * s.y - p.y;
   return (x: number, y: number) => {
     const u = (x - 25) / 160,
-      v = (y - 45) / 119,
+      v = (y - 45) / height,
       t = 1 + g * u + h * v;
     return { x: (p.x + A * u + B * v) / t, y: (p.y + C * u + D * v) / t };
   };
@@ -94,7 +94,7 @@ export function plane(points: Point[]) {
 function dist(p: Point, q: Point) {
   return Math.hypot(p.x - q.x, p.y - q.y);
 }
-function corners(dots: ReturnType<typeof blobs>) {
+function corners(dots: ReturnType<typeof blobs>, height = 119) {
   const result: { points: Point[]; fit: number; key: Point }[] = [];
   for (let i = 0; i < dots.length - 3; i++)
     for (let j = i + 1; j < dots.length - 2; j++)
@@ -114,13 +114,13 @@ function corners(dots: ReturnType<typeof blobs>) {
               if (Math.min(...ps.map((q, u) => dist(q, ps[(u + 1) % 4]))) < 85) continue;
               let call: ReturnType<typeof plane>;
               try {
-                call = plane(ps);
+                call = plane(ps, height);
               } catch {
                 continue;
               }
               const a = call(45, 45),
                 est = dist(call(25, 45), call(185, 45)) / 160;
-              const l = dist(call(25, 45), call(25, 164)) / 119;
+              const l = dist(call(25, 45), call(25, 45 + height)) / height;
               if (
                 l / est > 2 ||
                 l / est < 0.5 ||
@@ -145,6 +145,10 @@ function corners(dots: ReturnType<typeof blobs>) {
     throw Error("파란 점의 순서가 불분명합니다. 표적이 더 크게 나오도록 찍어 주세요.");
   return result[0];
 }
+export function blueFrame(image: Pixels, level: number, height = 119) {
+  if (!Number.isFinite(height) || height <= 0) throw Error("표적 높이 설정을 확인하세요.");
+  return corners(blobs(image, level), height);
+}
 export function expected(angle: number) {
   const cx = spec.origin[0] + spec.arm * Math.sin(angle * rad),
     cy = spec.origin[1] + spec.arm * Math.cos(angle * rad);
@@ -166,7 +170,7 @@ export function expected(angle: number) {
 }
 export function measure(image: Pixels, level = 40) {
   const { width: w, height: h, data } = image;
-  const fit = corners(blobs(image, level));
+  const fit = blueFrame(image, level);
   const xy = plane(fit.points);
   function at(x: number, y: number) {
     const p = xy(x, y);
