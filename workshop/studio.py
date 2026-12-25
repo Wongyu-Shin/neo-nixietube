@@ -312,6 +312,10 @@ def build():
         import setwire
 
         setwire.build(sys.modules[__name__])
+    elif kind == "rod":
+        import setrod
+
+        setrod.build(sys.modules[__name__])
     elif kind == "scope":
         import setscope
 

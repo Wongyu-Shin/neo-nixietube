@@ -24,13 +24,15 @@ function pixel({ width: w, height: h, data: d }: Raster, x: number, y: number) {
 }
 // Rotate the sampled patch around the axle. The score is a normalized,
 // zero-mean intensity correlation and does not use marker hue.
-export function match([a, b]: Pair, c: XY, p: XY) {
+export function match([a, b]: Pair, c: XY, p: XY, marker = false) {
   const r = Math.hypot(p[0] - c[0], p[1] - c[1])
   if (r < 24 || a.width !== b.width || a.height !== b.height) return null
   const samples: number[][] = []
   for (let i = -24; i <= 24; i++) {
-    const u = rotated(c, p, i * 1.45)
-    for (let j = -10; j <= 15; j++) {
+    // The white label on the vertical fixture subtends about ±20°. Keep
+    // its central patch clear of the stationary arm and bobbin face.
+    const u = rotated(c, p, i * (marker ? 0.62 : 1.45))
+    for (let j = marker ? -8 : -10; j <= (marker ? 8 : 15); j++) {
       const x = (u[0] - c[0]) * (1 + 0.025 * j),
         y = (u[1] - c[1]) * (1 + 0.025 * j)
       const value = pixel(a, c[0] + x, c[1] + y)

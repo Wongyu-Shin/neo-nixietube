@@ -162,6 +162,23 @@ export const parts: Item[] = [
     href: "https://www.devicemart.co.kr/goods/view?no=1282",
   },
   {
+    key: "rod",
+    label: "페라이트 막대",
+    desc: "Fair-Rite 4061378111 · 수지 모형으로 맞춰 보고 구입, 세금은 결제 시 확인",
+    unit: 3424,
+    quantity: 4,
+    ship: 20000,
+    free: 60000,
+    href: "https://www.digikey.kr/en/products/detail/fair-rite-products-corp/4061378111/8599600",
+  },
+  {
+    key: "charges",
+    label: "수입 관련 비용",
+    desc: "세금·수수료 등 결제 총액과의 차액을 확인하세요. 포함된 경우 보유로 처리합니다.",
+    unit: null,
+    ship: 0,
+  },
+  {
     key: "holder",
     label: "틀과 고정대",
     desc: "권선 틀, 받침, 지지대와 높이판, 고정구, 실, 버튼, 배선과 접합",
@@ -294,6 +311,14 @@ export const budgets = [
     print: 2,
     caption:
       "대기 중 한 코일로 밀기 또는 네 코일로 돌리기 중 한 시험의 재료입니다. 배치와 기록지 두 장을 포함합니다. 회전용 지지대 도안도 인쇄하면 수량을 3으로 바꾸세요. 전류 제한 전원과 계측기, 틀과 고정대는 실비를 넣습니다.",
+  },
+  {
+    key: "rod",
+    name: "바닥 네 코일",
+    supply: stator + " rod charges",
+    print: 2,
+    caption:
+      "마른 고리와 높이판, 심을 바꿔 비교하는 한 세트입니다. 기존 시험대의 전원이 있으면 보유를 표시하세요. 수지 심만 시험할 때는 페라이트와 수입 비용을 같이 뺍니다. 합금과 용기는 쓰지 않습니다.",
   },
   {
     key: "neon",

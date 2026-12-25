@@ -40,6 +40,12 @@ PLATES = [
     ("rig", "parts", 1010, 96, [1]),
     ("rig", "loop", 992, 96),
     ("rig", "measure", 1100, 88, [0, 10]),
+    ("rod", "front", 1536, 176),
+    ("rod", "silver", 1180, 220),
+    ("rod", "bare", 1180, 136),
+    ("rod", "pack", 1230, 124),
+    ("rod", "test", 1350, 134),
+    ("rod", "eye", 1100, 132, [0, 650]),
     ("scope", "wide", 1380, 102),
     ("scope", "front", 1430, 110),
     ("scope", "close", 1080, 120),
@@ -81,6 +87,7 @@ MODELS = [
     "mock",
     "swing",
     "scope",
+    "rod",
 ]
 
 
@@ -102,7 +109,7 @@ def convert(path, names, models):
             target = PHOTO / (stem.replace("--1", "") + ".webp")
             q = (
                 96
-                if stem.startswith(("scan-", "scope-eye"))
+                if stem.startswith(("scan-", "scope-eye", "rod-eye"))
                 else (85 if stem.startswith("jig-press") else 91)
             )
             img.convert("RGB").save(target, quality=q, method=6)

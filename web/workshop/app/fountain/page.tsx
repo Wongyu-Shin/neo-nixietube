@@ -33,9 +33,9 @@ export default function Fountain() {
                 연구합니다. 세로 유리관 한 개와 받침에 숨긴 코일 네 개로 어디까지 갈 수 있을까요?
               </p>
               <div className="actions">
-                <Go href="#surface">9초간의 움직임</Go>
-                <Go href="/fountain/beat/" quiet>
-                  짧은 원통과 코일 하나
+                <Go href="/fountain/vessel/">원통 바닥에 코일 숨기기</Go>
+                <Go href="#surface" quiet>
+                  옆면 코일의 9초 계산
                 </Go>
               </div>
             </div>
@@ -123,6 +123,15 @@ export default function Fountain() {
               실험입니다. 이 처리법은 가정용 조명에서 제외했습니다.
             </p>
             <p>
+              자석으로 한 덩어리를 움직인 사례도 있습니다.{" "}
+              <Out href="https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/liquid-metal-slug-actuated-by-an-unsteady-magnetic-field/B6731275360A3CEBCE3377C508107887">
+                2026년 유체역학 저널의 실험
+              </Out>
+              에서는 지름 86 mm 폴리스티렌 용기 속에 합금을 놓고 모터로 자석 한 쌍을 돌렸습니다. 자석 가까운
+              벽의 기준 자기장은 100 mT였습니다. 산화막과 마찰을 줄이기 위해 합금 전체를 수산화나트륨
+              수용액에 잠기게 했습니다. 건조한 저압 기체에서 자유롭게 방울이 떨어진 증거로 쓸 수 없습니다.
+            </p>
+            <p>
               실제 분사로 넘어갈 조건은 독립된 시험에서 관로가 저절로 채워지고, 한 번 껐다 켜도
               분리·회수·재시동이 반복되는 고속 영상과 질량 수지가 확보되는 것입니다. 현재는 출구도 순환
               관로도 없는 구조입니다.
@@ -153,6 +162,26 @@ export default function Fountain() {
         title="저압은 유리 안에만 가둡니다"
         intro="멈춰 있는 유리 벽을 자기장이 통과합니다. 모터 축을 통과시킬 구멍도, 액체와 닿는 펌프도 없습니다. 받침을 열어도 기체가 새지 않아야 합니다."
       >
+        <div className="split">
+          <Plate name="rod-front" alt="밸브가 보이지 않는 짧은 원통과 나무 받침" />
+          <div className="stack">
+            <h3>유리 밑에 코일을 모두 숨기는 안</h3>
+            <p>
+              옆면이 깨끗해지는 대신 바닥 두께가 성능을 좌우합니다. 심 끝에서 합금까지 5 mm인 계산에서는
+              중앙이 내려가도 유리와 만나는 선은 멈춰 있습니다. 유리의 두께를 줄이지 않고 이 거리를 확인하는
+              시험을 먼저 합니다.
+            </p>
+            <div className="actions">
+              <Go href="/fountain/vessel/">압력이 걸리는 곳</Go>
+              <Go href="/fountain/poles/" quiet>
+                감압 없이 힘 재기
+              </Go>
+            </div>
+          </div>
+        </div>
+        <div className="space">
+          <h3>아래는 원통 옆면을 코일로 감싼 비교안입니다</h3>
+        </div>
         <ObjectStudy />
         <div className="pair space">
           <div className="stack">

@@ -67,7 +67,7 @@ function matrix(file) {
   )
 }
 
-function fixture(file) {
+function fixture(file, rod = false) {
   const { b: portB, d, cpu, logs, advance, send } = open(file)
   const spec = require("../../web/workshop/app/data/swing.json")
   const marks = []
@@ -114,15 +114,25 @@ function fixture(file) {
     }
     const angle = (Math.atan2(bb * aa - ab * ba, ab * aa + bb * ba) * 180) / Math.PI
     if (c === "a") {
-      const values = spec.counts.map((x) => Math.sign(x) * Math.floor((Math.abs(x) * 200 + 64) / 128))
+      const values = spec.counts.map(
+        (x) => Math.sign(x) * Math.floor((Math.abs(x) * (rod ? 100 : 200) + 64) / 128),
+      )
       const periods = Array.from({ length: 32 }, (_, k) => k).some((k) =>
         duty.every((d, i) => d === values[(i + k) % 32]),
       )
       assert(periods, "A duty table changed")
     }
+    // This sinusoidal normalization checks commands only. The three coupled
+    // circuits and switching intervals are evaluated separately in poleprobe.
     const Z = Math.hypot(4.7 + 0.36 + 0.2 + 2 * 0.912908, ((2 * Math.PI * 16e6) / 510 / 32) * 0.000788)
     const currents = [(Math.sqrt(a / n) * 5) / Z, (Math.sqrt(b / n) * 5) / Z]
-    console.log(c, "four-coil estimate A/B", currents, "angle (if driven)", angle)
+    console.log(
+      c,
+      rod ? "vertical fixture duty check" : "four-coil estimate A/B",
+      rod ? "" : currents,
+      "angle (if driven)",
+      angle,
+    )
     if (c === "f" || c === "r" || c === "s")
       assert(Math.abs(angle - (c === "s" ? 0 : c === "f" ? -90 : 90)) < 1)
     assert(Math.abs(currents[0] - (c === "b" ? 0 : expect)) < 0.007)
@@ -142,7 +152,7 @@ function fixture(file) {
   send("2")
   sample("r", 0.16)
   send("4")
-  for (const c of ["f", "r", "s", "a", "b"]) sample(c, 0.32)
+  for (const c of ["f", "r", "s", "a", "b"]) sample(c, rod ? 0.16 : 0.32)
   arm("r")
   d.setPin(4, false)
   advance(1100)
@@ -171,3 +181,4 @@ function fixture(file) {
 }
 matrix(process.argv[3])
 fixture(process.argv[2])
+if (process.argv[4]) fixture(process.argv[4], true)

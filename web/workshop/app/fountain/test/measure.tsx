@@ -7,7 +7,8 @@ import { type XY, match } from "./match"
 import { read } from "../photo"
 type Pair = [ImageData, ImageData]
 
-export function Measure() {
+export function Measure({ poles = false }: { poles?: boolean } = {}) {
+  const samples = poles ? ["rod-eye-0", "rod-eye-650"] : ["rig-measure-0", "rig-measure-10"]
   const [pair, set] = useState<Pair | null>(null),
     [error, fail] = useState(""),
     [demo, preset] = useState(false)
@@ -36,9 +37,7 @@ export function Measure() {
     reset()
     preset(!files)
     try {
-      const [a, b] = await Promise.all(
-        (files ? Array.from(files) : ["rig-measure-0", "rig-measure-10"]).map(read),
-      )
+      const [a, b] = await Promise.all((files ? Array.from(files) : samples).map(read))
       if (a.width !== b.width || a.height !== b.height) {
         fail("두 사진의 가로와 세로 크기를 맞춰 주세요.")
         return
@@ -52,7 +51,7 @@ export function Measure() {
   }
   function find(c: XY, p: XY) {
     if (!pair) return
-    const hit = match(pair, c, p)
+    const hit = match(pair, c, p, poles)
     setMatch(hit)
     choose(true)
     pick(hit ? [c, p, hit.result] : [c, p])
@@ -97,7 +96,9 @@ export function Measure() {
   const instruction = !center
     ? "원형 고정부의 십자 중심을 찍으세요."
     : !start
-      ? "아래쪽 직사각형 표식의 중심을 찍으세요."
+      ? poles
+        ? "아래쪽 흰 종이의 검은 점을 찍으세요."
+        : "아래쪽 직사각형 표식의 중심을 찍으세요."
       : after
         ? "두 번째 장에서 표식의 중심을 확인하세요."
         : "첫 번째 장의 기준 위치입니다."
@@ -150,14 +151,16 @@ export function Measure() {
             </div>
           </>
         ) : (
-          <img src={view("rig-measure-0")} alt="천장에서 내려다본 고리 위의 십자 중심과 아래쪽 사각 표식" />
+          <img src={view(samples[0])} alt="천장에서 내려다본 고리 위의 십자 중심과 아래쪽 사각 표식" />
         )}
       </div>
       <div className="pad">
-        <h3>첫 장과 0.20초 뒤의 장면</h3>
+        <h3>{poles ? "첫 장과 고리가 처음 멎는 장면" : "첫 장과 0.20초 뒤의 장면"}</h3>
         <p>
-          카메라를 고정하고 위에서 똑바로 내려다봅니다. 같은 영상에서 두 장을 꺼내 같은 크기로 자릅니다. 60
-          fps라면 12프레임 차이입니다.
+          카메라를 고정하고 위에서 똑바로 내려다봅니다. 같은 영상에서 두 장을 꺼내 같은 크기로 자릅니다.{" "}
+          {poles
+            ? "0.25초가 지난 뒤 고리가 진행 방향을 바꾸는 순간을 앞뒤 프레임과 비교하세요."
+            : "60 fps라면 12프레임 차이입니다."}
         </p>
         <input
           type="file"
@@ -175,12 +178,16 @@ export function Measure() {
             내 사진 두 장
           </button>
           <button type="button" disabled={loading} className="btn quiet" onClick={() => void load()}>
-            10° 기준 장면
+            {poles ? "6.50°" : "10°"} 기준 장면
           </button>
         </div>
         {error && <p role="alert">{error}</p>}
         {demo && pair && (
-          <button type="button" className="btn quiet" onClick={() => find([550, 550], [550, 726])}>
+          <button
+            type="button"
+            className="btn quiet"
+            onClick={() => find([550, 550], [550, poles ? 822 : 726])}
+          >
             기준점으로 자동 대조
           </button>
         )}

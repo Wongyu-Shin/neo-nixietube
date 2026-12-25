@@ -20,6 +20,7 @@ const preview: Record<Kind, string> = {
   mock: "mock-roll",
   swing: "swing-rig",
   scope: "scope-wide",
+  rod: "rod-front",
 }
 const labels: Record<Kind, string> = {
   bank: "유리 열 층",
@@ -37,6 +38,7 @@ const labels: Record<Kind, string> = {
   mock: "원통 종이 모형",
   swing: "코일과 구리 진자",
   scope: "열린 원통과 눈금판",
+  rod: "원통 아래 네 코일",
 }
 export function Model({
   kind,
@@ -113,7 +115,24 @@ export function Model({
         role="img"
         aria-label={labels[kind] + "의 회전 가능한 모형"}
       >
-        {state !== "ready" && <img src={view(preview[kind])} alt="" />}
+        {state !== "ready" && (
+          <img
+            src={view(
+              kind === "rod"
+                ? mode === "시험대"
+                  ? "rod-test"
+                  : mode === "한 코일"
+                    ? "rod-pack"
+                    : mode === "바닥"
+                      ? "rod-bare"
+                      : mode === "액면"
+                        ? "rod-silver"
+                        : "rod-front"
+                : preview[kind],
+            )}
+            alt=""
+          />
+        )}
       </div>
       <div className="objectBar">
         <span role="status">

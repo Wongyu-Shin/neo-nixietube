@@ -94,6 +94,17 @@ GAS_WORKERS=4 python -m workshop.reproduce helium "$D"
 - `he-cases.csv`는 조건별 결과, `he-events.csv`는 에너지와 충돌 기록, `he-return.csv`는 구간별 양전하의 귀환 표입니다. `he-births.bin`에는 기본 조건 48개의 이온화 위치를 각 96 × 96칸의 리틀엔디언 32비트 부호 없는 정수로 기록합니다. `helium.json`의 `frame`이 음수면 지도가 없습니다. [회귀 검사](tests/test_helium.py)가 표에서 고윳값을 다시 구하고 지도의 합계를 대조합니다.
 - [평행판 비교](heflat.py)에서는 단위 길이당 전자 증폭을 문헌 실측값과 비교합니다. [기체 손실](hepressure.py)은 원통 옆벽 안의 확산을 풉니다. [전하 판독 오차](pickup.py)는 전극 위치를 어긋나게 한 뒤 원래 교정값으로 표면 전하를 다시 구합니다. [검사 기록지](glasscheck.py)는 용기 사양과 접촉선·전하·빛을 각각 기록하는 양식입니다.
 
+## 유리 아래 네 코일과 대기 중 고리
+
+```sh
+python -m workshop.reproduce vessel "$D"
+```
+
+- [평판의 젖음](sessile.py)은 접촉각과 부피에 맞는 정점 곡률을 찾습니다. [바닥 코일](under.py)과 [막대의 자화](poles.py), [금속 전류의 되먹임](polereaction.py)을 구분합니다. [선별](poleseek.py)은 심 2종에 선 지름과 권선 수를 바꾼 176종을 비교합니다. 8 mm에서 전압·전류·발열을 제한해 주파수를 하나씩 고릅니다. [최종 표](poleresult.py)는 짧은 심과 64회, 1.8 kHz, 3 A를 다시 풉니다. 이 입력은 수치 비교 전용입니다.
+- [압력 비교](poleflow.py)는 평면을 통과하는 유동을 막은 상태의 압력을 [접촉선 계산](meniscus.py)에 넣습니다. 3거리 × 6격자 × 3점도에는 공통 벽 마찰식을, 별도 9조건에는 선형 점성만 씁니다. 내부 계산은 SI 단위, `rod-trace.csv`의 위치는 mm, 압력은 Pa입니다. `rod-scan.csv`는 교류 실효값 1 A당 mT로, Bx·Bz는 동상, By는 직교 성분입니다. `baseplate.json`의 단면 표본은 시간, 각속도, 압력 차, 벽 각도, 반지름 좌표별 높이 순서입니다.
+- [대기 중 구리 고리](poleprobe.py)는 두 코일 쌍과 고리의 결합 행렬, 펄스별 전류와 토크를 구합니다. `rod-coast.csv`의 384조건을 [브라우저의 수치 적분](../web/workshop/app/fountain/poles/coast.ts)과 대조합니다. [권선 틀과 지지대](poleparts.py)에서는 STEP를 다시 읽고 STL이 닫혔는지 확인합니다. [A4 검사 도안](poleplan.py)과 [장면](setrod.py)은 같은 위치와 간격을 씁니다.
+- [검사](tests/test_poles.py)는 중력이 없을 때의 구면 해, 힘의 평형, 도선의 직교좌표 적분, 표면 자하의 순합과 자속, 전달 행렬과 자기장 도함수, 실제 펄스에 대한 전력 수지를 비교합니다. 실물에 연결하는 단계는 포함하지 않습니다.
+
 ## 장면과 영상
 
 앞선 계산과 같은 `D`를 사용합니다. [media.py](media.py)에 장면별 해상도와 Cycles 샘플 수를 지정했습니다. Metal을 지원하지 않는 환경에서는 CPU로 렌더링할 수 있습니다.
@@ -113,14 +124,14 @@ Uno R3용으로 컴파일한 뒤 에뮬레이터로 명령 순서와 시간 제�
 
 ```sh
 arduino-cli core install arduino:avr@1.8.8
-for sketch in SpinLoop NeoPixels; do
+for sketch in SpinLoop NeoPixels RodLoop; do
   mkdir -p "$D/$sketch"
   cp "web/workshop/public/plans/$sketch.ino" "$D/$sketch/"
   arduino-cli compile --fqbn arduino:avr:uno --build-path "$D/obj-$sketch" "$D/$sketch"
 done
 npm install --prefix "$D" --no-save avr8js@0.21.0
 NODE_PATH="$D/node_modules" node workshop/tests/avr.cjs \
-  "$D/obj-SpinLoop/SpinLoop.ino.hex" "$D/obj-NeoPixels/NeoPixels.ino.hex"
+  "$D/obj-SpinLoop/SpinLoop.ino.hex" "$D/obj-NeoPixels/NeoPixels.ino.hex" "$D/obj-RodLoop/RodLoop.ino.hex"
 ```
 
-구리 고리용 코드는 한 코일 시험에서 쓰는 A 출력 명령을 계산기와 대조합니다. 버튼 해제·오류 핀·중단 문자·시간 초과 때 출력을 멈추는지 검사합니다. MAX7219는 실제로 전송된 행 주소와 바이트를 확인합니다. 시험대의 전류와 발열은 실측해야 합니다. [웹 측정기와 문서 검사](../web/README.md)는 배포 전에 별도로 실행합니다.
+구리 고리용 코드는 A 출력 명령을 계산기와 대조합니다. 바닥 코일의 RodLoop는 기존 SpinLoop에서 파형과 중단 로직을 가져오며 4단계 설정을 받지 않도록 생성합니다. 버튼 해제·오류 핀·중단 문자·시간 초과 때 출력을 멈추는지 검사합니다. MAX7219는 실제로 전송된 행 주소와 바이트를 확인합니다. 시험대의 전류와 발열은 실측해야 합니다. [웹 측정기와 문서 검사](../web/README.md)는 배포 전에 별도로 실행합니다.

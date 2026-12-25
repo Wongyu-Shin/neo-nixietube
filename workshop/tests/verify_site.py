@@ -21,6 +21,8 @@ PAGES = (
     "nixie/gas",
     "fountain",
     "fountain/test",
+    "fountain/vessel",
+    "fountain/poles",
     "fountain/light",
     "fountain/atmosphere",
     "fountain/wall",

@@ -113,6 +113,15 @@ def helium(path):
     compute("glasscheck")
 
 
+def vessel(path):
+    compute("poleseek")
+    compute("poleflow", path / "poleflow", 20, 32, 48, 64, 80, 96)
+    compute("poleresult", path / "poleflow")
+    compute("poleprobe")
+    compute("poleparts", path)
+    compute("poleplan")
+
+
 def wall(path):
     compute("wallstudy")
     compute("wallplan")
@@ -126,7 +135,8 @@ def swing(path):
 
 if __name__ == "__main__":
     stages = {
-        fn.__name__: fn for fn in [geometry, gas, column, flow, optics, waves, beat, swing, helium, wall]
+        fn.__name__: fn
+        for fn in [geometry, gas, column, flow, optics, waves, beat, swing, helium, wall, vessel]
     }
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=stages)
