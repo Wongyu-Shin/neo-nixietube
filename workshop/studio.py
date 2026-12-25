@@ -312,6 +312,10 @@ def build():
         import setwire
 
         setwire.build(sys.modules[__name__])
+    elif kind == "scope":
+        import setscope
+
+        setscope.build(sys.modules[__name__])
     elif kind == "swing":
         import setswing
 

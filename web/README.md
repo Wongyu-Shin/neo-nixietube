@@ -20,6 +20,6 @@ npm start
 ## 변경과 검사
 
 - [paths.ts](workshop/app/paths.ts)가 파일 URL에 경로 접두어를 붙입니다. Next 링크는 설정한 접두어를 자동으로 사용합니다.
-- [app/data](workshop/app/data/)의 표는 계산기 입력입니다. 사용자의 사진은 브라우저에서 읽습니다. [측정 도구](workshop/tests/instruments.test.ts)와 [진자 판독 테스트](workshop/tests/swing.test.ts)는 실제 배포에 쓰는 예제 파일을 다시 판독합니다.
+- [app/data](workshop/app/data/)의 표는 계산기 입력입니다. 사용자의 사진은 브라우저에서 읽습니다. [측정 도구](workshop/tests/instruments.test.ts), [진자 판독 테스트](workshop/tests/swing.test.ts)와 [접촉선 판독 테스트](workshop/tests/wall.test.ts)는 실제 배포에 쓰는 예제 파일을 다시 판독합니다.
 - [viewer.ts](workshop/app/viewer.ts)는 GLB를 불러와 층을 벌리고, 계산한 높이로 액면을 갱신합니다. 영상을 다시 만들 때는 [광선 추적 절차](../workshop/README.md#장면과-영상)를 따릅니다.
 - GitHub Actions는 [배포 설정](../.github/workflows/deploy.yml)에 따라 `main`에서 정적 파일과 링크를 검사하고 `web/workshop/out`만 내보냅니다. 이전 `web/app`과 `web/public` 전체를 섞지 않습니다. 기존 폴더에서 가져오는 글꼴은 별도로 사용권을 포함합니다.

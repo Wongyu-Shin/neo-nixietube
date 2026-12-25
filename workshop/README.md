@@ -76,6 +76,24 @@ python -m workshop.reproduce swing "$D"
 
 전자기장·파동·광학의 대조는 계산 방법을 검사합니다. 실제 합금의 산화막, 접촉각, 마찰, 전하의 부호와 크기, 반복 후 잔류물과 용기 안전은 별도 검증 항목입니다. [용기 검증](https://wongyu-shin.github.io/neo-nixietube/fountain/light/#qc)에 필요한 제조사 문서와 중단 조건을 적었습니다.
 
+## 유리벽의 접촉선과 기체
+
+먼저 위의 `column`을 실행하거나 저장소의 `column.json`을 그대로 둡니다. 물을 이용하는 촬영 시험과 기체 계산은 별개입니다.
+
+```sh
+python -m workshop.reproduce wall "$D"
+SRC="$(python -c 'import json; print(json.load(open("scripts/sources.json"))["nx-gassource.txt"])')"
+curl -fLsS "$SRC" -o "$D/nx-gassource.txt"
+curl -fLsS "${SRC%/*}/HELIUM4.pyx" -o "$D/he-ref.txt"
+GAS_WORKERS=4 python -m workshop.reproduce helium "$D"
+```
+
+- [광학 모형](wallray.py)은 카메라에서 출발해 원통의 두 면과 광원을 지나는 경로를 역으로 구합니다. 두 편광 방향의 전기장을 추적합니다. [대조 실험](wallstudy.py)에서 광원 각도와 실제 내경을 바꾸고 물과 공기의 밝기만으로 판독할 위치를 고릅니다. [시험 도안](wallplan.py)은 `wall-1.pdf`부터 `wall-3.pdf`까지 만듭니다. `scope.json`은 [광학 장면](setscope.py)의 입력입니다.
+- [광선 검사](tests/test_wall.py)는 입사각으로 구한 광원 위치, 에너지 보존, 전반사 경계의 박막 해를 비교합니다. [웹 판독](../web/workshop/tests/wall.test.ts)은 수면 이동 2장과 카메라 이동 1장을 같은 기준 사진과 대조합니다. 사진의 밝기 차이만으로 금속의 전기 접촉을 판정할 수 없습니다.
+- `helium`은 헬륨과 네온 두 기체를 모두 계산합니다. [입력 검사](helium.py)는 고정된 두 파일의 해시를 대조하고 수치만 추출합니다. [전기력이 당긴 액면](electricpull.py)과 당기기 전 액면에서 [초기 전자와 이온](heflight.cpp)을 추적합니다. [조건표](hestudy.py)의 88조건을 312묶음으로 저장합니다. 지연이 길면 같은 코드와 입력으로 같은 임시 폴더에서 재개합니다.
+- `he-cases.csv`는 조건별 결과, `he-events.csv`는 에너지와 충돌 기록, `he-return.csv`는 구간별 양전하의 귀환 표입니다. `he-births.bin`에는 기본 조건 48개의 이온화 위치를 각 96 × 96칸의 리틀엔디언 32비트 부호 없는 정수로 기록합니다. `helium.json`의 `frame`이 음수면 지도가 없습니다. [회귀 검사](tests/test_helium.py)가 표에서 고윳값을 다시 구하고 지도의 합계를 대조합니다.
+- [평행판 비교](heflat.py)에서는 단위 길이당 전자 증폭을 문헌 실측값과 비교합니다. [기체 손실](hepressure.py)은 원통 옆벽 안의 확산을 풉니다. [전하 판독 오차](pickup.py)는 전극 위치를 어긋나게 한 뒤 원래 교정값으로 표면 전하를 다시 구합니다. [검사 기록지](glasscheck.py)는 용기 사양과 접촉선·전하·빛을 각각 기록하는 양식입니다.
+
 ## 장면과 영상
 
 앞선 계산과 같은 `D`를 사용합니다. [media.py](media.py)에 장면별 해상도와 Cycles 샘플 수를 지정했습니다. Metal을 지원하지 않는 환경에서는 CPU로 렌더링할 수 있습니다.

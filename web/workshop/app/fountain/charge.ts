@@ -62,5 +62,5 @@ export function inventory(
   const oxide = moles * nmPerMole
   // 1 Pa m³/s = 10 mbar L/s. Total air, budget separate from starting gas.
   const allowed = (((equivalent / nmPerMole / 0.2095) * RT) / (days * 86400)) * 10
-  return { volume, partial, dP, load: area * dP * 1e3, oxide, allowed }
+  return { volume, partial, moles, dP, load: area * dP * 1e3, oxide, allowed }
 }

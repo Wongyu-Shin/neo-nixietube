@@ -1,0 +1,184 @@
+.wallMap {
+  display: block;
+  max-width: 545px;
+  width: 100%;
+  height: auto;
+  margin: auto;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.wallFigure {
+  display: grid;
+  gap: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+}
+.wallBars {
+  display: grid;
+  gap: 15px;
+  text-align: right;
+  font-size: 0.93rem;
+  font-variant-numeric: tabular-nums;
+}
+.wallBars > div {
+  display: grid;
+  grid-template-columns: 4.4em minmax(0, 1fr) 5.1em;
+  align-items: center;
+  gap: 10px;
+}
+.wallBars span {
+  text-align: left;
+}
+.wallBars > div > div {
+  height: 18px;
+  border-radius: 3px;
+  background: #232a2d;
+  overflow: hidden;
+  display: flex;
+}
+.wallBars i:first-child,
+.wallKey > span:first-child::before {
+  background: #ff985e;
+}
+.wallBars i:nth-child(2),
+.wallKey > span:nth-child(2)::before {
+  background: #a5b9c6;
+}
+.wallBars i:nth-child(3),
+.wallKey > span:nth-child(3)::before {
+  background: #8eead6;
+}
+.wallKey {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 23px;
+  font-size: 0.87rem;
+  color: var(--mute);
+}
+.wallKey > span::before {
+  content: "";
+  display: inline-block;
+  width: 0.68em;
+  height: 0.68em;
+  border-radius: 50%;
+  margin-right: 0.42rem;
+}
+.wallTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+}
+.wallTable tr {
+  border-bottom: 1px solid var(--line);
+}
+.wallTable td,
+.wallTable th {
+  padding: 11px 2px;
+  text-align: right;
+}
+.wallTable th:first-child {
+  text-align: left;
+}
+.wallTable thead th {
+  font-size: 0.92em;
+  color: var(--mute);
+}
+.wallTable tbody th {
+  font-weight: 525;
+}
+.wallTable .picked,
+.wallTable tbody tr.picked th {
+  color: var(--accent);
+  font-weight: 700;
+}
+.wallPhoto canvas,
+.wallBlank {
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+}
+.wallBlank {
+  aspect-ratio: 1/1;
+  background: #32383b;
+  color: #eee;
+  display: grid;
+  place-items: center;
+}
+.wallFile {
+  font-size: 0.98rem;
+  font-weight: 640;
+  line-height: 1.5;
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  padding: 11px 22px;
+  cursor: pointer;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 6px;
+}
+.wallFile:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+.wallFile:has(:disabled) {
+  opacity: 0.65;
+}
+.wallFile input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.row.wallActions {
+  margin-bottom: 26px;
+  align-items: center;
+}
+.wallResult {
+  border-left: 3px solid var(--accent);
+  padding-left: clamp(16px, 2vw, 30px);
+}
+.wallResult > strong {
+  font-size: clamp(2.25rem, 4.25vw, 4.5rem);
+  line-height: 1.1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.06em;
+}
+@media (max-width: 600px) {
+  .wallBars {
+    font-size: 0.85rem;
+  }
+  .wallMap {
+    font-size: 19px;
+  }
+  .wallKey {
+    font-size: 0.79rem;
+    gap: 5px 12px;
+  }
+  .wallTable {
+    font-size: 0.88rem;
+  }
+  .row.wallActions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .wallActions button.btn {
+    font-size: 0.8rem;
+    padding: 12px 5px;
+  }
+  .wallFigure .numbers {
+    gap: 14px;
+  }
+  .wallFigure p {
+    font-size: 0.9rem;
+  }
+}

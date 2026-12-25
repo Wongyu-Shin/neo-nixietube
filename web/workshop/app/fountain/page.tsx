@@ -83,7 +83,12 @@ export default function Fountain() {
               하면 압력이 실험값과 어긋납니다. 이 거리와 자체 발광은 아직 실물에서 확인되지 않았습니다.
             </p>
             <div>
-              <Go href="/fountain/light/">어느 정도의 전하가 필요할까</Go>
+              <div className="row">
+                <Go href="/fountain/wall/">물로 1 mm 판독하기</Go>
+                <Go quiet href="/fountain/light/">
+                  어느 정도의 전하가 필요할까
+                </Go>
+              </div>
             </div>
           </div>
         </div>
@@ -198,7 +203,16 @@ export default function Fountain() {
                 감압하지 않고 받침부터 시험합니다.
               </p>
             </Step>
-            <Go href="/fountain/light/#qc">성적서와 중단 기준</Go>
+            <div className="actions">
+              <Go href="/fountain/light/#qc">성적서와 중단 기준</Go>
+              <Go href="/fountain/atmosphere/" quiet>
+                처음부터 1기압이라면
+              </Go>
+            </div>
+            <p>
+              1기압으로 봉입하면 처음의 큰 차압을 피할 수 있습니다. 같은 세로 원통에 네온이나 헬륨을 넣고,
+              온도와 시간이 지날 때 압력과 빛이 생길 조건을 따로 따져 봅니다.
+            </p>
           </div>
         </div>
         <div className="pair space center">
@@ -627,6 +641,13 @@ export default function Fountain() {
           />
           <div className="stack">
             <h3>구매를 멈추는 세 지점</h3>
+            <p>
+              촬영부터 시험하려면{" "}
+              <a className="source" href="wall/#setup">
+                열린 관과 물을 쓰는 도안
+              </a>
+              을 고릅니다. 물이 젖힌 한 줄과 바깥 유리의 반사가 구분되어야 합니다.
+            </p>
             <p>
               <b>회전력.</b> 고리에서 방향이 뒤집히는 힘을 분명히 구분할 수 없으면 다음 부품을 사지
               않습니다. 배선과 실제 전류부터 확인합니다.

@@ -1,0 +1,195 @@
+.hePlot {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  fill: currentColor;
+}
+.heGraph .hePlot {
+  margin: 1.35rem 0 0.6rem;
+}
+.heGraph .hePlot text {
+  font-weight: 575;
+}
+.heGraph .hePlot > g[fill="var(--accent)"] path:last-of-type {
+  stroke: var(--accent);
+}
+.heLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  font-weight: 600;
+  font-size: 0.86rem;
+}
+.heLegend span::before {
+  content: "";
+  display: inline-block;
+  margin-right: 0.45rem;
+  width: 0.68rem;
+  height: 0.68rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.heLoss {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 18px;
+}
+.heLoss > div {
+  display: grid;
+  gap: 4px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.heLoss span {
+  font-size: 0.85rem;
+  color: var(--mute);
+}
+.heLoss b {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(18px, 1.65vw, 26px);
+}
+.heImage {
+  max-width: 535px;
+  width: 100%;
+  margin: auto;
+}
+.heStack {
+  position: relative;
+  border: 1px solid var(--line);
+  aspect-ratio: 1;
+}
+.heStack > svg,
+.heStack > canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.heStack > canvas {
+  image-rendering: pixelated;
+}
+.heStack > svg {
+  font-size: 47px;
+  letter-spacing: -0.03em;
+}
+.heScale {
+  position: relative;
+  margin: 19px 0 4px;
+  height: 35px;
+  font: 13px/1.5 var(--mono);
+}
+.heScale div {
+  height: 8px;
+  width: 100%;
+  border-radius: 3px;
+  border: 1px solid #54514c;
+}
+.heScale span {
+  position: absolute;
+  top: 13px;
+}
+.heReadout {
+  border-left: 3px solid var(--accent);
+  padding-left: 19px;
+  display: grid;
+  gap: 4px;
+}
+.heReadout > div {
+  font-weight: 625;
+  font-size: 0.875rem;
+  color: var(--mute);
+}
+.heReadout b {
+  color: var(--accent);
+  font-size: clamp(2.25rem, 4.4vw, 4.5rem);
+  line-height: 1.19;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.055em;
+}
+.heReadout p {
+  font-size: 0.96rem;
+}
+.heTable {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: clamp(0.88rem, 1.1vw, 1rem);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.heTable td,
+.heTable th {
+  border-bottom: 1px solid var(--line);
+  padding: 9px 3px;
+}
+.heTable td,
+.heTable th:last-child {
+  text-align: right;
+}
+.heTable th:first-child {
+  font-weight: 560;
+}
+.heTable thead th {
+  color: var(--mute);
+}
+.heTable caption {
+  text-align: left;
+  color: var(--ink);
+  font-size: 1.13em;
+  font-weight: 660;
+  margin: 0 0 0.7rem;
+}
+.heTable .heDiff {
+  color: var(--accent);
+  font-weight: 650;
+}
+.heExample {
+  max-width: 46em;
+}
+.heControls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.heControls label {
+  color: var(--mute);
+  font-size: 0.91rem;
+  display: grid;
+  gap: 7px;
+}
+.heControls input {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px 12px;
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+  font-size: 1.12rem;
+  color: var(--ink);
+  background: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 550px) {
+  .hePressure > .stage {
+    padding: 22px 15px;
+  }
+  .hePlot {
+    font-size: 18px;
+  }
+  .heLegend {
+    font-size: 0.78rem;
+  }
+  .heTable {
+    font-size: 0.825rem;
+  }
+  .heControls {
+    gap: 10px;
+  }
+  .heControls label {
+    font-size: 0.88rem;
+  }
+}

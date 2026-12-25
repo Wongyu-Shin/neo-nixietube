@@ -226,6 +226,9 @@ export default function Light() {
               경우에는 횟수와 각각의 에너지를 다시 재야 합니다.
             </p>
           </Notes>
+          <div className="space">
+            <Go href="/fountain/atmosphere/#generation">1기압 네온과 헬륨의 전자 추적</Go>
+          </div>
           <Plans>
             <Plan file="track-floor.csv">기체·방출 계수별 전압 하한</Plan>
             <Plan file="track.csv">전기장 선 135개의 좌표와 전위</Plan>
@@ -333,11 +336,15 @@ export default function Light() {
           <div>
             <Step n="A" title="발주 전에는 제조사 자료부터">
               <p>
-                본체·밸브·씰·옆관을 포함한 조립 상태의 허용 차압과 온도, 사용 시간, 개폐와 열 주기, 도면
-                공차를 확인합니다. 몸통만의 성적서나 밸브의 명칭으로 승인하지 않습니다. 같은 로트의 재질,
-                내면 처리 이력과 손상 이력도 남깁니다.
+                본체·밸브·씰·옆관을 포함한 조립 상태에서 안팎 양방향의 허용 차압과 온도, 사용 시간, 개폐와
+                열 주기, 도면 공차를 확인합니다. 몸통만의 성적서나 밸브의 명칭으로 승인하지 않습니다. 같은
+                로트의 재질, 내면 처리 이력과 손상 이력도 남깁니다.
               </p>
             </Step>
+            <Plans>
+              <Plan file="vessel.pdf">발주 전 검토표 A4</Plan>
+              <Plan file="surface-log.pdf">시험 시설용 기록지 A4</Plan>
+            </Plans>
             <Step n="B" title="유리 가공이 있었다면 다시 검사">
               <p>
                 공장 출하 상태의 검증을 유지하려면 몸통에 구멍을 뚫거나 절단·재가열하지 않습니다. 봉입 때

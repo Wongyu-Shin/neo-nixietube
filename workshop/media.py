@@ -40,6 +40,10 @@ PLATES = [
     ("rig", "parts", 1010, 96, [1]),
     ("rig", "loop", 992, 96),
     ("rig", "measure", 1100, 88, [0, 10]),
+    ("scope", "wide", 1380, 102),
+    ("scope", "front", 1430, 110),
+    ("scope", "close", 1080, 120),
+    ("scope", "eye", 912, 152, [0, 1060, 81, -420]),
     ("swing", "wide", 1600, 116),
     ("swing", "pack", 1100, 108),
     ("swing", "rig", 1240, 110),
@@ -76,6 +80,7 @@ MODELS = [
     "beat",
     "mock",
     "swing",
+    "scope",
 ]
 
 
@@ -95,7 +100,11 @@ def convert(path, names, models):
     for stem in names:
         with Image.open(path / (stem + ".png")) as img:
             target = PHOTO / (stem.replace("--1", "") + ".webp")
-            q = 96 if stem.startswith("scan-") else (85 if stem.startswith("jig-press") else 91)
+            q = (
+                96
+                if stem.startswith(("scan-", "scope-eye"))
+                else (85 if stem.startswith("jig-press") else 91)
+            )
             img.convert("RGB").save(target, quality=q, method=6)
     for name in models:
         shutil.copyfile(path / (name + ".glb"), PHOTO / (name + ".glb"))

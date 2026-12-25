@@ -104,6 +104,20 @@ def beat(path):
     compute("pod")
 
 
+def helium(path):
+    folder = path / "helium"
+    compute("hestudy", folder, path)
+    compute("heflat", folder)
+    compute("hereport", folder)
+    compute("pickup")
+    compute("glasscheck")
+
+
+def wall(path):
+    compute("wallstudy")
+    compute("wallplan")
+
+
 def swing(path):
     compute("pendulum")
     compute("stand", path)
@@ -111,7 +125,9 @@ def swing(path):
 
 
 if __name__ == "__main__":
-    stages = {fn.__name__: fn for fn in [geometry, gas, column, flow, optics, waves, beat, swing]}
+    stages = {
+        fn.__name__: fn for fn in [geometry, gas, column, flow, optics, waves, beat, swing, helium, wall]
+    }
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=stages)
     parser.add_argument("work", type=Path, help="Scratch directory for this particular experiment")

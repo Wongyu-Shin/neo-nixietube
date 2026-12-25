@@ -22,6 +22,8 @@ PAGES = (
     "fountain",
     "fountain/test",
     "fountain/light",
+    "fountain/atmosphere",
+    "fountain/wall",
     "fountain/optics",
     "fountain/waves",
     "fountain/beat",
@@ -104,6 +106,8 @@ def check():
             linked.add(dst)
     for part, words in {
         "fountain": ("방울", "가정", "정격", "어닐링"),
+        "fountain/atmosphere": ("헬륨", "차압", "투과", "산소", "이온", "검증"),
+        "fountain/wall": ("눈금", "전반사", "열린 원통", "주황색", "브라우저", "1.060 mm", "0.081 mm"),
         "fountain/light": ("차압", "누설", "방호", "자체 발광", "내파"),
         "fountain/beat": ("주황선", "광선", "접촉선", "기체", "3.63 µm"),
         "fountain/swing": ("5 V", "85바퀴", "BOUT1", "고리", "0.622", "구리"),
