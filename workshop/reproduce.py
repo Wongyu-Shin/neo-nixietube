@@ -122,6 +122,12 @@ def vessel(path):
     compute("poleplan")
 
 
+def rock(path):
+    compute("rockstudy", path)
+    compute("lateral")
+    compute("sideprint")
+
+
 def wall(path):
     compute("wallstudy")
     compute("wallplan")
@@ -136,7 +142,7 @@ def swing(path):
 if __name__ == "__main__":
     stages = {
         fn.__name__: fn
-        for fn in [geometry, gas, column, flow, optics, waves, beat, swing, helium, wall, vessel]
+        for fn in [geometry, gas, column, flow, optics, waves, beat, swing, helium, wall, vessel, rock]
     }
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=stages)

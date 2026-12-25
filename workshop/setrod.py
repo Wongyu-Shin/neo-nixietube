@@ -70,20 +70,25 @@ def display(s, m):
         (12.35, 5.0),
         (0.0, 5.0),
     ]
-    s.turn("Glass envelope", outer + inner, m["glass"], steps=res, group="glass")
-    # Preserve the air/glass interface and round the bottom edge away from
-    # the glass. The numerical wall is idealised as a sharp corner.
-    profile = s.read("baseplate")["section"]
-    y = profile[-1][1]
-    liquid = [
-        (0.0, 5.011),
-        (11.90, 5.011),
-        *ring_arc(12.58, 5.411, 0.40, -90, 0),
-        (12.98, 5.0 + y - 0.4),
-        (12.98, 5.0 + y - 0.025),
-    ]
-    liquid.extend((min(r, 12.98), h + 5) for r, h in profile[::-1])
-    s.turn("Pool at rest", liquid, m["silver"], steps=res, group="pool")
+    if s.kind == "rock":
+        from setrock import metal
+
+        metal(s, m, outer, inner, res)
+    else:
+        s.turn("Glass envelope", outer + inner, m["glass"], steps=res, group="glass")
+        # Preserve the air/glass interface and round the bottom edge away from
+        # the glass. The numerical wall is idealised as a sharp corner.
+        profile = s.read("baseplate")["section"]
+        y = profile[-1][1]
+        liquid = [
+            (0.0, 5.011),
+            (11.90, 5.011),
+            *ring_arc(12.58, 5.411, 0.40, -90, 0),
+            (12.98, 5.0 + y - 0.4),
+            (12.98, 5.0 + y - 0.025),
+        ]
+        liquid.extend((min(r, 12.98), h + 5) for r, h in profile[::-1])
+        s.turn("Pool at rest", liquid, m["silver"], steps=res, group="pool")
     s.turn(
         "Foot",
         [(26.0, -30.8), (30.2, -30.8), (31.0, -30.0), (31.0, -28.0), (26.0, -28.0)],
@@ -146,6 +151,7 @@ def build(s):
     mesh = json.loads((s.out / "poleparts.json").read_text())
     off = s.read("rodParts")["offset"]
     glb = s.view == "glb"
+    lateral = s.kind == "lateral"
     dry = s.view in ("eye", "test")
     exploded = s.view == "pack"
 
@@ -201,9 +207,13 @@ def build(s):
             )
         if not raise_one:
             align(circuit(s, "Leads", leads, 0.272, m["winding"], "lead", j, sides=6 if glb else 10))
-    if s.view in ("glb", "front", "silver"):
+    if lateral:
+        from setlateral import stand
+
+        stand(s, m)
+    elif s.view in ("glb", "front", "silver"):
         display(s, m)
-    if glb or dry:
+    if not lateral and (glb or dry):
         solid("arm", "slate", "arm")
         solid("foot", "resin", "arm")
         delta = 0.0
@@ -239,7 +249,7 @@ def build(s):
         o.data.transform(rotation @ o.matrix_basis)
         o.matrix_basis = Matrix.Identity(4)
     if not glb:
-        room(s, m, dry or exploded or s.view == "bare")
+        room(s, m, dry or exploded or s.view == "bare" or lateral)
 
 
 def room(s, m, dry):
@@ -281,7 +291,11 @@ def room(s, m, dry):
         s.panel((39, 10, 145), 112, 68, 46800, (1.0, 0.89, 0.809), target=(0, -16.0, 0.0))
     if dry:
         s.panel((79, 18, 59), 56, 44, 24300, (1.0, 0.886, 0.8), target=(0, -13.0, 0.0))
-    if s.view == "eye":
+    if s.kind == "lateral":
+        from setlateral import camera
+
+        camera(s)
+    elif s.view == "eye":
         s.camera((0, 285, 0.0001), (0, 19.44, 0), 21.0, 1.0)
     elif s.view == "test":
         s.camera((95, 61, 152), (0, 8.0, -17.0), 132.0, 1.18, stop=24)

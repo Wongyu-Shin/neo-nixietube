@@ -2,7 +2,7 @@
 
 Project the vacuum response onto a small orthonormal basis for each
 azimuthal harmonic. The ferrite breaks continuous rotational symmetry.
-Consequently all retained orders m=1 mod 4 must be solved together.
+Consequently all retained orders with the same residue mod 4 are coupled.
 """
 
 from math import pi
@@ -38,11 +38,9 @@ def incident(b, geometry, orders):
         u = (i * x + j * y) / r
         v = (-i * y + j * x) / r
         az = (x + 1j * y) / r
-        base = {
-            abs(m): ring(m, r, a, z)
-            for m in sorted({abs(m + delta) for m in orders for delta in (-1, 0, 1)})
-        }
-        grad = {m: gradient(r, z, a, m, base) for m in base}
+        needed = {abs(m + delta) for m in orders for delta in (-1, 0, 1)}
+        base = {m: ring(m, r, a, z) for m in sorted(needed | {abs(m - 1) for m in needed})}
+        grad = {m: gradient(r, z, a, m, base) for m in sorted(needed)}
         for output, m in zip(result, orders):
 
             def combine(n):
@@ -112,8 +110,9 @@ class Feedback:
         self.b = b
         self.orders = orders
         g = self.g = panels(c, *res)
-        R = response(g, c.mu)
-        drive = normal_drive(g, c)
+        self.phase = orders[0] % 4
+        R = response(g, c.mu, phase=self.phase)
+        drive = normal_drive(g, c, phase=self.phase)
         x = R @ drive
         self.bias = abs(x[-1]) / abs(drive).max()
         self.charge = x[:-1]
@@ -208,7 +207,7 @@ class Feedback:
     @property
     def L(self):
         if self._L is None:
-            self._L = pair_L(self.c, cloud(self.g, self.charge))
+            self._L = pair_L(self.c, cloud(self.g, self.charge), phase=self.phase)
         return self._L
 
     def supply(self, f, watts, speed=0.0):

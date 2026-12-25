@@ -4,7 +4,7 @@ import { ObjectStudy, Motion, Mirror, Field, Bounds } from "./current"
 import { Axial, TorqueMap, CheckPressure } from "./height"
 import "./water.css"
 
-export const metadata = { title: "액체금속 분수 · 움직이는 거울" }
+export const metadata = { title: "옆면 코일과 회전 · 액체금속 분수" }
 const trail = [
   ["surface", "움직임"],
   ["glass", "압력 경계"],
@@ -23,17 +23,20 @@ export default function Fountain() {
         <div className="wrap">
           <div>
             <div className="heroCopy">
-              <div className="tag">02　/　액체금속 분수</div>
+              <div className="tag">02　/　옆면 코일의 회전 시험</div>
               <h1>
                 유리 안에서
                 <br />숨 쉬는 거울
               </h1>
               <p className="intro">
-                수은 없이 은빛 금속이 스스로 오르내리고, 유리에서 떨어지는 경계에 빛이 생기는 오브제를
-                연구합니다. 세로 유리관 한 개와 받침에 숨긴 코일 네 개로 어디까지 갈 수 있을까요?
+                옆면에 코일을 바짝 붙여 금속을 회전시키는 구조입니다. 원통 아래에 코일을 숨기는 설계와
+                비교하기 위해, 금속이 한 덩어리로 돌 때와 바닥에서만 빨리 돌 때를 따로 계산했습니다.
               </p>
               <div className="actions">
                 <Go href="/fountain/vessel/">원통 바닥에 코일 숨기기</Go>
+                <Go href="/fountain/rock/" quiet>
+                  바닥에서 좌우로 밀기
+                </Go>
                 <Go href="#surface" quiet>
                   옆면 코일의 9초 계산
                 </Go>

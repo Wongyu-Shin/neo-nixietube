@@ -20,7 +20,12 @@ test("gap is not wall travel; a wider chamber carries more end force", () => {
   expect(wallArea(26, 0, 58).nC).toBe(0)
   expect(wallArea(26, 1, 58).nC).toBeCloseTo(4.7375)
   const q = total(initialize("rod"), {})
-  expect(q.known).toBe(68796)
+  expect(q.known).toBe(69428)
+  const fit = total(initialize("fit"), {}),
+    lab = total(initialize("lab"), {})
+  expect(fit.known).toBe(4760)
+  expect(lab.known).toBe(q.known + fit.known + 369600)
+  expect(lab.unknown).toContain("합금 20 g과 이송 여유분")
   expect(q.unknown).toContain("수입 관련 비용")
   expect(q.unknown).toContain("절연 전원과 계측기")
 })
@@ -120,4 +125,31 @@ test("two path-traced 6.50 degree fiducials read in both directions", async () =
   const r = match([b, a], c, q.result, true)!
   const back = displacement(c, q.result, r.result, 2)!
   expect(Math.abs(back.value + 6.5)).toBeLessThan(0.05)
+})
+
+import { example, measure } from "../app/fountain/vessel/caliper"
+test("open-vial water gauge uses two readings and excludes impossible inputs", () => {
+  const result = measure(example)
+  if (typeof result === "string") throw Error(result)
+  expect(result.bore).toBeCloseTo(26, 2)
+  expect(result.low).toBeCloseTo(25.41647, 4)
+  expect(result.high).toBeCloseTo(26.61094, 4)
+  expect([result.floor, result.small, result.clearance, result.large]).toEqual([2, 4, 5, 6])
+  expect(measure({ ...example, guard: 3 })).toMatchObject({ clearance: 8 })
+  expect(measure({ ...example, first: 53.2, last: 69.1 })).toMatchObject({
+    bore: expect.closeTo(result.bore, 7),
+  })
+  for (const change of [
+    { lo: 37.5 },
+    { last: 3.39 },
+    { depth: 76 },
+    { depth: 61 },
+    { mg: 0 },
+    { od: 24 },
+    { hi: NaN },
+    { base: -2 },
+    { guard: Number.POSITIVE_INFINITY },
+  ]) {
+    expect(typeof measure({ ...example, ...change })).toBe("string")
+  }
 })

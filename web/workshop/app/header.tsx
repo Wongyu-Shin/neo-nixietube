@@ -32,7 +32,7 @@ export function Top() {
             <Link
               key={p}
               aria-current={path?.startsWith("/" + p) ? "page" : undefined}
-              href={"/" + p + "/"}
+              href={p === "fountain" ? "/fountain/vessel/" : "/" + p + "/"}
             >
               {n}
             </Link>

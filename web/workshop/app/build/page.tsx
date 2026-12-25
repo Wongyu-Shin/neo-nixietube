@@ -128,6 +128,15 @@ export default function Build() {
               입니다. 집에 있는 판지와 테이프를 쓸 때 절약 효과가 큽니다.
             </p>
             <p>
+              <b>열린 원통.</b>{" "}
+              <Out href="https://sejinscience.com/goods/view?no=10887">삼우 SCV3075 낱개</Out>와 기본
+              배송비를 더하면 {price("fit")}입니다. 집에 비슷한 유리병이 있다면{" "}
+              <a className="source" href="../fountain/vessel/#measure">
+                원통 치수 확인
+              </a>
+              부터 합니다. 감압 없이 실온의 물을 씁니다.
+            </p>
+            <p>
               <b>실험 장비.</b> 구리 고리 시험의 확인액은 {price("bench")}입니다.{" "}
               <a className="source" href="../fountain/poles/">
                 바닥에 세운 네 코일
@@ -137,8 +146,15 @@ export default function Build() {
               것입니다.
             </p>
             <p>
-              <b>합금의 조성과 묶음.</b> 기준 설계는 약 29.5 g입니다. 국내에서 같은 조성으로 확인한 판매
-              단위는 250 g입니다.{" "}
+              <b>바닥 구동과 저압 시험.</b> 실제 합금을 다루는 시험실에서 쓸 외부 용기 후보{" "}
+              <Out href="https://panilab.co.kr/m/goods/view.php?gidx=50469">2-4920-13</Out>은 336,000원에
+              부가세 별도입니다. 부가세 10%를 가정하면 369,600원입니다. 치수 시험과 고리 시험을 합친 누적
+              확인액은 {price("lab")}입니다. 여기에도 합금과 구동 전원, 방호와 시설 사용료 등이 빠져
+              있습니다.
+            </p>
+            <p>
+              <b>합금의 조성과 묶음.</b> 바닥 코일은 20 g, 옆면 코일 비교안은 약 29.5 g입니다. 국내에서 같은
+              조성으로 확인한 판매 단위는 250 g입니다.{" "}
               <Out href="https://www.goodfellow.co.kr/en/product/gallium-indium-tin-lump-GA05-LP-000100.htm">
                 100 g 규격
               </Out>
@@ -152,8 +168,9 @@ export default function Build() {
           </Notes>
           <Notes title="10 g씩 세 개를 사면 해결될까요?">
             <p>
-              부피 4.58 mL에 밀도 6.44 g/mL를 곱하면 약 29.5 g입니다. 30 g을 사면 옮기는 과정에서 잃을 수
-              있는 양은 0.5 g 정도입니다. 유리에 남는 양과 실제 내경부터 확인해야 합니다.
+              바닥 구동은 10 g 두 개로 이송 손실분이 남지 않습니다. 옆면 구동의 부피 4.58 mL에 밀도 6.44
+              g/mL를 곱하면 약 29.5 g입니다. 30 g을 사면 옮기는 과정에서 잃을 수 있는 양은 0.5 g 정도입니다.
+              유리에 남는 양과 실제 내경부터 확인해야 합니다.
             </p>
             <p>
               <Out href="https://shsigma.co.kr/shop/ALFA00000005114">국내 판매처의 014634.09</Out>는 10 g에
@@ -180,7 +197,8 @@ export default function Build() {
               </Out>
               에 같은 질량비 68.5 / 21.5 / 10의 소분이 가능한지 확인할 수 있습니다. 최소량, 부가세, 배송료,
               액체 상태를 유지하는 온도와 산소 노출 이력, 봉입 가능 여부를 함께 확인합니다. 위 계산기에서
-              ‘소분 문의’를 선택해 실제 견적을 넣습니다. 금액란을 비워 두면 미정으로 남습니다.
+              바닥 구동은 ‘바닥 구동 실증’, 옆면 구동은 ‘소분 문의’를 골라 실비를 넣습니다. 금액란을 비워
+              두면 미정으로 남습니다.
             </p>
           </Notes>
         </div>
@@ -202,8 +220,8 @@ export default function Build() {
         </div>
         <div className="pair space">
           <div className="stack">
-            <Plate name="rig-parts-1" alt="같은 모양으로 네 개를 감는 구리 코일과 끼움 틀" />
-            <h3>분수　유리 없이 회전력 확인하기</h3>
+            <Plate name="lateral-wide" alt="구리 고리와 좌우 이동을 읽는 세 표식, 아래 놓인 코일 받침" />
+            <h3>분수　유리 없이 힘의 방향 확인하기</h3>
             <p>
               촬영 배치를 먼저 확인할 때는 열린 원통에 물을 넣고 검은 종이 위의 흰 띠를 비춥니다.{" "}
               <a className="source" href="../fountain/wall/#read">
@@ -212,15 +230,18 @@ export default function Build() {
               에서 1 mm 이동과 카메라 흔들림을 비교할 수 있습니다.
             </p>
             <p>
-              실에 매단 구리 고리에 전선을 연결하지 않고 주변 코일만 켭니다. 전류의 순서가 바뀌면 고리가
-              도는 방향도 바뀌는지, 고리를 열면 효과가 사라지는지 확인합니다.
+              받침 위에 구리 고리를 매달고 고리에 전선을 연결하지 않은 채 바닥 코일만 켭니다. 전류의 순서를
+              바꾸면 고리가 밀리는 방향도 바뀌는지, 고리를 열면 효과가 사라지는지 확인합니다.
             </p>
             <p>
               한 개만 감아 보려면 짧은 원통의 원형 코일을 옆으로 세우고 고리를 수평으로 미는지 확인하세요.
               두 시험의 감는 틀과 배선은 다릅니다.
             </p>
             <div className="actions">
-              <Go href="/fountain/swing/">한 개로 밀기</Go>
+              <Go href="/fountain/poles/#lateral">하단 코일로 좌우 밀기</Go>
+              <Go href="/fountain/swing/" quiet>
+                한 개로 밀기
+              </Go>
               <Go href="/fountain/test/" quiet>
                 네 개로 회전시키기
               </Go>

@@ -2,7 +2,8 @@ import * as THREE from "three"
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
 import { OrbitControls } from "three/addons/controls/OrbitControls.js"
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js"
-import { url } from "./paths"
+import { metalHeights, vertex } from "./fountain/rock/mesh"
+import { plan, url } from "./paths"
 import dry from "./data/dry.json"
 
 export type Kind =
@@ -22,6 +23,8 @@ export type Kind =
   | "swing"
   | "scope"
   | "rod"
+  | "rock"
+  | "lateral"
 export type Surface = { radii: number[]; line: number[]; ray?: number[][] }
 export type Settings = {
   digit: number
@@ -51,6 +54,8 @@ const centers: Record<Kind, number> = {
   swing: 0,
   scope: 0,
   rod: 0,
+  rock: 0,
+  lateral: 0,
 }
 const wire = (key: Kind) => ["bank", "three", "pair", "cards", "rim"].includes(key)
 function liquid(o: Obj, { radii, line }: Surface) {
@@ -110,6 +115,10 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
   const file = url("/views/" + kind + ".glb")
   const buffer = await (await fetch(file, { signal })).arrayBuffer()
   signal.throwIfAborted()
+  const shape =
+    kind === "rock"
+      ? metalHeights(await (await fetch(plan("rock-surface.f32"), { signal })).arrayBuffer())
+      : null
   const radiance = kind === "relay" || kind === "paper" ? await receiver(kind) : null
   const model = (await new GLTFLoader().parseAsync(buffer, "")).scene
   if (signal.aborted) {
@@ -123,7 +132,15 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure =
-    kind === "rod" ? 0.79 : kind === "swing" ? 0.76 : kind === "mock" ? 0.53 : kind === "beat" ? 0.86 : 1.12
+    kind === "rod" || kind === "rock" || kind === "lateral"
+      ? 0.79
+      : kind === "swing"
+        ? 0.76
+        : kind === "mock"
+          ? 0.53
+          : kind === "beat"
+            ? 0.86
+            : 1.12
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
   const room = new RoomEnvironment()
   const generator = new THREE.PMREMGenerator(renderer)
@@ -185,9 +202,31 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
     originals.add(o.material)
     const mat = (o.material = o.material.clone())
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox()
-    if (kind === "beat" || kind === "mock" || kind === "swing" || kind === "scope" || kind === "rod")
+    if (
+      kind === "beat" ||
+      kind === "mock" ||
+      kind === "swing" ||
+      kind === "scope" ||
+      kind === "rod" ||
+      kind === "lateral" ||
+      kind === "rock"
+    )
       o.userData.group ??= o.parent?.userData.group
     const k = o.userData.group
+    if (kind === "lateral" && k === "thread") {
+      // One-pixel centreline for the full-length view, where wire width is subpixel.
+      const box = o.geometry.boundingBox!
+      const z = (box.min.z + box.max.z) / 2
+      o.add(
+        new THREE.LineSegments(
+          new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(0, box.min.y, z),
+            new THREE.Vector3(0, box.max.y, z),
+          ]),
+          new THREE.LineBasicMaterial({ color: 0xe4d6b6, toneMapped: false }),
+        ),
+      )
+    }
     if (["lower", "upper"].includes(k)) {
       const outline = new THREE.LineSegments(
         new THREE.EdgesGeometry(o.geometry, 25),
@@ -246,51 +285,59 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
   let swingSide = -1
   function home(pose: number) {
     const angle =
-      kind === "rod"
-        ? detail === "외관"
-          ? [0.21, 0.21, 1]
-          : detail === "시험대"
-            ? [0.79, 0.49, 1]
-            : detail === "한 코일"
-              ? [0.68, 0.47, 1]
-              : detail === "액면"
-                ? [0.18, 0.59, 1]
-                : [0.62, 0.9, 1]
-        : kind === "scope"
-          ? detail === "전체 배치"
-            ? [0.83, 1.13, 1]
-            : detail === "물과 눈금"
-              ? [0.18, 0.13, 1]
-              : [0.32, 0.52, 1]
-          : kind === "swing"
-            ? detail === "표식"
-              ? [0, 0, 1]
-              : swingSide > 0
-                ? [-0.67, 0.32, 1]
-                : [0.67, 0.32, 1]
-            : detail === "광선"
-              ? [-1, 0.03, 0.16]
-              : kind === "paper"
-                ? [0.29, 0.32, 1]
-                : kind === "mock"
-                  ? [0.16, 0.5, 1]
-                  : vessel
-                    ? detail === "액면"
-                      ? [0.14, 0.91, 1]
-                      : kind === "beat"
-                        ? detail === "단면"
-                          ? [0.105, 0.092, 1]
-                          : [0.3, 0.34, 1]
-                        : kind === "wave"
-                          ? [0.08, 0.26, 1]
-                          : detail
-                            ? [0.78, 0.54, 1]
-                            : [0.29, 0.18, 1]
-                    : kind === "rig"
-                      ? [0.9, 0.72, 1]
-                      : kind === "matrix"
-                        ? [0.26, 0.32, 1]
-                        : [0.56, -0.34, 1]
+      kind === "lateral"
+        ? detail === "표식"
+          ? [0.014, 0.018, 1]
+          : [0.25, 0.28, 1]
+        : kind === "rock"
+          ? detail === "외관"
+            ? [0.19, 0.2, 1]
+            : [0.1, 0.64, 1]
+          : kind === "rod"
+            ? detail === "외관"
+              ? [0.21, 0.21, 1]
+              : detail === "시험대"
+                ? [0.79, 0.49, 1]
+                : detail === "한 코일"
+                  ? [0.68, 0.47, 1]
+                  : detail === "액면"
+                    ? [0.18, 0.59, 1]
+                    : [0.62, 0.9, 1]
+            : kind === "scope"
+              ? detail === "전체 배치"
+                ? [0.83, 1.13, 1]
+                : detail === "물과 눈금"
+                  ? [0.18, 0.13, 1]
+                  : [0.32, 0.52, 1]
+              : kind === "swing"
+                ? detail === "표식"
+                  ? [0, 0, 1]
+                  : swingSide > 0
+                    ? [-0.67, 0.32, 1]
+                    : [0.67, 0.32, 1]
+                : detail === "광선"
+                  ? [-1, 0.03, 0.16]
+                  : kind === "paper"
+                    ? [0.29, 0.32, 1]
+                    : kind === "mock"
+                      ? [0.16, 0.5, 1]
+                      : vessel
+                        ? detail === "액면"
+                          ? [0.14, 0.91, 1]
+                          : kind === "beat"
+                            ? detail === "단면"
+                              ? [0.105, 0.092, 1]
+                              : [0.3, 0.34, 1]
+                            : kind === "wave"
+                              ? [0.08, 0.26, 1]
+                              : detail
+                                ? [0.78, 0.54, 1]
+                                : [0.29, 0.18, 1]
+                        : kind === "rig"
+                          ? [0.9, 0.72, 1]
+                          : kind === "matrix"
+                            ? [0.26, 0.32, 1]
+                            : [0.56, -0.34, 1]
     const raw = [angle, [0, 0, 1], [1, 0, 0.00001], [0.1, 1, 0.05]][pose % 4]
     camera.position.set(raw[0], raw[1], raw[2]).normalize().multiplyScalar(fov)
     camera.up.set(0, 1, 0)
@@ -319,61 +366,80 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
       view = -1
     }
     const focus =
-      kind === "rod"
-        ? s.mode || "외관"
-        : kind === "scope" || kind === "swing"
-          ? s.mode
-          : kind === "mock"
-            ? "모형"
-            : kind === "wave" || (kind === "beat" && s.mode === "단면")
-              ? s.mode
-              : (radiance && s.mode === "광선") ||
-                  (vessel && (s.mode === "액면" || s.mode === "하단 확대")) ||
-                  (kind === "rig" && s.mode === "고리만")
+      kind === "rock" || kind === "lateral"
+        ? s.mode
+        : kind === "rod"
+          ? s.mode || "외관"
+          : kind === "scope" || kind === "swing"
+            ? s.mode
+            : kind === "mock"
+              ? "모형"
+              : kind === "wave" || (kind === "beat" && s.mode === "단면")
                 ? s.mode
-                : ""
+                : (radiance && s.mode === "광선") ||
+                    (vessel && (s.mode === "액면" || s.mode === "하단 확대")) ||
+                    (kind === "rig" && s.mode === "고리만")
+                  ? s.mode
+                  : ""
     if (focus !== detail) {
       detail = focus
       span =
-        kind === "rod"
-          ? detail === "액면"
-            ? 0.021
-            : detail === "외관"
-              ? 0.069
-              : detail === "바닥"
-                ? 0.038
-                : detail === "한 코일"
-                  ? 0.046
-                  : 0.079
-          : kind === "scope"
-            ? detail === "전체 배치"
-              ? 0.221
-              : detail === "물과 눈금"
-                ? 0.044
-                : 0.092
-            : kind === "swing"
-              ? detail === "전체"
-                ? 0.123
-                : detail === "표식"
-                  ? 0.03
-                  : 0.057
-              : kind === "mock"
-                ? 0.085
-                : kind === "beat" && detail === "단면"
-                  ? 0.047
-                  : kind === "wave" && detail !== "액면"
+        kind === "rock"
+          ? detail === "외관"
+            ? 0.068
+            : 0.0175
+          : kind === "lateral"
+            ? detail === "전체 길이"
+              ? 0.37
+              : detail === "표식"
+                ? 0.0087
+                : 0.052
+            : kind === "rod"
+              ? detail === "액면"
+                ? 0.021
+                : detail === "외관"
+                  ? 0.069
+                  : detail === "바닥"
+                    ? 0.038
+                    : detail === "한 코일"
+                      ? 0.046
+                      : 0.079
+              : kind === "scope"
+                ? detail === "전체 배치"
+                  ? 0.221
+                  : detail === "물과 눈금"
                     ? 0.044
-                    : detail === "광선"
-                      ? kind === "paper"
-                        ? 0.065
-                        : 0.058
-                      : detail === "액면"
-                        ? 0.013
-                        : kind === "rig"
-                          ? 0.016
-                          : 0.051
+                    : 0.092
+                : kind === "swing"
+                  ? detail === "전체"
+                    ? 0.123
+                    : detail === "표식"
+                      ? 0.03
+                      : 0.057
+                  : kind === "mock"
+                    ? 0.085
+                    : kind === "beat" && detail === "단면"
+                      ? 0.047
+                      : kind === "wave" && detail !== "액면"
+                        ? 0.044
+                        : detail === "광선"
+                          ? kind === "paper"
+                            ? 0.065
+                            : 0.058
+                          : detail === "액면"
+                            ? 0.013
+                            : kind === "rig"
+                              ? 0.016
+                              : 0.051
       model.position.copy(center).negate()
-      if (kind === "rod") {
+      if (kind === "rock") model.position.set(0, detail === "외관" ? -0.021 : -0.009, 0)
+      else if (kind === "lateral")
+        model.position.set(
+          0,
+          detail === "전체 길이" ? -0.3 : detail === "표식" ? -0.013 : 0,
+          detail === "표식" ? -0.0074 : 0,
+        )
+      else if (kind === "rod") {
         model.position.set(
           0,
           detail === "외관"
@@ -436,6 +502,29 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
       o.visible = true
       m.emissive.setHex(0)
       m.emissiveIntensity = 1
+      if (kind === "rock" && shape) {
+        if (k === "rock" || k === "wet") {
+          const h = shape(s.turn)
+          const p = o.geometry.getAttribute("position")
+          for (let i = 0; i < p.count; ++i) {
+            if (k === "wet" && p.getY(i) < 7) continue
+            p.setY(i, h[vertex(p.getX(i), p.getZ(i))])
+          }
+          p.needsUpdate = true
+          o.geometry.computeVertexNormals()
+        }
+        if (detail === "금속만") o.visible = k === "rock" || k === "wet"
+        if (k === "glass") m.opacity = detail === "액면" ? 0.074 : 0.15
+      }
+      if (kind === "lateral") {
+        if (k === "float") o.position.x += s.turn
+        if (k === "thread") {
+          o.rotation.z += s.turn / 600
+          o.position.x += (s.turn * 621.25) / 600
+          o.children[0].visible = detail === "전체 길이"
+        }
+        if (k === "hanger") o.visible = detail === "전체 길이"
+      }
       if (kind === "rod") {
         const witness = detail === "시험대",
           dry = detail === "바닥" || detail === "한 코일" || witness

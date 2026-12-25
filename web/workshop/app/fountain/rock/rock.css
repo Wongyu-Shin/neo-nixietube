@@ -1,0 +1,103 @@
+.rkLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(300px, 1fr);
+  align-items: center;
+  gap: var(--unit);
+  margin-block: var(--unit);
+}
+.rkLayout > * {
+  min-width: 0;
+}
+.rkFilm {
+  width: 100%;
+  aspect-ratio: 1.78;
+  background: #15191a;
+  object-fit: cover;
+  border-radius: 9px;
+}
+.rkGauge {
+  --mute: #c4c8c5;
+  --accent: #ff9954;
+  color: #f5f6f6;
+  background: #15191a;
+  border-radius: 10px;
+  padding: clamp(18px, 2.4vw, 34px);
+  display: grid;
+  gap: 17px;
+}
+.rkGauge svg,
+.rkPhase svg,
+.rkTrend,
+.rkRepeat svg {
+  width: 100%;
+  height: auto;
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+}
+.rkGauge svg {
+  max-width: 390px;
+  margin-inline: auto;
+}
+.rkPhase {
+  display: grid;
+  gap: 12px;
+}
+.rkTrend,
+.rkRepeat svg {
+  fill: currentColor;
+}
+.rkRepeat svg {
+  max-width: 740px;
+  margin-block: 24px;
+}
+.rkLevel {
+  display: grid;
+  gap: 11px;
+  font-size: 0.9em;
+}
+.rkLevel > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 5.2em 1fr auto;
+  gap: 10px;
+  color: var(--mute);
+}
+.rkLevel b {
+  font-weight: 540;
+}
+.rkLevel b:last-child {
+  min-width: 5.5em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.rkLevel span {
+  display: block;
+  background: #363939;
+  position: relative;
+}
+.rkLevel span::before {
+  content: "";
+  display: block;
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 1px;
+  background: #ddd;
+  left: 60.606%;
+}
+.rkLevel i {
+  display: block;
+  height: 10px;
+  background: currentColor;
+}
+.rkLevel > div[data-chosen="true"] {
+  color: var(--accent);
+}
+@media (max-width: 850px) {
+  .rkLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rkGauge svg {
+    max-width: 320px;
+  }
+}

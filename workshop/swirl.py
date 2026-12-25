@@ -187,6 +187,10 @@ class Domain:
     def projection(self, m):
         # Work in J times square root of face volume so P is Hermitian.
         D = (sparse.hstack([self.d, 1j * m * sparse.eye(self.n)]) @ sparse.diags(1 / self.sq)).tocsc()
+        if m == 0:
+            # The sum of all meridional balances vanishes identically.
+            # Drop one dependent equation for a connected conductor.
+            D = D[1:]
         Dt = D.getH().tocsc()
         factor = splu((D @ Dt).tocsc())
 

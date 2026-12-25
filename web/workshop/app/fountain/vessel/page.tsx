@@ -2,6 +2,7 @@ import { Part, Lead, Plate, Plans, Plan, Notes, End, Figures, Out, Step, Go } fr
 import { number as n, repo, won } from "../../paths"
 import { initialize, total } from "../../build/bill"
 import { Body, Pressure, Contact } from "./boundary"
+import { Bottle } from "./bottle"
 import { FieldSlice, Movement } from "./force"
 import values from "../../data/baseplate.json"
 import "./rod.css"
@@ -28,6 +29,7 @@ export default function Vessel() {
         trail={[
           ["form", "외관"],
           ["load", "압력과 품질"],
+          ["measure", "원통 실측"],
           ["wet", "금속의 폭"],
           ["field", "숨긴 코일"],
           ["height", "움직임"],
@@ -35,15 +37,18 @@ export default function Vessel() {
         ]}
       >
         <p>
-          합금을 건드리는 날개도, 유리를 관통하는 축도 없습니다. 한 덩어리의 금속을 받침 아래에서 돌립니다.
-          문제는 유리를 두껍게 할수록 자기장이 멀어진다는 것입니다.
+          합금을 건드리는 날개도, 유리를 관통하는 축도 없습니다. 받침 안에 숨긴 코일로 금속을 돌리거나
+          양옆으로 밉니다. 문제는 유리를 두껍게 할수록 자기장이 멀어진다는 것입니다.
         </p>
         <p>
-          그림의 간격 5 mm에서는 계산상 유리벽을 새로 적시지 못했습니다. 지금 직접 만들 수 있는 부분은
-          받침과 대기 중 검사용 고리입니다.
+          간격 5 mm에서 회전만 시키면 금속이 벽에 붙어 있습니다. 같은 받침에서 좌우로 밀면 일부 구간이 약 1
+          mm 움직인다는 계산이 나옵니다. 집에서는 받침과 구리 고리로 힘의 방향부터 검증할 수 있습니다.
         </p>
         <div className="actions">
-          <Go href="#load">어디에 압력이 걸릴까</Go>
+          <Go href="/fountain/rock/">금속이 오르내리는 모습</Go>
+          <Go href="#load" quiet>
+            압력과 내파 위험
+          </Go>
           <Go href="/fountain/poles/" quiet>
             구리 고리 도면
           </Go>
@@ -56,6 +61,11 @@ export default function Vessel() {
         intro="원통의 옆면은 가리지 않습니다. 바닥 안에 움직이는 부품이 없어도 전류의 방향과 시점을 바꾸면 자기장이 회전합니다."
       >
         <Body />
+        <div className="actions">
+          <Go href="#measure" quiet>
+            열린 병 한 개로 실측
+          </Go>
+        </div>
         <div className="space pair center">
           <Plate
             name="rod-silver"
@@ -169,8 +179,9 @@ export default function Vessel() {
                   </th>
                   <td>붕규산 유리 5.1, 외경 30 × 높이 75 mm. 입구 17 mm. 표시 682원, 150개/상자.</td>
                   <td>
-                    입구와 몸통은 다릅니다. 몸통 안지름과 바닥 두께는 확인이 필요합니다. 마개는 쓰지
-                    않습니다. 한 개 구매를 가정하지 않습니다.
+                    <Out href="https://sejinscience.com/goods/view?no=10887">세진과학 낱개</Out>는 760원,
+                    기본 배송비 4,000원입니다. 몸통 안지름과 바닥 두께를 확인해야 합니다. 마개를 열어
+                    둡니다.
                   </td>
                 </tr>
                 <tr>
@@ -182,7 +193,7 @@ export default function Vessel() {
                   <td>
                     안지름 60 × 높이 100 mm, 투명 아크릴, NBR 고무 씰. 허용 진공도 약 133 Pa.{" "}
                     <Out href="https://panilab.co.kr/m/goods/view.php?gidx=50469">국내 100형 표시가</Out>{" "}
-                    297,000원.
+                    336,000원, 부가세 별도.
                   </td>
                   <td>
                     바닥 두께, 밸브와 받침 간섭, 합금 유출, 코일 열 및 방전과의 적합성 미확인.{" "}
@@ -210,12 +221,16 @@ export default function Vessel() {
             환경은 각각 검증합니다.
           </p>
           <div className="actions">
-            <Go href="/fountain/light/#oxygen">기체와 산화막 계산</Go>
+            <Go href="/build/?item=lab#price">실험실 비용 검토</Go>
+            <Go href="/fountain/light/#oxygen" quiet>
+              기체와 산화막 계산
+            </Go>
             <Go href="/fountain/atmosphere/" quiet>
               처음에 압력을 맞춘다면
             </Go>
           </div>
         </div>
+        <Bottle />
       </Part>
       <Part
         id="wet"
@@ -436,10 +451,24 @@ export default function Vessel() {
       <Part
         id="height"
         tag="05　/　움직임"
-        title="중앙이 내려가도 벽은 멈출 수 있습니다"
+        title="회전할 때 중앙이 내려가도 벽은 멈출 수 있습니다"
         intro="바닥과 윗면의 회전 속도를 다르게 허용했습니다. 안지름 26 mm에 20 g을 놓고 3초 구동과 6초 감속을 두 번 계산했습니다. 가장 촘촘한 계산의 2주기째를 봅니다."
       >
         <Movement />
+        <div className="space pair center">
+          <Plate name="rock-study-66" alt="바닥 코일로 좌우를 번갈아 밀었을 때 한쪽으로 기운 액면" />
+          <div className="stack">
+            <h3>같은 받침에서 코일 하나의 연결을 바꾸면</h3>
+            <p>
+              양옆을 번갈아 밀면 표면이 기울어집니다. 5 mm에서 벽을 따라 움직이는 폭은 최대 1.10 mm, 원주
+              평균 0.41 mm로 계산됩니다. 1 mm를 넘긴 구간은 원주의 12.5%입니다. 두 계산은 힘을 주는 방식과
+              유동을 푸는 방법이 달라 실물에서는 같은 용기와 같은 발열로 다시 비교해야 합니다.
+            </p>
+            <div>
+              <Go href="/fountain/rock/#look">두 주기 재생과 위치별 비교</Go>
+            </div>
+          </div>
+        </div>
         <div className="space">
           <Notes title="표면을 그리는 두 방법이 다른 이유" open>
             <p>
@@ -500,17 +529,20 @@ export default function Vessel() {
               전원·계측기와 수입 관련 비용은 빠져 있습니다. 설치 가능한 조명의 총비용은 산정할 수 없습니다.
             </p>
             <p>
-              기존의 1 mm 이동 목표는 5 mm 간격에서 충족하지 못했습니다. 3 mm에서도 벽의 마찰이나 물성에
+              회전만으로는 5 mm 간격에서 벽을 따라 1 mm 움직이지 못했습니다. 3 mm에서도 벽의 마찰이나 물성에
               따라 멈출 수 있습니다. 안전한 용기와 방호 구조의 실제 치수로 먼저 거리를 정합니다. 유리를 얇게
               만드는 방법으로 목표를 맞추지 않습니다.
             </p>
             <p>
-              회전 방향을 바꾸고 열린 고리와도 비교해 자기장으로 힘이 전달됐는지 판정합니다. 이후 같은
+              전류의 순서를 바꾸고 열린 고리와도 비교해 자기장으로 힘이 전달됐는지 판정합니다. 이후 같은
               간격에서 합금의 표면과 접촉선을 따로 촬영하고, 같은 벽에 남은 전하와 배경을 뺀 빛을 각각 재야
               합니다. 그 전에는 그릇 속 빛을 마찰전기 발광으로 부르지 않습니다.
             </p>
             <div className="actions">
               <Go href="/fountain/poles/">받침과 고리 만들기</Go>
+              <Go href="/fountain/poles/#lateral" quiet>
+                좌우 힘 시험
+              </Go>
               <Go href="/build/?item=rod#price" quiet>
                 보유 장비 반영
               </Go>

@@ -21,6 +21,8 @@ const preview: Record<Kind, string> = {
   swing: "swing-rig",
   scope: "scope-wide",
   rod: "rod-front",
+  rock: "rock-dusk-66",
+  lateral: "lateral-wide",
 }
 const labels: Record<Kind, string> = {
   bank: "유리 열 층",
@@ -39,6 +41,8 @@ const labels: Record<Kind, string> = {
   swing: "코일과 구리 진자",
   scope: "열린 원통과 눈금판",
   rod: "원통 아래 네 코일",
+  rock: "좌우로 기운 액면",
+  lateral: "구리 고리와 눈금",
 }
 export function Model({
   kind,

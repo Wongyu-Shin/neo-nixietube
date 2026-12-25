@@ -312,7 +312,11 @@ def build():
         import setwire
 
         setwire.build(sys.modules[__name__])
-    elif kind == "rod":
+    elif kind == "rock":
+        import setrock
+
+        setrock.build(sys.modules[__name__])
+    elif kind in ("rod", "lateral"):
         import setrod
 
         setrod.build(sys.modules[__name__])
@@ -385,6 +389,11 @@ def run(job):
                 o.data.clip_end = 10.0
             elif o != root and not o.parent:
                 o.parent = root
+        if view == "film" and kind == "rock":
+            import setrock
+
+            setrock.movie(sys.modules[__name__])
+            return
         if view == "film" and kind in ("column", "relay"):
             import setcolumn
 

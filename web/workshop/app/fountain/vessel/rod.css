@@ -41,3 +41,41 @@
   width: 100%;
   max-width: 100%;
 }
+.vialInputs {
+  display: grid;
+  gap: 13px 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.vialInputs label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: flex-end;
+  font-size: 0.9em;
+}
+.vialInputs input {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  padding: 7px 12px;
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+}
+.vialMatch th,
+.vialMatch td {
+  color: var(--accent);
+  font-weight: 650;
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+#measure .stage {
+  border-radius: 10px;
+}
+#measure .stage .numbers {
+  margin-block: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#measure .stage dd {
+  font-size: clamp(17px, 1.55vw, 23px);
+}

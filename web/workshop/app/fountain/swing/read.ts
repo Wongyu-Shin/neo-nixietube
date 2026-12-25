@@ -30,7 +30,7 @@ function bands(row: Float64Array, limit: number) {
   return found
 }
 
-function locate(row: Float64Array) {
+function locate(row: Float64Array, gauge: number) {
   const w = row.length
   const readings = []
   for (const limit of [56, 84, 112, 140, 168, 196]) {
@@ -47,8 +47,8 @@ function locate(row: Float64Array) {
     if (span < 0.55 * w || span > 0.84 * w) continue
     const expected = (span * 1.4) / 40
     if ([L[0], C[0], R[0]].some((p) => Math.abs(p.width / expected - 1) > 0.3)) continue
-    const mm = 40 * ((mark - left) / span - 0.5)
-    if (Math.abs(mm) > 2.4) continue
+    const mm = gauge * ((mark - left) / span - 0.5)
+    if (Math.abs(mm) > 0.06 * gauge) continue
     readings.push({ left, right, mark, span, mm })
   }
   return readings
@@ -61,9 +61,9 @@ const median = (values: number[]) => {
 
 // Only use the central strip. No full-frame landmarks are inferred and
 // no file is sent to a server. A skewed perspective can still bias the scale.
-export function detect(r: Raster): Reading | null {
+export function detect(r: Raster, gauge = 40): Reading | null {
   const { width: w, height: h, data } = r
-  if (w < 480 || h < 0.18 * w || h > 1.6 * w) return null
+  if (!Number.isFinite(gauge) || gauge <= 0 || w < 480 || h < 0.18 * w || h > 1.6 * w) return null
   const seen = []
   for (const level of [-1, 0, 1]) {
     const y = Math.round(h / 2 + level * w * 0.014),
@@ -75,7 +75,7 @@ export function detect(r: Raster): Reading | null {
         row[i] += (0.299 * data[n] + 0.587 * data[n + 1] + 0.114 * data[n + 2]) / (2 * k + 1)
       }
     }
-    const a = locate(row)
+    const a = locate(row, gauge)
     if (a.length < 2) return null
     seen.push(...a)
   }
@@ -83,16 +83,16 @@ export function detect(r: Raster): Reading | null {
     right = median(seen.map((v) => v.right))
   const mark = median(seen.map((v) => v.mark)),
     span = right - left
-  const mm = 40 * ((mark - left) / span - 0.5)
+  const mm = gauge * ((mark - left) / span - 0.5)
   const scatter = Math.max(...seen.map((v) => Math.abs(mm - v.mm)))
-  if (scatter > 0.11 || Math.abs(mm) > 2.4) return null
+  if (scatter > 0.00275 * gauge || Math.abs(mm) > 0.06 * gauge) return null
   return { left, right, mark, span, mm, scatter }
 }
 
-export function compare(a: Reading, b: Reading, px: number) {
-  const error = (q: Reading) => (40 * (2 + (2 * Math.abs(q.mm)) / 40) * px) / (q.span - 2 * px)
+export function compare(a: Reading, b: Reading, px: number, gauge = 40) {
+  const error = (q: Reading) => (gauge * (2 + (2 * Math.abs(q.mm)) / gauge) * px) / (q.span - 2 * px)
   const uncertainty = error(a) + error(b)
-  const stable = Math.abs(a.span / b.span - 1) < 0.01 && Math.max(a.scatter, b.scatter) < 0.055
+  const stable = Math.abs(a.span / b.span - 1) < 0.01 && Math.max(a.scatter, b.scatter) < 0.001375 * gauge
   return { delta: b.mm - a.mm, uncertainty, stable }
 }
 

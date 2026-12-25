@@ -1,0 +1,39 @@
+// Cycles and WebGL share the same sampled vertical displacement, in millimetres.
+// cos(m theta) is even, so the sign of the local Z coordinate does not matter.
+export const frames = 96
+export const orders = 32
+export const radial = 121
+export const vertices = 96
+export const glbRadius = 12.996
+
+export function metalHeights(buffer: ArrayBuffer) {
+  const data = new Float32Array(buffer)
+  if (data.length !== frames * radial * orders || !data.every(Number.isFinite))
+    throw Error("액면 좌표에 누락이 있습니다.")
+  const heights = new Float64Array(vertices * radial)
+  const angles = Float64Array.from({ length: vertices * orders }, (_, i) =>
+    Math.cos((2 * Math.PI * Math.floor(i / orders) * (i % orders)) / vertices),
+  )
+  let previous: number | undefined
+  return (frame: number) => {
+    if (frame !== previous) {
+      if (!Number.isInteger(frame) || frame < 0 || frame >= frames)
+        throw RangeError("액면 화면 번호를 확인하세요.")
+      heights.fill(5)
+      for (let j = 0; j < vertices; ++j)
+        for (let m = 0; m < orders; ++m) {
+          const cos = angles[j * orders + m],
+            start = (frame * orders + m) * radial
+          for (let i = 0; i < radial; ++i) heights[j * radial + i] += data[start + i] * cos
+        }
+      previous = frame
+    }
+    return heights
+  }
+}
+
+export function vertex(x: number, z: number) {
+  const phi = (Math.round((Math.atan2(z, x) * vertices) / (2 * Math.PI)) + vertices) % vertices
+  const r = Math.min(radial - 1, Math.round((Math.hypot(x, z) * (radial - 1)) / glbRadius))
+  return phi * radial + r
+}

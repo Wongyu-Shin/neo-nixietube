@@ -6,6 +6,9 @@ import { Measure } from "../test/measure"
 import { Wires } from "../test/wiring"
 import parts from "../../data/rodParts.json"
 import check from "../../data/coast.json"
+import { Deflection, LateralLog } from "./lateral"
+import { Photos } from "../swing/photos"
+import "../swing/swing.css"
 import "../vessel/rod.css"
 export const metadata = { title: "바닥 코일 · 구리 고리 시험 도면과 판독" }
 export default function Poles() {
@@ -32,7 +35,9 @@ export default function Poles() {
           ["circuit", "5 V 회로"],
           ["predict", "회전 계산"],
           ["photo", "사진 판독"],
-          ["compare", "시험 기록"],
+          ["compare", "회전 기록"],
+          ["lateral", "좌우 힘"],
+          ["marks", "수평 이동 판독"],
         ]}
       >
         <p>
@@ -45,6 +50,9 @@ export default function Poles() {
         </p>
         <div className="actions">
           <Go href="#make">실제 크기 도면</Go>
+          <Go href="#lateral" quiet>
+            실 두 가닥으로 밀기
+          </Go>
           <Go href="#predict" quiet>
             시간에 따른 각도
           </Go>
@@ -238,6 +246,13 @@ export default function Poles() {
           </div>
           <div className="stack">
             <h3>전원을 분리하고 단자 이름으로 연결</h3>
+            <p>
+              아래는 회전 시험의 배선입니다.{" "}
+              <a href="#lateral" className="source">
+                좌우 힘 시험
+              </a>
+              에서는 남쪽 코일의 두 선을 바꿉니다.
+            </p>
             <p>
               Uno R3의 D9·D10은 AIN1·AIN2, D11·D3은 BIN1·BIN2, D7은 SLP, D4는 FLT입니다. D2와 GND 사이는
               누를 때만 연결되는 버튼입니다. 방향과 신호를 바꾸는 기판은{" "}
@@ -438,11 +453,11 @@ export default function Poles() {
             />
             <p>
               기본 재료에{" "}
-              <Out href="https://www.digikey.kr/en/products/detail/fair-rite-products-corp/4061378111/8599600">
-                페라이트 3,424원씩 네 개
+              <Out href="https://www.digikey.kr/ko/products/detail/fair-rite-products-corp/4061378111/8599600">
+                페라이트 3,582원씩 네 개
               </Out>
               와{" "}
-              <Out href="https://www.digikey.kr/ko/help-support/delivery-information/delivery-time-and-cost">
+              <Out href="https://www.digikey.kr/ko/help-support/delivery-information/international-shipping-rates">
                 6만 원 미만 국내 배송비 2만 원
               </Out>
               을 더했습니다. 수입 관련 비용은 주문 시 확인합니다. 공구, 수지 출력, 고정구와 시험용
@@ -466,8 +481,150 @@ export default function Poles() {
           </div>
         </div>
       </Part>
+      <Part
+        id="lateral"
+        tag="07　/　두 가닥의 실"
+        title="같은 받침에서 고리를 좌우로 밀기"
+        intro="액체금속의 한쪽을 들어 올릴 수 있는지 보려면 수평으로 힘을 주는 배선도 확인해야 합니다. 고리가 돌아가는 앞 실험과 같은 부품을 쓰되 실과 남쪽 코일의 연결을 바꿉니다."
+      >
+        <div className="pair">
+          <div className="stack">
+            <Plate
+              name="lateral-wide"
+              alt="실 두 가닥에 매단 구리 고리와 움직임을 재는 검은 선 세 개. 받침 위에 페라이트 코일 네 개가 있다."
+            />
+            <Plans>
+              <Plan file="lateral.pdf">실물 크기 배치와 표식</Plan>
+              <Plan file="lateral-log.pdf">10회 기록지</Plan>
+              <Plan file="RodLoop.ino">Uno R3 신호</Plan>
+            </Plans>
+            <p className="note">
+              유리와 합금 없이 대기에서 시행합니다.{" "}
+              <a href="#circuit" className="source">
+                5 V 전원과 보호 회로
+              </a>
+              를 먼저 확인하세요. 두 저항과 전류 제한, 별도 차단 수단을 유지합니다. 전류를 따로 확인할 수
+              없다면 촬영과 무전원 시험까지만 합니다.
+            </p>
+            <div>
+              <Go href="/fountain/rock/#force">금속을 흔드는 원리</Go>
+            </div>
+          </div>
+          <div>
+            <Step n="1" title="남쪽 코일의 두 선만 맞바꿉니다">
+              <p>
+                USB와 구동 전원을 모두 분리합니다. A는 동쪽 끝과 서쪽 끝을 잇는 기존 배선을 유지합니다.
+                BOUT1에서 별도의 4.7 Ω·5 W 저항을 거쳐 북쪽 시작으로 들어갑니다. 북쪽 끝과 남쪽 시작을 잇고,
+                남쪽 끝을 BOUT2로 보냅니다. 북쪽과 남쪽이 같이 작용합니다.
+              </p>
+            </Step>
+            <Step n="2" title="매듭을 남북으로 9 mm 띄웁니다">
+              <p>
+                한 가닥짜리 지지대와 높이판을 치웁니다. 별도의 단단한 비금속 고정대에서 실 두 가닥을
+                평행하게 내립니다. 위와 아래의 간격은 각각 9 mm, 매듭 사이의 자유 길이는 600 mm입니다.
+                고리의 구멍은 동쪽을 봅니다. 심 끝에서 고리 아래쪽 선의 중심까지 12 mm로 시작합니다.
+              </p>
+            </Step>
+            <Step n="3" title="세 줄을 같은 깊이에 놓습니다">
+              <p>
+                고리 앞뒤에 같은 표식을 붙이고 한쪽으로 기울지 않는지 봅니다. 앞 표식 양쪽의 고정선은 중심
+                간격 10 mm입니다. 좌우로 움직여도 다른 부품에 닿지 않아야 합니다. 간격을 바꿀 때에는
+                고정선도 고리 중심 높이에 다시 맞춥니다.
+              </p>
+            </Step>
+            <Step n="4" title="단독 구동을 먼저 기록합니다">
+              <p>
+                12 mm에서 1단계로 시작합니다. a, b를 별도로 시험한 뒤 f와 r을 따로 보냅니다. 매번 고리가
+                정지할 때까지 기다립니다. 간격을 바꾸려면 전원을 분리하고 위쪽 고정대 높이를 조정합니다.
+                전류·온도·차단 점검을 통과한 조건만 서로 비교합니다.
+              </p>
+            </Step>
+          </div>
+        </div>
+        <div className="swingSpace">
+          <Deflection />
+          <Notes title="5 V 펄스에서 고리 중심의 위치를 구하는 방법">
+            <p>
+              동서 쌍은 고리에 전류를 유도합니다. 남북 쌍은 고리가 중심에서 조금만 벗어나도 고리를 지나는
+              자기장이 바뀌도록 배선했습니다. 고리의 전류와 남북 쌍의 전류를 곱한 뒤 둘 사이의 자기 결합이
+              위치에 따라 바뀌는 비율을 곱하면 수평 힘이 됩니다.
+            </p>
+            <p>
+              처음 위치에서 전압 펄스를 따라 전류를 풀고 평균 힘과 고리를 기울이는 모멘트를 구합니다. 5
+              mm·2단계·접점 10 mΩ·f의 평균 힘은 심 표면의 분할을 늘리면 −0.972, −1.006, −1.017 µN으로
+              바뀝니다. 아래 계산은 가운데 해상도를 씁니다. 매달린 고리가 조금 움직여도 그 힘이 거의
+              일정하다고 가정합니다.
+            </p>
+            <p>
+              중심 이동을 x, 미세한 기울기를 θ, 매듭까지의 높이를 h = 8 mm라 두면 실 하단은 x − hθ만큼
+              움직입니다. 실 길이를 L, 질량을 m, 중력가속도를 g라 할 때 중력에 맞서 저장한 에너지는 mg[(x −
+              hθ)²/L + hθ²] ÷ 2입니다. 변위와 각도에 따라 이 식을 미분하면 복원력과 복원 모멘트가 나옵니다.
+            </p>
+            <p>
+              이 두 운동을 느린 진동과 빠른 진동으로 나누고, 두 진동에 같은 진폭 비를 적용합니다. 구리선만
+              약 0.597 g입니다. 기본값은 표식과 이음부로 8% 더 무거워지고 관성모멘트도 같은 비율로 늘어나는
+              경우입니다. 실이나 표식이 무겁거나, 이음부 때문에 무게중심이 바뀌면 측정 주기와 모형 주기가
+              달라집니다.
+            </p>
+            <p>
+              구동 시간 249.9 ms 동안 힘을 가했다가 끊는 상황을 풉니다. 구동을 멈춘 뒤의 전류 꼬리와 고리
+              움직임이 전류에 미치는 영향은 실제 파형과 대조합니다. 5 V 시험이 확인할 수 있는 것은 수평 힘의
+              방향입니다. 액체의 출렁임, 산화, 접촉대전은 이 시험에 포함되지 않습니다.
+            </p>
+            <Plans>
+              <Plan file="lateral.csv">120조건의 전류와 힘</Plan>
+              <Plan file="lateral-check.csv">세 해상도 비교</Plan>
+            </Plans>
+          </Notes>
+        </div>
+      </Part>
+      <Part
+        id="marks"
+        tag="08　/　사진과 기록"
+        title="전류가 흐르기 전과 0.50초 뒤"
+        intro="남쪽에서 동쪽이 오른쪽으로 보이게 찍습니다. 휴대전화를 고정하고 좌우 반전을 끕니다. 표시등 L이 처음 켜지는 시각을 기준으로 잡습니다. 60 fps로 일정하게 찍었다면 30프레임 뒤입니다."
+      >
+        <div className="pair">
+          <div className="stack">
+            <h3>세 선의 간격을 먼저 확인</h3>
+            <p>
+              양 끝 검은 선이 사진 폭의 55~84%만큼 떨어지게 같은 위치와 배율로 자릅니다. 밝은 종이 위의 세
+              선을 사진 중간에 놓습니다. 고정선 간격이 실제로 10 mm인지 자나 캘리퍼스로 확인합니다. 선
+              사이의 거리가 다르면 다시 맞춥니다.
+            </p>
+            <p>
+              주황 표시의 이동은 두 고정선을 기준으로 계산합니다. 오른쪽이 양수입니다. 예제는 모형에서
+              표식을 정확히 85 µm 옮겨 만든 장면입니다. 1 µm는 0.001 mm입니다.
+            </p>
+          </div>
+          <div className="stack">
+            <h3>켜지는 시점부터 잽니다</h3>
+            <p>
+              표시등은 약 0.20초에 꺼지고 구동은 약 0.25초에 끝납니다. 점등 직전과 점등 시작 0.50초 뒤의
+              사진을 골라야 합니다. 조기 종료가 있거나 별도 영상과 시각을 맞출 수 없으면 그 회차를
+              보류합니다.
+            </p>
+            <p>
+              가변 프레임 영상은 실제 기록 시각을 봅니다. 흔들림 보정, 초점, 배율, 노출과 카메라 위치를
+              고정합니다. 0.50초 전후 한 프레임을 더 읽고 차이를 시점 오차에 포함합니다.
+            </p>
+          </div>
+        </div>
+        <div className="swingSpace">
+          <Photos lateral />
+        </div>
+        <div className="swingSpace">
+          <LateralLog />
+        </div>
+        <p className="note space">
+          전원과 USB를 분리한 뒤 고리 접점만 열어 무게가 달라지지 않게 합니다. a와 b 단독은 고리를 닫고
+          측정합니다. 전원을 끈 대조군도 같은 시간 간격을 둡니다. 순서를 섞어 반복하고 제외한 회차와 사유도
+          기록하세요.
+        </p>
+      </Part>
       <End
         paths={[
+          ["/fountain/rock/", "금속의 좌우 운동", "벽이 드러나는 위치와 시간"],
           ["/fountain/vessel/#height", "움직임 다시 보기", "같은 구동이 금속에 남기는 압력"],
           ["/fountain/wall/", "물로 판독 연습", "액면과 유리벽을 따로 확인"],
         ]}

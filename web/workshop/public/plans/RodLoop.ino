@@ -4,7 +4,9 @@
 // RodLoop: four vertical poles. Look down on all four when marking starts.
 // Each winding has 64 turns. Each phase needs its own series 4.7 ohm 5 W.
 // AOUT1 -- R -- east start ... east finish -- west finish ... west start -- AOUT2
-// BOUT1 -- R -- north start ... north finish -- south finish ... south start -- BOUT2
+// Pick ONE B connection, with supply and USB disconnected.
+// Rotation (one string): BOUT1 -- R -- north start ... north finish -- south finish ... south start -- BOUT2
+// Lateral (two strings): BOUT1 -- R -- north start ... north finish -- south start ... south finish -- BOUT2
 // No supply on the suspended loop. Test only levels 1 and 2, never 4.
 // Standalone build from workshop/poleprobe.py and SpinLoop.ino.
 // No output pin may be grounded. Check both currents independently.

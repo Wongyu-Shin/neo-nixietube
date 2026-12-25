@@ -2,18 +2,34 @@
 import { useEffect, useRef, useState } from "react"
 import { Range, Figures } from "../../ui"
 import { view, number as n, signed } from "../../paths"
-import { read } from "../photo"
+import { read, readDetailed, detailedLimit } from "../photo"
 import { detect, compare, verdict } from "./read"
 
 type Shot = { pic: ImageData; marks: ReturnType<typeof detect> }
-const labels = ["통전 직전", "표시등이 꺼지는 순간"]
-const exampleNames = [
+const originalLabels = ["통전 직전", "표시등이 꺼지는 순간"]
+const originalExamples = [
   ["swing-side-0", "swing-side-384"],
   ["swing-mirror-0", "swing-mirror--384"],
 ]
 const mm = (q: number) => n(q, 3) + " mm"
 
-function Display({ shot, index, preset }: { shot: Shot | null; index: number; preset: number }) {
+const sideExamples = [
+  ["lateral-track-0", "lateral-track-85"],
+  ["lateral-track-0", "lateral-track--85"],
+]
+function Display({
+  shot,
+  index,
+  preset,
+  labels,
+  exampleNames,
+}: {
+  shot: Shot | null
+  index: number
+  preset: number
+  labels: string[]
+  exampleNames: string[][]
+}) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     if (!shot || !ref.current) return
@@ -57,11 +73,14 @@ function Display({ shot, index, preset }: { shot: Shot | null; index: number; pr
   )
 }
 
-export function Photos() {
+export function Photos({ lateral = false }: { lateral?: boolean } = {}) {
+  const labels = lateral ? ["점등 직전", "점등 시작 0.50초 뒤"] : originalLabels
+  const exampleNames = lateral ? sideExamples : originalExamples
+  const gauge = lateral ? 10 : 40
   const [pair, show] = useState<(Shot | null)[]>([null, null])
   const [preset, select] = useState(0)
   const [pixels, limit] = useState(0.5)
-  const [margin, setMargin] = useState(0.04)
+  const [margin, setMargin] = useState(lateral ? 0.025 : 0.04)
   const [loading, busy] = useState(false)
   const [error, fail] = useState("")
   const run = useRef(0)
@@ -81,10 +100,10 @@ export function Photos() {
         return
       }
       const inputs = file ? [file] : exampleNames[i]
-      const list = await Promise.all(inputs.map(read))
+      const list = await Promise.all(inputs.map(lateral ? readDetailed : read))
       if (run.current !== id) return
       list.forEach((pic, j) => {
-        next[example ? j : i] = { pic, marks: detect(pic) }
+        next[example ? j : i] = { pic, marks: detect(pic, gauge) }
       })
       show(next)
     } catch {
@@ -95,7 +114,7 @@ export function Photos() {
   }
   const [a, b] = pair
   const same = a && b && a.pic.width === b.pic.width && a.pic.height === b.pic.height
-  const result = same && a.marks && b.marks ? compare(a.marks, b.marks, pixels) : null
+  const result = same && a.marks && b.marks ? compare(a.marks, b.marks, pixels, gauge) : null
   const total =
     result && a?.marks && b?.marks
       ? result.uncertainty + a.marks.scatter + b.marks.scatter + (preset < 0 ? margin : 0)
@@ -114,11 +133,13 @@ export function Photos() {
   return (
     <div className="swPhoto">
       <div className="row">
-        {["왼쪽 기준 장면", "오른쪽 기준 장면"].map((label, i) => (
-          <button key={label} disabled={loading} className="btn quiet" onClick={() => void open(i)}>
-            {label}
-          </button>
-        ))}
+        {(lateral ? ["오른쪽 85 µm", "왼쪽 85 µm"] : ["왼쪽 기준 장면", "오른쪽 기준 장면"]).map(
+          (label, i) => (
+            <button key={label} disabled={loading} className="btn quiet" onClick={() => void open(i)}>
+              {label}
+            </button>
+          ),
+        )}
         <button
           className="btn quiet"
           onClick={() => {
@@ -138,7 +159,13 @@ export function Photos() {
             {preset < 0 && !pair[i] ? (
               <div className="swEmpty">{label}의 사진을 선택하세요</div>
             ) : (
-              <Display index={i} shot={pair[i]} preset={preset} />
+              <Display
+                index={i}
+                shot={pair[i]}
+                preset={preset}
+                labels={labels}
+                exampleNames={exampleNames}
+              />
             )}
             <label className="swUpload">
               {label}
@@ -180,8 +207,9 @@ export function Photos() {
             />
           )}
           <p className="small">
-            한 장에 24 MB 이하, JPEG·PNG·WebP. 사진은 이 브라우저 안에서만 읽습니다. 긴 변이 1,700 px보다
-            크면 줄인 뒤 계산합니다. 주황선은 고리, 청록선 두 개는 고정 표식입니다.
+            한 장에 24 MB 이하, JPEG·PNG·WebP. 사진은 이 브라우저 안에서만 읽습니다. 긴 변이{" "}
+            {n(lateral ? detailedLimit : 1700, 0)} px보다 크면 줄인 뒤 계산합니다. 주황선은 고리, 청록선 두
+            개는 {gauge} mm 떨어진 고정 표식입니다.
           </p>
         </div>
         <div className="stack" aria-live="polite">
@@ -192,7 +220,9 @@ export function Photos() {
               <h3>
                 {preset < 0
                   ? "선택한 두 사진"
-                  : (preset === 0 ? "고리를 오른쪽으로" : "고리를 왼쪽으로") + " 0.384 mm 옮긴 기준 장면"}
+                  : (preset === 0 ? "고리를 오른쪽으로" : "고리를 왼쪽으로") +
+                    (lateral ? " 0.085 mm" : " 0.384 mm") +
+                    " 옮긴 기준 장면"}
               </h3>
               <Figures
                 items={[
@@ -205,7 +235,7 @@ export function Photos() {
                   ? (result.delta > 0 ? "오른쪽으로" : "왼쪽으로") + " 움직인 차이가 오차 합보다 큽니다."
                   : "오차 범위에 0이 포함됩니다. 방향을 판정할 수 없습니다."}{" "}
                 {preset < 0
-                  ? "사진 한 쌍으로 원인을 알 수 없습니다. 고리 연결과 코일 위치를 바꿔 비교하세요."
+                  ? "사진 한 쌍으로 원인을 알 수 없습니다. 고리의 연결을 끊은 대조군과 비교하세요."
                   : "3D 장면에 지정한 이동을 읽는 시험입니다. 실제 고리의 측정값으로 기록하지 마세요."}
               </p>
             </>

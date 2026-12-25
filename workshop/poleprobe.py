@@ -28,7 +28,7 @@ def rotor(loop, theta, n, gap):
     return p @ rot.T, d @ rot.T
 
 
-def charge_flux(p, d, source):
+def charge_flux(p, d, source, phase=1):
     """Coulomb contribution to flux through all turns. All above the poles."""
     pos, q = source
     total = 0j
@@ -37,14 +37,14 @@ def charge_flux(p, d, source):
         X, Y, Z = p[:, 0, None] - x, p[:, 1, None] - y, p[:, 2, None] - t
         R = np.sqrt(X * X + Y * Y + Z * Z)
         total += (
-            1j**j
+            1j ** (j * phase)
             * (MU0 / (4 * pi))
             * (((X * d[:, 1, None] - Y * d[:, 0, None]) / (R * (R + Z))).sum(0) @ q)
         )
     return total
 
 
-def mutual(p, d, c, source):
+def mutual(p, d, c, source, phase=1):
     """Flux linkage per ampere through the two orthogonal pairs."""
     h = p[:, 2, None]
     total = 0j
@@ -54,9 +54,9 @@ def mutual(p, d, c, source):
         r = np.hypot(dx, dy)
         a, z = c.wind()
         U = coil_A(r[:, None], h - z, a).sum(1)
-        total += 1j**j * ((dx * d[:, 1] - dy * d[:, 0]) @ U)
+        total += 1j ** (j * phase) * ((dx * d[:, 1] - dy * d[:, 0]) @ U)
     if source is not None:
-        total += charge_flux(p, d, source)
+        total += charge_flux(p, d, source, phase)
     return total
 
 
@@ -251,7 +251,9 @@ def firmware():
             """// RodLoop: four vertical poles. Look down on all four when marking starts.
 // Each winding has 64 turns. Each phase needs its own series 4.7 ohm 5 W.
 // AOUT1 -- R -- east start ... east finish -- west finish ... west start -- AOUT2
-// BOUT1 -- R -- north start ... north finish -- south finish ... south start -- BOUT2
+// Pick ONE B connection, with supply and USB disconnected.
+// Rotation (one string): BOUT1 -- R -- north start ... north finish -- south finish ... south start -- BOUT2
+// Lateral (two strings): BOUT1 -- R -- north start ... north finish -- south start ... south finish -- BOUT2
 // No supply on the suspended loop. Test only levels 1 and 2, never 4.
 // Standalone build from workshop/poleprobe.py and SpinLoop.ino.
 """,

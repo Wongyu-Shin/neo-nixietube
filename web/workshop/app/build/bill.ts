@@ -165,11 +165,11 @@ export const parts: Item[] = [
     key: "rod",
     label: "페라이트 막대",
     desc: "Fair-Rite 4061378111 · 수지 모형으로 맞춰 보고 구입, 세금은 결제 시 확인",
-    unit: 3424,
+    unit: 3582,
     quantity: 4,
     ship: 20000,
     free: 60000,
-    href: "https://www.digikey.kr/en/products/detail/fair-rite-products-corp/4061378111/8599600",
+    href: "https://www.digikey.kr/ko/products/detail/fair-rite-products-corp/4061378111/8599600",
   },
   {
     key: "charges",
@@ -189,6 +189,52 @@ export const parts: Item[] = [
     key: "sense",
     label: "절연 전원과 계측기",
     desc: "5 V 전류 제한 전원, 전류·위상·발열 확인 수단",
+    unit: null,
+    ship: null,
+  },
+  {
+    key: "openVial",
+    label: "열린 유리병 한 개",
+    desc: "삼우과학 SCV3075 · 세진과학 낱개, 캡 제외 사용. 기하 측정용이며 감압 금지",
+    unit: 760,
+    ship: 4000,
+    free: 100000,
+    href: "https://sejinscience.com/goods/view?no=10887",
+  },
+  {
+    key: "depth",
+    label: "치수 측정 도구",
+    desc: "저울, 눈금자와 고정대, 끝이 둥근 수지 막대. 가진 도구의 분해능부터 확인",
+    unit: null,
+    ship: null,
+  },
+  {
+    key: "outer",
+    label: "시험실 외부 용기 후보",
+    desc: "AS ONE 2-4920-13 · 336,000원에 부가세 10%를 가정. 적합성 검토 전 구입 보류",
+    unit: 369600,
+    ship: null,
+    href: "https://panilab.co.kr/m/goods/view.php?gidx=50469",
+  },
+  {
+    key: "protected",
+    label: "시험실 시설 및 보호",
+    desc: "가스와 산소 관리, 방호·누설·온도·광학 검사. 시험실 공동 사용 가격 확인",
+    unit: null,
+    ship: null,
+  },
+  {
+    key: "sample",
+    label: "합금 20 g과 이송 여유분",
+    desc: "Ga 68.5 / In 21.5 / Sn 10 · GA056100, 필요한 실험 횟수와 판매 묶음 확인",
+    unit: null,
+    ship: null,
+    href: "https://hanarotr.co.kr/shop/high-purity-materials/high-purity-materials-alloys/high-purity-materials-alloys-lump/gallium-indium-tinga68-5-in21-5-sn10-lump/",
+  },
+  {
+    key: "drive",
+    label: "합금용 구동기와 받침",
+    desc: "위상 제어 전류원, 방열, 전원 차단과 독립 검출, 방호를 포함한 고정대",
     unit: null,
     ship: null,
   },
@@ -305,6 +351,14 @@ export const budgets = [
       "종이 광학 시험용입니다. 필름을 평평하게 붙일 판과 틈을 맞출 간격자를 공구에 포함하세요. 집에 있는 재료는 보유로 바꿉니다.",
   },
   {
+    key: "fit",
+    name: "원통 치수",
+    supply: "openVial depth",
+    print: 0,
+    caption:
+      "열린 병에 실온의 물만 사용합니다. 무전원 치수 시험으로 유리 외경과 몸통 안지름, 바닥의 간격을 확인합니다. 비슷한 병이 있다면 구입하지 않고 먼저 재도 됩니다.",
+  },
+  {
     key: "bench",
     name: "구리 고리 시험",
     supply: stator,
@@ -318,7 +372,15 @@ export const budgets = [
     supply: stator + " rod charges",
     print: 2,
     caption:
-      "마른 고리와 높이판, 심을 바꿔 비교하는 한 세트입니다. 기존 시험대의 전원이 있으면 보유를 표시하세요. 수지 심만 시험할 때는 페라이트와 수입 비용을 같이 뺍니다. 합금과 용기는 쓰지 않습니다.",
+      "구리 고리에 전선을 연결하지 않고 힘을 확인합니다. 좌우 시험 도안과 기록지 두 장을 포함합니다. 회전 도안과 기록지도 인쇄하면 수량을 4로 바꿉니다. 수지 심만 시험할 때는 페라이트와 수입 비용을 같이 뺍니다. 합금과 용기는 쓰지 않습니다.",
+  },
+  {
+    key: "lab",
+    name: "바닥 구동 실증",
+    supply: stator + " rod charges openVial depth sample drive outer protected",
+    print: 2,
+    caption:
+      "치수와 구리 고리 시험부터 20 g 합금의 시설 내 시험까지 누적 견적입니다. 압력 용기는 비용 비교 후보입니다. 실험실이 용기를 포함해 견적을 주면 해당 행은 보유 처리합니다. 장기 봉입품 제작은 별도입니다.",
   },
   {
     key: "neon",
@@ -330,11 +392,11 @@ export const budgets = [
   },
   {
     key: "alloy",
-    name: "합금 실증",
+    name: "옆면 구동 실증",
     supply: stator + " amp metal fluid vessel",
     print: 2,
     caption:
-      "구리 고리부터 시험실 실증까지의 누적 비용입니다. 합금은 약 29.5 g이 필요하지만 250 g 판매 묶음으로 계산합니다. 소분 견적이 있으면 구매 수량과 단가를 함께 바꾸세요.",
+      "옆면 코일 비교안의 누적 비용입니다. 합금은 약 29.5 g이 필요하지만 250 g 판매 묶음으로 계산합니다. 소분 견적이 있으면 구매 수량과 단가를 함께 바꾸세요.",
   },
   {
     key: "small",

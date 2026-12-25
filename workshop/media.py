@@ -1,4 +1,4 @@
-"""Regenerate the published Cycles stills, GLBs and two nine-second movies."""
+"""Regenerate the published Cycles stills, GLBs and silent engineering movies."""
 
 from pathlib import Path
 from argparse import ArgumentParser
@@ -40,6 +40,12 @@ PLATES = [
     ("rig", "parts", 1010, 96, [1]),
     ("rig", "loop", 992, 96),
     ("rig", "measure", 1100, 88, [0, 10]),
+    ("rock", "dusk", 1120, 220, [66, 42]),
+    ("rock", "night", 1520, 220, [66]),
+    ("rock", "study", 1120, 220, [66]),
+    ("rock", "film", 800, 192, [0]),
+    ("lateral", "wide", 1050, 156),
+    ("lateral", "track", 1280, 120, [0, 85, -85]),
     ("rod", "front", 1536, 176),
     ("rod", "silver", 1180, 220),
     ("rod", "bare", 1180, 136),
@@ -88,6 +94,8 @@ MODELS = [
     "swing",
     "scope",
     "rod",
+    "rock",
+    "lateral",
 ]
 
 
@@ -109,7 +117,7 @@ def convert(path, names, models):
             target = PHOTO / (stem.replace("--1", "") + ".webp")
             q = (
                 96
-                if stem.startswith(("scan-", "scope-eye", "rod-eye"))
+                if stem.startswith(("scan-", "scope-eye", "rod-eye", "lateral-track"))
                 else (85 if stem.startswith("jig-press") else 91)
             )
             img.convert("RGB").save(target, quality=q, method=6)
@@ -118,7 +126,8 @@ def convert(path, names, models):
 
 
 def movie(path, kind="column", target="vortex"):
-    frames = [path / f"{kind}-film-{i}.png" for i in range(216)]
+    count = 96 if kind == "rock" else 216
+    frames = [path / f"{kind}-film-{i}.png" for i in range(count)]
     for frame in frames:
         with Image.open(frame) as img:
             img.verify()
@@ -134,7 +143,7 @@ def movie(path, kind="column", target="vortex"):
             "-i",
             str(path / f"{kind}-film-%d.png"),
             "-frames:v",
-            "216",
+            str(count),
             "-an",
             "-vcodec",
             "libx264",
@@ -162,7 +171,7 @@ def movie(path, kind="column", target="vortex"):
             "-i",
             str(path / f"{kind}-film-%d.png"),
             "-frames:v",
-            "216",
+            str(count),
             "-an",
             "-c:v",
             "libvpx-vp9",

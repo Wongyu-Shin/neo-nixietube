@@ -30,19 +30,19 @@ export default function Home() {
         </div>
       </div>
       <section className="wrap doors" aria-label="다른 두 가지 실험">
-        <Link className="door" href="/fountain/">
+        <Link className="door" href="/fountain/vessel/">
           <div className="doorImage">
-            <img
-              src={view("column-macro-24")}
-              alt="세로 유리관 안에서 가운데가 움푹 내려간 은빛 금속 표면"
-            />
+            <img src={view("rock-dusk-66")} alt="한쪽으로 올라온 액체금속에 실내 조명이 길게 비치는 모습" />
           </div>
           <div className="tag">02　/　액체금속 분수</div>
           <h2>
-            유리 안에서 도는 거울
+            유리 양쪽을 적시는 은빛
             <Arrow />
           </h2>
-          <p>하단 코일로 금속을 돌립니다. 유리벽에서 물러날 때 남은 전하가 기체를 빛낼 수 있을까요?</p>
+          <p>
+            나무 받침에 숨긴 코일로 금속을 움직입니다. 유리벽을 타고 오르는 높이와 직접 만들 수 있는 범위를
+            확인합니다.
+          </p>
         </Link>
         <Link className="door" href="/matrix/">
           <div className="doorImage">
