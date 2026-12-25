@@ -24,6 +24,7 @@ const preview: Record<Kind, string> = {
   rock: "rock-dusk-66",
   orbit: "orbit-film-0",
   lateral: "lateral-wide",
+  liner: "liner-full",
 }
 const labels: Record<Kind, string> = {
   bank: "유리 열 층",
@@ -45,6 +46,7 @@ const labels: Record<Kind, string> = {
   rock: "좌우로 기운 액면",
   orbit: "한 바퀴 도는 물결",
   lateral: "구리 고리와 눈금",
+  liner: "종이 고리와 두 띠",
 }
 export function Model({
   kind,

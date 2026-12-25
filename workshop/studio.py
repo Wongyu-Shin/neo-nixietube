@@ -320,6 +320,10 @@ def build():
         import setrod
 
         setrod.build(sys.modules[__name__])
+    elif kind == "liner":
+        import setliner
+
+        setliner.build(sys.modules[__name__])
     elif kind == "scope":
         import setscope
 

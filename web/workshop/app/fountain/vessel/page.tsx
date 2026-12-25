@@ -222,6 +222,9 @@ export default function Vessel() {
           </p>
           <div className="actions">
             <Go href="/build/?item=lab#price">실험실 비용 검토</Go>
+            <Go href="/fountain/liner/#gap" quiet>
+              두 바닥을 합쳐 8 mm 이상이면
+            </Go>
             <Go href="/fountain/light/#oxygen" quiet>
               기체와 산화막 계산
             </Go>
@@ -272,6 +275,11 @@ export default function Vessel() {
             <Plans>
               <Plan file="footprint.csv">질량별 접촉 폭과 힘의 오차</Plan>
             </Plans>
+            <div className="actions">
+              <Go href="/fountain/liner/#paper" quiet>
+                두 조각으로 안쪽 띠 맞추기
+              </Go>
+            </div>
           </div>
         </div>
       </Part>

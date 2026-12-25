@@ -137,6 +137,15 @@ def orbit(path):
     compute("bandprint")
 
 
+def liner(path):
+    compute("linedata", path)
+    compute("lineprint")
+
+
+def clearance(path):
+    compute("clearance", path)
+
+
 def wall(path):
     compute("wallstudy")
     compute("wallplan")
@@ -165,6 +174,8 @@ if __name__ == "__main__":
             vessel,
             rock,
             orbit,
+            liner,
+            clearance,
         ]
     }
     parser = argparse.ArgumentParser(description=__doc__)

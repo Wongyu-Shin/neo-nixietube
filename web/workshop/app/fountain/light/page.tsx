@@ -95,6 +95,13 @@ export default function Light() {
               유리 위에 남지는 않습니다.
             </p>
             <p>
+              <Out href="https://doi.org/10.1016/j.cej.2026.175078">2026년 초음파 발전 실험</Out>에서는
+              갈륨계 합금의 산화막이 고무와 닿으며 전하가 분리되는 데 기여했습니다. 40 kHz, 30 W로 가진했을
+              때 한 전극을 쓰고 회로를 열어 잰 전압은 최대 6 kV, 두 전극에 부하를 연결한 전압은 최대 2.5
+              kV였습니다. 저압 유리관 속 금속이 스스로 빛났다는 결과로 해석할 수 없습니다. 산화막은 물결을
+              막을 수도 있고 특정 재료와의 대전을 도울 수도 있습니다.
+            </p>
+            <p>
               <Out href="https://www.nature.com/articles/s41467-020-15926-1.pdf#page=5">
                 무기 재료의 전하량 표
               </Out>
@@ -102,6 +109,11 @@ export default function Light() {
               관을 함께 측정해야 정할 수 있습니다. 유리, Teflon AF, FEP, PTFE는 각각 별도 시료로 기록합니다.
             </p>
           </Notes>
+          <div className="actions">
+            <Go href="/fountain/liner/" quiet>
+              같은 발열에서 표면 여섯 가지 비교
+            </Go>
+          </div>
         </div>
       </Part>
       <Part

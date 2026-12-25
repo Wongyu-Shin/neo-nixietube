@@ -211,7 +211,9 @@ export default function OrbitPage() {
           <p>
             코일별 실효 전류와 실효 전압을 곱해 더한 값은 {n(a.va, 2)} VA입니다. 이것이 피상 전력입니다.
             자기장이 에너지를 받아 두었다 돌려주기 때문에 열로 소모하는 전력과 다릅니다. 전류가 흐르는
-            구리와 합금에서 각각 {n(a.copper, 2)} W와 {n(a.metal, 2)} W가 열로 바뀝니다.
+            구리와 합금에서 각각 {n(a.copper, 2)} W와 {n(a.metal, 2)} W가 열로 바뀝니다. 구리선에 주변
+            자기장이 만드는 추가 전류까지 추정하면 약 0.19 W가 더 생깁니다. 전원과 심에서도 열이 나므로 작은
+            받침을 계속 켜 둘 수 있는지는 실측이 필요합니다.
           </p>
           <p>
             <Out href="https://doi.org/10.1007/s11663-003-0038-5">두 주파수로 갈륨을 자극한 실험</Out>과{" "}
@@ -264,6 +266,12 @@ export default function OrbitPage() {
             위 조절 도구는 조건의 차이를 보기 위해 둘레 23곳, 주기당 144단계로 통일했습니다. 영상은 63곳,
             480단계입니다. 같은 기준 조건에서 두 계산의 최소 이동 폭은 1.04 mm와 1.16 mm로 다릅니다.
           </p>
+        </div>
+        <div className="actions">
+          <Go href="/fountain/liner/">4 W로 여섯 표면 비교</Go>
+          <Go href="/fountain/liner/#heat" quiet>
+            받침에 쌓이는 열
+          </Go>
         </div>
         <Notes title="영상과 같은 해상도에서 거리·발열·마찰을 바꾼 결과" open>
           <p>

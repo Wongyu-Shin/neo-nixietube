@@ -26,6 +26,7 @@ export type Kind =
   | "rock"
   | "orbit"
   | "lateral"
+  | "liner"
 export type Surface = { radii: number[]; line: number[]; ray?: number[][] }
 export type Settings = {
   digit: number
@@ -58,6 +59,7 @@ const centers: Record<Kind, number> = {
   rock: 0,
   orbit: 0,
   lateral: 0,
+  liner: 0,
 }
 const wire = (key: Kind) => ["bank", "three", "pair", "cards", "rim"].includes(key)
 function liquid(o: Obj, { radii, line }: Surface) {
@@ -138,7 +140,7 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
       ? 0.79
       : kind === "swing"
         ? 0.76
-        : kind === "mock"
+        : kind === "mock" || kind === "liner"
           ? 0.53
           : kind === "beat"
             ? 0.86
@@ -211,6 +213,7 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
       kind === "scope" ||
       kind === "rod" ||
       kind === "lateral" ||
+      kind === "liner" ||
       freeSurface
     )
       o.userData.group ??= o.parent?.userData.group
@@ -275,9 +278,12 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
       })
     : []
   const fit = () => {
-    const radius = detail
-      ? span * Math.max(1, 1 / camera.aspect)
-      : Math.max(size.y, size.x / camera.aspect, size.z) * 0.62
+    const radius =
+      kind === "liner"
+        ? 0.0225 * Math.max(1, 1 / camera.aspect)
+        : detail
+          ? span * Math.max(1, 1 / camera.aspect)
+          : Math.max(size.y, size.x / camera.aspect, size.z) * 0.62
     return radius / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
   }
   let fov = 1,
@@ -339,7 +345,9 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
                           ? [0.9, 0.72, 1]
                           : kind === "matrix"
                             ? [0.26, 0.32, 1]
-                            : [0.56, -0.34, 1]
+                            : kind === "liner"
+                              ? [-0.75, 1.27, 0.64]
+                              : [0.56, -0.34, 1]
     const raw = [angle, [0, 0, 1], [1, 0, 0.00001], [0.1, 1, 0.05]][pose % 4]
     camera.position.set(raw[0], raw[1], raw[2]).normalize().multiplyScalar(fov)
     camera.up.set(0, 1, 0)
@@ -517,6 +525,7 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
         if (detail === "금속만") o.visible = k === "rock" || k === "wet"
         if (k === "glass") m.opacity = detail === "액면" ? 0.074 : 0.15
       }
+      if (kind === "liner") o.position.y += (k === "insert" ? 0.5 : -0.5) * s.lift
       if (kind === "lateral") {
         if (k === "float") o.position.x += s.turn
         if (k === "thread") {

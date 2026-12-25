@@ -47,6 +47,8 @@ PLATES = [
     ("orbit", "night", 1520, 220, [18]),
     ("orbit", "edge", 1120, 220, [18, 42]),
     ("orbit", "film", 800, 224, [0]),
+    ("liner", "full", 1380, 144),
+    ("liner", "seam", 1100, 156),
     ("lateral", "wide", 1050, 156),
     ("lateral", "track", 1280, 120, [0, 85, -85]),
     ("rod", "front", 1536, 176),
@@ -100,6 +102,7 @@ MODELS = [
     "rock",
     "orbit",
     "lateral",
+    "liner",
 ]
 
 
