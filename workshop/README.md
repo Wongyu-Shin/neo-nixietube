@@ -51,6 +51,7 @@ python -m workshop.reproduce column "$D"
 python -m workshop.reproduce flow "$D"
 python -m workshop.reproduce optics "$D"
 python -m workshop.reproduce waves "$D"
+python -m workshop.reproduce beat "$D"
 ```
 
 | 계산 | 대조할 결과 |
@@ -61,7 +62,11 @@ python -m workshop.reproduce waves "$D"
 | [유리의 전하](charge.py) | 물러난 벽에 +Q, 외부와 절연된 금속에 −Q를 둡니다. 장 에너지와 전하에서 계산한 에너지를 대조합니다. 이 입력은 측정할 대상입니다. |
 | [반사광](ribbon.py)과 [정렬](optcheck.py) | 24 Hz의 216개 액면에서 시점당 광선 262,144개를 보냅니다. 축을 지나는 광선은 별도 굴절식과 비교합니다. 빛의 중심 좌표와 수광량은 `optics.csv`에 있습니다. |
 | [표면파](ripple.py)와 [접촉선](release.py) | 평평한 원통의 베셀 함수 해, 물 실험의 공진주파수, 에너지 보존을 대조합니다. `oscillation-grid.csv`로 공간·시간 분할의 영향을 봅니다. |
+| [교류 두 주파수](induction.py)와 [높이 비교](pulsecheck.py) | [권선 배치](bandsearch.py)를 비교한 다음 합금의 전자기장과 물결을 계산합니다. `band-surface.csv`의 높이는 유리 안쪽 바닥 기준입니다. 높이를 올려도 같은 앰플을 유지하므로 계산에서는 코일 높이를 내립니다. |
+| [종이 원통](pod.py) | 무전원 받침 3종을 STEP으로 내보내고 다시 읽어 부품 사이 간섭을 확인합니다. STL은 종이의 위치만 잡습니다. [외관 렌더링](setmock.py)은 A4 도면의 세 영역을 표면 위로 감습니다. |
 | [시험대](cradle.py)와 [구리 고리](witness.py) | 기본 조립체 153쌍과 높인 조립체 253쌍, 8종 STL과 STEP를 검사합니다. `loop-height.csv`로 네 높이에서 초기 토크와 0.2초 뒤 각도를 비교합니다. 이 시험대에는 진공 부품이 없습니다. |
+
+[한 코일 검증](tests/test_induction.py)에서 구형 도체의 해석해, 누적합을 사용한 권선 비교와 개별 권선 계산, 일과 손실의 차이, 마지막 주기 단면을 대조합니다. `band-motion.csv`의 `wall_all_mm`는 시작부터 조사한 범위이고 `wall_range_final12_mm`는 마지막 12주기의 범위입니다. `beat` 장면 번호는 원판 수 × 60에 마지막 주기의 0~59번 표본을 더합니다.
 
 [유동 재계산](flowreport.py)은 별도 단계이며 수십 분 이상 걸릴 수 있습니다. 바닥에서 16 mm 이상인 영역을 기준으로 `drive-height.csv`와 `drive-slices.csv`에서 정지·곡면별 토크와 열을, `drive-time.csv`와 `drive-transport.csv`에서 두 번째 구동 때의 속도와 각운동량을 읽습니다. 3초 구동과 6초 정지를 두 번 반복합니다. 높이별 유동 계산은 수평 윗면을 고정합니다. 폐쇄 용기의 압력 오차가 해상도와 벽 처리에 따라 달라지므로 이 속도에 곧바로 자유 표면 계산을 적용하지 않습니다.
 

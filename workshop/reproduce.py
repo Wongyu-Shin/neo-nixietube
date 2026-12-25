@@ -99,8 +99,13 @@ def waves(path):
     compute("ripplescan")
 
 
+def beat(path):
+    compute("pulsecheck", path / "beat")
+    compute("pod")
+
+
 if __name__ == "__main__":
-    stages = {fn.__name__: fn for fn in [geometry, gas, column, flow, optics, waves]}
+    stages = {fn.__name__: fn for fn in [geometry, gas, column, flow, optics, waves, beat]}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=stages)
     parser.add_argument("work", type=Path, help="Scratch directory for this particular experiment")

@@ -40,6 +40,11 @@ PLATES = [
     ("rig", "parts", 1010, 96, [1]),
     ("rig", "loop", 992, 96),
     ("rig", "measure", 1100, 88, [0, 10]),
+    ("mock", "parts", 1060, 88),
+    ("mock", "roll", 1060, 96),
+    ("beat", "front", 1544, 128, [48, 108, 168]),
+    ("beat", "section", 1092, 108, [48, 168]),
+    ("beat", "macro", 966, 128, [14, 48, 134, 166]),
     ("wave", "section", 1176, 88, [0]),
     ("wave", "spread", 906, 88, [0]),
     ("wave", "macro", 724, 68, [0, 180]),
@@ -51,7 +56,21 @@ PLATES = [
     ("column", "film", 832, 56, [0]),
     ("relay", "film", 864, 64, [0]),
 ]
-MODELS = ["pair", "bank", "cards", "three", "matrix", "rim", "column", "rig", "paper", "relay", "wave"]
+MODELS = [
+    "pair",
+    "bank",
+    "cards",
+    "three",
+    "matrix",
+    "rim",
+    "column",
+    "rig",
+    "paper",
+    "relay",
+    "wave",
+    "beat",
+    "mock",
+]
 
 
 def jobs(selection):
@@ -148,7 +167,7 @@ def movie(path, kind="column", target="vortex"):
 def commands(path, selection, blender):
     # Bitmap textures are obtained from the exact A4 sheets used in the camera tool.
     path.mkdir(parents=True, exist_ok=True)
-    for kind, sheet in (("jig", "bend"), ("scan", "photo")):
+    for kind, sheet in (("jig", "bend"), ("scan", "photo"), ("mock", "pod")):
         if not selection or kind in selection:
             subprocess.run(
                 [

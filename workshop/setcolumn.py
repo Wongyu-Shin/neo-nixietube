@@ -131,64 +131,81 @@ def vessel(s, m):
             for i in range(n + 1)
         ]
 
-    # The catalog supplies OD, body length and valve size. Head geometry
-    # is an envelope. No inside diameter or tolerance is assumed guaranteed.
-    out = arc(11.0, 9.0) + [
-        (11.0, 89.0),
-        (11.0, 93.0),
-        (10.95, 95.0),
-        (10.66, 97.0),
-        (10.0, 99.0),
-        (9.0, 101.0),
-        (7.7, 103.0),
-        (6.3, 105.0),
-        (5.75, 106.7),
-        (5.7, 108.0),
-        (5.7, 133.0),
-        (6.4, 134.0),
-        (6.5, 143.0),
-    ]
-    ins = arc(9.0, 9.0) + [
-        (9.0, 89.0),
-        (9.0, 93.0),
-        (8.95, 95.0),
-        (8.67, 97.0),
-        (8.0, 99.0),
-        (7.0, 101.0),
-        (5.7, 103.0),
-        (4.3, 105.0),
-        (3.75, 106.7),
-        (3.7, 108.0),
-        (3.7, 133.0),
-        (4.4, 134.0),
-        (4.5, 143.0),
-    ]
-    tube = s.turn(
-        "Isolated port",
-        [
-            (3.2, 0.0),
-            (4.7, 0.0),
-            (4.7, 33.0),
-            (5.0, 34.0),
-            (5.0, 36.0),
-            (4.0, 37.0),
-            (4.0, 44.0),
-            (4.25, 45.0),
-            (4.0, 46.0),
-            (3.8, 47.0),
-            (3.2, 47.0),
-        ],
-        m["boro"],
-        center=(0, 4, 121.0),
-        group="glass",
-        steps=64,
-    )
-    tube.rotation_euler.x = -pi / 2
-    s.pin("Valve stem", (0, 0, 132.0), 3.6, 36.0, m["liner"], 0.25, "valve")
-    s.pin("Vacuum valve", (0, 0, 151.5), 10.2, 27.0, m["resin"], 1.1, "valve")
-    s.pin("Tip cover", (0, 51.0, 121.0), 5.7, 8.0, m["resin"], 0.2, "valve", rot=(pi / 2, 0, 0))
+    if s.kind == "beat":
+        envelope = s.read("pod")
+
+        def bulb(rad):
+            bottom = arc(rad, envelope["lower"])
+            lid = [(r, 2 * envelope["upper"] - h) for r, h in arc(rad, envelope["upper"])]
+            # Constrain normals along the long, straight section.
+            return bottom + [(rad, 9.02), (rad, 43.98)] + lid[::-1]
+
+        out, ins = bulb(11.0), bulb(9.0)
+    else:
+        # The catalog supplies OD, body length and valve size. Head geometry
+        # is an envelope. No inside diameter or tolerance is assumed guaranteed.
+        out = arc(11.0, 9.0) + [
+            (11.0, 89.0),
+            (11.0, 93.0),
+            (10.95, 95.0),
+            (10.66, 97.0),
+            (10.0, 99.0),
+            (9.0, 101.0),
+            (7.7, 103.0),
+            (6.3, 105.0),
+            (5.75, 106.7),
+            (5.7, 108.0),
+            (5.7, 133.0),
+            (6.4, 134.0),
+            (6.5, 143.0),
+        ]
+        ins = arc(9.0, 9.0) + [
+            (9.0, 89.0),
+            (9.0, 93.0),
+            (8.95, 95.0),
+            (8.67, 97.0),
+            (8.0, 99.0),
+            (7.0, 101.0),
+            (5.7, 103.0),
+            (4.3, 105.0),
+            (3.75, 106.7),
+            (3.7, 108.0),
+            (3.7, 133.0),
+            (4.4, 134.0),
+            (4.5, 143.0),
+        ]
+        tube = s.turn(
+            "Isolated port",
+            [
+                (3.2, 0.0),
+                (4.7, 0.0),
+                (4.7, 33.0),
+                (5.0, 34.0),
+                (5.0, 36.0),
+                (4.0, 37.0),
+                (4.0, 44.0),
+                (4.25, 45.0),
+                (4.0, 46.0),
+                (3.8, 47.0),
+                (3.2, 47.0),
+            ],
+            m["boro"],
+            center=(0, 4, 121.0),
+            group="glass",
+            steps=64,
+        )
+        tube.rotation_euler.x = -pi / 2
+        s.pin("Valve stem", (0, 0, 132.0), 3.6, 36.0, m["liner"], 0.25, "valve")
+        s.pin("Vacuum valve", (0, 0, 151.5), 10.2, 27.0, m["resin"], 1.1, "valve")
+        s.pin("Tip cover", (0, 51.0, 121.0), 5.7, 8.0, m["resin"], 0.2, "valve", rot=(pi / 2, 0, 0))
     # Reference height is the volume-equivalent flat surface, not the wall.
-    if s.kind == "wave":
+    if s.kind == "beat":
+        flow = s.read("induction")
+        rr = flow["Rmm"]
+        level, step = divmod(168 if s.view == "glb" else s.state, 60)
+        offsets = flow["profiles"][level][step]
+        levels = [h + d - 21.0 for h, d in zip(flow["rest"], offsets)]
+    elif s.kind == "wave":
         flow = s.read("ripple")["rise"]
         rr = flow["r"]
         a = radians(s.state)
@@ -207,7 +224,7 @@ def vessel(s, m):
     # In the path tracer there is no fictitious layer of air between the
     # metal mirror and the immersed glass. Terminate the inner interface
     # exactly where the meniscus meets it. Keep the complete wall for GLB.
-    interior = ins if solid else [(9.0, 21.0 + levels[-1]), *ins[27:]]
+    interior = ins if solid else [(9.0, 21.0 + levels[-1]), *ins[28 if s.kind == "beat" else 27 :]]
     s.turn(
         "Borosilicate",
         out + interior[::-1],
@@ -411,7 +428,10 @@ def gallery(s, dry):
         grain=0.034,
         scale=6,
     )
-    y = -10.6 if dry else -28.0
+    y = -10.6 if dry else -14.0 if s.kind == "beat" else -28.0
+    if s.kind == "beat":
+        y -= 2 * (s.state // 60)
+        s.panel((-68, 65, 87), 67, 40, 26800, (1, 0.952, 0.883), target=(0, 6, 0))
     s.box("Table", (0, y - 3.0, 0.0), (2700.0, 6.0, 2700.0), mat)
     s.box(
         "Back",
@@ -419,7 +439,16 @@ def gallery(s, dry):
         (3800.0, 1050.0, 2.0),
         s.mat("Backdrop", (0.043, 0.045, 0.044), 0.69),
     )
-    if s.kind == "wave":
+    if s.kind == "beat":
+        if s.view == "section":
+            s.camera((17, 11, 165), (0, 8, 0), 59.0, 1.5)
+        elif s.view == "macro":
+            s.camera((4, 56, 83), (0, 21, 0), 15.1, 1.58)
+        elif s.view == "front":
+            s.camera((64, 72, 169), (0, 16, 0), 98, 1.16, stop=18)
+        else:
+            s.camera((32, 37, 170), (0, 19, 0), 87, 1.15)
+    elif s.kind == "wave":
         if s.view == "macro":
             s.camera((7.0, 43.0, 72.0), (0.0, 20.95, 0.1), 15.0, 1.55)
         elif s.view == "detail":
@@ -464,14 +493,18 @@ def build(s):
     inside = s.view in ("glb", "wall", "open")
     if not rig:
         vessel(s, m)
-        if s.kind == "wave":
+        if s.kind in ("wave", "beat"):
             import setwave
 
             setwave.cut(s, m)
         elif s.view not in ("open", "wall"):
             housing(s, m)
-    if rig or (inside and s.kind != "wave"):
+    if rig or (inside and s.kind not in ("wave", "beat")):
         mount(s, m)
+    if s.kind == "beat":
+        for obj in s.scene.objects:
+            if obj.get("group") in ("drive", "body", "frontdrive", "frontbody"):
+                obj.location.z -= 4 if s.view == "glb" else 2 * (s.state // 60)
     # Apply the same basis change to each piece. Keep local Y the axis
     # along which the sampled free surface changes in the viewer.
     rotate = Matrix.Rotation(-pi * 0.5, 4, "X")

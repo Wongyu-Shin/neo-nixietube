@@ -17,12 +17,25 @@ from .counter import pack, UPPER, LOWER, Basin
 
 def motion(g, hz, rms, loss=0.005, count=24, per=160, cycles=40, free=0, area=True):
     b = g.b
+    dt = 1.0 / (hz * per)
+    w = hz * 2 * pi
+    t = (np.arange((cycles + free) * per) + 0.5) * dt
+    drive = np.cos(t * w)
+    drive[cycles * per :] = 0.0
+    loads = drive[:, None] * (g.force[:count] * w * rms * np.sqrt(2.0))
+    return integrate(b, hz, per, loads, b.drag(w, loss) + g.drag, area=area)
+
+
+def integrate(b, hz, per, loads, drag, *, area=True, profiles=None):
+    """Midpoint loads on mass-normalized modes, possibly including a DC term.
+    If requested, retain all radial heights for the final period, in mm.
+    """
+    count = loads.shape[1]
     assert 0 < count <= b.n
     modes = b.modes[:, :count]
     e = b.trace[:count]
-    w = hz * 2.0 * pi
     dt = 1.0 / (hz * per)
-    damping = (b.drag(w, loss) + g.drag)[:count, :count]
+    damping = drag[:count, :count]
     K = b.freq[:count] ** 2
     # Geometric correction to the modal linear restoring term.
     x = b.x
@@ -34,8 +47,7 @@ def motion(g, hz, rms, loss=0.005, count=24, per=160, cycles=40, free=0, area=Tr
     f0 = equilibrium / h0
     k0 = h0**-3
     linear = damping + np.diag(2.0 / dt + 0.5 * dt * K)
-    force = g.force[:count] * w * rms * np.sqrt(2.0)
-    out = np.empty(((cycles + free) * per, 10))
+    out = np.empty((len(loads), 10))
     up, down = b.load
 
     def energy(q, v):
@@ -48,12 +60,8 @@ def motion(g, hz, rms, loss=0.005, count=24, per=160, cycles=40, free=0, area=Tr
     q = np.zeros(count)
     v = q.copy()
     work = heat = friction = error = 0.0
-    t = (np.arange(len(out)) + 0.5) * dt
-    input_wave = np.cos(t * w)
-    input_wave[cycles * per :] = 0.0
     previous = energy(q, v)
-    for i, f in enumerate(input_wave):
-        load = f * force
+    for i, load in enumerate(loads):
         rhs = 2.0 / dt * v + load - K * q
         a = equilibrium + D @ q
         ah = np.hypot(1.0, a)
@@ -92,6 +100,8 @@ def motion(g, hz, rms, loss=0.005, count=24, per=160, cycles=40, free=0, area=Tr
         step = energy(q, v)
         error += abs(step - previous - de + dh + slide)
         previous = step
+        if profiles is not None and i >= len(out) - per:
+            profiles[i + per - len(out)] = modes @ q * 1000
         out[i] = (
             (i + 1) * dt,
             1.0e3 * (modes[0] @ q),

@@ -18,7 +18,7 @@ import {
   requiredRadius,
 } from "../app/fountain/physics"
 import { match } from "../app/fountain/test/match"
-import { inventory, ignition, cases } from "../app/fountain/charge"
+import { inventory, ignition, cases, gasVolumes } from "../app/fountain/charge"
 import { areaBudget, decay } from "../app/fountain/waves/frequency"
 import { sample } from "../app/fountain/optics/sample"
 
@@ -134,6 +134,16 @@ test("dark subtraction, wrong order, scale and brightness centroid in mm", async
   expect(sample(d, b, [72, 36], [172, 136], 0.003).error).toBeTruthy()
   a.data.fill(255)
   expect(read(a).clip).toBe(100)
+})
+test("shortening the gas space changes oxygen inventory but not differential pressure", () => {
+  const a = inventory(4, 209500, 30)
+  const b = inventory(4, 209500, 30, 0.5, gasVolumes["짧은 원통"])
+  expect(b.volume).toBeCloseTo((Math.PI * 9 ** 2 * 29) / 1000, 6)
+  expect(b.oxide / a.oxide).toBeCloseTo(b.volume / a.volume, 10)
+  expect(b.dP).toBe(a.dP)
+  expect(b.load).toBe(a.load)
+  expect(b.allowed).toBe(a.allowed)
+  expect(b.partial).toBe(a.partial)
 })
 test("pressure load, gas composition, charge floor and energy units", () => {
   const a = inventory(4, 209500, 30),

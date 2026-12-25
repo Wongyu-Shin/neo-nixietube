@@ -2,7 +2,7 @@
 import { useState } from "react"
 import { Range, Choices, Figures } from "../ui"
 import { number as n } from "../paths"
-import { cases, type Gas, ignition, inventory } from "./charge"
+import { cases, type Gas, ignition, inventory, gasVolumes } from "./charge"
 
 export function science(v: number, d = 2) {
   if (!v) return "0"
@@ -21,7 +21,8 @@ export function Atmosphere() {
   const [user, change] = useState(1)
   const [days, time] = useState(30)
   const ppm = kind === samples[0] ? 209500 : kind === samples[1] ? 100 : kind === samples[2] ? 1 : user
-  const g = inventory(t, ppm, days)
+  const [container, select] = useState<keyof typeof gasVolumes>("기성관 가정")
+  const g = inventory(t, ppm, days, 0.5, gasVolumes[container])
   return (
     <>
       <div className="board">
@@ -96,6 +97,12 @@ export function Atmosphere() {
         </div>
         <div className="pad">
           <h3>같은 압력, 다른 산소량</h3>
+          <Choices
+            label="기체가 들어가는 공간"
+            items={["기성관 가정", "짧은 원통"] as const}
+            value={container}
+            onChange={select}
+          />
           <Choices label="안쪽 기체" items={samples} value={kind} onChange={choose} />
           {kind === "직접 지정" && (
             <Range
@@ -125,8 +132,8 @@ export function Atmosphere() {
             onChange={set}
           />
           <p>
-            바깥 기압을 760 Torr로 놓습니다. 1 ppm은 기체 분자 백만 개 중 하나입니다. 같은 4 Torr라도 남겨
-            둔 공기와 깨끗한 질소는 산소량이 다릅니다.
+            바깥 기압을 760 Torr로 놓습니다. 1 ppm은 기체 분자 백만 개 중 하나입니다. 짧은 원통으로 바꾸면
+            안에 든 산소량은 줄지만, 같은 압력에서는 유리벽의 단위 면적당 하중이 같습니다.
           </p>
           <Range
             label="별도 누설 예산 기간"

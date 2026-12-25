@@ -20,6 +20,7 @@
 
 - [네온 계산](https://wongyu-shin.github.io/neo-nixietube/nixie/gas/)은 초기 전자의 충돌과 음극에 돌아오는 양전하를 추적합니다. 24 V 자발 점화, 발광 균일도와 수명은 아직 실물에서 확인할 결과입니다.
 - [세로 원통](https://wongyu-shin.github.io/neo-nixietube/fountain/#glass)은 외부 고정 코일로 연결된 금속 표면을 움직이는 구상입니다. 금속과 유리가 만나는 선의 이동 폭 1.06 mm는 산화막 없이 한 각속도로 돈다고 놓은 계산값입니다. [높이별 유동](https://wongyu-shin.github.io/neo-nixietube/fountain/#height)으로 압력을 별도로 추정하면 문헌과 차이가 납니다. 일정한 방울의 분리나 분사 성능을 전제하지 않습니다.
+- [짧은 원통과 코일 하나](https://wongyu-shin.github.io/neo-nixietube/fountain/beat/)는 [A4 한 장](web/workshop/public/plans/pod.pdf)으로 외관의 세 높이를 비교합니다. 금속의 중앙 이동 폭이 1.02 mm에서 0.60 mm로 줄어도 유리벽의 접촉선은 세 경우 모두 멈춰 있습니다. 출력물은 종이 원통을 받치는 용도입니다.
 - [표면파](https://wongyu-shin.github.io/neo-nixietube/fountain/waves/)가 크게 보여도 벽에 닿은 부분은 멈출 수 있습니다. 조명 영상에서 움직이는 반사광의 에너지원은 외부 빛입니다. 접촉대전이 빛을 냈는지는 암실에서 따로 판정합니다.
 - [견적표](https://wongyu-shin.github.io/neo-nixietube/build/#price)는 국내 판매 묶음과 배송비를 합산합니다. 빈칸이 남아 있으면 확인분만 표시하며 예산 통과를 판정하지 않습니다.
 

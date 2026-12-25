@@ -34,8 +34,8 @@ export default function Fountain() {
               </p>
               <div className="actions">
                 <Go href="#surface">9초간의 움직임</Go>
-                <Go href="/fountain/test/" quiet>
-                  집에서 하는 첫 실험
+                <Go href="/fountain/beat/" quiet>
+                  짧은 원통과 코일 하나
                 </Go>
               </div>
             </div>
@@ -146,7 +146,7 @@ export default function Fountain() {
               alt="동그란 바닥이 있는 유리관에서 사방으로 벌린 네 개의 코일"
               caption="구리선은 유리 밖에 있습니다. 받침은 절연 재료로 만듭니다. 코일 근처의 닫힌 금속 고리는 그 자체가 전류가 흐르는 회로가 됩니다."
             />
-            <h3>시제품의 긴 뚜껑은 왜 필요한가요?</h3>
+            <h3>기성 용기에 긴 뚜껑이 필요한 이유</h3>
             <p>
               기성 용기의 밸브와 옆관을 숨기기 위해 윗덮개와 뒷기둥이 길어졌습니다. 뚜껑이 없는 매끈한 유리
               앰플에는 별도 봉입과 어닐링 검증이 필요합니다. 여기서 어닐링은 가열한 유리의 내부 응력을
@@ -189,6 +189,31 @@ export default function Fountain() {
               </p>
             </Step>
             <Go href="/fountain/light/#qc">성적서와 중단 기준</Go>
+          </div>
+        </div>
+        <div className="pair space center">
+          <Plate
+            name="beat-front-168"
+            alt="아래 녹색 받침 속으로 코일을 숨기고 윗부분에는 원통만 남긴 구상"
+            caption="짧은 외관 구상. 높이 73 mm일 때 은빛 띠의 높이는 5.41 mm입니다."
+          />
+          <div className="stack">
+            <h3>매끈한 원통을 원한다면</h3>
+            <p>
+              밸브 없이 봉입한 모습을 가정해 받침 안의 코일 하나로 물결을 만드는 방법도 계산했습니다. 받침
+              위에 드러내는 금속을 늘리면 표면의 움직임이 작아집니다. 중앙만 흔들려서는 마찰전기로 빛을 낼
+              수 없습니다.
+            </p>
+            <p>
+              실제 유리를 주문하기 전에 A4 용지 한 장으로 세 높이를 비교할 수 있습니다. 유리의 제조와 안전
+              검증 비용은 아직 확정할 수 없습니다.
+            </p>
+            <div className="actions">
+              <Go href="/fountain/beat/">세 높이의 표면 비교</Go>
+              <Go href="/fountain/beat/#paper" quiet>
+                종이로 만들기
+              </Go>
+            </div>
           </div>
         </div>
       </Part>

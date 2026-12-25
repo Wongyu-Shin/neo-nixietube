@@ -16,6 +16,8 @@ const preview: Record<Kind, string> = {
   relay: "relay-portrait-96",
   paper: "paper-parts-0",
   wave: "wave-section-0",
+  beat: "beat-front-168",
+  mock: "mock-roll",
 }
 const labels: Record<Kind, string> = {
   bank: "유리 열 층",
@@ -29,6 +31,8 @@ const labels: Record<Kind, string> = {
   relay: "빛의 경로",
   paper: "종이 시험대",
   wave: "공진 비교용 받침",
+  beat: "원통과 한 개의 코일",
+  mock: "원통 종이 모형",
 }
 export function Model({
   kind,

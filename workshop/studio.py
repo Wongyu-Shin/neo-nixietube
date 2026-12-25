@@ -312,6 +312,10 @@ def build():
         import setwire
 
         setwire.build(sys.modules[__name__])
+    elif kind == "mock":
+        import setmock
+
+        setmock.build(sys.modules[__name__])
     elif kind == "paper":
         import setpaper
 
@@ -320,7 +324,7 @@ def build():
         import setmatrix
 
         setmatrix.build(sys.modules[__name__])
-    elif kind in ("column", "rig", "relay", "wave"):
+    elif kind in ("column", "rig", "relay", "wave", "beat"):
         import setcolumn
 
         setcolumn.build(sys.modules[__name__])

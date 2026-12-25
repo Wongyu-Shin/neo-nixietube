@@ -1,4 +1,5 @@
 import field from "../data/track.json"
+import pod from "../data/pod.json"
 export const cases = field.cases
 export type Track = (typeof cases)[number]
 export type Gas = keyof typeof field.gas
@@ -41,8 +42,17 @@ export function ignition(row: Track, p: number, charge: number, gas: Gas, gamma:
   return { A, B, lo, hi, required, vmin, floor, V, pC, uJ, meanLight, best, opt, state, profiles } as const
 }
 
-export function inventory(torr: number, ppm: number, days: number, equivalent = 0.5) {
-  const volume = 20 - (Math.PI * 9 ** 2 * (21 - 9 / 3)) / 1000
+export const gasVolumes = {
+  "기성관 가정": 20 - (Math.PI * 9 ** 2 * (21 - 9 / 3)) / 1000,
+  "짧은 원통": pod.space.gas,
+}
+export function inventory(
+  torr: number,
+  ppm: number,
+  days: number,
+  equivalent = 0.5,
+  volume = gasVolumes["기성관 가정"],
+) {
   const area = Math.PI * 0.009 ** 2
   const RT = 8.314462618 * 298.15
   const dP = ((760 - torr) * 101.325) / 760

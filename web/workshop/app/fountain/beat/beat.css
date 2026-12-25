@@ -1,0 +1,98 @@
+.bandTrace {
+  color: #f4eee8;
+  font: 500 16.4px var(--mono);
+  width: 100%;
+  fill: currentColor;
+  padding: 6% 3% 0;
+}
+.bandTrace polyline {
+  fill: none;
+  stroke-width: 2.8;
+  stroke-linejoin: round;
+}
+.bandRead {
+  display: grid;
+  gap: 15px;
+  padding: 4% 9% 7%;
+}
+.bandRead > div {
+  font-size: 0.94em;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.bandRead b:first-child {
+  color: #ffa268;
+}
+.bandRead b:last-child {
+  color: #80d8cd;
+}
+.bandBars {
+  display: grid;
+  gap: 6px;
+}
+.bandBars button {
+  display: grid;
+  grid-template-columns: 4.8em 1fr 6em;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 6px;
+  align-items: center;
+  font: 500 0.89em var(--mono);
+  color: inherit;
+  padding: 0.58em 0.5em;
+  gap: 2%;
+  text-align: left;
+}
+.bandBars button:hover {
+  border-color: var(--line);
+}
+.bandBars button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.bandBars b {
+  text-align: right;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.bandBars i,
+.bandBars i span {
+  display: block;
+  height: 1em;
+  border-radius: 2px;
+}
+.bandBars i {
+  background: var(--line);
+}
+.bandBars i span {
+  background: #438b82;
+}
+.bandBars button[aria-pressed="true"] i span {
+  background: var(--accent);
+}
+.podFocus {
+  height: 100%;
+  object-fit: contain;
+  background: #090808;
+  max-height: 756px;
+}
+.stage .objectScene[data-kind="mock"] {
+  aspect-ratio: 1.12;
+  min-height: 400px;
+}
+.stage .objectScene[data-kind="beat"] {
+  aspect-ratio: 1.14;
+}
+@media (max-width: 600px) {
+  .stage .objectScene[data-kind="mock"] {
+    min-height: 320px;
+  }
+  .bandTrace {
+    font-size: 18px;
+  }
+  .bandRead {
+    padding: 6%;
+  }
+}

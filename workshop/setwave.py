@@ -43,21 +43,22 @@ def cut(s, m):
         y = z - turns * p
         # A channel section opens toward the outside. The crossing returns
         # and terminations are not dimensioned in this optical envelope.
-        ring(
-            "Former",
-            [
-                (a - 0.48, y - 0.4),
-                (b + 0.38, y - 0.4),
-                (b + 0.38, y),
-                (a, y),
-                (a, z),
-                (b + 0.38, z),
-                (b + 0.38, z + 0.4),
-                (a - 0.48, z + 0.4),
-            ],
-            "linen",
-            name,
-        )
+        if s.kind != "beat":
+            ring(
+                "Former",
+                [
+                    (a - 0.48, y - 0.4),
+                    (b + 0.38, y - 0.4),
+                    (b + 0.38, y),
+                    (a, y),
+                    (a, z),
+                    (b + 0.38, z),
+                    (b + 0.38, z + 0.4),
+                    (a - 0.48, z + 0.4),
+                ],
+                "linen",
+                name,
+            )
         detail = 5 if glb else 12
         length = 26 if glb else 96
         count = length + 1
@@ -91,6 +92,73 @@ def cut(s, m):
             face.use_smooth = len(face.vertices) == 4
         if glb:
             hoop("Coil core", a + 0.44, b - 0.44, y + 0.44, z - 0.44, "winding", name)
+
+    if s.kind == "beat":
+        pod = s.read("pod")["profiles"]
+        m["glaze"] = s.mat("Juniper glaze", (0.023, 0.093, 0.085), 0.248, grain=0.005, scale=9)
+        clay = s.mat("Unglazed band", (0.597, 0.24, 0.076), 0.438, grain=0.012, scale=16)
+        cross = s.mat("Section face", (0.212, 0.246, 0.22), 0.43)
+        split = s.view == "section" or glb
+        for part in ("base", "lid"):
+            profile = pod[part]
+            n = len(profile)
+            if split:
+                obj = ring(part, profile, "glaze", "body")
+            else:
+                obj = s.turn(part, profile, m["glaze"], steps=224, group="body")
+            obj.data.materials.append(clay)
+            obj.data.materials.append(m["carbon"])
+            obj.data.materials.append(cross)
+            for f in obj.data.polygons:
+                k = f.index % n
+                if split and f.index >= steps * n:
+                    f.material_index = 3
+                    continue
+                r, h = profile[k]
+                r1, h1 = profile[(k + 1) % n]
+                f.use_smooth = abs(h1 - h) > 0.02
+                if part == "base":
+                    if 1.89 <= h <= 3 and 1.89 <= h1 <= 3 and r >= 33:
+                        f.material_index = 1
+                    elif max(h, h1) <= -11.24:
+                        f.material_index = 2
+        if split:
+            coil = s.read("induction")["coil"]
+            inner, low = coil["inner"], coil["top"] - coil["pitch"] * coil["turns"]
+            top = coil["top"]
+            ring(
+                "Former",
+                [
+                    (11.55, 12.9),
+                    (23.15, 12.9),
+                    (23.15, low),
+                    (inner, low),
+                    (inner, top),
+                    (23.15, top),
+                    (23.15, 17.1),
+                    (11.55, 17.1),
+                ],
+                "linen",
+                "drive",
+            )
+            winding(coil, "drive", 0.0)
+        for j in range(2 if glb else s.state // 60):
+            z = -2 - 2 * j
+            profile = [(0, z - 2), (11.25, z - 2), (11.25, z), (0, z)]
+            if split:
+                ring("Lift", profile, "resin", "lift" + str(j + 1))
+            else:
+                s.turn("Lift", profile, m["resin"], group="lift" + str(j + 1), smooth=False)
+        if glb:
+            for o in list(s.scene.objects):
+                if o.get("group") not in ("drive", "body", "lift1", "lift2"):
+                    continue
+                other = o.copy()
+                other.data = o.data.copy()
+                other.rotation_euler.z = pi
+                other["group"] = "front" + o.get("group")
+                s.scene.collection.objects.link(other)
+        return
 
     winding(data["coil1"], "drive", 14.0 if separate else 0.0)
     winding(data["coil2"], "balance", 4.5 if separate else 0.0)

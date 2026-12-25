@@ -17,6 +17,8 @@ export type Kind =
   | "relay"
   | "paper"
   | "wave"
+  | "beat"
+  | "mock"
 export type Surface = { radii: number[]; line: number[]; ray?: number[][] }
 export type Settings = {
   digit: number
@@ -41,6 +43,8 @@ const centers: Record<Kind, number> = {
   relay: 0,
   paper: 0,
   wave: 0,
+  beat: 0,
+  mock: 0,
 }
 const wire = (key: Kind) => ["bank", "three", "pair", "cards", "rim"].includes(key)
 function liquid(o: Obj, { radii, line }: Surface) {
@@ -112,7 +116,7 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
   const canvas = renderer.domElement
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.12
+  renderer.toneMappingExposure = kind === "mock" ? 0.53 : kind === "beat" ? 0.86 : 1.12
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
   const room = new RoomEnvironment()
   const generator = new THREE.PMREMGenerator(renderer)
@@ -132,8 +136,9 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
   const bounds = new THREE.Box3().setFromObject(model)
   const size = bounds.getSize(new THREE.Vector3())
   const center = bounds.getCenter(new THREE.Vector3())
-  const vessel = kind === "column" || kind === "relay" || kind === "wave"
+  const vessel = kind === "column" || kind === "relay" || kind === "wave" || kind === "beat"
   if (vessel) center.set(0, 0.07, 0)
+  if (kind === "beat") center.set(0, 0.018, 0)
   if (kind === "wave") center.set(0, 0.004, 0)
   if (kind === "paper") center.set(0, 0.054, -0.009)
   if (kind === "rig") center.set(0, 0.017, -0.004)
@@ -173,6 +178,7 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
     originals.add(o.material)
     const mat = (o.material = o.material.clone())
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox()
+    if (kind === "beat" || kind === "mock") o.userData.group ??= o.parent?.userData.group
     const k = o.userData.group
     if (["lower", "upper"].includes(k)) {
       const outline = new THREE.LineSegments(
@@ -234,19 +240,25 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
         ? [-1, 0.03, 0.16]
         : kind === "paper"
           ? [0.29, 0.32, 1]
-          : vessel
-            ? detail === "액면"
-              ? [0.14, 0.91, 1]
-              : kind === "wave"
-                ? [0.08, 0.26, 1]
-                : detail
-                  ? [0.78, 0.54, 1]
-                  : [0.29, 0.18, 1]
-            : kind === "rig"
-              ? [0.9, 0.72, 1]
-              : kind === "matrix"
-                ? [0.26, 0.32, 1]
-                : [0.56, -0.34, 1]
+          : kind === "mock"
+            ? [0.16, 0.5, 1]
+            : vessel
+              ? detail === "액면"
+                ? [0.14, 0.91, 1]
+                : kind === "beat"
+                  ? detail === "단면"
+                    ? [0.105, 0.092, 1]
+                    : [0.3, 0.34, 1]
+                  : kind === "wave"
+                    ? [0.08, 0.26, 1]
+                    : detail
+                      ? [0.78, 0.54, 1]
+                      : [0.29, 0.18, 1]
+              : kind === "rig"
+                ? [0.9, 0.72, 1]
+                : kind === "matrix"
+                  ? [0.26, 0.32, 1]
+                  : [0.56, -0.34, 1]
     const raw = [angle, [0, 0, 1], [1, 0, 0.00001], [0.1, 1, 0.05]][pose % 4]
     camera.position.set(raw[0], raw[1], raw[2]).normalize().multiplyScalar(fov)
     camera.up.set(0, 1, 0)
@@ -271,29 +283,37 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
   }
   function update(s: Settings) {
     const focus =
-      kind === "wave"
-        ? s.mode
-        : (radiance && s.mode === "광선") ||
-            (vessel && (s.mode === "액면" || s.mode === "하단 확대")) ||
-            (kind === "rig" && s.mode === "고리만")
+      kind === "mock"
+        ? "모형"
+        : kind === "wave" || (kind === "beat" && s.mode === "단면")
           ? s.mode
-          : ""
+          : (radiance && s.mode === "광선") ||
+              (vessel && (s.mode === "액면" || s.mode === "하단 확대")) ||
+              (kind === "rig" && s.mode === "고리만")
+            ? s.mode
+            : ""
     if (focus !== detail) {
       detail = focus
       span =
-        kind === "wave" && detail !== "액면"
-          ? 0.044
-          : detail === "광선"
-            ? kind === "paper"
-              ? 0.065
-              : 0.058
-            : detail === "액면"
-              ? 0.013
-              : kind === "rig"
-                ? 0.016
-                : 0.051
+        kind === "mock"
+          ? 0.085
+          : kind === "beat" && detail === "단면"
+            ? 0.047
+            : kind === "wave" && detail !== "액면"
+              ? 0.044
+              : detail === "광선"
+                ? kind === "paper"
+                  ? 0.065
+                  : 0.058
+                : detail === "액면"
+                  ? 0.013
+                  : kind === "rig"
+                    ? 0.016
+                    : 0.051
       model.position.copy(center).negate()
       if (kind === "wave" && detail !== "액면") model.position.set(0, -0.004, 0)
+      else if (kind === "mock") model.position.set(0, -0.056, 0)
+      else if (kind === "beat" && detail === "단면") model.position.set(0, -0.0175, 0)
       else if (detail === "광선") model.position.set(0, -0.054, 0.009)
       else if (detail) model.position.set(0, detail === "액면" ? -0.021 : -0.0045, 0)
       view = -1
@@ -334,6 +354,10 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
       o.visible = true
       m.emissive.setHex(0)
       m.emissiveIntensity = 1
+      if (kind === "mock") {
+        if (k === "top") o.position.y += Math.max(0, s.amount - 50) * 0.32
+        if (k === "roll") o.position.y += s.amount <= 50 ? s.amount * 0.9 : 45 + 0.32 * (s.amount - 50)
+      }
       if (wire(kind)) {
         if (kind === "rim") {
           if (s.mode === "기본 열 장" && (k === "anode" || (k === "lower" && p.z > 2))) o.visible = false
@@ -430,6 +454,12 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
             }
           }
           if (k === "meniscus" && s.surface) liquid(o, s.surface)
+          if (kind === "beat" && k) {
+            const back = k.replace(/^front/, "")
+            if (s.mode === "단면" && k.startsWith("front")) o.visible = false
+            if (back === "body" || back === "drive") o.position.y += 4 - s.lift
+            if ((back === "lift1" && s.lift < 2) || (back === "lift2" && s.lift < 4)) o.visible = false
+          }
           if (kind === "wave") {
             if (s.mode === "코일과 자석") o.visible = ["drive", "disc", "balance"].includes(k)
             if (k === "balance" && s.digit === 0) m.color.set(0x333639)
