@@ -22,6 +22,7 @@ const preview: Record<Kind, string> = {
   scope: "scope-wide",
   rod: "rod-front",
   rock: "rock-dusk-66",
+  orbit: "orbit-film-0",
   lateral: "lateral-wide",
 }
 const labels: Record<Kind, string> = {
@@ -42,6 +43,7 @@ const labels: Record<Kind, string> = {
   scope: "열린 원통과 눈금판",
   rod: "원통 아래 네 코일",
   rock: "좌우로 기운 액면",
+  orbit: "한 바퀴 도는 물결",
   lateral: "구리 고리와 눈금",
 }
 export function Model({

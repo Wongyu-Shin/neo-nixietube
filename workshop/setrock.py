@@ -12,10 +12,13 @@ import setrod
 
 
 def heights(s, j, count):
-    file = s.PUBLIC / "plans" / "rock-surface.f32"
-    q = np.fromfile(file, dtype="<f4").reshape(96, 32, 121)
+    file = s.PUBLIC / "plans" / (s.kind + "-surface.f32")
     angles = np.outer(np.arange(count) * 2 * pi / count, np.arange(32))
-    h = 5.0 + np.einsum("aj,jk->ak", np.cos(angles), q[j].astype(np.float64))
+    basis = np.cos(angles)
+    if s.kind == "orbit":
+        basis = np.column_stack((basis, np.sin(angles[:, 1:])))
+    q = np.fromfile(file, dtype="<f4").reshape(96, basis.shape[1], 121)
+    h = 5.0 + np.einsum("aj,jk->ak", basis, q[j].astype(np.float64))
     assert np.isfinite(h).all() and h.min() > 8.0 and h.max() < 14.0
     return h
 
@@ -78,6 +81,9 @@ def build(s):
     if s.view == "glb":
         return
     setrod.room(s, m, False)
+    if s.kind == "orbit":
+        gallery(s)
+        return
     # Keep the camera and lights fixed through a pair of cycles.
     if s.view in ("dusk", "night", "study", "film"):
         evening(s)
@@ -87,6 +93,32 @@ def build(s):
             s.camera((51.0, 35.0, 82.0), (0.0, 9.7, 2.0), 20.4, 1.78, stop=42)
         else:
             s.camera((5.0, 43.0, 94.0), (0.0, 9.0, 2.0), 21.4, 1.78, stop=42)
+
+
+def gallery(s):
+    for o in s.scene.objects:
+        if o.type == "LIGHT":
+            o.data.energy *= 0.15
+    s.scene.world.node_tree.nodes.get("Background").inputs["Strength"].default_value = 0.052
+    # A real arrangement of off-camera studio lights. The alloy does not emit.
+    warm = (1.0, 0.52, 0.235)
+    sky = (0.30, 0.67, 1.0)
+    s.panel((-112, 83, 19), 17, 156, 53000, (1.0, 0.84, 0.62), target=(0, 14, 0))
+    s.panel((-134, 56, -15), 3, 150, 8500, warm, target=(0, 10, 0))
+    s.panel((103, 94, 42), 23, 130, 50200, sky, target=(0, 20, 0))
+    s.panel((113, 55, -12), 2, 136, 12400, (0.58, 0.74, 1.0), target=(0, 9, 0))
+    s.panel((-77, 84, -98), 25, 119, 102000, warm, target=(0, 10, 0))
+    s.panel((-46, 75, -101), 3, 100, 13700, warm, target=(0, 10, 0))
+    o = s.panel((19, 107, -95), 38, 38, 110000, (1.0, 0.705, 0.394), target=(0, 9, 0))
+    o.data.shape = "DISK"
+    s.panel((67, 72, -87), 9, 68, 26700, sky, target=(0, 10, 0))
+    s.panel((-18, 100, 100), 73, 72, 36000, (1.0, 0.835, 0.701), target=(0, 7, 0))
+    if s.view == "night":
+        s.camera((-56, 65, 186), (0, 20, 1), 133, 0.94, stop=18)
+    elif s.view == "edge":
+        s.camera((0, 19, 119), (0, 9.4, 1), 20.5, 1.78, stop=54)
+    else:
+        s.camera((4, 75, 85), (0, 10, 2), 22, 1.78, stop=54)
 
 
 def movie(s):
@@ -107,5 +139,5 @@ def movie(s):
                 x[:, -1, 1] = h[:, -1]
             mesh.vertices.foreach_set("co", v)
             mesh.update()
-        s.scene.render.filepath = str(s.out / f"rock-film-{j}.png")
+        s.scene.render.filepath = str(s.out / f"{s.kind}-film-{j}.png")
         bpy.ops.render.render(write_still=True)

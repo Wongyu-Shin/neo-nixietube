@@ -24,6 +24,7 @@ export type Kind =
   | "scope"
   | "rod"
   | "rock"
+  | "orbit"
   | "lateral"
 export type Surface = { radii: number[]; line: number[]; ray?: number[][] }
 export type Settings = {
@@ -55,6 +56,7 @@ const centers: Record<Kind, number> = {
   scope: 0,
   rod: 0,
   rock: 0,
+  orbit: 0,
   lateral: 0,
 }
 const wire = (key: Kind) => ["bank", "three", "pair", "cards", "rim"].includes(key)
@@ -115,10 +117,10 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
   const file = url("/views/" + kind + ".glb")
   const buffer = await (await fetch(file, { signal })).arrayBuffer()
   signal.throwIfAborted()
-  const shape =
-    kind === "rock"
-      ? metalHeights(await (await fetch(plan("rock-surface.f32"), { signal })).arrayBuffer())
-      : null
+  const freeSurface = kind === "rock" || kind === "orbit"
+  const shape = freeSurface
+    ? metalHeights(await (await fetch(plan(kind + "-surface.f32"), { signal })).arrayBuffer(), kind)
+    : null
   const radiance = kind === "relay" || kind === "paper" ? await receiver(kind) : null
   const model = (await new GLTFLoader().parseAsync(buffer, "")).scene
   if (signal.aborted) {
@@ -132,7 +134,7 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure =
-    kind === "rod" || kind === "rock" || kind === "lateral"
+    kind === "rod" || freeSurface || kind === "lateral"
       ? 0.79
       : kind === "swing"
         ? 0.76
@@ -209,7 +211,7 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
       kind === "scope" ||
       kind === "rod" ||
       kind === "lateral" ||
-      kind === "rock"
+      freeSurface
     )
       o.userData.group ??= o.parent?.userData.group
     const k = o.userData.group
@@ -289,7 +291,7 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
         ? detail === "표식"
           ? [0.014, 0.018, 1]
           : [0.25, 0.28, 1]
-        : kind === "rock"
+        : freeSurface
           ? detail === "외관"
             ? [0.19, 0.2, 1]
             : [0.1, 0.64, 1]
@@ -366,7 +368,7 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
       view = -1
     }
     const focus =
-      kind === "rock" || kind === "lateral"
+      freeSurface || kind === "lateral"
         ? s.mode
         : kind === "rod"
           ? s.mode || "외관"
@@ -383,56 +385,55 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
                   : ""
     if (focus !== detail) {
       detail = focus
-      span =
-        kind === "rock"
-          ? detail === "외관"
-            ? 0.068
-            : 0.0175
-          : kind === "lateral"
-            ? detail === "전체 길이"
-              ? 0.37
-              : detail === "표식"
-                ? 0.0087
-                : 0.052
-            : kind === "rod"
-              ? detail === "액면"
-                ? 0.021
-                : detail === "외관"
-                  ? 0.069
-                  : detail === "바닥"
-                    ? 0.038
-                    : detail === "한 코일"
-                      ? 0.046
-                      : 0.079
-              : kind === "scope"
-                ? detail === "전체 배치"
-                  ? 0.221
-                  : detail === "물과 눈금"
-                    ? 0.044
-                    : 0.092
-                : kind === "swing"
-                  ? detail === "전체"
-                    ? 0.123
-                    : detail === "표식"
-                      ? 0.03
-                      : 0.057
-                  : kind === "mock"
-                    ? 0.085
-                    : kind === "beat" && detail === "단면"
-                      ? 0.047
-                      : kind === "wave" && detail !== "액면"
-                        ? 0.044
-                        : detail === "광선"
-                          ? kind === "paper"
-                            ? 0.065
-                            : 0.058
-                          : detail === "액면"
-                            ? 0.013
-                            : kind === "rig"
-                              ? 0.016
-                              : 0.051
+      span = freeSurface
+        ? detail === "외관"
+          ? 0.068
+          : 0.0175
+        : kind === "lateral"
+          ? detail === "전체 길이"
+            ? 0.37
+            : detail === "표식"
+              ? 0.0087
+              : 0.052
+          : kind === "rod"
+            ? detail === "액면"
+              ? 0.021
+              : detail === "외관"
+                ? 0.069
+                : detail === "바닥"
+                  ? 0.038
+                  : detail === "한 코일"
+                    ? 0.046
+                    : 0.079
+            : kind === "scope"
+              ? detail === "전체 배치"
+                ? 0.221
+                : detail === "물과 눈금"
+                  ? 0.044
+                  : 0.092
+              : kind === "swing"
+                ? detail === "전체"
+                  ? 0.123
+                  : detail === "표식"
+                    ? 0.03
+                    : 0.057
+                : kind === "mock"
+                  ? 0.085
+                  : kind === "beat" && detail === "단면"
+                    ? 0.047
+                    : kind === "wave" && detail !== "액면"
+                      ? 0.044
+                      : detail === "광선"
+                        ? kind === "paper"
+                          ? 0.065
+                          : 0.058
+                        : detail === "액면"
+                          ? 0.013
+                          : kind === "rig"
+                            ? 0.016
+                            : 0.051
       model.position.copy(center).negate()
-      if (kind === "rock") model.position.set(0, detail === "외관" ? -0.021 : -0.009, 0)
+      if (freeSurface) model.position.set(0, detail === "외관" ? -0.021 : -0.009, 0)
       else if (kind === "lateral")
         model.position.set(
           0,
@@ -502,7 +503,7 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
       o.visible = true
       m.emissive.setHex(0)
       m.emissiveIntensity = 1
-      if (kind === "rock" && shape) {
+      if (freeSurface && shape) {
         if (k === "rock" || k === "wet") {
           const h = shape(s.turn)
           const p = o.geometry.getAttribute("position")

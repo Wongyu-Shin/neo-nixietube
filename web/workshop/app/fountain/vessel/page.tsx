@@ -41,11 +41,11 @@ export default function Vessel() {
           양옆으로 밉니다. 문제는 유리를 두껍게 할수록 자기장이 멀어진다는 것입니다.
         </p>
         <p>
-          간격 5 mm에서 회전만 시키면 금속이 벽에 붙어 있습니다. 같은 받침에서 좌우로 밀면 일부 구간이 약 1
-          mm 움직인다는 계산이 나옵니다. 집에서는 받침과 구리 고리로 힘의 방향부터 검증할 수 있습니다.
+          회전만 시켰을 때 멈췄던 유리벽의 경계를 움직이는 두 방법을 비교합니다. 양쪽을 번갈아 밀거나 높은
+          곳을 한 바퀴 돌립니다. 집에서는 열린 병의 치수와 구리 고리가 받는 힘부터 검증합니다.
         </p>
         <div className="actions">
-          <Go href="/fountain/rock/">금속이 오르내리는 모습</Go>
+          <Go href="/fountain/orbit/">둘레를 도는 파도</Go>
           <Go href="#load" quiet>
             압력과 내파 위험
           </Go>
@@ -470,7 +470,28 @@ export default function Vessel() {
           </div>
         </div>
         <div className="space">
-          <Notes title="표면을 그리는 두 방법이 다른 이유" open>
+          <div className="pair center">
+            <div className="stack">
+              <h3>밀어 올리는 곳을 바닥에서 한 바퀴 돌리면</h3>
+              <p>
+                높은 쪽을 바꿔 가며 밀면 원통과 금속을 관통하는 부품 없이도 파도를 만들 수 있다는
+                계산입니다. 5 mm 간격에서 63곳이 모두 1 mm 이상을 오갑니다. 코일을 개별 제어할 전원과
+                산화막이 없는 표면이 필요한 조건입니다.
+              </p>
+              <p>
+                정격 용기와 방호재를 넣어 8 mm가 됐다면 속도를 바꿔도 가장 적게 움직인 곳은 약 0.39 mm에
+                그칩니다. 튼튼한 용기를 그대로 두고 먼저 속도와 표면을 시험합니다.
+              </p>
+              <div>
+                <Go href="/fountain/orbit/#motion">한 바퀴 도는 모습과 전하 비교</Go>
+              </div>
+            </div>
+            <Plate
+              name="orbit-film-0"
+              alt="한 덩어리의 금속에서 유리벽 근처의 파도가 한쪽으로 높아진 모습"
+            />
+          </div>
+          <Notes title="표면을 그리는 두 방법이 다른 이유">
             <p>
               위의 전압 표는 금속 전체가 같은 각속도로 돈다고 놓고,{" "}
               <Out href="https://www.mdpi.com/2075-4701/14/3/368#tab2">다른 크기의 밀폐 실험</Out>에서 얻은

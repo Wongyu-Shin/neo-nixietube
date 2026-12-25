@@ -3,17 +3,20 @@ import { useEffect, useRef, useState } from "react"
 import { Model } from "../../model"
 import { Choices, Range, Figures } from "../../ui"
 import { number as n, url, view } from "../../paths"
-import values from "../../data/rock.json"
-
-const data = values.reference.film
-const { angles, frames } = data
+type Film = {
+  angles: number
+  frames: number
+  top: number[]
+  width: number[]
+  exposed: number[][]
+  start: number
+}
+type Scene = { kind: "orbit" | "rock"; data: Film; speed: number }
 const alt = ["영상", "액면", "금속만", "외관"] as const
-const full = (k: number) => (k < angles ? k : 2 * angles - 1 - k)
-const sec = (t: number) => data.start + (2 * t) / (frames * values.signal.speed)
 const point = (angle: number, r: number) => [170 + r * Math.cos(angle), 146 - r * Math.sin(angle)]
-function arcs(angle: number, outer: number, inner: number) {
-  const a = (angle * Math.PI) / angles,
-    b = a + Math.PI / angles
+function arcs(angle: number, outer: number, inner: number, slots: number) {
+  const a = (angle * 2 * Math.PI) / slots,
+    b = a + (2 * Math.PI) / slots
   return (
     "M" +
     point(a, outer) +
@@ -35,14 +38,24 @@ function arcs(angle: number, outer: number, inner: number) {
   )
 }
 
-function Sector({ tick, i, pick }: { tick: number; i: number; pick: (i: number) => void }) {
+function Sector({
+  tick,
+  i,
+  pick,
+  kind,
+  data,
+  speed,
+}: Scene & { tick: number; i: number; pick: (i: number) => void }) {
+  const { angles, frames } = data
+  const slots = kind === "orbit" ? angles : angles * 2
+  const full = (j: number) => (j < angles ? j : 2 * angles - 1 - j)
   const k = full(i)
   const x = (j: number) => 22 + (j / frames) * 296
   const y = (h: number) => 344 - (h - data.top.at(-1)!) * 54
   const path = [...data.exposed, data.exposed[0]].map((a, j) => x(j) + "," + y(a[k])).join(" ")
   const x1 = x(tick)
   const h = data.exposed[tick][k]
-  const deg = ((i + 0.5) * 180) / angles
+  const deg = ((i + 0.5) * 360) / slots
   const mark = point((deg * Math.PI) / 180, 117)
   return (
     <div className="rkGauge">
@@ -53,22 +66,22 @@ function Sector({ tick, i, pick }: { tick: number; i: number; pick: (i: number) 
       >
         <circle cx="170" cy="146" r="116" fill="none" stroke="#505655" />
         <circle cx="170" cy="146" r="84" fill="#212425" />
-        {Array.from({ length: angles * 2 }, (_, j) => {
+        {Array.from({ length: slots }, (_, j) => {
           const t = full(j)
           const rise = data.exposed[tick][t] - data.top.at(-1)!
           const a = 100 + 27 * rise
           return (
             <g key={j} onClick={() => pick(j)} style={{ cursor: "pointer" }}>
-              <path d={arcs(j, 124, 77)} fill="transparent" />
+              <path d={arcs(j, 124, 77, slots)} fill="transparent" />
               <path
-                d={arcs(j, 114, 85)}
+                d={arcs(j, 114, 85, slots)}
                 fill={data.width[t] >= 1 ? "#804329" : data.width[t] > 0.01 ? "#394b4a" : "#282c2d"}
               />
               <path
-                d={arcs(j, Math.max(a, 100) + 0.8, Math.min(100, a) - 0.8)}
+                d={arcs(j, Math.max(a, 100) + 0.8, Math.min(100, a) - 0.8, slots)}
                 fill={rise >= 0 ? "#ff9954" : "#70cfc9"}
               />
-              <path d={arcs(j, 115, 114)} fill={i === j ? "#fff" : "#636463"} />
+              <path d={arcs(j, 115, 114, slots)} fill={i === j ? "#fff" : "#636463"} />
             </g>
           )
         })}
@@ -105,17 +118,17 @@ function Sector({ tick, i, pick }: { tick: number; i: number; pick: (i: number) 
             0
           </text>
           <text x="170" y="404" textAnchor="middle">
-            154
+            {Math.round(1000 / speed)}
           </text>
           <text x="320" y="404" textAnchor="end">
-            308 ms
+            {Math.round(2000 / speed)} ms
           </text>
         </g>
       </svg>
       <Range
         label="유리 둘레"
         min={0}
-        max={2 * angles - 1}
+        max={slots - 1}
         step={1}
         value={i}
         onChange={pick}
@@ -129,7 +142,11 @@ function Sector({ tick, i, pick }: { tick: number; i: number; pick: (i: number) 
   )
 }
 
-export function Timeline() {
+export function Timeline({ kind, data, speed }: Scene) {
+  const { frames, angles } = data
+  const orbit = kind === "orbit"
+  const sec = (t: number) => data.start + (2 * t) / (frames * speed)
+  const west = orbit ? Math.floor(angles / 2) : angles - 1
   const [tick, set] = useState(0),
     [i, pick] = useState(0)
   const [mode, choose] = useState<(typeof alt)[number]>("영상")
@@ -157,7 +174,7 @@ export function Timeline() {
     }
     raf = requestAnimationFrame(onFrame)
     return () => cancelAnimationFrame(raf)
-  }, [playing])
+  }, [playing, frames])
   function toggle() {
     if (playing) {
       video.current?.pause()
@@ -189,8 +206,12 @@ export function Timeline() {
             muted
             playsInline
             preload="metadata"
-            poster={view("rock-film-0")}
-            aria-label="계산한 액체금속의 두 주기, 실제 시간의 13분의 1 속도"
+            poster={view(kind + "-film-0")}
+            aria-label={
+              orbit
+                ? "유리벽을 따라 파도가 두 바퀴 움직이는 계산 영상"
+                : "계산한 액체금속의 두 주기, 실제 시간의 13분의 1 속도"
+            }
             onLoadedMetadata={(e) => {
               e.currentTarget.currentTime = (frame.current + 0.15) / 24
             }}
@@ -205,22 +226,37 @@ export function Timeline() {
             onPause={() => play(false)}
             onError={() => fail(true)}
           >
-            <source src={url("/views/rock.mp4")} type="video/mp4" />
-            <source src={url("/views/rock.webm")} type="video/webm" />
+            <source src={url("/views/" + kind + ".mp4")} type="video/mp4" />
+            <source src={url("/views/" + kind + ".webm")} type="video/webm" />
           </video>
         ) : (
-          <Model kind="rock" mode={mode} turn={tick} />
+          <Model kind={kind} mode={mode} turn={tick} />
         )}
         <div className="row">
           <button className="btn" type="button" onClick={toggle}>
             {playing ? "멈춤" : "두 주기 재생"}
           </button>
-          <button className="btn quiet" type="button" onClick={() => seek(42)}>
-            왼쪽이 높을 때
-          </button>
-          <button className="btn quiet" type="button" onClick={() => seek(66)}>
-            오른쪽이 높을 때
-          </button>
+          {orbit ? (
+            [
+              ["남쪽", 6],
+              ["동쪽", 18],
+              ["북쪽", 30],
+              ["서쪽", 42],
+            ].map(([label, at]) => (
+              <button type="button" key={at} className="btn quiet" onClick={() => seek(Number(at))}>
+                {label}이 높을 때
+              </button>
+            ))
+          ) : (
+            <>
+              <button className="btn quiet" type="button" onClick={() => seek(42)}>
+                왼쪽이 높을 때
+              </button>
+              <button className="btn quiet" type="button" onClick={() => seek(66)}>
+                오른쪽이 높을 때
+              </button>
+            </>
+          )}
         </div>
         {issue && (
           <p className="note">
@@ -238,16 +274,17 @@ export function Timeline() {
         />
         <Figures
           items={[
-            ["오른쪽 벽", n(data.exposed[tick][0], 3) + " mm"],
-            ["왼쪽 벽", n(data.exposed[tick][angles - 1], 3) + " mm"],
+            [orbit ? "동쪽에서 약 3°" : "오른쪽 벽", n(data.exposed[tick][0], 3) + " mm"],
+            [orbit ? "서쪽 벽" : "왼쪽 벽", n(data.exposed[tick][west], 3) + " mm"],
           ]}
         />
         <p className="small">
-          위치는 위에서 내려다본 방향입니다. 영상은 남쪽에서 봅니다. 실제 0.308초를 4초에 걸쳐 보여줍니다.
-          3D에서도 같은 높이를 씁니다. 저장하는 GLB에는 첫 장면만 들어 있습니다.
+          위치는 위에서 내려다본 방향입니다. 영상은 남쪽에서 봅니다. 실제 {n(2 / speed, 3)}초를 4초에 걸쳐
+          보여줍니다. {orbit && "방향 단추는 높은 쪽이 그 방향에 가까워진 시점입니다."} 3D에서도 같은 높이를
+          씁니다. 저장하는 GLB에는 첫 장면만 들어 있습니다.
         </p>
       </div>
-      <Sector tick={tick} i={i} pick={pick} />
+      <Sector tick={tick} i={i} pick={pick} kind={kind} data={data} speed={speed} />
     </div>
   )
 }

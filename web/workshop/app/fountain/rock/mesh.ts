@@ -1,19 +1,22 @@
 // Cycles and WebGL share the same sampled vertical displacement, in millimetres.
-// cos(m theta) is even, so the sign of the local Z coordinate does not matter.
+// A quarter-turn about X maps (x,y,z) in the solver to (x,z,-y) in the GLB.
 export const frames = 96
 export const orders = 32
 export const radial = 121
 export const vertices = 96
 export const glbRadius = 12.996
 
-export function metalHeights(buffer: ArrayBuffer) {
+export function metalHeights(buffer: ArrayBuffer, kind: "rock" | "orbit" = "rock") {
+  const components = kind === "orbit" ? 2 * orders - 1 : orders
   const data = new Float32Array(buffer)
-  if (data.length !== frames * radial * orders || !data.every(Number.isFinite))
+  if (data.length !== frames * radial * components || !data.every(Number.isFinite))
     throw Error("액면 좌표에 누락이 있습니다.")
   const heights = new Float64Array(vertices * radial)
-  const angles = Float64Array.from({ length: vertices * orders }, (_, i) =>
-    Math.cos((2 * Math.PI * Math.floor(i / orders) * (i % orders)) / vertices),
-  )
+  const angles = Float64Array.from({ length: vertices * components }, (_, i) => {
+    const theta = (-2 * Math.PI * Math.floor(i / components)) / vertices
+    const k = i % components
+    return k < orders ? Math.cos(k * theta) : Math.sin((k - orders + 1) * theta)
+  })
   let previous: number | undefined
   return (frame: number) => {
     if (frame !== previous) {
@@ -21,10 +24,10 @@ export function metalHeights(buffer: ArrayBuffer) {
         throw RangeError("액면 화면 번호를 확인하세요.")
       heights.fill(5)
       for (let j = 0; j < vertices; ++j)
-        for (let m = 0; m < orders; ++m) {
-          const cos = angles[j * orders + m],
-            start = (frame * orders + m) * radial
-          for (let i = 0; i < radial; ++i) heights[j * radial + i] += data[start + i] * cos
+        for (let m = 0; m < components; ++m) {
+          const weight = angles[j * components + m],
+            start = (frame * components + m) * radial
+          for (let i = 0; i < radial; ++i) heights[j * radial + i] += data[start + i] * weight
         }
       previous = frame
     }

@@ -48,6 +48,9 @@ export default function Rock() {
         </p>
         <div className="actions">
           <Go href="#look">두 주기 보기</Go>
+          <Go href="/fountain/orbit/" quiet>
+            둘레를 도는 파도와 비교
+          </Go>
           <Go quiet href="/fountain/vessel/#load">
             직접 만들 수 있는 범위
           </Go>
@@ -59,7 +62,7 @@ export default function Rock() {
         title="방울로 끊지 않고 한쪽을 들어 올립니다"
         intro="반짝이는 곳은 실내 조명을 반사하는 면입니다. 유리와 금속, 기체가 만나는 선을 접촉선이라 부릅니다. 이 선이 움직일 때만 유리의 새 부분이 금속에 닿았다 떨어집니다."
       >
-        <Timeline />
+        <Timeline kind="rock" data={a.film} speed={d.signal.speed} />
         <div className="space pair">
           <div className="stack">
             <h3>가장 크게 보이는 곳과 전하가 남을 곳</h3>

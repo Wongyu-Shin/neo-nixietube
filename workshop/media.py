@@ -44,6 +44,9 @@ PLATES = [
     ("rock", "night", 1520, 220, [66]),
     ("rock", "study", 1120, 220, [66]),
     ("rock", "film", 800, 192, [0]),
+    ("orbit", "night", 1520, 220, [18]),
+    ("orbit", "edge", 1120, 220, [18, 42]),
+    ("orbit", "film", 800, 224, [0]),
     ("lateral", "wide", 1050, 156),
     ("lateral", "track", 1280, 120, [0, 85, -85]),
     ("rod", "front", 1536, 176),
@@ -95,6 +98,7 @@ MODELS = [
     "scope",
     "rod",
     "rock",
+    "orbit",
     "lateral",
 ]
 
@@ -126,7 +130,7 @@ def convert(path, names, models):
 
 
 def movie(path, kind="column", target="vortex"):
-    count = 96 if kind == "rock" else 216
+    count = 96 if kind in ("rock", "orbit") else 216
     frames = [path / f"{kind}-film-{i}.png" for i in range(count)]
     for frame in frames:
         with Image.open(frame) as img:

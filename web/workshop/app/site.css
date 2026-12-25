@@ -396,8 +396,11 @@ footer span {
   width: 44%;
 }
 .leadSide .plate img {
-  max-height: 480px;
-  object-fit: cover;
+  display: block;
+  margin-inline: auto;
+  max-width: 100%;
+  width: auto;
+  max-height: 520px;
 }
 .trail {
   display: flex;
@@ -785,7 +788,7 @@ tr.selected th {
     width: 100%;
   }
   .leadSide .plate img {
-    max-height: 320px;
+    max-height: 420px;
   }
   .top .wrap {
     flex-wrap: wrap;

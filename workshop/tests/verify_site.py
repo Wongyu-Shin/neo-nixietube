@@ -24,6 +24,7 @@ PAGES = (
     "fountain/vessel",
     "fountain/poles",
     "fountain/rock",
+    "fountain/orbit",
     "fountain/light",
     "fountain/atmosphere",
     "fountain/wall",
@@ -111,6 +112,16 @@ def check():
         "fountain": ("방울", "가정", "정격", "어닐링"),
         "fountain/atmosphere": ("헬륨", "차압", "투과", "산소", "이온", "검증"),
         "fountain/wall": ("눈금", "전반사", "열린 원통", "주황색", "브라우저", "1.060 mm", "0.081 mm"),
+        "fountain/orbit": (
+            "1.16 mm",
+            "99.1 mm²",
+            "0.39 mm",
+            "접촉선",
+            "기존 전하",
+            "정격",
+            "내파",
+            "발광",
+        ),
         "fountain/rock": ("1.10 mm", "0.41 mm", "산화막", "접촉대전", "3 A", "5 V", "구리 고리"),
         "fountain/poles": ("표식", "남쪽 끝", "단독", "닫음", "0.50초", "5 V"),
         "fountain/vessel": ("정격", "압력", "어닐링", "바닥", "코일", "내파"),
@@ -131,6 +142,8 @@ def check():
         assert not re.search(rb"/Users/|/private/tmp/|/home/runner/", raw), target
         if target.suffix == ".glb":
             check_glb(target)
+        if target.name == "orbit-surface.f32":
+            assert len(raw) == 96 * 63 * 121 * 4
         if target.name == "rock-surface.f32":
             assert len(raw) == 96 * 32 * 121 * 4
         if target.suffix == ".pdf":

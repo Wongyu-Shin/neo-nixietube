@@ -1,0 +1,85 @@
+.orDrive,
+.orChart {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+.orDrive svg,
+.orPlot {
+  display: block;
+  width: 100%;
+  max-width: 580px;
+  height: auto;
+  margin: auto;
+  fill: currentColor;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.orTune,
+.orSlice {
+  align-items: center;
+}
+.orBand {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-block: 9px;
+  font-size: 0.96em;
+}
+.orBand b {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.orChart {
+  padding: clamp(15px, 2.2vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.orCh {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  font-weight: 600;
+  font-size: clamp(0.82rem, 1.2vw, 1.05rem);
+}
+.orCh span {
+  overflow-wrap: anywhere;
+}
+.orFile {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.orFile input {
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+  font-size: 0.95em;
+}
+.orFile input::file-selector-button {
+  padding: 10px 18px;
+  background: var(--ink);
+  color: var(--bg);
+  border: 0;
+  border-radius: 4px;
+  margin-right: 12px;
+  cursor: pointer;
+}
+.orFile + .range {
+  max-width: 540px;
+}
+.orSlice .range {
+  margin-top: 16px;
+}
+.orVerdict {
+  min-height: 5em;
+}
+.notes code {
+  overflow-wrap: anywhere;
+  font-size: 0.94em;
+}

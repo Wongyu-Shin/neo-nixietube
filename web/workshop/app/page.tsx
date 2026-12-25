@@ -32,11 +32,11 @@ export default function Home() {
       <section className="wrap doors" aria-label="다른 두 가지 실험">
         <Link className="door" href="/fountain/vessel/">
           <div className="doorImage">
-            <img src={view("rock-dusk-66")} alt="한쪽으로 올라온 액체금속에 실내 조명이 길게 비치는 모습" />
+            <img src={view("orbit-film-0")} alt="한쪽으로 올라온 액체금속에 실내 조명이 길게 비치는 모습" />
           </div>
           <div className="tag">02　/　액체금속 분수</div>
           <h2>
-            유리 양쪽을 적시는 은빛
+            유리벽을 도는 은빛
             <Arrow />
           </h2>
           <p>

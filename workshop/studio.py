@@ -312,7 +312,7 @@ def build():
         import setwire
 
         setwire.build(sys.modules[__name__])
-    elif kind == "rock":
+    elif kind in ("rock", "orbit"):
         import setrock
 
         setrock.build(sys.modules[__name__])
@@ -389,7 +389,7 @@ def run(job):
                 o.data.clip_end = 10.0
             elif o != root and not o.parent:
                 o.parent = root
-        if view == "film" and kind == "rock":
+        if view == "film" and kind in ("rock", "orbit"):
             import setrock
 
             setrock.movie(sys.modules[__name__])

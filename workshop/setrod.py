@@ -70,7 +70,7 @@ def display(s, m):
         (12.35, 5.0),
         (0.0, 5.0),
     ]
-    if s.kind == "rock":
+    if s.kind in ("rock", "orbit"):
         from setrock import metal
 
         metal(s, m, outer, inner, res)

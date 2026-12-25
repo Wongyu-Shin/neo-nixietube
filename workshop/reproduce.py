@@ -128,6 +128,15 @@ def rock(path):
     compute("sideprint")
 
 
+def orbit(path):
+    compute("orbitstudy", path)
+    compute("orbitfield")
+    compute("tworows")
+    compute("orbitpaths")
+    compute("orbitpull", path)
+    compute("bandprint")
+
+
 def wall(path):
     compute("wallstudy")
     compute("wallplan")
@@ -142,7 +151,21 @@ def swing(path):
 if __name__ == "__main__":
     stages = {
         fn.__name__: fn
-        for fn in [geometry, gas, column, flow, optics, waves, beat, swing, helium, wall, vessel, rock]
+        for fn in [
+            geometry,
+            gas,
+            column,
+            flow,
+            optics,
+            waves,
+            beat,
+            swing,
+            helium,
+            wall,
+            vessel,
+            rock,
+            orbit,
+        ]
     }
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=stages)
