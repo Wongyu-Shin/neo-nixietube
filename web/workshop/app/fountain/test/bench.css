@@ -1,0 +1,76 @@
+.trackView {
+  display: block;
+  cursor: crosshair;
+  width: 100%;
+  height: auto;
+  touch-action: manipulation;
+}
+.vesselPlot {
+  font-size: 18px;
+  fill: #eae9e7;
+  font-weight: 510;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+.sequence {
+  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  font-variant-numeric: tabular-nums;
+}
+.sequence span {
+  border-block: 1px solid var(--line);
+  padding: 10px 0;
+  color: var(--accent);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+.sequence small {
+  font: 16px var(--mono);
+}
+.rawLab {
+  font-size: 15px;
+}
+.rawLab textarea {
+  display: block;
+  resize: vertical;
+  margin-top: 8px;
+  width: 100%;
+  border: 1px solid #757577;
+  border-radius: 8px;
+  color: #fff;
+  background: #1f2122;
+  padding: 13px;
+  font: 15px/1.66 var(--mono);
+}
+.rawLab textarea::placeholder {
+  color: #bec0c2;
+}
+.rawLab textarea:focus-visible {
+  outline: 3px solid #209ce9;
+}
+.wiring {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 680px;
+  margin: auto;
+}
+.practice {
+  border-radius: 9px;
+}
+.practice .step {
+  padding-block: 18px;
+}
+.practice .step:first-of-type {
+  border-top: 0;
+}
+@media (max-width: 430px) {
+  .sequence span {
+    flex-direction: column;
+    align-items: center;
+    font-size: 0.9em;
+  }
+}

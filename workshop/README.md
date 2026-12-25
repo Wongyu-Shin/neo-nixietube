@@ -1,0 +1,95 @@
+# 도면과 전산 실험 재현
+
+웹 계산기는 [저장된 결과](../web/workshop/app/data/)를 씁니다. 아래 명령은 그 결과와 [도면·원자료](../web/workshop/public/plans/)를 다시 생성합니다. 시험 장치나 전원에 연결할 필요가 없습니다.
+
+## 준비
+
+저장소 루트에서 실행합니다. 재생성할 때 같은 이름의 표와 도면을 덮어쓰므로 비교할 때는 별도 복제본에서 실행합니다. Python 3.13, C++17 컴파일러, [과학 계산 패키지](requirements.txt)를 사용했습니다. Gmsh와 OpenCascade의 동적 라이브러리도 로드할 수 있어야 합니다. 영상 단계에서만 Blender 5.0, Poppler의 `pdftoppm`, FFmpeg가 필요합니다.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r workshop/requirements.txt
+export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+D="$(mktemp -d)"
+python -m unittest discover -s workshop/tests -v
+```
+
+단위는 도면에서 mm, 솔버 내부에서 명시한 SI 단위, 교류 입력에서 실효값입니다. CSV 첫 행에 각 열의 단위를 기록했습니다. 코드 내의 수치 검사를 유지하려면 Python의 `-O` 옵션을 끕니다.
+
+## 적층 전극과 점 배열
+
+```sh
+python -m workshop.reproduce geometry "$D"
+```
+
+1. [choose.py](choose.py)와 [sight.cpp](sight.cpp)가 숫자 폭·높이·기울기와 순서를 탐색합니다. [compare.py](compare.py)는 다른 각도 간격으로 남은 길이를 다시 셉니다. [design.py](design.py)의 원호와 접선이 모든 도면의 기준입니다.
+2. [cell.py](cell.py)는 단자까지 굽힌 형태로 10장 순서를 확인합니다. 좌우 ±12°, 상하 ±6°를 0.5°씩 평가합니다. [triple.py](triple.py)는 9와 6 앞에 넣을 후보를 비교합니다. [crown.py](crown.py)는 앞뒤 테두리까지 포함합니다. [dotgrid.py](dotgrid.py)는 8 × 8 교차점을 만듭니다.
+3. STEP를 다시 불러와 솔리드 수·부피·중심을 원본과 대조합니다. 모든 쌍의 경계 상자를 비교하고 겹칠 수 있는 쌍은 교집합 부피를 계산합니다. `boxCandidates`는 이 추가 검사의 수입니다. 선간 최단 거리는 별도 CSV에 있습니다.
+4. [push.py](push.py)는 핀과 누름봉의 이동 범위를 확인합니다. [caliper.py](caliper.py)는 직각 시험편이 0~8° 펴졌다고 가정해 0.5°마다 핀 위치를 다시 구합니다. 재료와 굽힘 반경이 달라지면 시험편을 다시 잽니다.
+
+## 네온 전자 충돌
+
+```sh
+SRC="$(python -c 'import json; print(json.load(open("scripts/sources.json"))["nx-gassource.txt"])')"
+curl -fLsS "$SRC" -o "$D/nx-gassource.txt"
+python -m workshop.reproduce gas "$D"
+```
+
+[PyGasMix 고정 버전](https://github.com/UTA-NURES/PyGasMix/tree/5f056fe099fba1c25ba22d2aa8f88a93992c0231)의 텍스트를 [해시와 대조](../sim/neon_data.py)하고 숫자만 읽습니다. [laplace.cpp](laplace.cpp)의 전위에 [전자 충돌 계산](../sim/avalanche.cpp)을 적용합니다. 입력 자료와 중간 행렬은 임시 폴더에 둡니다. 수 시간 걸릴 수 있습니다. 같은 입력에서 중단하면 같은 폴더로 재개할 수 있습니다. 형상·가스·시드·코드를 바꾸면 새 폴더를 사용합니다.
+
+[response.py](response.py)가 음극을 길이별로 나누고 각 출발 구간에서 돌아온 전하를 도착 구간별로 셉니다. [frame.py](frame.py)에서 테두리 유무를 바꿀 때 열 숫자의 실제 좌표와 격자 위치를 고정합니다. [gasreport.py](gasreport.py)가 422조건과 460조건을 나누어 내보냅니다.
+
+- `neon-kernel.csv`와 `guard-kernel.csv`의 한 행은 한 출발 구간입니다. 각 열을 그 행의 전자 수로 나누면 전하 복귀 행렬 K가 됩니다. 최대 고유값 크기 ρ와 가정한 2차 전자 방출 계수 γ의 곱이 1에 도달하는지 봅니다.
+- `neon-map.bin`은 `neon.json`의 main 순서대로 가로 64 × 세로 80칸을 묶은 168개 화면입니다. 각 칸은 리틀엔디언 16비트 부호 없는 정수로 기록한 직접 들뜸 수입니다. 각 화면의 합계를 계산 기록과 대조합니다.
+- 결정에 필요한 실측값은 같은 표면에서의 방전 시작·소멸 전압, 전류, 구간별 발광과 비선택 숫자 잔광입니다. 초기 전자 계산에는 실제 발광 상태에서 생기는 공간전하 피드백을 넣지 않았습니다. [검증 순서](https://wongyu-shin.github.io/neo-nixietube/nixie/gas/)를 따릅니다.
+
+## 세로 원통과 받침
+
+```sh
+python -m workshop.reproduce column "$D"
+python -m workshop.reproduce optics "$D"
+python -m workshop.reproduce waves "$D"
+```
+
+| 계산 | 대조할 결과 |
+| --- | --- |
+| [회전 자기장](swirl.py)과 [전력](winding.py) | 구형 도체의 해석해, 직교 좌표의 코일 적분, 유도 전류 보존, 입력 유효전력과 구리 손실·금속 발열·기계적 일의 합 |
+| [회전](column.py)과 [자유 표면](meniscus.py) | [폐쇄 용기의 실험값](https://www.mdpi.com/2075-4701/14/3/368#tab2) 중 5점으로 마찰을 맞추고 8점으로 비교합니다. 자유 표면에는 별도 접촉각과 부피 보존 조건을 적용합니다. `cycles.csv`에 벽과 중앙의 높이가 따로 나옵니다. |
+| [유리의 전하](charge.py) | 물러난 벽에 +Q, 외부와 절연된 금속에 −Q를 둡니다. 장 에너지와 전하에서 계산한 에너지를 대조합니다. 이 입력은 측정할 대상입니다. |
+| [반사광](ribbon.py)과 [정렬](optcheck.py) | 24 Hz의 216개 액면에서 시점당 광선 262,144개를 보냅니다. 축을 지나는 광선은 별도 굴절식과 비교합니다. 빛의 중심 좌표와 수광량은 `optics.csv`에 있습니다. |
+| [표면파](ripple.py)와 [접촉선](release.py) | 평평한 원통의 베셀 함수 해, 물 실험의 공진주파수, 에너지 보존을 대조합니다. `oscillation-grid.csv`로 공간·시간 분할의 영향을 봅니다. |
+| [시험대](cradle.py)와 [구리 고리](witness.py) | STEP, 5종 STL, 153쌍의 부품 간격, 회전 궤적과 위상 반전 결과를 비교합니다. 이 시험대에는 진공 부품이 없습니다. |
+
+전자기장·파동·광학의 대조는 계산 방법을 검사합니다. 실제 합금의 산화막, 접촉각, 마찰, 전하의 부호와 크기, 반복 후 잔류물과 용기 안전은 별도 검증 항목입니다. [용기 검증](https://wongyu-shin.github.io/neo-nixietube/fountain/light/#qc)에 필요한 제조사 문서와 중단 조건을 적었습니다.
+
+## 장면과 영상
+
+앞선 계산과 같은 `D`를 사용합니다. [media.py](media.py)에 장면별 해상도와 Cycles 샘플 수를 지정했습니다. Metal을 지원하지 않는 환경에서는 CPU로 렌더링할 수 있습니다.
+
+```sh
+python -m workshop.media render "$D" --blender blender
+python -m workshop.media publish "$D"
+```
+
+한 종류만 다시 만들 때는 두 명령에 모두 `--only rig`처럼 같은 종류를 지정합니다. Blender가 실행 경로에 없으면 `--blender` 뒤에 실제 실행 파일 경로를 지정합니다. `NX_CPU=1`은 CPU를 강제합니다. 장면에는 저장소의 [환경광](../web/public/optics/artist_workshop_2k.hdr)과 실제 A4 도면을 사용합니다.
+
+[studio.py](studio.py)는 mm로 만든 형상을 0.001배로 바꿉니다. 카메라 거리와 조명의 크기·출력도 함께 맞춥니다. GLB는 Z축이 위인 원래 좌표와 부품 그룹을 유지합니다. [브라우저](../web/workshop/app/viewer.ts)가 표시할 때 광학 재질과 표면 표본의 수를 줄입니다. 두 동영상은 초당 24개 형상을 9초 동안 보여 줍니다. 닉시의 발광 폭과 색은 목표 외관이며, 유리관의 광학 장면은 외부 반사광을 사용합니다.
+
+## 제어 코드 확인
+
+Uno R3용으로 컴파일한 뒤 에뮬레이터로 명령 순서와 시간 제한을 검사합니다. 실물에 쓰는 명령은 포함하지 않습니다. Arduino CLI 1.6.1, AVR 코어 1.8.8, avr8js 0.21.0에서 확인했습니다.
+
+```sh
+arduino-cli core install arduino:avr@1.8.8
+for sketch in SpinLoop NeoPixels; do
+  mkdir -p "$D/$sketch"
+  cp "web/workshop/public/plans/$sketch.ino" "$D/$sketch/"
+  arduino-cli compile --fqbn arduino:avr:uno --build-path "$D/obj-$sketch" "$D/$sketch"
+done
+npm install --prefix "$D" --no-save avr8js@0.21.0
+NODE_PATH="$D/node_modules" node workshop/tests/avr.cjs \
+  "$D/obj-SpinLoop/SpinLoop.ino.hex" "$D/obj-NeoPixels/NeoPixels.ino.hex"
+```
+
+구리 고리용 코드는 버튼 해제·오류 핀·중단 문자·시간 초과 때 출력을 멈추는지 검사합니다. MAX7219는 실제로 전송된 행 주소와 바이트를 확인합니다. 시험대의 전류와 발열은 실측해야 합니다. [웹 측정기와 문서 검사](../web/README.md)는 배포 전에 별도로 실행합니다.

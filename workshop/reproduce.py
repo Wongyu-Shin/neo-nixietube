@@ -1,0 +1,107 @@
+"""Rebuild public tables and machine drawings from this checkout. See README.md."""
+
+import argparse
+from hashlib import sha256
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+import numpy as np
+from . import DATA, PHOTO, PLANS, ROOT
+
+
+def compute(name, *args):
+    subprocess.run([sys.executable, "-m", "workshop." + name, *map(str, args)], cwd=ROOT, check=True)
+
+
+def geometry(path):
+    compute("choose", path)
+    compute("choose", path / "tilt", "--tilt")
+    compute("compare", path)
+    compute("design", path)
+    compute("stack")
+    compute("cell", path)
+    compute("triple", path, "8")
+    compute("crown", path)
+    for name in ("push", "caliper", "sheets", "insert", "dotgrid"):
+        compute(name)
+
+
+def collision_tables(source, folder):
+    # Read numeric literals with the pinned parser. Never run the input file.
+    from sim.neon_data import CHECK, cross_sections
+
+    if sha256(source.read_bytes()).hexdigest() != CHECK["nx-gassource.txt"]:
+        raise ValueError("Expected the PyGasMix input in scripts/sources.json")
+    folder.mkdir(exist_ok=True, parents=True)
+    data, loss = cross_sections(source, np.arange(70001) * 0.01, True)
+    data.tofile(folder / "wide.bin")
+    loss.tofile(folder / "loss.bin")
+
+
+def gas(path):
+    folder = path / "gas"
+    collision_tables(path / "nx-gassource.txt", folder)
+    for task in (
+        "build",
+        "6",
+        "9",
+        "check",
+        "stack69375",
+        "stack04812",
+        "spare6",
+        "spare9",
+        "third6",
+        "third9",
+        "confirm6",
+        "confirm9",
+        "refine",
+        "trio6",
+        "trio9",
+    ):
+        compute("response", folder, task)
+    compute("fieldcheck", folder)
+    guard = folder / "guard"
+    guard.mkdir(exist_ok=True)
+    for file in ("wide.bin", "loss.bin", "laplace.so", "avalanche.so"):
+        shutil.copyfile(folder / file, guard / file)
+    compute("frame", folder)
+    from . import frame
+
+    for test in (frame.fixed, frame.wide, frame.remaining, frame.twin, frame.threshold):
+        test(folder)
+    compute("gasreport", folder)
+
+
+def column(path):
+    for module in ("swirlcheck", "columnreport", "charge", "cradle", "witness", "pattern"):
+        compute(module)
+    from .cradle import mesh
+    from .columnreport import film
+
+    mesh(path)
+    film(path)
+
+
+def optics(path):
+    compute("ribbon", path)
+    compute("optcheck", path)
+    compute("optplate")
+
+
+def waves(path):
+    compute("ripplecheck")
+    compute("ripplescan")
+
+
+if __name__ == "__main__":
+    stages = {fn.__name__: fn for fn in [geometry, gas, column, optics, waves]}
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("stage", choices=stages)
+    parser.add_argument("work", type=Path, help="Scratch directory for this particular experiment")
+    args = parser.parse_args()
+    work = args.work.resolve()
+    for directory in (work, PLANS, DATA, PHOTO):
+        directory.mkdir(exist_ok=True, parents=True)
+    stages[args.stage](work)

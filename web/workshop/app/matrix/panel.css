@@ -1,0 +1,143 @@
+.dotEditor,
+.tinyDots,
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  width: min(100%, 490px);
+  margin: auto;
+  aspect-ratio: 1;
+}
+.dotEditor,
+.tinyDots {
+  background: #141516;
+  border: 1px solid #444748;
+  padding: 4.3%;
+  border-radius: 10px;
+}
+.dotEditor button {
+  min-height: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.dotEditor button:hover {
+  background: #ffffff16;
+}
+.dotEditor span,
+.tinyDots span {
+  width: 70%;
+  aspect-ratio: 1;
+  display: block;
+  background: #26282a;
+  box-shadow: 0 0 0 1px #414142 inset;
+  border-radius: 50%;
+  align-self: center;
+  justify-self: center;
+  pointer-events: none;
+}
+.dotEditor [aria-pressed="true"] span,
+.tinyDots .lit {
+  background: #ffa358;
+  box-shadow:
+    0 0 10px 2px #f65d1738,
+    0 0 2px 1px #ffd4ad inset;
+}
+.dotEditor :focus-visible {
+  outline-offset: -1px;
+}
+.dotViewer {
+  border-radius: 10px;
+  overflow: hidden;
+}
+.patternText,
+.sketchOut code {
+  font: 540 clamp(15px, 1.4vw, 21px)/1.6 var(--mono);
+  letter-spacing: 0.008em;
+  overflow-wrap: break-word;
+}
+.dotInput {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.dotInput label {
+  font-size: 0.94em;
+  flex: auto;
+  min-width: 0;
+}
+.dotInput input {
+  width: 100%;
+  border: 1px solid #888;
+  border-radius: 5px;
+  padding: 12px 9px;
+  font: 15px/1.52 var(--mono);
+  background: transparent;
+  display: block;
+  margin-top: 8px;
+}
+.fieldGrid {
+  gap: 3px;
+}
+.fieldGrid div {
+  display: grid;
+  place-content: center;
+  font: clamp(12px, 1.45vw, 18px)/1 var(--mono);
+  background-color: #2c3033;
+  color: #dadbda;
+  border-radius: 3px;
+  letter-spacing: -0.03em;
+}
+.fieldGrid .here {
+  box-shadow: 0 0 0 1px #ffd78b inset;
+}
+.fieldGrid .want {
+  background-color: #ff8c51;
+  color: #121212;
+  font-weight: 740;
+}
+.fieldGrid .rev {
+  color: #b8d5ff;
+  background-color: #203250;
+}
+.fieldGrid .risk {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #ff57734d,
+    #ff57734d 3px,
+    transparent 3px,
+    transparent 7px
+  );
+}
+.legend {
+  display: flex;
+  gap: 4px 16px;
+  flex-wrap: wrap;
+}
+.legend :first-child {
+  color: #ffad75;
+}
+.legend :nth-child(2) {
+  color: #b7d5ff;
+}
+.sketchOut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  border-radius: 10px;
+}
+.tinyDots {
+  max-width: 255px;
+  padding: 15px;
+}
+@media (max-width: 415px) {
+  .fieldGrid div {
+    font-size: clamp(10px, 2.85vw, 12px);
+  }
+  .fieldGrid {
+    gap: 2px;
+  }
+  .dotInput input {
+    font-size: 14px;
+  }
+}

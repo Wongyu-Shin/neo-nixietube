@@ -29,6 +29,10 @@ jobs:
         run: npm ci
         working-directory: web
 
+      - name: Check interactive calculations and image measurements
+        run: npm run test:workshop
+        working-directory: web
+
       - name: Build
         run: npm run build
         working-directory: web
@@ -36,10 +40,15 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=4096
           NEXT_PUBLIC_BASE_PATH: /neo-nixietube
 
+      - name: Check static links, assets and deployment path
+        run: python3 workshop/tests/verify_site.py
+        env:
+          NEXT_PUBLIC_BASE_PATH: /neo-nixietube
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: web/out
+          path: web/workshop/out
 
   deploy:
     environment:

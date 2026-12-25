@@ -1,0 +1,212 @@
+.cover {
+  display: grid;
+  grid-template-columns: 0.9fr 1.24fr;
+  gap: clamp(22px, 4.5vw, 85px);
+  align-items: center;
+  padding-block: clamp(38px, 4.5vw, 70px) clamp(55px, 6vw, 90px);
+}
+.coverText .tag {
+  margin-bottom: 32px;
+}
+.cover h1 {
+  font-size: clamp(44px, 5.26vw, 79px);
+  letter-spacing: -0.067em;
+  line-height: 1.135;
+}
+.coverText p,
+.begin p {
+  color: #bcc0c2;
+  margin-top: 25px;
+  font-size: clamp(17px, 1.39vw, 21px);
+  max-width: 24em;
+  line-height: 1.72;
+}
+.dial {
+  background: #191a1b;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 24px 90px #0004;
+  border: 1px solid #ffffff16;
+}
+.dial .image {
+  position: relative;
+}
+.dial img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5/4;
+  object-fit: cover;
+}
+.power {
+  position: absolute;
+  right: 17px;
+  bottom: 17px;
+  width: 44px;
+  border-radius: 50%;
+  color: var(--ink);
+  background: rgba(23, 24, 25, 0.81);
+  border: 1px solid #ffffff50;
+}
+.power:hover {
+  color: var(--hot);
+}
+.dialFoot {
+  padding: 18px clamp(16px, 2vw, 28px) 24px;
+}
+.dialFoot > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  color: var(--mute);
+  font-size: 14px;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.dialFoot b {
+  font-weight: 555;
+  color: var(--ink);
+}
+.dial .digits button {
+  background: #232425;
+}
+.dial .digits button[aria-pressed="true"] {
+  background: var(--hot);
+  box-shadow: 0 0 30px #ff7b3e20;
+}
+.doors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--unit);
+  padding-block: clamp(54px, 6vw, 90px);
+}
+.door h2 {
+  font-size: clamp(24px, 2.35vw, 37px);
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: center;
+}
+.door h2 svg {
+  width: 25px;
+  height: 25px;
+  transition: transform 0.25s;
+}
+.door:hover svg {
+  transform: translateX(4px);
+}
+.door .tag {
+  margin: 25px 0 12px;
+}
+.door p {
+  margin-top: 13px;
+  color: var(--mute);
+  max-width: 30em;
+}
+.doorImage {
+  overflow: hidden;
+  border-radius: 10px;
+  background: #1f1f21;
+  aspect-ratio: 8/5;
+}
+.doorImage img {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.45s;
+}
+.door:hover img {
+  transform: scale(1.035);
+}
+.begin {
+  display: flex;
+  gap: var(--unit);
+  justify-content: space-between;
+  align-items: center;
+  padding-block: clamp(56px, 6vw, 88px);
+}
+.begin p {
+  margin-top: 12px;
+  max-width: 37em;
+}
+.begin .go {
+  flex: none;
+}
+@media (max-width: 1000px) {
+  .cover {
+    grid-template-columns: 0.9fr 1fr;
+    gap: 28px;
+  }
+  .cover .actions {
+    gap: 8px;
+  }
+  .cover .go {
+    padding-inline: 13px;
+    gap: 10px;
+    font-size: 15px;
+  }
+  .dial .digits {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (max-width: 840px) {
+  .cover {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .coverText p {
+    max-width: 36em;
+    margin-top: 16px;
+  }
+  .cover h1 {
+    font-size: clamp(43px, 8vw, 60px);
+  }
+  .coverText .tag {
+    margin-bottom: 17px;
+  }
+  .dial {
+    max-width: 600px;
+    width: 100%;
+  }
+  .dial .digits {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+  .cover .actions {
+    margin-top: 22px;
+  }
+  .doors {
+    grid-template-columns: 1fr;
+    gap: 46px;
+  }
+  .begin {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@media (max-width: 510px) {
+  .dial .digits {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .power {
+    right: 10px;
+    bottom: 10px;
+  }
+  .dialFoot {
+    padding: 13px 15px 16px;
+  }
+  .dialFoot > div:first-child {
+    font-size: 13px;
+  }
+  .coverText p {
+    font-size: 16px;
+  }
+}
+@media (max-width: 373px) {
+  .cover .go {
+    padding-inline: 10px;
+    font-size: 14px;
+    gap: 6px;
+  }
+  .cover h1 {
+    font-size: 38px;
+  }
+}

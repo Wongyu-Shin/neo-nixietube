@@ -1,0 +1,492 @@
+import { view } from "../paths"
+import { Part, Notes, Step, End, Go, Out, Plan, Plans, Plate, Figures } from "../ui"
+import { ObjectStudy, Motion, Mirror, Field, Bounds } from "./current"
+import "./water.css"
+
+export const metadata = { title: "액체금속 분수 · 움직이는 거울" }
+const trail = [
+  ["surface", "움직임"],
+  ["glass", "압력 경계"],
+  ["drive", "회전의 원리"],
+  ["stroke", "높이 계산"],
+  ["limits", "실패 조건"],
+  ["optics", "반사광"],
+  ["build", "제작 판단"],
+]
+
+export default function Fountain() {
+  return (
+    <>
+      <header className="ampouleHero">
+        <div className="wrap">
+          <div>
+            <div className="heroCopy">
+              <div className="tag">02　/　액체금속 분수</div>
+              <h1>
+                유리 안에서
+                <br />숨 쉬는 거울
+              </h1>
+              <p className="intro">
+                수은 없이 은빛 금속이 스스로 오르내리고, 유리에서 떨어지는 경계에 빛이 생기는 오브제를
+                연구합니다. 세로 유리관 한 개와 받침에 숨긴 코일 네 개로 어디까지 갈 수 있을까요?
+              </p>
+              <div className="actions">
+                <Go href="#surface">9초간의 움직임</Go>
+                <Go href="/fountain/test/" quiet>
+                  집에서 하는 첫 실험
+                </Go>
+              </div>
+            </div>
+            <img
+              src={view("column-front")}
+              alt="검은 원형 받침과 뚜껑 사이에 세운 투명한 유리관. 아래에 얕은 은빛 표면이 보인다."
+            />
+          </div>
+          <nav className="trail" aria-label="이 페이지에서">
+            {trail.map(([id, label], i) => (
+              <a href={"#" + id} key={id}>
+                <span>0{i + 1}</span>
+                {label}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </header>
+      <Part
+        id="surface"
+        tag="01　/　지금 기대할 수 있는 것"
+        title="표면 중앙과 유리벽을 따로 보세요"
+        intro="아래 영상에서는 한 덩어리의 금속이 회전하며 가운데가 내려앉고, 가장자리가 조금 올라옵니다. 흰 무늬는 실내 조명의 반사입니다."
+      >
+        <div className="ampoupeek">
+          <Mirror />
+          <div className="stack">
+            <h3>분수의 첫 목표를 1 mm로 잡았습니다</h3>
+            <p>
+              저절로 구동되고 같은 자리를 반복해 적셔야 합니다. 금속이 유리를 덮었다가 물러나면서 전하를
+              남기면, 남은 기체가 잠깐 빛날 가능성이 있습니다. 중앙만 움직이고 금속과 유리가 만나는 원이
+              고정되면 이 방식은 실패입니다.
+            </p>
+            <Figures
+              items={[
+                ["유리벽의 이동 폭", "1.06 mm"],
+                ["중앙의 이동 폭", "2.72 mm"],
+              ]}
+            />
+            <p className="small">
+              안지름 18 mm, 산화되지 않은 표면에 대한 계산입니다. 실제 합금의 이동과 자체 발광은 아직
+              실물에서 확인할 항목입니다. 분사 높이를 예측하는 모델은 아닙니다.
+            </p>
+            <div>
+              <Go href="/fountain/light/">어느 정도의 전하가 필요할까</Go>
+            </div>
+          </div>
+        </div>
+        <div className="space">
+          <Notes title="왜 일정한 간격으로 떨어지는 방울을 기대하지 않나요?">
+            <p>
+              출구에 매달린 금속의 무게와 표면장력의 크기가 비슷한 시점만 알아서는 떨어질지, 길게 늘어질지,
+              벽에 붙을지 알 수 없습니다. 이전 구상은 출구 둘레에 작용하는 표면장력의 70%를 분리 조건으로
+              두고 두 줄이 서로 엇갈린다고 가정했습니다. 일정한 방울과 그 타이밍에는 근거가 부족합니다.
+            </p>
+            <p>
+              <Out href="https://gfm.aps.org/meetings/dfd-2020/5f5adfd3199e4c091e67bc2b">
+                미국물리학회 유체 영상
+              </Out>
+              과{" "}
+              <Out href="https://www.ericbrownlabs.org/XBJ13.pdf#page=1">산화막 유무에 따른 충돌 실험</Out>
+              에서는 갈륨·인듐 합금의 표면 상태에 따라 튀고 퍼지는 모양이 달라집니다.{" "}
+              <Out href="https://weitzlab.seas.harvard.edu/files/weitzlab/files/2008_afm_dickey.pdf#page=6">
+                산화막 자체가 버티는 힘
+              </Out>
+              도 있습니다. 이 자료에서 다른 조성의 합금이 저압 유리관 속에서 떨어지는 빈도를 읽어낼 수는
+              없습니다.
+            </p>
+            <p>
+              실제 분사로 넘어갈 조건은 독립된 시험에서 관로가 저절로 채워지고, 한 번 껐다 켜도
+              분리·회수·재시동이 반복되는 고속 영상과 질량 수지가 확보되는 것입니다. 현재는 출구도 순환
+              관로도 없는 구조입니다.
+            </p>
+          </Notes>
+          <Notes title="영상에서 물리로 정한 것과 디자인으로 정한 것">
+            <p>
+              유리의 굴절률은{" "}
+              <Out href="https://www.promal.si/wp-content/uploads/Borosilicate-Glass-Technical-Data.pdf#page=1">
+                붕규산 유리 자료
+              </Out>
+              의 1.473을 썼습니다. 금속의 표면 높이는 아래 힘의 평형식을 초당 24번 풀어 얻었습니다. 회전축
+              주위로 단면을 돌려 만든 216개 표면을 Blender Cycles로 광선 추적했습니다. 높이나 재생 속도는
+              키우지 않았습니다.
+            </p>
+            <p>
+              카메라, 면광원, 외장의 색과 재질, 금속의 유효 반사율과 거칠기는 외관을 검토하기 위한
+              선택입니다. 산화로 생기는 주름·잔류물, 비대칭 파동은 넣지 않았습니다. 3D 뷰는 같은 형상을
+              가볍게 표시하고 유리 안쪽을 볼 수 있게 투명도를 조절합니다.
+            </p>
+          </Notes>
+        </div>
+      </Part>
+      <Part
+        id="glass"
+        dark
+        tag="02　/　원통 한 개와 받침"
+        title="저압은 유리 안에만 가둡니다"
+        intro="멈춰 있는 유리 벽을 자기장이 통과합니다. 모터 축을 통과시킬 구멍도, 액체와 닿는 펌프도 없습니다. 받침을 열어도 기체가 새지 않아야 합니다."
+      >
+        <ObjectStudy />
+        <div className="pair space">
+          <div className="stack">
+            <Plate
+              name="column-open"
+              alt="동그란 바닥이 있는 유리관에서 사방으로 벌린 네 개의 코일"
+              caption="구리선은 유리 밖에 있습니다. 받침은 절연 재료로 만듭니다. 코일 근처의 닫힌 금속 고리는 그 자체가 전류가 흐르는 회로가 됩니다."
+            />
+            <h3>시제품의 긴 뚜껑은 왜 필요한가요?</h3>
+            <p>
+              기성 용기의 밸브와 옆관을 숨기기 위해 윗덮개와 뒷기둥이 길어졌습니다. 뚜껑이 없는 매끈한 유리
+              앰플에는 별도 봉입과 어닐링 검증이 필요합니다. 여기서 어닐링은 가열한 유리의 내부 응력을
+              줄이도록 식히는 공정입니다.
+            </p>
+          </div>
+          <div>
+            <Step n="A" title="시판 치수로 배치를 정합니다">
+              <p>
+                <Out href="https://www.sigmaaldrich.com/US/en/product/sigma/synf580020">
+                  Synthware F580020
+                </Out>
+                은 20 mL, 외경 22 mm, 길이 110 mm 표기와 0–4 mm 밸브가 있는 슐렝크관입니다. 슐렝크관은
+                기체를 바꿀 수 있도록 밸브를 단 실험용 유리 용기입니다.{" "}
+                <Out href="https://twdtradewinds.com/wp-content/uploads/2025/05/KemtechCatalog2025_draft4_compressed_web2.pdf#page=72">
+                  옆관이 보이는 제조사 도면
+                </Out>
+                도 확인합니다.
+              </p>
+              <p>
+                두께 2 mm, 반구형 바닥, 옆관 길이, 외장 안쪽 틈은 가정입니다. 외경 공차와 실제 바닥 두께부터
+                확인해야 합니다. 진공 밸브가 달렸다는 표기만으로 몸통과 밀봉부의 장기 정격이 정해지지
+                않습니다.
+              </p>
+            </Step>
+            <Step n="B" title="부품의 정격과 조립체의 정격을 나눕니다">
+              <p>
+                <Out href="https://www.dwk.com/duran-pressure-plus-gl-45-laboratory-bottle-protect-plastic-safety-coated-without-screw-cap-and-pouring-ring-100-ml-218152484">
+                  DURAN pressure plus+ protect+ 100 mL
+                </Out>
+                처럼 몸통에 진공·압력 범위를 명시한 예도 있습니다. 뚜껑은 별도입니다. 지름 56 mm라 이 코일에
+                들어가지 않고 바닥도 다릅니다. 용기를 바꾸면 코일과 합금량을 다시 계산합니다.
+              </p>
+            </Step>
+            <Step n="C" title="실내 설치 전에 판정합니다">
+              <p>
+                유리 외장의 흠집, 잔류 응력, 옆관에 가는 힘, 밀봉 누설과 파편 방호는 각각 검증해야 합니다.
+                이 3D 외장에는 내파 방호 등급이 없습니다. 가정에서는 유리관을 가열하거나 감압하지 않고
+                받침부터 시험합니다.
+              </p>
+            </Step>
+            <Go href="/fountain/light/#qc">성적서와 중단 기준</Go>
+          </div>
+        </div>
+      </Part>
+      <Part
+        id="drive"
+        tag="03　/　코일 네 개로 돌리는 법"
+        title="방향만 도는 자기장을 만듭니다"
+        intro="서로 마주 보는 두 코일을 한 묶음으로 연결합니다. 동서 묶음과 남북 묶음의 전류를 한 주기의 ¼만큼 어긋나게 하면, 자기장이 가리키는 방향이 유리 안에서 한 바퀴 돕니다."
+      >
+        <div className="pair">
+          <div>
+            <Step n="1" title="자기장이 합금 안에 전류를 만듭니다">
+              <p>
+                갈륨 합금은 전기가 통합니다. 자기장이 변하면 그 변화를 방해하는 고리 모양 전류가 금속 안에
+                생깁니다. 이를 와전류라고 합니다. 유리에 선을 꽂을 이유가 없습니다.
+              </p>
+            </Step>
+            <Step n="2" title="전류와 자기장이 만나 금속을 밉니다">
+              <p>
+                힘의 밀도는 전류 밀도와 자기장의 벡터곱인 J × B입니다. 원주 방향의 힘에 축까지의 거리를 곱해
+                더하면 돌리는 힘, 즉 토크가 됩니다. 회전력의 일부는 벽과 바닥에서 사라집니다.
+              </p>
+            </Step>
+            <Step n="3" title="전원을 끈 뒤에도 액체는 잠시 돕니다">
+              <p>
+                빨리 도는 액체에서는 바깥쪽 압력이 커집니다. 회전력이 줄면 감속하면서 표면이 돌아옵니다.
+                전류가 사라진 뒤에도 움직인다면, 코일의 전기 잡음을 피해서 전하와 빛을 관측할 기회가
+                생깁니다.
+              </p>
+            </Step>
+          </div>
+          <div className="stack">
+            <Plate
+              name="rig-rig"
+              alt="네 코일 사이에 가느다란 실로 매단 작은 구리 고리"
+              caption="먼저 공기 중에서 합금이 맡을 자리에 구리 고리를 매답니다. 이 고리는 시험이 끝나면 제거합니다."
+            />
+            <div>
+              <Go href="/fountain/test/">코일 도안과 전류 방향 확인</Go>
+            </div>
+          </div>
+        </div>
+        <div className="space">
+          <Field />
+        </div>
+        <div className="space">
+          <Notes title="회전하는 자석과 교류 코일의 증거를 구분하는 법">
+            <p>
+              <Out href="https://www.youtube.com/watch?v=SO84VqfrXrc">
+                회전 영구자석으로 GaInSn을 젓는 영상
+              </Out>
+              은 액체금속을 만지지 않고 움직일 수 있다는 사례입니다. 회전 자석은 외부에 모터가 남습니다.{" "}
+              <Out href="https://www.jstage.jst.go.jp/article/isijinternational/57/3/57_ISIJINT-2016-495/_html/-char/en">
+                상온 합금을 이용한 주조 모형
+              </Out>
+              은 회전 자기장이 만든 유동을 조사합니다. 두 사례의 크기와 용기 형상은 이 오브제와 다릅니다.
+            </p>
+            <p>
+              <Out href="https://www.nature.com/articles/s41467-026-72798-7">연성 로봇의 액체금속 펌프</Out>
+              는 전해액과 전극을 씁니다. 전해액이 자유 표면을 덮으면 금속이 저압 기체와 직접 만날 수
+              없습니다. 유리 안쪽에는 고정 전극도 넣지 않는 구조를 먼저 살핍니다.
+            </p>
+          </Notes>
+          <Notes title="전자기장 계산을 어떻게 검사했나요?">
+            <p>
+              둥근 모서리까지 포함한 사각 코일 네 개를 계산했습니다.{" "}
+              <Out href="https://perso.univ-lyon1.fr/laurent.martin-witkowski/publis/Witkowski_ieee_2000.pdf#page=1">
+                끝이 있는 도체에서의 유도
+              </Out>
+              처럼 전류가 옆면과 바닥에서 빠져나가지 못하게 합니다. 전하가 계속 쌓이지 않도록 각 칸에
+              들어오는 전류와 나가는 전류도 맞춥니다. 전류가 만드는 자기장이 처음 자기장을 바꾸는 효과를
+              포함합니다.
+            </p>
+            <p>
+              자기장의 원주 방향 무늬를 1, −3, 5, −7, 9차로 분해합니다. 음수는 반대로 도는 무늬입니다. 각
+              차수 m에서 발열 P와 회전력은 τ = mP / (2πf − mΩ)로 이어집니다. f는 전류의 주파수, Ω는 금속의
+              회전 속도입니다. 회전력으로 전달한 기계적 일과 합금에서 나는 열은 따로 셉니다.
+            </p>
+            <p>
+              정답을 해석식으로 구할 수 있는 구형 도체의 2,500 Hz 결과와 약 2.1% 차이가 났습니다. 액면
+              모양까지 바꿔 다시 계산한 회전력 차이는 반지름 24칸에서 1% 미만입니다. 전자기장 계산의
+              점검이며 표면 운동의 검증은 아래에서 따로 합니다.
+            </p>
+            <Plans>
+              <Plan file="rotation.csv">주파수 14조건</Plan>
+              <Plan file="coil-pair.csv">두 코일의 인덕턴스</Plan>
+              <Plan file="sphere.csv">구의 해석해 대조</Plan>
+              <Plan file="spin-modes.csv">방향별 회전력</Plan>
+              <Plan file="spin-shape.csv">움직인 표면으로 재계산</Plan>
+              <Plan file="spin-mesh.csv">격자 해상도 비교</Plan>
+            </Plans>
+          </Notes>
+        </div>
+      </Part>
+
+      <Part
+        id="stroke"
+        tag="04　/　액체가 벽에 남기는 띠"
+        title="얼마나 빨리 돌아야 경계가 움직일까요?"
+        intro="유리와 금속, 기체가 만나는 선을 접촉선이라고 합니다. 속도가 바뀌어도 한동안 이 선은 같은 자리에 붙어 있고, 액체 표면의 각도만 바뀔 수 있습니다."
+      >
+        <Motion />
+        <div className="pair space">
+          <div>
+            <h3>눌려도 움직이지 않는 구간</h3>
+            <p>
+              금속이 바깥으로 밀릴수록 벽에 닿는 각이 커집니다. 전진각에 닿아야 새 유리 면을 적십니다.
+              감속할 때는 반대로 후퇴각에 닿아야 벽에서 물러납니다. 두 각의 차이가 크면 같은 구동으로
+              움직이는 거리가 줄어듭니다.
+            </p>
+            <p>
+              <Out href="https://escholarship.org/content/qt1657f1dp/qt1657f1dp.pdf#page=2">
+                산소와 수분을 낮춘 질소 속 측정
+              </Out>
+              에서 가져온 유리의 전진각은 146.8°, 후퇴각은 121.5°입니다. 28 °C에서 시험한 소다석회 유리의
+              값입니다. 이 값을 붕규산 내벽에 옮기는 가정을 가장 먼저 재야 합니다.
+            </p>
+          </div>
+          <div className="stack">
+            <Figures
+              items={[
+                ["처음 움직일 때", "343 rpm"],
+                ["벽을 1 mm 쓸 때", "523 rpm"],
+              ]}
+            />
+            <p>
+              후퇴각에서 멈춘 액체가 출발할 때의 기준입니다. 위의 9초 반복에서는 완전히 멈추지 않아 두
+              시점의 차이가 조금 다릅니다. 표면이 한쪽만 움직이면 원 전체가 움직인다고 잡은 면적은
+              과대평가입니다.
+            </p>
+          </div>
+        </div>
+        <div className="space">
+          <Notes title="벽의 마찰과 표면 모양을 구한 과정">
+            <p>
+              <Out href="https://www.mdpi.com/2075-4701/14/3/368#tab2">2024년 Ga₇₅In₂₅ 실험 표 2</Out>의
+              지름 25 mm, 높이 60 mm인 밀폐 원통에서 압력 차로 환산한 회전 속도를 사용했습니다. 자기장
+              13조건 중 5개에서 벽 때문에 잃는 회전력을 맞췄습니다. 남긴 8개에서 절대 백분율 오차의 평균은
+              2.25%, 최대는 7.00%였습니다.
+            </p>
+            <p>
+              기준 실험은 50 Hz입니다. 유동에서 관성의 크기를 점성과 비교하는 레이놀즈수 Re = ρΩR²/μ를
+              씁니다. ρ는 밀도, R은 반지름, μ는 점도입니다. 실험을 맞춘 마찰계수는 약 0.207 ×
+              Re⁻⁰·³⁵⁹입니다. 바닥을 반구로 바꾸고 윗벽의 마찰을 빼서 작은 용기의 운동을 추정했습니다. 앞의
+              오차율을 이 용기에 적용할 수는 없습니다.
+            </p>
+            <p>
+              한 시간 단계마다 회전을 빠르게 하는 토크에서 느리게 하는 토크를 빼고, 회전 속도가 바뀌기
+              어려운 정도인 관성모멘트로 나눕니다. 전류가 꺼지면 마찰만 남깁니다. 주기 처음과 끝의 속도와
+              표면이 같아질 때까지 반복합니다.
+            </p>
+            <p>
+              반지름 r에서 회전으로 더해진 압력이 ρΩ²r²/2라고 놓습니다. 이를 중력에 의한 ρgz와 표면장력에
+              의한 곡률 압력으로 나눠 받습니다. 이 관계를 영–라플라스 식이라고 합니다. 96개 고리에서 금속
+              부피를 보존하며 표면을 풀고, 벽의 각도가 두 한계 안에 들면 직전 높이를 유지합니다.
+            </p>
+            <p>
+              압력에서 환산한 속도 하나로 실제 유속 분포를 다 알 수는 없습니다. 중심부 또는 벽 근처의 유속
+              곡선을 바꾸면 벽의 이동 폭은 약 1.00~1.19 mm였습니다. 파도가 한쪽으로 치우치거나 표면막이
+              찢어지는 장면은 이 축대칭 모델로 계산할 수 없습니다.
+            </p>
+            <Plans>
+              <Plan file="spin-check.csv">문헌값과 계산값</Plan>
+              <Plan file="pinning.csv">접촉각 경계와 해상도</Plan>
+              <Plan file="cycles.csv">네 주기의 24 Hz 표본</Plan>
+            </Plans>
+          </Notes>
+        </div>
+      </Part>
+      <Part
+        id="limits"
+        tag="05　/　실패 조건"
+        title="0.06 mm밖에 움직이지 않는 설계도 있습니다"
+        intro="외관을 위해 코일을 4 mm만 더 내리면 같은 열을 내면서 대부분의 움직임을 잃습니다. 실제 유리의 안지름과 합금의 마찰도 결과를 크게 바꿉니다."
+      >
+        <Bounds />
+        <div className="space pair">
+          <div>
+            <h3>코일을 바꾸면 어디까지 나아질까요?</h3>
+            <p>
+              평평한 틀은 네 개를 같은 본으로 감을 수 있습니다. 반면 원통을 감싸는 안장 모양으로 바꾸면 같은
+              180회, 같은 5 W에서 시동 토크가 약 41% 커집니다. 선은 22% 더 길고, 옆 코일과의 여유는 2.12
+              mm에서 0.98 mm로 줄어듭니다.
+            </p>
+            <p>
+              작은 용기에서 감을 수 있는 평면 틀부터 확인한 뒤, 토크가 부족할 때만 곡면 틀을 비교합니다.
+              단순히 크게 만드는 방안은 18개 크기, 고정 마찰계수 0.01과 5 W를 둔 1차 비교에서 모두 접촉선이
+              움직이지 않았습니다.
+            </p>
+          </div>
+          <div>
+            <h3>열이 빠지는 길을 확인해야 합니다</h3>
+            <p>
+              기준은{" "}
+              <Out href="https://www.jayteealloys.com/file/TDS-Galinstan.pdf#page=1">Ga–In–Sn 물성표</Out>의
+              밀도 6.44 g/cm³, 점도 2.4 mPa·s, 비열 296 J/(kg·K)입니다. 위 부피는 약 4.58 mL로 질량은 29.5
+              g입니다.
+            </p>
+            <p>
+              9초 주기에서 합금만 평균 0.31 W를 흡수합니다. 밖으로 열이 빠지지 않는다고 가정하면 합금 자체
+              발열로만 분당 약 2.1 °C 오릅니다. 외장 안의 구리에서도 평균 5 W 이상 발생합니다. 정지, 오작동,
+              통풍구가 가려진 경우에 대한 독립 차단 검증이 필요합니다.
+            </p>
+          </div>
+        </div>
+        <div className="space pair center">
+          <Plate
+            name="wave-section-0"
+            alt="단면으로 본 원통 바깥의 두 원형 코일과 고정된 자석"
+            caption="대안으로 비교한 공진 방식입니다. 단면에서 왼쪽과 오른쪽에 보이는 구리는 서로 이어진 한 고리입니다."
+          />
+          <div className="stack">
+            <h3>밑에서 물결을 일으키면 어떨까요?</h3>
+            <p>
+              원통 주위에 감은 두 코일과 아래에 고정한 자석으로 동그란 물결을 만드는 방법도 계산했습니다.
+              중앙이 약 1.32 mm를 왕복해도 벽은 처음 조금 밀린 자리에 붙어 있는 조건을 찾았습니다. 매 주기
+              벽 전체를 1 mm 움직이기에는 전자기장이 줄 수 있는 일이 부족합니다.
+            </p>
+            <div>
+              <Go href="/fountain/waves/" quiet>
+                공진 방식의 단면과 180주기 시험
+              </Go>
+            </div>
+          </div>
+        </div>
+        <div className="space">
+          <Plans>
+            <Plan file="spin-bounds.csv">조건별 움직임</Plan>
+            <Plan file="spin-size.csv">용기 크기 18종</Plan>
+            <Plan file="spin-coils.csv">평면과 안장 모양</Plan>
+          </Plans>
+        </div>
+      </Part>
+      <Part
+        id="optics"
+        tag="06　/　외부 빛으로 보는 움직임"
+        title="무늬는 얼마나 멀리 움직일까요?"
+        intro="앞쪽에 얇은 화면을 붙이고 뒤에서 작은 빛을 보내면, 휘어지는 금속이 거울 역할을 합니다. 전하가 거의 남지 않아도 볼 수 있는 반사광입니다."
+      >
+        <div className="ampoupeek">
+          <div className="relayCompare">
+            <Plate name="relay-crop-0" alt="화면 위쪽에 넓게 퍼진 빛" caption="0초" />
+            <Plate name="relay-crop-72" alt="화면 아래쪽의 반사 무늬" caption="3초" />
+            <Plate name="relay-crop-96" alt="작게 모이는 등불 모양의 빛" caption="4초" />
+          </div>
+          <div className="stack">
+            <h3>빛의 중심이 약 39 mm를 오갑니다</h3>
+            <p>
+              광원은 고정되어 있습니다. 표면 높이와 기울기가 바뀌면서 빛을 받는 곳이 달라집니다. 이 이동
+              폭은 유리벽과 금속에서 굴절·반사되는 경로를 따라간 계산값입니다.
+            </p>
+            <p>이 무늬로 마찰전기 발광을 판단할 수 없습니다. 자체 발광 시험에서는 광원을 분리합니다.</p>
+            <div>
+              <Go href="/fountain/optics/">반사광 영상과 종이 모형</Go>
+            </div>
+          </div>
+        </div>
+      </Part>
+      <Part
+        id="build"
+        dark
+        tag="07　/　제작 판단"
+        title="용기를 주문하기 전, 구리 고리 한 개"
+        intro="집에서는 종이 모형과 코일 받침을 만들고, 회전력의 방향을 검증할 수 있습니다. 유리를 직접 녹여 이을 공정이 없고 진공 장비나 합금도 필요 없습니다."
+      >
+        <div className="pair">
+          <Plate
+            name="rig-loop"
+            alt="네 코일의 가운데에 실로 매달아 둔 직사각형 구리 고리"
+            caption="전류 방향을 바꾸고, 고리를 열어 같은 시험을 반복합니다. 전원선의 움직임과 공기 흐름부터 걸러냅니다."
+          />
+          <div className="stack">
+            <h3>구매를 멈추는 세 지점</h3>
+            <p>
+              <b>회전력.</b> 고리에서 방향이 뒤집히는 힘을 분명히 구분할 수 없으면 다음 부품을 사지
+              않습니다. 배선과 실제 전류부터 확인합니다.
+            </p>
+            <p>
+              <b>표면.</b> 기체 조건을 제어할 수 있는 시험실에서 실제 합금과 같은 유리의 접촉각, 움직이는
+              면적, 잔류물, 반복 후의 변화를 먼저 잽니다. 유리에 붙으면 압력을 조절하기 전에 표면 문제를
+              해결합니다.
+            </p>
+            <p>
+              <b>빛.</b> 전하와 빛을 함께 확인하기 전까지는 반사형 오브제의 외관만 평가합니다. 저압
+              봉입·누설·내파 방호와 무인 구동 비용이 밝혀지기 전에는 가정용 완성품의 가격이나 안전성을
+              보증할 수 없습니다.
+            </p>
+            <div className="row">
+              <Go href="/fountain/test/">구리 고리 시험</Go>
+              <Go href="/build/#price" quiet>
+                비용 계산
+              </Go>
+            </div>
+          </div>
+        </div>
+      </Part>
+      <End
+        paths={[
+          ["/fountain/light/", "전하와 빛", "산소·압력·잔류 전하가 바꾸는 결과"],
+          ["/fountain/test/", "구리 고리 시험대", "실물 크기 도안과 5 V 배선"],
+          ["/nixie/", "적층 닉시관", "첫 제작 대상인 6과 9"],
+        ]}
+      />
+    </>
+  )
+}

@@ -1,0 +1,205 @@
+"""Regenerate the published Cycles stills, GLBs and two nine-second movies."""
+
+from pathlib import Path
+from argparse import ArgumentParser
+import subprocess
+import shutil
+from PIL import Image
+from . import PHOTO, PLANS
+
+# Object, view, image height, sample ceiling, and optional states
+PLATES = [
+    ("three", "glass", 1190, 110),
+    ("three", "pilot", 1220, 118, [6, 9]),
+    ("bank", "hero", 1260, 104, range(-1, 10)),
+    ("bank", "ends", 1080, 128),
+    ("bank", "glass", 1320, 120),
+    ("cards", "tilt", 1152, 100),
+    ("pair", "wide", 1240, 100),
+    ("pair", "pilot", 1160, 104, [6]),
+    ("jig", "form", 1180, 100, [1, 5]),
+    ("jig", "press", 1280, 96, [0, 15, 30]),
+    ("jig", "press", 760, 36, [i for i in range(31) if i % 15]),
+    ("scan", "zero", 1400, 40, range(10)),
+    ("scan", "coupon", 1400, 40, [10, 14, 18]),
+    ("scan", "shift", 1400, 40, [5]),
+    ("scan", "bent", 1400, 40, [4]),
+    ("scan", "strong", 1400, 40, [3]),
+    ("matrix", "array", 1110, 120),
+    ("matrix", "layers", 990, 96),
+    ("matrix", "sheet", 980, 108),
+    ("rim", "glass", 1080, 112),
+    ("rim", "pilot", 960, 110, [3]),
+    ("column", "front", 1664, 104),
+    ("column", "wall", 1344, 88),
+    ("column", "open", 992, 96),
+    ("column", "macro", 1024, 96, [0]),
+    ("column", "macro", 992, 96, [24]),
+    ("rig", "rig", 1192, 96),
+    ("rig", "parts", 1010, 96, [1]),
+    ("rig", "loop", 992, 96),
+    ("rig", "measure", 1100, 88, [0, 10]),
+    ("wave", "section", 1176, 88, [0]),
+    ("wave", "spread", 906, 88, [0]),
+    ("wave", "macro", 724, 68, [0, 180]),
+    ("paper", "parts", 960, 67, [0]),
+    ("paper", "view", 840, 56, [0, 1]),
+    ("paper", "source", 784, 48, [0]),
+    ("relay", "portrait", 1472, 104, [96]),
+    ("relay", "crop", 900, 88, [0, 72, 96]),
+    ("column", "film", 832, 56, [0]),
+    ("relay", "film", 864, 64, [0]),
+]
+MODELS = ["pair", "bank", "cards", "three", "matrix", "rim", "column", "rig", "paper", "relay", "wave"]
+
+
+def jobs(selection):
+    for kind, view, h, samples, *states in PLATES:
+        if selection and kind not in selection:
+            continue
+        for i in states[0] if states else [-1]:
+            yield kind, view, i, h, samples
+    for kind in MODELS:
+        if not selection or kind in selection:
+            yield kind, "glb", -1, 900, 0
+
+
+def convert(path, names, models):
+    PHOTO.mkdir(parents=True, exist_ok=True)
+    for stem in names:
+        with Image.open(path / (stem + ".png")) as img:
+            target = PHOTO / (stem.replace("--1", "") + ".webp")
+            q = 96 if stem.startswith("scan-") else (85 if stem.startswith("jig-press") else 91)
+            img.convert("RGB").save(target, quality=q, method=6)
+    for name in models:
+        shutil.copyfile(path / (name + ".glb"), PHOTO / (name + ".glb"))
+
+
+def movie(path, kind="column", target="vortex"):
+    frames = [path / f"{kind}-film-{i}.png" for i in range(216)]
+    for frame in frames:
+        with Image.open(frame) as img:
+            img.verify()
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-framerate",
+            "24",
+            "-i",
+            str(path / f"{kind}-film-%d.png"),
+            "-frames:v",
+            "216",
+            "-an",
+            "-vcodec",
+            "libx264",
+            "-crf",
+            "15",
+            "-pix_fmt",
+            "yuv420p",
+            "-preset",
+            "slow",
+            "-movflags",
+            "+faststart",
+            str(PHOTO / f"{target}.mp4"),
+        ],
+        check=True,
+    )
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-framerate",
+            "24",
+            "-i",
+            str(path / f"{kind}-film-%d.png"),
+            "-frames:v",
+            "216",
+            "-an",
+            "-c:v",
+            "libvpx-vp9",
+            "-row-mt",
+            "1",
+            "-tile-columns",
+            "2",
+            "-threads",
+            "6",
+            "-g",
+            "48",
+            "-b:v",
+            "0",
+            "-crf",
+            "21",
+            "-pix_fmt",
+            "yuv420p",
+            str(PHOTO / f"{target}.webm"),
+        ],
+        check=True,
+    )
+
+
+def commands(path, selection, blender):
+    # Bitmap textures are obtained from the exact A4 sheets used in the camera tool.
+    path.mkdir(parents=True, exist_ok=True)
+    for kind, sheet in (("jig", "bend"), ("scan", "photo")):
+        if not selection or kind in selection:
+            subprocess.run(
+                [
+                    "pdftoppm",
+                    "-singlefile",
+                    "-scale-to",
+                    "5000",
+                    "-png",
+                    PLANS / f"{sheet}.pdf",
+                    path / f"sheet-{sheet}",
+                ],
+                check=True,
+            )
+    for kind in sorted({q[0] for q in jobs(selection)}):
+        tasks = [":".join(map(str, job)) for job in jobs([kind])]
+        subprocess.run(
+            [
+                blender,
+                "-b",
+                "--factory-startup",
+                "-t",
+                "7",
+                "--python-exit-code",
+                "1",
+                "-P",
+                Path(__file__).with_name("studio.py"),
+                "--",
+                path,
+                *tasks,
+            ],
+            check=True,
+        )
+
+
+def publish(path, selection=()):
+    tasks = list(jobs(selection))
+    names = [f"{k}-{v}-{i}" for k, v, i, h, n in tasks if v != "glb"]
+    models = [k for k, v, *_ in tasks if v == "glb"]
+    convert(path, names, models)
+    for k, v, *_ in tasks:
+        if v == "film":
+            movie(path, k, "vortex" if k == "column" else k)
+
+
+if __name__ == "__main__":
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=["render", "publish"])
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("--blender", default="blender")
+    parser.add_argument("--only", nargs="+", choices=sorted({q[0] for q in PLATES}))
+    opts = parser.parse_args()
+    if opts.action == "render":
+        commands(opts.folder.resolve(), opts.only, opts.blender)
+    else:
+        publish(opts.folder.resolve(), opts.only)

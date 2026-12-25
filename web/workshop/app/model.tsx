@@ -1,0 +1,141 @@
+"use client"
+import { useEffect, useRef, useState } from "react"
+import { url, view } from "./paths"
+import type { Kind, Settings, Surface, createViewer } from "./viewer"
+type API = NonNullable<Awaited<ReturnType<typeof createViewer>>>
+const names = ["사선", "정면", "옆면", "위"]
+const preview: Record<Kind, string> = {
+  bank: "bank-glass",
+  cards: "cards-tilt",
+  pair: "pair-wide",
+  three: "three-glass",
+  matrix: "matrix-array",
+  column: "column-front",
+  rim: "rim-glass",
+  rig: "rig-rig",
+  relay: "relay-portrait-96",
+  paper: "paper-parts-0",
+  wave: "wave-section-0",
+}
+const labels: Record<Kind, string> = {
+  bank: "유리 열 층",
+  cards: "종이 열 층",
+  pair: "6과 9",
+  three: "8과 9와 6",
+  matrix: "점 배열",
+  column: "세로형 앰플",
+  rim: "테두리 양극",
+  rig: "구리 고리 시험대",
+  relay: "빛의 경로",
+  paper: "종이 시험대",
+  wave: "공진 비교용 받침",
+}
+export function Model({
+  kind,
+  digit = -1,
+  amount = 0,
+  mode = "",
+  turn = 0,
+  pixels,
+  surface,
+}: {
+  kind: Kind
+  digit?: number
+  amount?: number
+  mode?: string
+  turn?: number
+  pixels?: boolean[]
+  surface?: Surface
+}) {
+  const div = useRef<HTMLDivElement>(null),
+    api = useRef<API | null>(null)
+  const [pose, change] = useState(0),
+    [state, set] = useState("wait")
+  const settings = useRef<Settings>({ digit, amount, mode, pose, turn, pixels, surface })
+  useEffect(() => {
+    settings.current = { digit, amount, mode, pose, turn, pixels, surface }
+    api.current?.update(settings.current)
+  }, [digit, amount, mode, pose, turn, pixels, surface])
+  useEffect(() => {
+    const ac = new AbortController()
+    const h = div.current!
+    set("wait")
+    async function load() {
+      try {
+        const { createViewer } = await import("./viewer")
+        const next = await createViewer(h, kind, ac.signal)
+        if (!next || ac.signal.aborted) return
+        api.current = next
+        next.update(settings.current)
+        set("ready")
+      } catch {
+        if (!ac.signal.aborted) set("fallback")
+      }
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((a) => a.isIntersecting)) {
+          io.disconnect()
+          void load()
+        }
+      },
+      { rootMargin: "320px" },
+    )
+    io.observe(h)
+    return () => {
+      ac.abort()
+      api.current = null
+      io.disconnect()
+    }
+  }, [kind])
+  return (
+    <div className="object">
+      <div className="objectBar">
+        <span>{labels[kind]}　/　3D</span>
+        <a href={url("/views/" + kind + ".glb")} download>
+          GLB 저장 ↓
+        </a>
+      </div>
+      <div
+        className="objectScene"
+        ref={div}
+        data-kind={kind}
+        role="img"
+        aria-label={labels[kind] + "의 회전 가능한 모형"}
+      >
+        {state !== "ready" && <img src={view(preview[kind])} alt="" />}
+      </div>
+      <div className="objectBar">
+        <span role="status">
+          {state === "fallback"
+            ? "3D 사용이 어려운 환경입니다. 정지 화면과 GLB 파일로 보세요."
+            : state === "ready"
+              ? "끌어서 회전"
+              : "3D 모델 준비 중"}
+        </span>
+        {state === "ready" && (
+          <div className="zoom">
+            {names.map((n, i) => (
+              <button
+                type="button"
+                key={n}
+                onClick={() => {
+                  change(i)
+                  api.current?.home(i)
+                }}
+              >
+                {n}
+              </button>
+            ))}
+            <button aria-label="축소" onClick={() => api.current?.zoom(1.24)}>
+              −
+            </button>
+            <button aria-label="확대" onClick={() => api.current?.zoom(0.81)}>
+              ＋
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

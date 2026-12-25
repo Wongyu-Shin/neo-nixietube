@@ -1,0 +1,358 @@
+export type Item = {
+  key: string
+  label: string
+  desc: string
+  unit: number | null
+  ship: number | null
+  href?: string
+  quantity?: number
+  group?: string
+  free?: number
+}
+export type Input = { qty: number | string; price: number | string; fee: number | string; own: boolean }
+export type Ledger = Record<string, Input>
+export const parts: Item[] = [
+  {
+    key: "wire",
+    label: "연질 스테인리스선",
+    desc: "0.4 mm × 20 m · STS304 W1",
+    unit: 1500,
+    ship: 3000,
+    href: "https://item.gmarket.co.kr/Item?goodscode=2281576757",
+  },
+  {
+    key: "pin",
+    label: "굽힘 핀",
+    desc: "Ø3 × 15 mm · 숫자 한 개를 다 만들고 다음 본에서 재사용",
+    unit: 118,
+    ship: 0,
+    href: "https://kr.misumi-ec.com/vona2/detail/221000596791/?HissuCode=HPA-3X15-SUS",
+  },
+  {
+    key: "push",
+    label: "누름봉",
+    desc: "Ø1.5 × 15 mm · 끝과 손잡이 가공 별도",
+    unit: 168,
+    ship: 0,
+    href: "https://kr.misumi-ec.com/vona2/detail/221000596791/?HissuCode=HPA-1.5X15-SUS",
+  },
+  {
+    key: "glass",
+    label: "일반 슬라이드",
+    desc: "M08-660-111 · 75 × 25 mm 50장",
+    unit: 4510,
+    ship: 3500,
+    href: "https://www.kolabshop.com/shop/item.php?it_id=1471328687",
+    free: 100001,
+  },
+  {
+    key: "board",
+    label: "판지",
+    desc: "1 mm · 390 × 540 mm 한 장",
+    unit: 1001,
+    ship: 3300,
+    href: "https://www.imarket.co.kr/mobile/p/EF3361",
+    free: 49500,
+  },
+  {
+    key: "tape",
+    label: "투명 테이프",
+    desc: "12 mm × 20 m 리필",
+    unit: 930,
+    ship: 3000,
+    href: "https://m.damalloffice.com/product/%ED%88%AC%EB%AA%85-3m-%EC%8A%A4%EC%B9%B4%EC%B9%98-%EB%8B%A4%EC%9A%A9%EB%8F%84-%ED%85%8C%EC%9D%B4%ED%94%84-550-%EB%A6%AC%ED%95%84-12mm-x-20m/1040/display/1/",
+    free: 70000,
+  },
+  {
+    key: "punch",
+    label: "한 구멍 펀치",
+    desc: "지름 6 mm · 판지 두께 허용 확인",
+    unit: 4200,
+    ship: 3000,
+    free: 100000,
+    href: "https://jhmungu.com/shop/goods_detail.php?ps_uid=94308",
+  },
+  {
+    key: "print",
+    label: "A4 인쇄",
+    desc: "동네 흑백 단면 예시 · 실제 크기",
+    unit: 70,
+    ship: 0,
+    href: "https://www.daangn.com/kr/local-profile/%ED%94%84%EB%A6%B0%ED%8A%B8%EC%B9%B4%ED%8E%98-%EC%B2%9C%ED%98%B8%EC%97%AD%EC%A0%90-ki7pjer4ruom/",
+  },
+  {
+    key: "base",
+    label: "작업판과 높이판",
+    desc: "핀을 세울 나무판과 손잡이 · 평평한 1.5 mm 받침",
+    unit: null,
+    ship: null,
+  },
+  {
+    key: "tool",
+    label: "기본 공구와 보호구",
+    desc: "선재 절단기, 평집게, 보안경, 자, 줄, 지름 측정·구멍 작업 공구",
+    unit: null,
+    ship: null,
+  },
+  { key: "tester", label: "도통계", desc: "절연과 연결을 구분할 멀티미터", unit: null, ship: null },
+  {
+    key: "dot",
+    label: "8 × 8 LED 모듈",
+    desc: "PP-A057 · MAX7219 한 개",
+    unit: 1300,
+    ship: 3000,
+    href: "https://parts-parts.co.kr/product/pp-a057-max7219-%EB%8F%84%ED%8A%B8%EB%A7%A4%ED%8A%B8%EB%A6%AD%EC%8A%A4-%EB%AA%A8%EB%93%88-for-%EC%95%84%EB%91%90%EC%9D%B4%EB%85%B8/133/category/89/display/1/",
+    free: 100000,
+  },
+  {
+    key: "uno",
+    label: "Uno R3 호환 보드",
+    desc: "ATmega328P, 16 MHz · USB B 선 별도",
+    unit: 2900,
+    ship: 3000,
+    href: "https://www.eduino.kr/product/detail.html?cate_no=24&display_group=1&product_no=59",
+    group: "edu",
+    free: 50000,
+  },
+  {
+    key: "usb",
+    label: "USB B 케이블",
+    desc: "50 cm · 보드와 묶음",
+    unit: 1000,
+    ship: 3000,
+    href: "https://www.eduino.kr/product/detail.html?cate_no=24&display_group=1&product_no=59",
+    group: "edu",
+    free: 50000,
+  },
+  {
+    key: "lead",
+    label: "저전압 연결 부품",
+    desc: "연결선, 단자, 전원, 모듈 입력 핀 확인",
+    unit: null,
+    ship: null,
+  },
+  {
+    key: "wind",
+    label: "에나멜 구리선",
+    desc: "0.5 mm 100 g · 할인 전 표시가, 피복 포함 외경 0.6 mm 이하와 순길이 45 m 이상 확인",
+    unit: 8500,
+    ship: 3000,
+    free: 100000,
+    href: "https://itempage3.auction.co.kr/DetailView.aspx?ItemNo=C289533872",
+  },
+  {
+    key: "ic",
+    label: "DRV8833 구동 보드",
+    desc: "Adafruit #3297 · 네 코일을 두 묶음으로 시험",
+    unit: 11880,
+    group: "device",
+    ship: 2700,
+    free: 66000,
+    href: "https://www.devicemart.co.kr/goods/view?no=1326877",
+  },
+  {
+    key: "resistor",
+    label: "4.7 Ω 5 W 저항",
+    desc: "화면 합계 기준 10개, 사용 2개",
+    unit: 198,
+    quantity: 10,
+    group: "device",
+    ship: 2700,
+    free: 66000,
+    href: "https://www.devicemart.co.kr/goods/view?no=1282",
+  },
+  {
+    key: "holder",
+    label: "틀과 고정대",
+    desc: "권선 틀, 받침, 고정대, 실, 버튼, 배선과 접합",
+    unit: null,
+    ship: null,
+  },
+  {
+    key: "sense",
+    label: "절연 전원과 계측기",
+    desc: "5 V 전류 제한 전원, 전류·위상·발열 확인 수단",
+    unit: null,
+    ship: null,
+  },
+  {
+    key: "amp",
+    label: "20 mL 용기 후보",
+    desc: "F580020 · 표시가 158,300원, 부가세 반영. 재고·도면과 사용 정격 확인 전 구매 보류",
+    unit: 174130,
+    group: "kolab",
+    free: 100000,
+    ship: 3500,
+    href: "https://www.kolabshop.com/shop/item.php?it_id=F580020",
+  },
+  {
+    key: "vessel",
+    label: "밀폐 시험 설비",
+    desc: "정격 용기·방호·가스·누설·전기·광학 시험",
+    unit: null,
+    ship: null,
+  },
+  {
+    key: "strip",
+    label: "반사 필름과 확산지",
+    desc: "앞면 반사 필름 16 × 20 mm, 트레이싱지 10 × 60 mm, 검은 종이",
+    unit: null,
+    ship: null,
+  },
+  {
+    key: "light",
+    label: "조명과 촬영",
+    desc: "약한 확산 LED와 고정할 받침, 카메라",
+    unit: null,
+    ship: null,
+  },
+  {
+    key: "metal",
+    label: "Ga 68.5 / In 21.5 / Sn 10",
+    desc: "250 g 묶음 · GF98079777, 재고 확인 필요",
+    unit: 2819080,
+    group: "kolab",
+    free: 100000,
+    ship: 3500,
+    href: "https://www.kolabshop.com/shop/item.php?it_id=980-797-77",
+  },
+  {
+    key: "half",
+    label: "같은 조성의 100 g 견적",
+    desc: "Goodfellow 254-985-14 · 부가세, 운송과 재고 확인",
+    unit: null,
+    ship: null,
+    href: "https://www.goodfellow.co.kr/en/product/gallium-indium-tin-lump-GA05-LP-000100.htm",
+  },
+  {
+    key: "fluid",
+    label: "정지형 앰플과 구동부",
+    desc: "합금 봉입, 고주파 전원, 열 보호·검출·독립 차단 시험",
+    unit: null,
+    ship: null,
+  },
+]
+const wire = "wire pin push glass print base tool tester"
+const stator = "wind ic resistor print uno usb holder sense tool tester"
+export const budgets = [
+  {
+    key: "pair",
+    name: "6과 9",
+    supply: wire,
+    print: 2,
+    caption: "두 숫자와 복원각·사진 검사 본입니다. 유리 네 장, 선 두 가닥을 씁니다.",
+  },
+  {
+    key: "twin",
+    name: "열 숫자와 테두리",
+    supply: wire,
+    print: 6,
+    caption:
+      "같은 선 한 묶음과 슬라이드 한 팩으로 열 장과 앞뒤 테두리까지 만듭니다. 높이판은 두 장 필요합니다.",
+  },
+  {
+    key: "cards",
+    name: "종이 열 장",
+    supply: "wire pin push board tape print base tool",
+    print: 3,
+    caption: "가림과 복원각만 확인합니다. 유리 대신 판지를 사용해도 전극을 만들 도구는 필요합니다.",
+  },
+  {
+    key: "paper",
+    name: "종이 64칸",
+    supply: "wire board tape punch print tool tester",
+    print: 1,
+    caption: "종이는 무전원입니다. 도안을 보고 직접 자르고 뚫어 16선을 놓습니다.",
+  },
+  {
+    key: "led",
+    name: "5 V 표시판",
+    supply: "uno usb dot lead",
+    print: 0,
+    caption: "보드와 케이블을 같이 주문한 것으로 계산합니다. 점 주소와 글자 방향 확인용입니다.",
+  },
+  {
+    key: "optics",
+    name: "반사광 모형",
+    supply: "board tape print strip light tool",
+    print: 1,
+    caption:
+      "종이 광학 시험용입니다. 필름을 평평하게 붙일 판과 틈을 맞출 간격자를 공구에 포함하세요. 집에 있는 재료는 보유로 바꿉니다.",
+  },
+  {
+    key: "bench",
+    name: "구리 고리 시험",
+    supply: stator,
+    print: 2,
+    caption:
+      "대기압에서 구동 방향만 확인합니다. 5 V 전류 제한 전원과 계측기, 틀과 고정대는 실비를 넣어야 합니다.",
+  },
+  {
+    key: "neon",
+    name: "네온 실증",
+    supply: wire + " vessel",
+    print: 6,
+    caption:
+      "공용 장비나 시험실 사용료를 추가합니다. 압력 경계, 전원, 가스, 안전장치와 계측을 포함해 견적을 받아야 합니다.",
+  },
+  {
+    key: "alloy",
+    name: "합금 실증",
+    supply: stator + " amp metal fluid vessel",
+    print: 2,
+    caption:
+      "구리 고리부터 시험실 실증까지의 누적 비용입니다. 합금은 약 29.5 g이 필요하지만 250 g 판매 묶음으로 계산합니다. 소분 견적이 있으면 구매 수량과 단가를 함께 바꾸세요.",
+  },
+  {
+    key: "quote",
+    name: "100 g 견적",
+    supply: stator + " amp half fluid vessel",
+    print: 2,
+    caption:
+      "같은 조성의 100 g을 국내 조달할 때의 대안입니다. 단가가 비어 있으면 예산을 판정하지 않습니다.",
+  },
+]
+export function initialize(id: string) {
+  const model = budgets.find((a) => a.key === id)!
+  return parts
+    .filter((a) => model.supply.split(" ").includes(a.key))
+    .map((a) => ({
+      ...a,
+      quantity:
+        a.key === "print"
+          ? model.print
+          : a.key === "pin"
+            ? id === "cards"
+              ? 6
+              : id === "pair"
+                ? 9
+                : 11
+            : a.quantity || 1,
+    }))
+}
+export function valueOf(item: Item, e?: Input): Input {
+  return e || { own: false, qty: item.quantity || 1, price: item.unit ?? "", fee: item.ship ?? "" }
+}
+export function total(items: Item[], edits: Ledger) {
+  let cost = 0,
+    ship = 0
+  const fees = new Map<string, { cost: number; charge: number; free: number }>()
+  const unknown: string[] = []
+  for (const item of items) {
+    const e = valueOf(item, edits[item.key])
+    if (e.own) continue
+    const k = item.group || item.key
+    const g = fees.get(k) ?? { cost: 0, charge: 0, free: item.free ?? Infinity }
+    const missing = e.qty === "" || e.price === "" || +e.qty <= 0
+    if (missing || e.fee === "") unknown.push(item.label)
+    if (!missing) {
+      const v = Number(e.qty) * Number(e.price)
+      cost += v
+      g.cost += v
+    }
+    g.charge = Math.max(g.charge, Number(e.fee))
+    fees.set(k, g)
+  }
+  for (const f of fees.values()) if (f.cost < f.free) ship += f.charge
+  return { cost, ship, known: cost + ship, unknown }
+}

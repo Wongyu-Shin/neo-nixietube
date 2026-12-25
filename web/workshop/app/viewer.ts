@@ -1,0 +1,469 @@
+import * as THREE from "three"
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
+import { OrbitControls } from "three/addons/controls/OrbitControls.js"
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js"
+import { url } from "./paths"
+import dry from "./data/dry.json"
+
+export type Kind =
+  | "bank"
+  | "cards"
+  | "pair"
+  | "three"
+  | "column"
+  | "matrix"
+  | "rim"
+  | "rig"
+  | "relay"
+  | "paper"
+  | "wave"
+export type Surface = { radii: number[]; line: number[]; ray?: number[][] }
+export type Settings = {
+  digit: number
+  amount: number
+  mode: string
+  pose: number
+  turn: number
+  pixels?: boolean[]
+  surface?: Surface
+}
+type Obj = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>
+const centers: Record<Kind, number> = {
+  bank: -6.75,
+  cards: -9,
+  pair: -0.75,
+  three: -1.5,
+  column: 0,
+  matrix: 0,
+  rim: -6.75,
+  rig: 0,
+  relay: 0,
+  paper: 0,
+  wave: 0,
+}
+const wire = (key: Kind) => ["bank", "three", "pair", "cards", "rim"].includes(key)
+function liquid(o: Obj, { radii, line }: Surface) {
+  const p = o.geometry.getAttribute("position")
+  for (let i = 0; i < p.count; i++) {
+    if (p.getY(i) < 11) continue
+    const r = Math.hypot(p.getX(i), p.getZ(i))
+    let j = 1
+    while (j + 1 < radii.length && r > radii[j]) j++
+    const k = (r - radii[j - 1]) / (radii[j] - radii[j - 1])
+    p.setY(i, 21 + line[j - 1] * (1 - k) + line[j] * k)
+  }
+  p.needsUpdate = true
+  o.geometry.computeVertexNormals()
+}
+function dispose(root: THREE.Object3D) {
+  root.traverse((child) => {
+    const o = child as Obj
+    if (!o.isMesh && !(child as THREE.LineSegments).isLineSegments) return
+    o.geometry.dispose()
+    const mats = Array.isArray(o.material) ? o.material : [o.material]
+    for (const mat of mats) {
+      mat.map?.dispose()
+      mat.dispose()
+    }
+  })
+}
+
+// Each tile stores sqrt(illuminance) in an 8-bit grey image. Reconstruct
+// a relative linear intensity before Three samples it with sRGB decoding.
+async function receiver(kind: Kind) {
+  const img = new Image()
+  img.src = url(kind === "paper" ? "/views/dry-strip.png" : "/views/irradiance.png")
+  await img.decode()
+  const c = document.createElement("canvas")
+  c.width = img.width
+  c.height = img.height
+  const g = c.getContext("2d")!
+  g.drawImage(img, 0, 0)
+  const pixels = g.getImageData(0, 0, c.width, c.height)
+  const data = pixels.data
+  const color = new THREE.Color()
+  for (let i = 0; i < data.length; i += 4) {
+    color.setScalar((data[i] / 255) ** 2).convertLinearToSRGB()
+    data[i] = data[i + 1] = data[i + 2] = Math.round(255 * color.r)
+  }
+  g.putImageData(pixels, 0, 0)
+  const texture = new THREE.CanvasTexture(c)
+  texture.flipY = false
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.generateMipmaps = false
+  texture.minFilter = THREE.LinearFilter
+  texture.repeat.set(19 / c.width, 119 / c.height)
+  return texture
+}
+export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortSignal) {
+  const file = url("/views/" + kind + ".glb")
+  const buffer = await (await fetch(file, { signal })).arrayBuffer()
+  signal.throwIfAborted()
+  const radiance = kind === "relay" || kind === "paper" ? await receiver(kind) : null
+  const model = (await new GLTFLoader().parseAsync(buffer, "")).scene
+  if (signal.aborted) {
+    radiance?.dispose()
+    dispose(model)
+    return
+  }
+  const scene = new THREE.Scene()
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" })
+  const canvas = renderer.domElement
+  renderer.outputColorSpace = THREE.SRGBColorSpace
+  renderer.toneMapping = THREE.ACESFilmicToneMapping
+  renderer.toneMappingExposure = 1.12
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
+  const room = new RoomEnvironment()
+  const generator = new THREE.PMREMGenerator(renderer)
+  const env = generator.fromScene(room, 0.03)
+  scene.environment = env.texture
+  scene.environmentIntensity = 0.78
+  room.dispose()
+  generator.dispose()
+  const light = new THREE.DirectionalLight(0xffead4, 1.75)
+  light.position.set(1, 2, 3)
+  const rim = new THREE.DirectionalLight(0xbcdcff, 2.1)
+  rim.position.set(-2, 0.4, -1)
+  scene.add(light, rim, new THREE.HemisphereLight(0xe1f0ff, 0x736252, 0.89))
+  const pivot = new THREE.Group()
+  pivot.add(model)
+  scene.add(pivot)
+  const bounds = new THREE.Box3().setFromObject(model)
+  const size = bounds.getSize(new THREE.Vector3())
+  const center = bounds.getCenter(new THREE.Vector3())
+  const vessel = kind === "column" || kind === "relay" || kind === "wave"
+  if (vessel) center.set(0, 0.07, 0)
+  if (kind === "wave") center.set(0, 0.004, 0)
+  if (kind === "paper") center.set(0, 0.054, -0.009)
+  if (kind === "rig") center.set(0, 0.017, -0.004)
+  if (wire(kind)) center.set(0, 0, centers[kind] * 0.001)
+  model.position.copy(center).negate()
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.0005, 8)
+  const orbit = new OrbitControls(camera, canvas)
+  orbit.enablePan = false
+  orbit.enableDamping = false
+  orbit.zoomSpeed = 0.72
+  orbit.rotateSpeed = 0.65
+  orbit.enableZoom = false
+  let invalidated = 0,
+    alive = true
+  const redraw = () => {
+    if (invalidated || !alive) return
+    invalidated = requestAnimationFrame(() => {
+      if (alive) {
+        renderer.render(scene, camera)
+        canvas.dataset.ready = "true"
+      }
+      invalidated = 0
+    })
+  }
+  orbit.addEventListener("change", redraw)
+  const entries: {
+    o: Obj
+    material: THREE.MeshStandardMaterial
+    color: THREE.Color
+    p: THREE.Vector3
+    rotation: THREE.Euler
+  }[] = []
+  const originals = new Set<THREE.Material>()
+  model.traverse((child) => {
+    const o = child as Obj
+    if (!o.isMesh) return
+    originals.add(o.material)
+    const mat = (o.material = o.material.clone())
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox()
+    const k = o.userData.group
+    if (["lower", "upper"].includes(k)) {
+      const outline = new THREE.LineSegments(
+        new THREE.EdgesGeometry(o.geometry, 25),
+        new THREE.LineBasicMaterial({
+          color: 0xa8d9e3,
+          transparent: true,
+          opacity: 0.23,
+          depthWrite: false,
+        }),
+      )
+      o.add(outline)
+    }
+    if (["lower", "upper", "window", "glass", "dome"].includes(k)) {
+      if ("transmission" in mat) mat.transmission = 0
+      mat.transparent = true
+      mat.depthWrite = false
+      mat.opacity = k === "window" ? 0.085 : kind === "bank" || kind === "rim" ? 0.073 : 0.17
+      mat.color.set(0x486578)
+      mat.roughness = 0.2
+      mat.metalness = 0.48
+    }
+    entries.push({
+      o,
+      material: mat,
+      color: mat.color.clone(),
+      p: o.position.clone(),
+      rotation: o.rotation.clone(),
+    })
+  })
+  for (const m of originals) m.dispose()
+  const segments = radiance
+    ? Array.from({ length: kind === "paper" ? 3 : 7 }, (_, i) => {
+        const beam = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.00023, 0.00023, 1, 12),
+          new THREE.MeshBasicMaterial({
+            color: i < (kind === "paper" ? 2 : 4) ? 0xffc279 : 0xff7836,
+            toneMapped: false,
+          }),
+        )
+        model.add(beam)
+        beam.visible = false
+        return beam
+      })
+    : []
+  const fit = () => {
+    const radius = detail
+      ? span * Math.max(1, 1 / camera.aspect)
+      : Math.max(size.y, size.x / camera.aspect, size.z) * 0.62
+    return radius / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
+  }
+  let fov = 1,
+    view = -1,
+    detail = "",
+    span = 0
+  function home(pose: number) {
+    const angle =
+      detail === "광선"
+        ? [-1, 0.03, 0.16]
+        : kind === "paper"
+          ? [0.29, 0.32, 1]
+          : vessel
+            ? detail === "액면"
+              ? [0.14, 0.91, 1]
+              : kind === "wave"
+                ? [0.08, 0.26, 1]
+                : detail
+                  ? [0.78, 0.54, 1]
+                  : [0.29, 0.18, 1]
+            : kind === "rig"
+              ? [0.9, 0.72, 1]
+              : kind === "matrix"
+                ? [0.26, 0.32, 1]
+                : [0.56, -0.34, 1]
+    const raw = [angle, [0, 0, 1], [1, 0, 0.00001], [0.1, 1, 0.05]][pose % 4]
+    camera.position.set(raw[0], raw[1], raw[2]).normalize().multiplyScalar(fov)
+    camera.up.set(0, 1, 0)
+    orbit.target.set(0, 0, 0)
+    orbit.update()
+    redraw()
+  }
+  function resize() {
+    const { clientWidth: w, clientHeight: h } = host
+    if (!w || !h) return
+    const zoom = camera.position.length() / fov
+    camera.aspect = w / h
+    camera.updateProjectionMatrix()
+    renderer.setSize(w, h, false)
+    fov = fit()
+    orbit.minDistance = fov * 0.2
+    orbit.maxDistance = fov * 3.8
+    if (view >= 0) camera.position.setLength(fov * zoom)
+    else home(0)
+    orbit.update()
+    redraw()
+  }
+  function update(s: Settings) {
+    const focus =
+      kind === "wave"
+        ? s.mode
+        : (radiance && s.mode === "광선") ||
+            (vessel && (s.mode === "액면" || s.mode === "하단 확대")) ||
+            (kind === "rig" && s.mode === "고리만")
+          ? s.mode
+          : ""
+    if (focus !== detail) {
+      detail = focus
+      span =
+        kind === "wave" && detail !== "액면"
+          ? 0.044
+          : detail === "광선"
+            ? kind === "paper"
+              ? 0.065
+              : 0.058
+            : detail === "액면"
+              ? 0.013
+              : kind === "rig"
+                ? 0.016
+                : 0.051
+      model.position.copy(center).negate()
+      if (kind === "wave" && detail !== "액면") model.position.set(0, -0.004, 0)
+      else if (detail === "광선") model.position.set(0, -0.054, 0.009)
+      else if (detail) model.position.set(0, detail === "액면" ? -0.021 : -0.0045, 0)
+      view = -1
+      resize()
+    }
+    if (s.pose !== view) {
+      view = s.pose
+      home(view)
+    }
+    if (radiance) {
+      const n = Math.round(s.turn) % (kind === "paper" ? 2 : 72)
+      radiance.offset.set(
+        ((n % 12) * 20 + 0.5) / radiance.image.width,
+        (Math.floor(n / 12) * 120 + 0.5) / radiance.image.height,
+      )
+      const ray = (kind === "paper" ? dry[n].ray : s.surface?.ray)?.map(
+        ([y, z]) => new THREE.Vector3(0, z * 0.001, y * 0.001),
+      )
+      segments.forEach((segment, i) => {
+        segment.visible = !!ray && detail === "광선"
+        if (!segment.visible || !ray) return
+        const start = ray[i],
+          end = ray[i + 1]
+        segment.position.lerpVectors(start, end, 0.5)
+        segment.scale.y = start.distanceTo(end)
+        segment.quaternion.setFromUnitVectors(
+          new THREE.Vector3(0, 1, 0),
+          end.clone().sub(start).normalize(),
+        )
+      })
+    }
+    for (const { o, material: m, color, p, rotation } of entries) {
+      const k = o.userData.group,
+        n = o.userData.digit
+      o.position.copy(p)
+      o.rotation.copy(rotation)
+      m.color.copy(color)
+      o.visible = true
+      m.emissive.setHex(0)
+      m.emissiveIntensity = 1
+      if (wire(kind)) {
+        if (kind === "rim") {
+          if (s.mode === "기본 열 장" && (k === "anode" || (k === "lower" && p.z > 2))) o.visible = false
+          if (
+            s.mode !== "앞뒤" &&
+            (k === "rear" || (k === "upper" && p.z < -15) || (k === "base" && p.z < -15))
+          )
+            o.visible = false
+          if (k === "anode" || k === "rear") {
+            m.emissive.set(0x228fd7)
+            m.emissiveIntensity = 1.02
+            m.color.setHex(0x142d42)
+          }
+        }
+        if (s.mode === "선만" && k !== "wire") o.visible = false
+        if (s.mode === "한 층" && (n !== s.digit || k !== "wire")) o.visible = false
+        if (k === "wire" && n === s.digit) {
+          m.emissive.set(0xff6226)
+          m.emissiveIntensity = 1.12
+          m.toneMapped = false
+          m.metalness = 1
+          m.color.setHex(0x0a0604)
+          m.roughness = 0.62
+        } else if (k === "wire") {
+          m.toneMapped = true
+          m.metalness = 0.86
+          m.roughness = 0.36
+          m.color.multiplyScalar(kind === "cards" ? 0.54 : 0.3)
+        }
+        // Swept wires have their Z coordinate baked into the mesh.
+        const z = k === "wire" || k === "anode" || k === "rear" ? o.geometry.boundingBox!.min.z + 0.2 : p.z
+        o.position.z +=
+          ((z - centers[kind]) * s.amount * (kind === "pair" ? 5 : kind === "three" ? 4 : 1)) / 28
+      }
+      if (kind === "matrix") {
+        o.position.z += ((o.userData.shift ?? 0) * s.amount) / 100
+        if (k === "spot") {
+          o.visible = !!s.pixels?.[o.userData.digit]
+          if (o.visible) {
+            m.emissive.set(0xff4e04)
+            m.emissiveIntensity = 4
+          }
+        }
+      }
+      if (k === "screen" && radiance) {
+        m.polygonOffset = true
+        m.polygonOffsetFactor = -1
+        m.polygonOffsetUnits = -5
+        m.color.setHex(kind === "paper" ? 0x534536 : 0x221910)
+        m.emissiveMap = radiance
+        m.emissive.setHex(0xff8032)
+        m.emissiveIntensity = kind === "paper" ? 12 : 46
+      }
+      if (kind === "paper") {
+        if (s.mode === "광선" && (k === "cheek" || k === "channel")) o.visible = false
+        if (k === "cheek") o.position.x += n * s.amount * 0.16
+        if (k === "pupil") o.position.z -= 0.07
+        if (k === "film") {
+          const choice = dry[s.turn]
+          const tilt = THREE.MathUtils.degToRad(choice.tilt)
+          const depth = Math.hypot(p.y - dry[0].z, p.z)
+          o.rotation.x = -tilt
+          o.position.y = choice.z - depth * Math.cos(tilt)
+          o.position.z = depth * Math.sin(tilt)
+        }
+      }
+      if (vessel || kind === "rig") {
+        if (k === "stator") {
+          const d = s.amount * 0.16
+          o.position.x += d * Math.cos((n * Math.PI) / 2)
+          o.position.z -= d * Math.sin((n * Math.PI) / 2)
+        }
+        if (kind === "rig") {
+          if (k === "rotor") o.rotation.y = (s.turn * Math.PI) / 180
+          if (s.mode === "고리만" && k !== "rotor" && k !== "thread") o.visible = false
+          if (s.mode === "코일만" && k !== "stator" && k !== "socket") o.visible = false
+        } else {
+          if (s.mode === "광선")
+            o.visible = ["lightpath", "glass", "meniscus", "screen", "pupil"].includes(k)
+          else if (s.mode === "압력 경계") o.visible = ["valve", "glass", "meniscus"].includes(k)
+          else if (s.mode === "액면") o.visible = k === "meniscus" || k === "glass"
+          else if (s.mode !== "외관" && ["skin", "hood", "back"].includes(k)) o.visible = false
+          if (s.mode === "하단 확대" && k === "valve") o.visible = false
+          if (k === "glass") {
+            const mark = s.mode === "압력 경계"
+            m.opacity = mark ? 0.37 : s.mode === "액면" ? 0.075 : 0.155
+            m.color.set(mark ? 0x55c7e7 : 0x7498a6)
+            if (mark) {
+              m.emissive.setHex(0x2faac4)
+              m.emissiveIntensity = 0.42
+            }
+          }
+          if (k === "meniscus" && s.surface) liquid(o, s.surface)
+          if (kind === "wave") {
+            if (s.mode === "코일과 자석") o.visible = ["drive", "disc", "balance"].includes(k)
+            if (k === "balance" && s.digit === 0) m.color.set(0x333639)
+            if (k === "balance" && s.digit > 0 && m.metalness > 0.5) {
+              m.color.set(s.digit === 1 ? 0xc85d22 : 0x26628f)
+              m.emissive.set(s.digit === 1 ? 0x6a2204 : 0x0b3961)
+              m.emissiveIntensity = 0.5
+            }
+          }
+        }
+      }
+    }
+    redraw()
+  }
+  const observer = new ResizeObserver(resize)
+  host.appendChild(canvas)
+  resize()
+  observer.observe(host)
+  function close() {
+    alive = false
+    cancelAnimationFrame(invalidated)
+    observer.disconnect()
+    orbit.dispose()
+    dispose(model)
+    radiance?.dispose()
+    env.dispose()
+    renderer.dispose()
+    renderer.forceContextLoss()
+    canvas.remove()
+  }
+  signal.addEventListener("abort", close, { once: true })
+  return {
+    update,
+    home,
+    zoom: (factor: number) => {
+      camera.position.multiplyScalar(factor)
+      orbit.update()
+      redraw()
+    },
+  }
+}

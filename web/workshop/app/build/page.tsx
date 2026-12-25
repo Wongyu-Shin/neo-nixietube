@@ -1,0 +1,235 @@
+import { Lead, Go, Part, Notes, Step, Plan, Plans, Plate, Out, End } from "../ui"
+import { Basket } from "./basket"
+import { initialize, total } from "./bill"
+import { won } from "../paths"
+export const metadata = { title: "제작 순서와 국내 구매비" }
+const price = (id: string) => won(total(initialize(id), {}).known)
+export default function Build() {
+  return (
+    <>
+      <Lead
+        tag="04　/　작업대"
+        title={
+          <>
+            처음에는
+            <br />두 장만 만듭니다
+          </>
+        }
+        aside={
+          <Plate name="pair-wide" alt="윗줄과 아랫줄에 나누어 얹은 6과 9, 두 줄 사이로 뻗은 선" priority />
+        }
+        trail={[
+          ["start", "첫 제작"],
+          ["price", "구매비 계산"],
+          ["test", "다음 실험"],
+          ["limit", "집에서 할 일"],
+        ]}
+      >
+        <p>
+          국내에서 선과 핀, 유리를 한 묶음씩 사면 인쇄·배송 포함 <strong>{price("pair")}</strong>부터
+          시작합니다. 작업판과 공구를 준비할 비용은 별도입니다. 처음 확인할 것은 숫자가 겹쳤을 때 서로 닿지
+          않고 읽히는지입니다.
+        </p>
+        <div className="actions">
+          <Go href="#price">내 예산에 맞춰 보기</Go>
+          <Go href="/nixie/bend/" quiet>
+            도안부터 보기
+          </Go>
+        </div>
+      </Lead>
+      <Part tag="01　/　약 60 cm의 선" id="start" title="자르고, 굽히고, 한 장씩 확인하기">
+        <div className="trio">
+          <div className="stack">
+            <Plate name="jig-form-1" alt="출발점에서 핀을 따라 방향을 바꾸는 철선" />
+            <h3>01　도안에 맞게 굽힙니다</h3>
+            <p>
+              실제 크기로 인쇄한 50 mm 선을 잽니다. 42.7 mm 선 세 개로 직각을 만들고 놓았을 때 얼마나
+              펴지는지 확인합니다. 보정 전 6은 247.6 mm, 9는 221.2 mm입니다. 손으로 잡을 여분을 두고 나중에
+              다듬으세요.
+            </p>
+            <Plans>
+              <Plan file="pair.pdf">첫 두 장과 배치</Plan>
+              <Plan file="photo.pdf">각도 측정과 촬영</Plan>
+            </Plans>
+          </div>
+          <div className="stack">
+            <Plate name="scan-zero-6" alt="사진에 찍힌 네 표시점과 6의 목표 선" />
+            <h3>02　선 한 장을 검사합니다</h3>
+            <p>
+              이상적인 모양과 실제 선을 포개 봅니다. 전체가 돌아간 오차와 모서리 하나가 밀린 오차를
+              나눕니다. 단자를 가리면 사진을 다시 찍고, 앞서 잰 복원각을 바꿔도 차이가 남으면 핀 위치를
+              확인합니다.
+            </p>
+            <div>
+              <Go quiet href="/nixie/check/">
+                내 사진과 비교
+              </Go>
+            </div>
+          </div>
+          <div className="stack">
+            <Plate name="three-glass" alt="아래에서부터 6, 9, 8과 유리 사이의 틈" />
+            <h3>03　한 장 더 얹어 봅니다</h3>
+            <p>
+              전원을 연결하지 않고 같은 가닥 양끝이 이어지는지, 다른 가닥끼리는 끊겨 있는지 도통계로
+              확인합니다. 9와 6 사이에 틈이 유지되면 8을 얹습니다. 세 장은 세 쌍, 열 장은 45쌍, 테두리까지
+              열두 장은 66쌍입니다.
+            </p>
+            <div>
+              <Go quiet href="/nixie/bend/#stack">
+                받침과 단자 방향
+              </Go>
+            </div>
+          </div>
+        </div>
+        <p className="note space">
+          보안경을 쓰고 선이 튀지 않게 양끝을 잡습니다. 유리에 힘을 가하지 마세요. 도통 검사는 붙은 선을
+          거르는 검사입니다. 고전압 절연이나 용기의 내압은 따로 검증해야 합니다.
+        </p>
+      </Part>
+      <Part
+        tag="02　/　한국에서 사는 비용"
+        id="price"
+        title="실제로 결제하는 단위로 계산합니다"
+        intro="조금만 쓸 재료도 판매 묶음 전체로 셉니다. 보유한 도구를 빼고, 미확인 칸에는 직접 받은 견적과 배송비를 넣어 보세요. 처음 보이는 3만 원은 바꿀 수 있는 비교 기준입니다."
+      >
+        <Basket />
+        <div className="space">
+          <Notes title="구매 전에 확인할 규격과 배송비">
+            <p>
+              2026년 12월 국내 판매 페이지에서 확인한 표시가입니다. 품목명을 누르면 판매 화면이 열립니다.
+              할인, 세금, 지역별 요금, 재고, 최소 수량은 결제 전에 확인하세요. 기준 금액이 바뀌면 실제 청구
+              금액으로 대체하세요.
+            </p>
+            <p>
+              핀은{" "}
+              <Out href="https://kr.misumi-ec.com/guide/category/regist/register_benefit.html">
+                개인 주문
+              </Out>
+              과{" "}
+              <Out href="https://kr.misumi-ec.com/pr/misumi_evolution/pr/new_feature/free_shipping/">
+                배송 조건
+              </Out>
+              을 확인하고 수량별 단가와 부가세를 다시 보세요. 굽힌 곳의 핀을 모두 남기도록 유리 받침의
+              6·9에는 아홉 개, 열 숫자에는 열한 개를 잡았습니다. 단자가 짧은 종이 모형에는 여섯 개면 됩니다.
+              8의 허리를 누르는 단계에서는 그중 여섯 개를 다시 씁니다.{" "}
+              <Out href="https://www.panilab.co.kr/goods/view.php?gidx=3299">유리는 1.1 ± 0.1 mm</Out>여서
+              받침 높이도 실측에 맞춰야 합니다.
+            </p>
+            <p>
+              보드와 USB 선은 한 주문, 구동 보드와 저항은 다른 한 주문입니다. 같은 주문은 배송비 중 큰 값 한
+              번만 적용합니다.{" "}
+              <Out href="https://www.devicemart.co.kr/service/cs">디바이스마트 배송 조건</Out>을 별도로
+              확인합니다.
+            </p>
+          </Notes>
+          <Notes title="싸 보이지만 전체 비용을 바꾸는 세 가지">
+            <p>
+              <b>종이와 유리.</b> 판지와 테이프를 따로 배송받으면 종이 열 장의 확인액도 {price("cards")}
+              입니다. 집에 있는 판지와 테이프를 쓸 때 절약 효과가 큽니다.
+            </p>
+            <p>
+              <b>실험 장비.</b> 구리 고리 시험의 확인액은 {price("bench")}입니다. 계측기와 전원은
+              별도입니다. 이 단계의 목적은 비싼 합금을 사기 전에 자기장으로 힘을 전달할 수 있는지 확인하는
+              것입니다.
+            </p>
+            <p>
+              <b>합금의 조성과 묶음.</b> 기준 설계는 약 29.5 g입니다. 국내에서 같은 조성으로 확인한 판매
+              단위는 250 g입니다.{" "}
+              <Out href="https://www.goodfellow.co.kr/en/product/gallium-indium-tin-lump-GA05-LP-000100.htm">
+                100 g 규격
+              </Out>
+              은 견적이 필요합니다.{" "}
+              <Out href="https://unitednuclear.com/chemicals-metals-c-69/liquid-metal-alloy-gallium-indium-tin-p-1354.html?language=en">
+                미국 20 g과 10 g을 합친 63달러
+              </Out>
+              는 미국 내 배송으로 제한되어 국내 예산에서 제외했습니다. 합금은 조성 외에 산소에 노출된 이력도
+              확인합니다. 용기와 합금만 구매해도 별도의 봉입과 방호, 시험 비용이 남습니다.
+            </p>
+          </Notes>
+        </div>
+      </Part>
+      <Part tag="03　/　다음 실험" id="test" title="무엇을 확인하면 다음 단계로 갈까">
+        <div className="split">
+          <Plate name="rim-pilot-3" alt="테두리 안에 숫자 3이 보이는 목표 외관" />
+          <div className="stack">
+            <h3>우선순위 1　숫자 열 장</h3>
+            <p>
+              9와 6 사이의 틈을 유지하는 방법으로 열 장을 쌓습니다. 정면과 비스듬한 각도에서 같은 사람에게
+              같은 시간 동안 보여 줍니다. 특히 6과 8, 3과 9를 구별하는지 봅니다. 마지막으로 같은 테두리를
+              앞뒤에 더해 판독과 간격을 다시 검사합니다.
+            </p>
+            <div>
+              <Go href="/nixie/#read">숫자 읽기 시험</Go>
+            </div>
+          </div>
+        </div>
+        <div className="pair space">
+          <div className="stack">
+            <Plate name="rig-parts-1" alt="같은 모양으로 네 개를 감는 구리 코일과 끼움 틀" />
+            <h3>분수　유리 없이 회전력 확인하기</h3>
+            <p>
+              실에 매단 구리 고리에 전선을 연결하지 않고 주변 코일만 켭니다. 전류의 순서가 바뀌면 고리가
+              도는 방향도 바뀌는지, 고리를 열면 효과가 사라지는지 확인합니다.
+            </p>
+            <div>
+              <Go href="/fountain/test/">고리 조립과 기록</Go>
+            </div>
+          </div>
+          <div className="stack">
+            <Plate name="matrix-layers" alt="종이 격자 아래 여덟 줄과 위 여덟 줄을 분리한 모습" />
+            <h3>점 배열　16선으로 64칸 고르기</h3>
+            <p>
+              종이에서 행과 열이 닿지 않는지 먼저 확인합니다. 그다음 5 V 표시판에 모서리를 그려 회전과 반전
+              방향을 맞춥니다. 이 두 작업으로 배선 방향과 픽셀 주소를 확인하고, 실제 가스의 행 선택은 별도
+              시험으로 남깁니다.
+            </p>
+            <div>
+              <Go href="/matrix/">그림을 코드로 옮기기</Go>
+            </div>
+          </div>
+        </div>
+      </Part>
+      <Part id="limit" tag="04　/　가정에서의 합격 기준" title="비용, 직접 제작, 안전을 각각 봅니다" dark>
+        <div className="pair">
+          <div>
+            <Step n="1" title="가격이 확인된 항목만 더합니다">
+              <p>
+                견적을 모르는 항목이 남아 있으면 예산 판정을 보류합니다. 이미 가진 도구를 쓸 수 있고 건별
+                외주 없이 자를 수 있는지 확인합니다. 적층 숫자의 핵심인 전극 제작, 지지, 정렬과 검사는 모두
+                직접 하는 설계입니다.
+              </p>
+            </Step>
+            <Step n="2" title="집에서는 대기압에서 시험합니다">
+              <p>
+                철선·유리 조립과 종이판은 무전원입니다. 저전압 시험도 합선, 발열, 움직이는 선을 막아야
+                합니다. 고리에 작용한 힘은 합금의 움직임이나 발광을 입증하지 않습니다.
+              </p>
+            </Step>
+          </div>
+          <div>
+            <Step n="3" title="설비가 필요한 일을 분리합니다">
+              <p>
+                실제 네온이나 저압 합금 실험에는 정격 용기, 파손 방호, 누설 시험과 전기적 차단이 필요합니다.
+                전극을 직접 만든 뒤 시험 공간을 같이 쓰면 매번 관 전체를 주문할 필요가 없습니다. 가정에서
+                유리를 감압하거나 노출된 고전압을 쓰지 마세요.
+              </p>
+            </Step>
+            <Step n="4" title="실제로 켜 놓는 제품의 조건">
+              <p>
+                분수는 재시동, 누출, 산화, 과열 차단, 집 안 조도에서의 밝기와 장기 동작을 따로 시험해야
+                합니다. 무수은은 재료 선택입니다. 완성품의 인체 안전성과 무인 운전 가능 여부는 실물 시험을
+                통과해야 판단할 수 있습니다.
+              </p>
+            </Step>
+          </div>
+        </div>
+      </Part>
+      <End
+        paths={[
+          ["/nixie/bend/", "첫 번째 작업", "철선과 핀을 놓는 순서"],
+          ["/fountain/", "액체금속 분수", "관 속에서 금속만 움직이는 구조"],
+        ]}
+      />
+    </>
+  )
+}

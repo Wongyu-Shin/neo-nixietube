@@ -1,1 +1,6 @@
 public/**/*.bin binary
+workshop/public/plans/*.bin binary
+workshop/public/plans/*.step binary
+workshop/public/plans/*.stl binary
+workshop/public/plans/*.csv text eol=lf
+workshop/public/views/*.glb binary

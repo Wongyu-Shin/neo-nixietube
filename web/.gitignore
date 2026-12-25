@@ -16,6 +16,9 @@
 # next.js
 /.next/
 /out/
+/workshop/.next/
+/workshop/out/
+/workshop/next-env.d.ts
 
 # production
 /build

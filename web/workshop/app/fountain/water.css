@@ -1,0 +1,182 @@
+.ampouleHero {
+  background: #080909;
+  color: #f8f6f2;
+  --ink: #f8f6f2;
+  --mute: #babec0;
+  --line: #363738;
+  --accent: #ff9559;
+  overflow: hidden;
+}
+.ampouleHero .wrap > div:first-child {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  gap: 1rem;
+}
+.ampouleHero .heroCopy {
+  padding: clamp(40px, 5vw, 96px) 0;
+  position: relative;
+  z-index: 1;
+}
+.ampouleHero .heroCopy .intro {
+  max-width: 28em;
+}
+.ampouleHero img {
+  height: clamp(495px, 48vw, 730px);
+  object-fit: contain;
+  width: 100%;
+  background: #080909;
+  mask-image: linear-gradient(to right, transparent, #000 22%, #000 84%, transparent);
+}
+.ampouleHero .go:not(.quiet) {
+  background: var(--hot);
+  color: #180c07;
+}
+.ampouleHero .trail {
+  position: relative;
+}
+.mirror {
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--coal);
+  --ink: #fff;
+  --accent: #ff9159;
+  --mute: #c7c5c1;
+  --line: #343638;
+  --bg: var(--coal);
+}
+.mirror video {
+  width: 100%;
+  aspect-ratio: 1.565;
+  background: #171717;
+}
+.mirror figcaption {
+  padding: 19px 23px 24px;
+  display: grid;
+  gap: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.mirror .counter {
+  color: var(--accent);
+  font: 1em var(--mono);
+  min-width: 4em;
+}
+.mirror b {
+  color: white;
+}
+.mirror .choices button {
+  color: #eee;
+}
+.mirror .choices button:hover {
+  background: #272c30;
+}
+.vesselPlot {
+  font-size: 18px;
+  fill: #eae9e7;
+  font-weight: 510;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+.spanBar {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 5.3em 1fr 6.7em;
+  gap: 0.8em;
+  font-size: 0.91em;
+  font-variant-numeric: tabular-nums;
+  color: #d3d5d5;
+  line-height: 1.32;
+}
+.spanBar i {
+  display: block;
+  height: 10px;
+  background: #ff9c6e;
+  border-radius: 0 2px 2px 0;
+}
+.spanBar i + i {
+  height: 4px;
+  background: #a7acb0;
+  margin-top: 3px;
+}
+.spanBar b {
+  color: #ff9c6e;
+}
+.spanBar div:last-child {
+  text-align: end;
+}
+.ampoupeek {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: var(--unit);
+  align-items: center;
+}
+.portraitStudy {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background-color: #080909;
+}
+.portraitStudy img {
+  max-height: 570px;
+  object-fit: contain;
+  width: 100%;
+}
+@media (max-width: 880px) {
+  .ampoupeek {
+    grid-template-columns: 1fr;
+  }
+  .ampouleHero .wrap > div:first-child {
+    grid-template-columns: 1.3fr 1fr;
+  }
+  .ampouleHero img {
+    height: auto;
+    min-height: 370px;
+    mask-image: none;
+  }
+}
+@media (max-width: 650px) {
+  .ampouleHero .wrap > div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .ampouleHero .heroCopy {
+    padding: 40px 0 6px;
+  }
+  .ampouleHero img {
+    min-height: 0;
+    height: 350px;
+    mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent);
+  }
+  .spanBar {
+    font-size: 0.8em;
+    gap: 0.46em;
+    grid-template-columns: 4.4em 1fr 6em;
+  }
+  .vesselPlot {
+    font-size: 22px;
+  }
+  .mirror figcaption {
+    padding: 17px;
+  }
+  .mirror .choices button {
+    font-size: 14px;
+    padding: 7px 10px;
+  }
+}
+.relayCompare {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.relayCompare .plate + .plate {
+  margin: 0;
+}
+.relayCompare .plate img {
+  aspect-ratio: 0.48;
+  object-fit: cover;
+  object-position: 53% 50%;
+}
+.relayCompare figcaption {
+  font: 14px var(--mono);
+}

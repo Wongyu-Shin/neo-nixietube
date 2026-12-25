@@ -1,0 +1,134 @@
+.gasDuo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  align-items: end;
+  text-align: center;
+}
+.gasDuo figure {
+  min-width: 0;
+}
+.gasDuo b {
+  color: #eee4d9;
+  font-size: 1.3em;
+  letter-spacing: 0.09em;
+}
+.gasDuo strong {
+  font: clamp(23px, 2vw, 34px) var(--mono);
+  color: var(--hot);
+}
+.gasMap,
+.gasDuo svg,
+.gasSingle {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/5;
+  margin: 12px auto;
+  max-height: 360px;
+}
+.gasMap {
+  width: min(100%, 288px);
+}
+.gasMap canvas,
+.gasMap svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: auto;
+}
+.gasMap canvas {
+  image-rendering: pixelated;
+}
+.gasSingle {
+  max-width: 288px;
+}
+.gasSingle svg {
+  width: 100%;
+  height: 100%;
+}
+.keyNe {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  color: #beb8b4;
+  font-size: 14px;
+}
+.keyNe i {
+  flex: 1;
+  height: 7px;
+  background: linear-gradient(90deg, #0d0f12, #ff651c, #ffedd5);
+}
+.gasBars {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  height: 99px;
+  gap: 3px;
+}
+.gasBars button {
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  font: 13px var(--mono);
+  border-bottom: 3px solid transparent;
+  padding: 0 0 4px;
+  color: #c8c7c5;
+}
+.gasBars button[aria-pressed="true"] {
+  color: white;
+  border-color: white;
+}
+.gasBars button[aria-pressed="true"] span {
+  outline: 1px solid white;
+}
+.gasBars button span {
+  display: block;
+  width: 72%;
+  border-radius: 1px;
+}
+.neList button {
+  display: grid;
+  grid-template-columns: 18px 1fr 58px;
+  gap: 12px;
+  min-height: 35px;
+  text-align: left;
+  width: 100%;
+  font: 15px var(--mono);
+  color: var(--mute);
+  border-bottom: 1px solid var(--line);
+}
+.neList i {
+  background: currentColor;
+  display: block;
+  height: 5px;
+}
+.neList button[aria-pressed="true"],
+.neList button:hover {
+  color: var(--accent);
+}
+.neList b {
+  text-align: right;
+  font-weight: 550;
+}
+@media (max-width: 520px) {
+  .gasBoard .pad {
+    padding: 18px 13px;
+  }
+  .gasDuo {
+    gap: 8px;
+  }
+  .gasDuo small {
+    font-size: 12px;
+  }
+  .gasDuo b {
+    font-size: 17px;
+  }
+  .gasBoard table {
+    font-size: 14px;
+  }
+}
+.firstPass {
+  background: color-mix(in srgb, var(--accent) 11%, var(--bg));
+  color: var(--accent);
+  font-weight: 680;
+}

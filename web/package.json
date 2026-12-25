@@ -3,9 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start"
+    "dev": "next dev workshop --webpack",
+    "build": "next build workshop --webpack",
+    "start": "node scripts/preview.mjs",
+    "test:workshop": "vitest run --config workshop/vitest.config.mts"
   },
   "dependencies": {
     "@mdx-js/loader": "^3.1.1",

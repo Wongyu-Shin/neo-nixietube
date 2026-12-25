@@ -1,0 +1,57 @@
+.mirror.relayClip video {
+  width: 100%;
+  aspect-ratio: 950/864;
+  background: #030303;
+}
+.mirror.relayClip figcaption {
+  padding-inline: 0;
+}
+.optPlot,
+.driftPlot {
+  fill: #e6ebee;
+  font-size: 18px;
+  font-weight: 540;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  margin-inline: auto;
+  width: 100%;
+  height: auto;
+}
+.optPlot {
+  max-height: 610px;
+}
+.driftPlot {
+  max-height: 410px;
+}
+.passTrack {
+  height: 8px;
+  background: #444747;
+  border-radius: 1px;
+}
+.passTrack span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.screenSample {
+  max-height: 552px;
+  width: auto;
+  height: auto;
+  align-self: center;
+  cursor: crosshair;
+}
+.stage img.demoOpt {
+  max-height: 520px;
+  object-fit: contain;
+}
+@media (max-width: 600px) {
+  .optPlot {
+    font-size: 20px;
+  }
+  .driftPlot {
+    font-size: 21px;
+  }
+  .screenSample {
+    max-height: 445px;
+  }
+}
