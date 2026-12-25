@@ -161,8 +161,13 @@ export default function Build() {
               <Out href="https://documents.thermofisher.com/TFS-Assets/GC/certificate/Certificate-of-Analysis/014634-E20X024.pdf#page=1">
                 과거 제조분의 분석 성적서
               </Out>
-              에는 질량비 62 / 22 / 16으로 나옵니다. 이번 물성 기준과 달라 견적에서 뺐습니다. 실제 공급분의
-              성적서를 확인하세요.
+              에는 질량비 62 / 22 / 16으로 나옵니다. 같은 번호의{" "}
+              <Out href="https://assets.thermofisher.com/chem-specs-pdf/retrievePdf?countryCode=kr&erp_type=KR_E1_LCD&rootSku=014634&sku=014634.09">
+                한국용 10 g 규격서
+              </Out>
+              에는 66 / 20.5 / 13.5로 나옵니다. 어느 쪽도 기준 조성과 같지 않습니다. 제품 이름과 순도만 보고
+              대체하지 말고 실제 제조분의 분석 성적서를 확인하세요. 다른 합금으로 바꾸면 밀도와 녹는 온도,
+              전기전도도와 젖음성부터 다시 재야 합니다.
             </p>
             <p>
               먼저{" "}
@@ -199,8 +204,15 @@ export default function Build() {
               실에 매단 구리 고리에 전선을 연결하지 않고 주변 코일만 켭니다. 전류의 순서가 바뀌면 고리가
               도는 방향도 바뀌는지, 고리를 열면 효과가 사라지는지 확인합니다.
             </p>
-            <div>
-              <Go href="/fountain/test/">고리 조립과 기록</Go>
+            <p>
+              한 개만 감아 보려면 짧은 원통의 원형 코일을 옆으로 세우고 고리를 수평으로 미는지 확인하세요.
+              두 시험의 감는 틀과 배선은 다릅니다.
+            </p>
+            <div className="actions">
+              <Go href="/fountain/swing/">한 개로 밀기</Go>
+              <Go href="/fountain/test/" quiet>
+                네 개로 회전시키기
+              </Go>
             </div>
           </div>
           <div className="stack">

@@ -35,6 +35,9 @@ export default function Test() {
         </p>
         <div className="actions">
           <Go href="#coil">실물 크기 도안</Go>
+          <Go href="/fountain/swing/" quiet>
+            코일 하나만 쓸 때
+          </Go>
           <Go href="#read" quiet>
             회전각 재기
           </Go>

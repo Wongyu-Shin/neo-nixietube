@@ -1,10 +1,13 @@
 // Hanging copper loop test ONLY. Uno R3 16 MHz. No fluid or pressure load.
 // Adafruit DRV8833 #3297, isolated current-limited 5 V supply, shared ground.
 // AIN1/2 = D9/D10, BIN1/2 = D11/D3, SLP = D7, FLT = D4, hold D2 to GND.
-// EACH bridge needs its own external 4.7 ohm 5 W series resistor.
+// Use just one of the two fixtures below. Power off before any wiring change.
+// 4-coil spin: EACH bridge needs its own external 4.7 ohm 5 W series resistor.
 // Four stator coils; view each one from the outside when labelling its start.
 // AOUT1 -- R -- east start ... east finish -- west finish ... west start -- AOUT2
 // BOUT1 -- R -- north start ... north finish -- south finish ... south start -- BOUT2
+// 1-coil pendulum (a only): AOUT1 -- R -- R -- 85 turns -- AOUT2.
+// Both R are 4.7 ohm 5 W. Leave BOUT1 and BOUT2 open. Never feed the moving loop.
 // No output pin may be grounded. Check both currents independently.
 // Built-in L (D13) marks the first 0.200 s only. It is NOT an indication
 // that the outputs are off. Always release the button to stop the pulse.
@@ -90,7 +93,7 @@ void setup() {
     GTCCR=0;
   }
   Serial.begin(115200);
-  Serial.println(F("Dry loop only. Release to arm. 1/2/4 = 0.08/0.16/0.32 A est."));
+  Serial.println(F("Dry only. Release to arm. 1/2/4 = PWM level, not a current regulator."));
   Serial.println(F("L = 0.20 s camera mark. Dark does not mean off."));
   Serial.println(F("Hold + f/r/s/a/b = -90/+90/0/A/B, 250ms. Release or x stops."));
 }

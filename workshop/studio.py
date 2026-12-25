@@ -312,6 +312,10 @@ def build():
         import setwire
 
         setwire.build(sys.modules[__name__])
+    elif kind == "swing":
+        import setswing
+
+        setswing.build(sys.modules[__name__])
     elif kind == "mock":
         import setmock
 

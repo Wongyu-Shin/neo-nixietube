@@ -18,6 +18,7 @@ const preview: Record<Kind, string> = {
   wave: "wave-section-0",
   beat: "beat-front-168",
   mock: "mock-roll",
+  swing: "swing-rig",
 }
 const labels: Record<Kind, string> = {
   bank: "유리 열 층",
@@ -33,6 +34,7 @@ const labels: Record<Kind, string> = {
   wave: "공진 비교용 받침",
   beat: "원통과 한 개의 코일",
   mock: "원통 종이 모형",
+  swing: "코일과 구리 진자",
 }
 export function Model({
   kind,

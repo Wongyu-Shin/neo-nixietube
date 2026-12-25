@@ -11,7 +11,7 @@
 | 주제 | 첫 실험 | 다음 판단 |
 | --- | --- | --- |
 | [적층 닉시관](https://wongyu-shin.github.io/neo-nixietube/nixie/) | [6과 9 도안](web/workshop/public/plans/pair.pdf)을 실제 크기로 인쇄하고 한 가닥씩 굽혀 유리판 사이에 놓습니다. | [사진 검사](https://wongyu-shin.github.io/neo-nixietube/nixie/check/)와 도통 검사로 가림·휨·선 접촉을 확인한 뒤 세 번째 숫자와 앞뒤 테두리를 비교합니다. |
-| [액체금속 조명](https://wongyu-shin.github.io/neo-nixietube/fountain/) | [대기압 시험대](https://wongyu-shin.github.io/neo-nixietube/fountain/test/)의 네 코일 사이에 작은 구리 고리를 매달고 네 높이에서 회전각을 비교합니다. [종이 광학 모형](https://wongyu-shin.github.io/neo-nixietube/fountain/optics/)은 거울의 기울기로 반사광이 움직이는 폭을 확인합니다. | 전류 순서를 바꾸고 고리를 끊어 힘의 원인을 분리합니다. 저압 기체의 [자체 발광과 용기 검증](https://wongyu-shin.github.io/neo-nixietube/fountain/light/)은 별도 실험입니다. |
+| [액체금속 조명](https://wongyu-shin.github.io/neo-nixietube/fountain/) | [한 코일 시험](https://wongyu-shin.github.io/neo-nixietube/fountain/swing/)에서 실에 매단 구리 고리를 수평으로 밀 수 있는지 먼저 봅니다. [회전 시험대](https://wongyu-shin.github.io/neo-nixietube/fountain/test/)의 네 코일 사이에는 별도 고리를 매달고 네 높이에서 회전각을 비교합니다. [종이 광학 모형](https://wongyu-shin.github.io/neo-nixietube/fountain/optics/)은 거울의 기울기로 반사광이 움직이는 폭을 확인합니다. | 전류 순서를 바꾸고 고리를 끊어 힘의 원인을 분리합니다. 저압 기체의 [자체 발광과 용기 검증](https://wongyu-shin.github.io/neo-nixietube/fountain/light/)은 별도 실험입니다. |
 | [8 × 8 점 배열](https://wongyu-shin.github.io/neo-nixietube/matrix/) | [종이판](web/workshop/public/plans/pixels.pdf)에 16선을 올려 64개 교차점을 만듭니다. 같은 그림을 5 V LED 모듈로 확인합니다. | 한 칸을 켰을 때 같은 행과 열에 걸리는 전압을 살핍니다. 가스 셀에는 점화와 소등 실측값이 필요합니다. |
 
 가정용 전극은 무전원 조립용입니다. 슬라이드는 간격을 정하는 받침입니다. 직접 가열·봉합하거나 감압하지 마세요. 두 스케치는 각각 구리 고리 시험대와 LED 표시판에만 씁니다. 감압과 방전 시험은 용기·밀봉·방호·전기 차단을 검증한 시설에서 진행합니다.

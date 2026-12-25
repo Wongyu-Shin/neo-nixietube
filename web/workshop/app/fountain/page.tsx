@@ -108,6 +108,16 @@ export default function Fountain() {
               없습니다.
             </p>
             <p>
+              더 직접적인 비교는{" "}
+              <Out href="https://engineering.purdue.edu/oxidemems/conferences/mems2014/PDFs/Papers/247_0937.pdf#page=3">
+                갈린스탄 잉크젯 실험의 그림 4
+              </Out>
+              입니다. 펌프로 분당 0.5 mL 미만을 밀어도 실리콘 고무 출구에서는 금속이 달라붙어 커지기만
+              했습니다. 연구진이 산화막을 제거하는 염산 처리 출구를 쓰자 약 0.5 mm 방울이 반복해서
+              끊어졌습니다. 촬영한 모양도 완전한 구가 아니었습니다. 출구의 재료와 표면 상태를 함께 바꾼
+              실험입니다. 이 처리법은 가정용 조명에서 제외했습니다.
+            </p>
+            <p>
               실제 분사로 넘어갈 조건은 독립된 시험에서 관로가 저절로 채워지고, 한 번 껐다 켜도
               분리·회수·재시동이 반복되는 고속 영상과 질량 수지가 확보되는 것입니다. 현재는 출구도 순환
               관로도 없는 구조입니다.
@@ -212,6 +222,9 @@ export default function Fountain() {
               <Go href="/fountain/beat/">세 높이의 표면 비교</Go>
               <Go href="/fountain/beat/#paper" quiet>
                 종이로 만들기
+              </Go>
+              <Go href="/fountain/swing/" quiet>
+                구리 고리로 힘 재기
               </Go>
             </div>
           </div>

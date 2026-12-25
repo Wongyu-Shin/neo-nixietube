@@ -52,6 +52,7 @@ python -m workshop.reproduce flow "$D"
 python -m workshop.reproduce optics "$D"
 python -m workshop.reproduce waves "$D"
 python -m workshop.reproduce beat "$D"
+python -m workshop.reproduce swing "$D"
 ```
 
 | 계산 | 대조할 결과 |
@@ -64,9 +65,12 @@ python -m workshop.reproduce beat "$D"
 | [표면파](ripple.py)와 [접촉선](release.py) | 평평한 원통의 베셀 함수 해, 물 실험의 공진주파수, 에너지 보존을 대조합니다. `oscillation-grid.csv`로 공간·시간 분할의 영향을 봅니다. |
 | [교류 두 주파수](induction.py)와 [높이 비교](pulsecheck.py) | [권선 배치](bandsearch.py)를 비교한 다음 합금의 전자기장과 물결을 계산합니다. `band-surface.csv`의 높이는 유리 안쪽 바닥 기준입니다. 높이를 올려도 같은 앰플을 유지하므로 계산에서는 코일 높이를 내립니다. |
 | [종이 원통](pod.py) | 무전원 받침 3종을 STEP으로 내보내고 다시 읽어 부품 사이 간섭을 확인합니다. STL은 종이의 위치만 잡습니다. [외관 렌더링](setmock.py)은 A4 도면의 세 영역을 표면 위로 감습니다. |
+| [구리 진자](pendulum.py)와 [지지대](stand.py) | 85회 코일과 20회 고리의 상호 인덕턴스와 기울기를 양쪽에서 구합니다. 483개 거리·권선 조합과 30개 주기 평균 계산, 양쪽 네 간격의 부품 여유, A4 두 장과 3D 출력용 STL 5개를 만듭니다. |
 | [시험대](cradle.py)와 [구리 고리](witness.py) | 기본 조립체 153쌍과 높인 조립체 253쌍, 8종 STL과 STEP를 검사합니다. `loop-height.csv`로 네 높이에서 초기 토크와 0.2초 뒤 각도를 비교합니다. 이 시험대에는 진공 부품이 없습니다. |
 
 [한 코일 검증](tests/test_induction.py)에서 구형 도체의 해석해, 누적합을 사용한 권선 비교와 개별 권선 계산, 일과 손실의 차이, 마지막 주기 단면을 대조합니다. `band-motion.csv`의 `wall_all_mm`는 시작부터 조사한 범위이고 `wall_range_final12_mm`는 마지막 12주기의 범위입니다. `beat` 장면 번호는 원판 수 × 60에 마지막 주기의 0~59번 표본을 더합니다.
+
+[진자 시험](https://wongyu-shin.github.io/neo-nixietube/fountain/swing/)에서는 [스케치](../web/workshop/public/plans/SpinLoop.ino)의 32칸 신호와 표시등, 종료 시각을 사용합니다. [브라우저](../web/workshop/app/fountain/swing/circuit.ts)는 스위칭마다 운동에 따른 유도전압과 이동을 함께 적분합니다. [검사](../web/workshop/tests/swing.test.ts)는 이를 고정 위치별 주기 해로 계산한 위치와 대조합니다. 0.2초에 읽는 위치와 정지 뒤 되돌아올 수 있는 폭은 따로 계산합니다. [촬영 예시](setswing.py)의 0.384 mm는 사진 판독을 검사하기 위해 지정한 이동량입니다.
 
 [유동 재계산](flowreport.py)은 별도 단계이며 수십 분 이상 걸릴 수 있습니다. 바닥에서 16 mm 이상인 영역을 기준으로 `drive-height.csv`와 `drive-slices.csv`에서 정지·곡면별 토크와 열을, `drive-time.csv`와 `drive-transport.csv`에서 두 번째 구동 때의 속도와 각운동량을 읽습니다. 3초 구동과 6초 정지를 두 번 반복합니다. 높이별 유동 계산은 수평 윗면을 고정합니다. 폐쇄 용기의 압력 오차가 해상도와 벽 처리에 따라 달라지므로 이 속도에 곧바로 자유 표면 계산을 적용하지 않습니다.
 
@@ -83,7 +87,7 @@ python -m workshop.media publish "$D"
 
 한 종류만 다시 만들 때는 두 명령에 모두 `--only rig`처럼 같은 종류를 지정합니다. Blender가 실행 경로에 없으면 `--blender` 뒤에 실제 실행 파일 경로를 지정합니다. `NX_CPU=1`은 CPU를 강제합니다. 장면에는 저장소의 [환경광](../web/public/optics/artist_workshop_2k.hdr)과 실제 A4 도면을 사용합니다.
 
-[studio.py](studio.py)는 mm로 만든 형상을 0.001배로 바꿉니다. 카메라 거리와 조명의 크기·출력도 함께 맞춥니다. GLB는 Z축이 위인 원래 좌표와 부품 그룹을 유지합니다. [브라우저](../web/workshop/app/viewer.ts)가 표시할 때 광학 재질과 표면 표본의 수를 줄입니다. 두 동영상은 초당 24개 형상을 9초 동안 보여 줍니다. 닉시의 발광 폭과 색은 목표 외관이며, 유리관의 광학 장면은 외부 반사광을 사용합니다.
+[studio.py](studio.py)는 mm로 만든 형상을 0.001배로 바꿉니다. 카메라 거리와 조명의 크기·출력도 함께 맞춥니다. GLB에는 부품 그룹이 들어갑니다. 진자에서는 앞쪽이 +Z, 위쪽이 +Y가 되도록 좌표를 바꾼 뒤 내보냅니다. [브라우저](../web/workshop/app/viewer.ts)가 표시할 때 광학 재질과 표면 표본의 수를 줄입니다. 두 동영상은 초당 24개 형상을 9초 동안 보여 줍니다. 닉시의 발광 폭과 색은 목표 외관이며, 유리관의 광학 장면은 외부 반사광을 사용합니다.
 
 ## 제어 코드 확인
 
@@ -101,4 +105,4 @@ NODE_PATH="$D/node_modules" node workshop/tests/avr.cjs \
   "$D/obj-SpinLoop/SpinLoop.ino.hex" "$D/obj-NeoPixels/NeoPixels.ino.hex"
 ```
 
-구리 고리용 코드는 버튼 해제·오류 핀·중단 문자·시간 초과 때 출력을 멈추는지 검사합니다. MAX7219는 실제로 전송된 행 주소와 바이트를 확인합니다. 시험대의 전류와 발열은 실측해야 합니다. [웹 측정기와 문서 검사](../web/README.md)는 배포 전에 별도로 실행합니다.
+구리 고리용 코드는 한 코일 시험에서 쓰는 A 출력 명령을 계산기와 대조합니다. 버튼 해제·오류 핀·중단 문자·시간 초과 때 출력을 멈추는지 검사합니다. MAX7219는 실제로 전송된 행 주소와 바이트를 확인합니다. 시험대의 전류와 발열은 실측해야 합니다. [웹 측정기와 문서 검사](../web/README.md)는 배포 전에 별도로 실행합니다.

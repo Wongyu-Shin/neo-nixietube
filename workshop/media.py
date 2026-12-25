@@ -40,6 +40,11 @@ PLATES = [
     ("rig", "parts", 1010, 96, [1]),
     ("rig", "loop", 992, 96),
     ("rig", "measure", 1100, 88, [0, 10]),
+    ("swing", "wide", 1600, 116),
+    ("swing", "pack", 1100, 108),
+    ("swing", "rig", 1240, 110),
+    ("swing", "side", 920, 96, [0, 384]),
+    ("swing", "mirror", 920, 96, [0, -384]),
     ("mock", "parts", 1060, 88),
     ("mock", "roll", 1060, 96),
     ("beat", "front", 1544, 128, [48, 108, 168]),
@@ -70,6 +75,7 @@ MODELS = [
     "wave",
     "beat",
     "mock",
+    "swing",
 ]
 
 

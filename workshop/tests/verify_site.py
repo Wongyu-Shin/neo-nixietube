@@ -25,6 +25,7 @@ PAGES = (
     "fountain/optics",
     "fountain/waves",
     "fountain/beat",
+    "fountain/swing",
     "matrix",
 )
 
@@ -105,6 +106,7 @@ def check():
         "fountain": ("방울", "가정", "정격", "어닐링"),
         "fountain/light": ("차압", "누설", "방호", "자체 발광", "내파"),
         "fountain/beat": ("주황선", "광선", "접촉선", "기체", "3.63 µm"),
+        "fountain/swing": ("5 V", "85바퀴", "BOUT1", "고리", "0.622", "구리"),
         "fountain/test": ("5 V", "구리", "전류"),
         "nixie/gas": ("24 V", "실험", "전압"),
     }.items():

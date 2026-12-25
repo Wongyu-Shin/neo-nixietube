@@ -1,0 +1,84 @@
+.swTrack {
+  width: 100%;
+  height: auto;
+  color: var(--mute);
+  fill: currentColor;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.swingSpace {
+  margin-top: var(--unit);
+  padding-top: var(--unit);
+  border-top: 1px solid var(--line);
+}
+.swingSpace > .numbers {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 25px 0;
+}
+.swPhoto > .row {
+  margin-bottom: 26px;
+}
+.swPhoto canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 9px;
+}
+.swEmpty {
+  aspect-ratio: 1.96;
+  background: var(--coal);
+  color: #bbb;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+}
+.swUpload {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-weight: 630;
+  flex-wrap: wrap;
+}
+.swUpload input {
+  max-width: 100%;
+  min-width: 0;
+  display: block;
+  font-weight: 400;
+  font-size: 0.89em;
+}
+.swUpload input::file-selector-button {
+  color: var(--ink);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--line);
+  padding: 9px 13px;
+  border-radius: 6px;
+  margin-right: 10px;
+}
+.swEntries {
+  width: 100%;
+  font: 16px/1.7 var(--mono);
+  padding: 16px;
+  background: transparent;
+  border-radius: 8px;
+  border: 1px solid var(--mute);
+  color: var(--ink);
+  resize: vertical;
+}
+.swEntries:focus-visible {
+  outline: 3px solid var(--accent);
+}
+.swEntries::placeholder {
+  color: var(--mute);
+  font-size: 0.93em;
+}
+.swStand > .plate img {
+  max-height: 558px;
+  object-fit: contain;
+  background: #121212;
+}
+@media (max-width: 620px) {
+  .swingSpace > .numbers {
+    grid-template-columns: 1fr;
+  }
+}

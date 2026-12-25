@@ -104,8 +104,14 @@ def beat(path):
     compute("pod")
 
 
+def swing(path):
+    compute("pendulum")
+    compute("stand", path)
+    compute("swingprint")
+
+
 if __name__ == "__main__":
-    stages = {fn.__name__: fn for fn in [geometry, gas, column, flow, optics, waves, beat]}
+    stages = {fn.__name__: fn for fn in [geometry, gas, column, flow, optics, waves, beat, swing]}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=stages)
     parser.add_argument("work", type=Path, help="Scratch directory for this particular experiment")

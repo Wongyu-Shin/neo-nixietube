@@ -19,6 +19,7 @@ export type Kind =
   | "wave"
   | "beat"
   | "mock"
+  | "swing"
 export type Surface = { radii: number[]; line: number[]; ray?: number[][] }
 export type Settings = {
   digit: number
@@ -45,6 +46,7 @@ const centers: Record<Kind, number> = {
   wave: 0,
   beat: 0,
   mock: 0,
+  swing: 0,
 }
 const wire = (key: Kind) => ["bank", "three", "pair", "cards", "rim"].includes(key)
 function liquid(o: Obj, { radii, line }: Surface) {
@@ -116,7 +118,8 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
   const canvas = renderer.domElement
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = kind === "mock" ? 0.53 : kind === "beat" ? 0.86 : 1.12
+  renderer.toneMappingExposure =
+    kind === "swing" ? 0.76 : kind === "mock" ? 0.53 : kind === "beat" ? 0.86 : 1.12
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
   const room = new RoomEnvironment()
   const generator = new THREE.PMREMGenerator(renderer)
@@ -178,7 +181,8 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
     originals.add(o.material)
     const mat = (o.material = o.material.clone())
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox()
-    if (kind === "beat" || kind === "mock") o.userData.group ??= o.parent?.userData.group
+    if (kind === "beat" || kind === "mock" || kind === "swing")
+      o.userData.group ??= o.parent?.userData.group
     const k = o.userData.group
     if (["lower", "upper"].includes(k)) {
       const outline = new THREE.LineSegments(
@@ -234,31 +238,38 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
     view = -1,
     detail = "",
     span = 0
+  let swingSide = -1
   function home(pose: number) {
     const angle =
-      detail === "광선"
-        ? [-1, 0.03, 0.16]
-        : kind === "paper"
-          ? [0.29, 0.32, 1]
-          : kind === "mock"
-            ? [0.16, 0.5, 1]
-            : vessel
-              ? detail === "액면"
-                ? [0.14, 0.91, 1]
-                : kind === "beat"
-                  ? detail === "단면"
-                    ? [0.105, 0.092, 1]
-                    : [0.3, 0.34, 1]
-                  : kind === "wave"
-                    ? [0.08, 0.26, 1]
-                    : detail
-                      ? [0.78, 0.54, 1]
-                      : [0.29, 0.18, 1]
-              : kind === "rig"
-                ? [0.9, 0.72, 1]
-                : kind === "matrix"
-                  ? [0.26, 0.32, 1]
-                  : [0.56, -0.34, 1]
+      kind === "swing"
+        ? detail === "표식"
+          ? [0, 0, 1]
+          : swingSide > 0
+            ? [-0.67, 0.32, 1]
+            : [0.67, 0.32, 1]
+        : detail === "광선"
+          ? [-1, 0.03, 0.16]
+          : kind === "paper"
+            ? [0.29, 0.32, 1]
+            : kind === "mock"
+              ? [0.16, 0.5, 1]
+              : vessel
+                ? detail === "액면"
+                  ? [0.14, 0.91, 1]
+                  : kind === "beat"
+                    ? detail === "단면"
+                      ? [0.105, 0.092, 1]
+                      : [0.3, 0.34, 1]
+                    : kind === "wave"
+                      ? [0.08, 0.26, 1]
+                      : detail
+                        ? [0.78, 0.54, 1]
+                        : [0.29, 0.18, 1]
+                : kind === "rig"
+                  ? [0.9, 0.72, 1]
+                  : kind === "matrix"
+                    ? [0.26, 0.32, 1]
+                    : [0.56, -0.34, 1]
     const raw = [angle, [0, 0, 1], [1, 0, 0.00001], [0.1, 1, 0.05]][pose % 4]
     camera.position.set(raw[0], raw[1], raw[2]).normalize().multiplyScalar(fov)
     camera.up.set(0, 1, 0)
@@ -282,36 +293,50 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
     redraw()
   }
   function update(s: Settings) {
+    if (kind === "swing" && swingSide !== s.digit) {
+      swingSide = s.digit
+      view = -1
+    }
     const focus =
-      kind === "mock"
-        ? "모형"
-        : kind === "wave" || (kind === "beat" && s.mode === "단면")
-          ? s.mode
-          : (radiance && s.mode === "광선") ||
-              (vessel && (s.mode === "액면" || s.mode === "하단 확대")) ||
-              (kind === "rig" && s.mode === "고리만")
+      kind === "swing"
+        ? s.mode
+        : kind === "mock"
+          ? "모형"
+          : kind === "wave" || (kind === "beat" && s.mode === "단면")
             ? s.mode
-            : ""
+            : (radiance && s.mode === "광선") ||
+                (vessel && (s.mode === "액면" || s.mode === "하단 확대")) ||
+                (kind === "rig" && s.mode === "고리만")
+              ? s.mode
+              : ""
     if (focus !== detail) {
       detail = focus
       span =
-        kind === "mock"
-          ? 0.085
-          : kind === "beat" && detail === "단면"
-            ? 0.047
-            : kind === "wave" && detail !== "액면"
-              ? 0.044
-              : detail === "광선"
-                ? kind === "paper"
-                  ? 0.065
-                  : 0.058
-                : detail === "액면"
-                  ? 0.013
-                  : kind === "rig"
-                    ? 0.016
-                    : 0.051
+        kind === "swing"
+          ? detail === "전체"
+            ? 0.123
+            : detail === "표식"
+              ? 0.03
+              : 0.057
+          : kind === "mock"
+            ? 0.085
+            : kind === "beat" && detail === "단면"
+              ? 0.047
+              : kind === "wave" && detail !== "액면"
+                ? 0.044
+                : detail === "광선"
+                  ? kind === "paper"
+                    ? 0.065
+                    : 0.058
+                  : detail === "액면"
+                    ? 0.013
+                    : kind === "rig"
+                      ? 0.016
+                      : 0.051
       model.position.copy(center).negate()
       if (kind === "wave" && detail !== "액면") model.position.set(0, -0.004, 0)
+      else if (kind === "swing")
+        model.position.set(0, detail === "전체" ? -0.103 : -0.04, detail === "표식" ? -0.01752 : 0)
       else if (kind === "mock") model.position.set(0, -0.056, 0)
       else if (kind === "beat" && detail === "단면") model.position.set(0, -0.0175, 0)
       else if (detail === "광선") model.position.set(0, -0.054, 0.009)
@@ -354,6 +379,20 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
       o.visible = true
       m.emissive.setHex(0)
       m.emissiveIntensity = 1
+      if (kind === "swing") {
+        const side = s.digit === 1 ? 1 : -1
+        if (k === "axis") {
+          if (side > 0) o.rotation.y = Math.PI
+          o.position.x += side * (s.lift - 8)
+        }
+        if (k === "hoop") o.position.x += s.turn
+        if (k === "cord") {
+          const arr = o.geometry.getAttribute("position")
+          const rest = (o.userData.undisturbed ??= Array.from({ length: arr.count }, (_, i) => arr.getX(i)))
+          for (let i = 0; i < arr.count; i++) arr.setX(i, rest[i] + (s.turn * (204.03 - arr.getY(i))) / 150)
+          arr.needsUpdate = true
+        }
+      }
       if (kind === "mock") {
         if (k === "top") o.position.y += Math.max(0, s.amount - 50) * 0.32
         if (k === "roll") o.position.y += s.amount <= 50 ? s.amount * 0.9 : 45 + 0.32 * (s.amount - 50)

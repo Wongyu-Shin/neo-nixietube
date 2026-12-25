@@ -69,6 +69,7 @@ function matrix(file) {
 
 function fixture(file) {
   const { b: portB, d, cpu, logs, advance, send } = open(file)
+  const spec = require("../../web/workshop/app/data/swing.json")
   const marks = []
   portB.addListener((x, old) => {
     if ((x ^ old) & 32) marks.push({ at: cpu.cycles, lit: Boolean(x & 32) })
@@ -93,6 +94,7 @@ function fixture(file) {
       ba = 0,
       ab = 0
     const start = cpu.cycles
+    const duty = []
     const duration = 510 * 32 * 64 // 64 complete cycles
     let n = 0
     while (cpu.cycles < start + duration) {
@@ -100,6 +102,7 @@ function fixture(file) {
       // Low byte of OCR1A, OCR1B, OCR2A, OCR2B. Check the duty commands.
       const x = (cpu.data[0x88] - cpu.data[0x8a]) / 255
       const y = (cpu.data[0xb3] - cpu.data[0xb4]) / 255
+      if (c === "a") duty.push(cpu.data[0x88] - cpu.data[0x8a])
       a += x * x
       b += y * y
       aa += Math.sin(phase) * x
@@ -110,9 +113,16 @@ function fixture(file) {
       advance(510)
     }
     const angle = (Math.atan2(bb * aa - ab * ba, ab * aa + bb * ba) * 180) / Math.PI
+    if (c === "a") {
+      const values = spec.counts.map((x) => Math.sign(x) * Math.floor((Math.abs(x) * 200 + 64) / 128))
+      const periods = Array.from({ length: 32 }, (_, k) => k).some((k) =>
+        duty.every((d, i) => d === values[(i + k) % 32]),
+      )
+      assert(periods, "A duty table changed")
+    }
     const Z = Math.hypot(4.7 + 0.36 + 0.2 + 2 * 0.912908, ((2 * Math.PI * 16e6) / 510 / 32) * 0.000788)
     const currents = [(Math.sqrt(a / n) * 5) / Z, (Math.sqrt(b / n) * 5) / Z]
-    console.log(c, "nominal A/B", currents, "angle (if driven)", angle)
+    console.log(c, "four-coil estimate A/B", currents, "angle (if driven)", angle)
     if (c === "f" || c === "r" || c === "s")
       assert(Math.abs(angle - (c === "s" ? 0 : c === "f" ? -90 : 90)) < 1)
     assert(Math.abs(currents[0] - (c === "b" ? 0 : expect)) < 0.007)
@@ -150,7 +160,7 @@ function fixture(file) {
   const [rise, fall] = marks.slice(-2)
   assert(rise.lit && !fall.lit)
   const width = fall.at - rise.at
-  assert(Math.abs(width - 6275 * 510) < 200)
+  assert(Math.abs(width - spec.frames * spec.per) < 200)
   console.log("Camera marker, ms", width / 16000)
   advance(80000)
   off()
