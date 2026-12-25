@@ -164,7 +164,7 @@ export const parts: Item[] = [
   {
     key: "holder",
     label: "틀과 고정대",
-    desc: "권선 틀, 받침, 고정대, 실, 버튼, 배선과 접합",
+    desc: "권선 틀, 받침, 지지대와 높이판, 고정구, 실, 버튼, 배선과 접합",
     unit: null,
     ship: null,
   },
@@ -223,6 +223,14 @@ export const parts: Item[] = [
     unit: null,
     ship: null,
     href: "https://www.goodfellow.co.kr/en/product/gallium-indium-tin-lump-GA05-LP-000100.htm",
+  },
+  {
+    key: "small",
+    label: "소량 공급 문의",
+    desc: "GA056100 · Ga 68.5 / In 21.5 / Sn 10, 29.5 g에 봉입 손실분을 더해 견적 확인",
+    unit: null,
+    ship: null,
+    href: "https://hanarotr.co.kr/shop/high-purity-materials/high-purity-materials-alloys/high-purity-materials-alloys-lump/gallium-indium-tinga68-5-in21-5-sn10-lump/",
   },
   {
     key: "fluid",
@@ -285,7 +293,7 @@ export const budgets = [
     supply: stator,
     print: 2,
     caption:
-      "대기압에서 구동 방향만 확인합니다. 5 V 전류 제한 전원과 계측기, 틀과 고정대는 실비를 넣어야 합니다.",
+      "대기압에서 방향과 높이별 회전을 확인합니다. 배치와 기록지 두 장을 포함합니다. 지지대 도안도 인쇄하면 수량을 3으로 바꾸세요. 전류 제한 전원과 계측기, 틀과 고정대는 실비를 넣습니다.",
   },
   {
     key: "neon",
@@ -302,6 +310,14 @@ export const budgets = [
     print: 2,
     caption:
       "구리 고리부터 시험실 실증까지의 누적 비용입니다. 합금은 약 29.5 g이 필요하지만 250 g 판매 묶음으로 계산합니다. 소분 견적이 있으면 구매 수량과 단가를 함께 바꾸세요.",
+  },
+  {
+    key: "small",
+    name: "소분 문의",
+    supply: stator + " amp small fluid vessel",
+    print: 2,
+    caption:
+      "국내 업체에 1회 봉입분을 요청하는 가정입니다. 최소 주문량과 가격은 공개되지 않았습니다. 용기와 합금이 한 견적으로 오면 별도 용기 금액이 두 번 들어가지 않게 조정합니다.",
   },
   {
     key: "quote",

@@ -68,16 +68,21 @@ function matrix(file) {
 }
 
 function fixture(file) {
-  const { d, cpu, logs, advance, send } = open(file)
+  const { b: portB, d, cpu, logs, advance, send } = open(file)
+  const marks = []
+  portB.addListener((x, old) => {
+    if ((x ^ old) & 32) marks.push({ at: cpu.cycles, lit: Boolean(x & 32) })
+  })
+  const lit = () => portB.pinState(5) === avr.PinState.High
   const held = (h) => d.setPin(2, !h)
   const awake = () => d.pinState(7) === avr.PinState.High
-  const off = () => assert(!awake(), JSON.stringify(logs))
+  const off = () => assert(!awake() && !lit(), JSON.stringify(logs))
   const arm = (c) => {
     held(false)
     advance(60000)
     held(true)
     send(c)
-    assert(awake(), JSON.stringify(logs))
+    assert(awake() && lit(), JSON.stringify(logs))
   }
   const sample = (c, expect) => {
     arm(c)
@@ -141,7 +146,12 @@ function fixture(file) {
   off()
   arm("r")
   advance(3.84e6)
-  assert(awake())
+  assert(awake() && !lit())
+  const [rise, fall] = marks.slice(-2)
+  assert(rise.lit && !fall.lit)
+  const width = fall.at - rise.at
+  assert(Math.abs(width - 6275 * 510) < 200)
+  console.log("Camera marker, ms", width / 16000)
   advance(80000)
   off()
   advance(260000)

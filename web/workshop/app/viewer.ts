@@ -24,6 +24,7 @@ export type Settings = {
   mode: string
   pose: number
   turn: number
+  lift: number
   pixels?: boolean[]
   surface?: Surface
 }
@@ -406,6 +407,9 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
           o.position.z -= d * Math.sin((n * Math.PI) / 2)
         }
         if (kind === "rig") {
+          const offset = s.mode === "조립" ? s.lift : 0
+          if (k === "shim") o.visible = offset >= 4 * n
+          if (["rotor", "thread", "holder"].includes(k)) o.position.y += offset
           if (k === "rotor") o.rotation.y = (s.turn * Math.PI) / 180
           if (s.mode === "고리만" && k !== "rotor" && k !== "thread") o.visible = false
           if (s.mode === "코일만" && k !== "stator" && k !== "socket") o.visible = false

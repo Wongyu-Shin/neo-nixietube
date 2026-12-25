@@ -12,7 +12,6 @@ from scipy.spatial.distance import cdist
 from .column import C, L
 from .winding import paths, mutual
 from .swirl import CU, MU0, Flat
-from .wire import standard
 from .swirlcheck import sheet
 from . import save
 
@@ -86,7 +85,7 @@ class Loop:
         )
 
 
-def linkage(c=C, loop=Loop(), samples=32, q=3, n=8):
+def linkage(c=C, loop=Loop(), samples=32, q=3, n=8, lift_mm=0.0):
     s, d = paths(c, q, n)
     # Current enters the same labelled terminal of opposite bobbins
     # with opposite signs. At 0 angle the suspended coil faces A+.
@@ -95,6 +94,7 @@ def linkage(c=C, loop=Loop(), samples=32, q=3, n=8):
     both = (np.vstack([s, s * flip]), np.vstack([d, -d * flip]))
     pts, dl = loop.ring(n)
     p = np.repeat(pts, loop.turns, axis=0)
+    p[:, 2] += lift_mm * 0.001
     p[:, 0] = np.tile(np.arange(loop.turns) - 0.5 * (loop.turns - 1), len(pts)) * loop.spacing * 0.001
     dl = np.repeat(dl, loop.turns, axis=0)
     values = []
@@ -129,6 +129,53 @@ def moment(coef, ind, angle, current=0.32, phase=90, contact=0.01, loop=Loop(), 
     induced = y * (ma * a + mb * b) / (total - y * ind)
     torque = np.real(np.conj(induced) * (da * a + db * b))
     return dict(torque=torque, current=abs(induced), heat=abs(induced) ** 2 * total)
+
+
+def pulse(v, ind, amp, phase=90.0, theta=0.0, contact=0.01, period=0.0, ratio=1.0, duration=0.2):
+    """Small suspended test piece. Drop 2*Hz ripple, retain change in angle.
+    Infer linear damping and stiffness from a free decay over one period.
+    """
+    from scipy.integrate import solve_ivp
+
+    loop = Loop()
+    decay = -np.log(ratio) / period if period > 0 else 0.0
+    k = (2 * pi / period) ** 2 + decay**2 if period > 0 else 0.0
+
+    def rhs(_, state):
+        x, y = state
+        t = moment(v, ind, theta + x, amp, phase, contact, loop)["torque"]
+        return y, t / loop.inertia - 2 * decay * y - k * x
+
+    r = solve_ivp(rhs, (0, duration), [0.0, 0.0], rtol=2e-10, atol=1.0e-12)
+    assert r.success
+    return np.degrees(r.y[0, -1])
+
+
+def heights(base, ind):
+    records = []
+    coils = []
+    for lift in [0, 4, 8, 12]:
+        v = base if not lift else linkage(samples=48, lift_mm=lift)
+        coils.append(v[: len(v) // 2] * 1.0e6)
+        x, d = reconstruct(v, 0.0)
+        check = linkage(samples=24, q=4, n=10, lift_mm=lift)
+        err = abs(reconstruct(check, 0)[0] / x - 1.0)
+        assert err < 0.002
+        for amps in (0.08, 0.16, 0.32):
+            for T, R in [(0.0, 1.0), (2.0, 1.0), (1.0, 0.7), (0.5, 0.5)]:
+                q = moment(v, ind, 0.0, amps)
+                angle = pulse(v, ind, amps, period=T, ratio=R)
+                reverse = pulse(v, ind, amps, phase=-90.0, period=T, ratio=R)
+                assert abs(angle + reverse) < 1.0e-9
+                records.append(
+                    [lift, 12.1 + lift, amps, T, R, x * 1e6, q["torque"] * 1.0e6, angle, reverse, err]
+                )
+    sheet(
+        "loop-height",
+        "lift_mm center_above_ring_mm rms_A free_period_s remaining_fraction M_uH initial_uNm forward_deg reverse_deg M_change_fraction",
+        records,
+    )
+    return coils
 
 
 def run():
@@ -192,13 +239,15 @@ def run():
         g=loop.mass * 1000,
         J=loop.inertia * 1.0e9,
         L=Ind * 1.0e6,
-        M=[x * 1e6 for x in v[: len(v) // 2]],
+        byHeight=heights(v, Ind),
         Hz=HZ,
         pairL=L * 1.0e6,
         pairR=2 * C.R,
         angle=conditions,
     )
-    save("witness", standard(record))
+    # Keep small Fourier components and loop resistance at solver precision.
+    # Rounding the input here biases derivatives and angular travel.
+    save("witness", {**record, "byHeight": np.asarray(record["byHeight"]).tolist()})
 
 
 if __name__ == "__main__":

@@ -74,3 +74,80 @@
     font-size: 0.9em;
   }
 }
+
+.riseSelect {
+  display: grid;
+  gap: 13px;
+}
+.riseSelect a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#lift {
+  scroll-margin-top: 100px;
+}
+.riseFig {
+  background: var(--paper, #f6f4ee);
+  overflow: hidden;
+  border-radius: 17px;
+  color: #202325;
+}
+.riseFig img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.riseFig .riseSelect {
+  padding: 22px;
+}
+.riseFig p {
+  font-size: 15px;
+  margin: 0;
+}
+.riseBars {
+  display: grid;
+  gap: 5px;
+}
+.riseBars button {
+  display: grid;
+  grid-template-columns: 5.2em 1fr 5em;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  font: inherit;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  border-radius: 7px;
+  padding: 10px 7px;
+}
+.riseBars button[aria-pressed="true"] {
+  border-color: #bd633d;
+}
+.riseBars button:hover {
+  background: #a2816b20;
+}
+.riseBars b {
+  text-align: right;
+}
+.riseBars i {
+  display: block;
+  height: 8px;
+  border-radius: 5px;
+  background: #97857833;
+}
+.riseBars i i {
+  background: #cf6537;
+}
+@media (max-width: 480px) {
+  .riseBars button {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .riseFig .riseSelect {
+    padding: 15px;
+  }
+}

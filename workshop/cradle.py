@@ -43,6 +43,42 @@ def base():
     return cq.Workplane("XY").circle(34.0).circle(11.7).extrude(3.0).val().translate((0, 0, -10.6))
 
 
+def platform(spacer=False):
+    h = 4.0 if spacer else 6.0
+    z = -10.6 + h / 2
+    s = box(0.0, 55.0, z, 32.0, 40.0, h)
+    for x in (-10.0, 10.0):
+        s = s.cut(cq.Solid.makeCylinder(1.8, h + 2, (x, 65.0, -11.6)))
+    if not spacer:
+        s = s.cut(box(0.0, 41.0, z, 6.4, 8.4, h + 2))
+    return s.clean()
+
+
+# The outline is also the 1:1 pattern if the arm is cut from a sheet.
+OUTLINE = [
+    (-3.0, 45.0),
+    (29.0, 45.0),
+    (37.0, 37.0),
+    (37.0, -10.6),
+    (45.0, -10.6),
+    (45.0, 49.0),
+    (-3.0, 49.0),
+]
+
+
+def arm():
+    a = cq.Workplane("YZ").polyline(OUTLINE).close().extrude(6.0).val().translate((-3.0, 0.0, 0.0))
+    return a.cut(cq.Solid.makeCylinder(0.8, 6.0, (0.0, 0.0, 44.0))).clean()
+
+
+def support(steps=0):
+    assert steps in range(4)
+    offset = (0.0, 0.0, steps * 4.0)
+    return [("foot", platform().translate(offset)), ("arm", arm().translate(offset))] + [
+        ("shim-" + str(i + 1), platform(True).translate((0.0, 0.0, i * 4.0))) for i in range(steps)
+    ]
+
+
 def form():
     # Open form, slides out of six in-hand turns. Corner radius on the form
     # is 1.75 rather than the 2.0 mm radius measured at the wire centre.
@@ -73,9 +109,12 @@ def write_stls():
         ("lid", bobbin()[1]),
         ("post", pin()),
         ("wind-loop", form()),
+        ("arm", arm()),
+        ("foot", platform()),
+        ("shim", platform(True)),
         ("seat", base()),
     ]:
-        if name not in ("seat", "post"):
+        if name not in ("seat", "post", "foot", "shim"):
             s = s.rotate((0, 0, 0), (0, 1, 0), -90.0)
         if name == "post":
             s = s.rotate((0, 0, 0), (1, 0, 0), 90.0)
@@ -102,8 +141,26 @@ def build():
     csv("spin-gaps", "from to gap_mm", rows)
     assert gap > 4.0 and d["pairs"] == 153
     write_stls()
+    levels = []
+    for k in range(4):
+        more = support(k)
+        raised = parts[:-1] + [("rotor-envelope", loop().translate((0, 0, k * 4)))] + more
+        if k == 3:
+            info = export("spin-lift", raised)
+            assert info["count"] == 23 and info["pairs"] == 253
+        env = swept.translate((0, 0, k * 4))
+        sweep_gap = min(s.distance(env) for s in body + [v for _, v in more])
+        fixed_gap = min(s.distance(v) for s in body for _, v in more)
+        assert sweep_gap > 4 and fixed_gap > 0.99
+        # Static downward load on the hook, uniform SOLID support. Not a safety rating.
+        bearing = 35.0
+        plastic_moment = sum((v.Center().y - bearing) * v.Volume() for _, v in more[:2])
+        tip_g = plastic_moment * 1.2e-3 / bearing
+        levels.append([k, 12.1 + k * 4, sweep_gap, fixed_gap, tip_g])
+    csv("spin-lift", "shims center_mm sweep_gap_mm fixed_gap_mm tipping_g_at_1p2g_cm3", levels)
     extra = dict(
         gap=gap,
+        levels=levels,
         radius=radius,
         copper=C.length * 4 + Loop().length,
         packvol=bobbin()[2].Volume(),
@@ -130,6 +187,9 @@ def mesh(path):
         ("post", pin()),
         ("seat", base()),
         ("loop", loop()),
+        ("arm", arm()),
+        ("foot", platform()),
+        ("shim", platform(True)),
     ]:
         vertices, faces = s.tessellate(0.01, 0.09)
         data[key] = [standard([[p.x, p.y, p.z] for p in vertices]), faces]

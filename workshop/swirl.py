@@ -264,7 +264,7 @@ class Domain:
 
 
 class Series:
-    def __init__(self, b, m, a, steps=8):
+    def __init__(self, b, m, a, steps=8, *, keep_vectors=False):
         self.m = m
         proj = b.projection(m)
         src = proj(a)
@@ -274,6 +274,8 @@ class Series:
         self.flux = np.array([1.0])
         self.time = np.array([0.0])
         if not steps:
+            if keep_vectors:
+                self.vectors = src[:, None] * b.c.sigma
             return
         op = b.inductance(m)
         # Krylov space of the screened vector potential; shared by all slip rates.
@@ -296,6 +298,15 @@ class Series:
         self.time, vec = np.linalg.eigh(matrix)
         self.flux = np.abs(vec[0]) ** 2
         self.residual = residual
+        if keep_vectors:
+            # Rows retain sqrt(volume) weighting, so ||J||²/sigma is the loss.
+            self.vectors = (
+                np.column_stack(basis) @ vec * (vec[0].conj() * np.sqrt(self.weight) * b.c.sigma)
+            )
+
+    def current_density(self, f, current=1.0, speed=0.0):
+        slip = 2 * pi * f - self.m * speed
+        return self.vectors @ (1j * current * slip / (1 - 1j * self.time * slip))
 
     def power(self, f, current=1.0, speed=0.0):
         w = 2 * pi * np.asarray(f)

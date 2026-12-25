@@ -198,6 +198,97 @@ def log():
         )
 
 
+def lift():
+    from .cradle import OUTLINE
+
+    with sheet(PLANS / "spin-lift.pdf", "코일 시험대 지지대와 높이판") as p:
+        p.heading(
+            "02 A   /   대기압 · 높이별 비교",
+            "고리 높이를 바꾸는 지지대",
+            "100%로 출력해 가로와 세로 50 mm 검사선을 잽니다. 수치는 mm입니다. 동력 없이 맞춰 본 뒤 반드시 고정합니다.",
+        )
+        scale(p, 193, 51)
+        p.txt(13, 44, "①  옆에서 본 팔", 3.7, INK, True)
+        x, y = 18, 101
+        for a, b in zip(OUTLINE, OUTLINE[1:] + OUTLINE[:1]):
+            p.line(x + a[0], y - a[1], x + b[0], y - b[1])
+        for s in (-0.8, 0.8):
+            p.line(x + s, y - 49, x + s, y - 45, ACCENT, 0.2)
+        p.line(x, 56, x, 92, GREY, 0.12)
+        p.txt(15, 96, "실", 3.2, GREY)
+        p.txt(25, 65, "끝에서 3", 3.0, GREY)
+        p.txt(25, 72, "위에서 Ø1.6", 3.0, GREY)
+        p.txt(25, 85, "높이 59.6", 3.0, GREY)
+        p.txt(25, 92, "두께 6", 3.0, GREY)
+        p.txt(80, 44, "②  바닥판", 3.7, INK, True)
+        p.txt(133, 44, "③  높이판", 3.7, INK, True)
+        for i, left in enumerate([81, 134]):
+            p.box(left, 52, 32, 40)
+            if i == 0:
+                p.box(left + 12.8, 81.8, 6.4, 8.4, line=ACCENT)
+            for a in (6, 26):
+                disk(p, left + a, 62, 1.8, INK)
+                p.line(left + a - 2.7, 62, left + a + 2.7, 62, GREY, 0.11)
+                p.line(left + a, 59.3, left + a, 64.7, GREY, 0.11)
+            p.txt(left + 16, 71, "Ø3.6 × 2", 3.1, GREY, False, "center")
+            p.txt(left + 16, 98, ("두께 6 · 1장", "두께 4 · 최대 3장")[i], 3.1, INK, True, "center")
+        p.txt(81, 106, "폭 32 × 길이 40   /   구멍 중심은 옆에서 6, 뒤에서 10", 3.0, GREY)
+        p.txt(81, 113, "팔 끼우는 홈 6.4 × 8.4   /   중심은 앞에서 6", 3.0, GREY)
+        p.line(13, 121, 197, 121, GREY, 0.14)
+        p.txt(13, 130, "위에서 본 두 받침의 위치", 3.95, INK, True)
+        # Actual footprint. The top of the paper corresponds to +Y in the STEP.
+        x, y = 51, 217
+        disk(p, x, y, 34, INK, "none")
+        disk(p, x, y, 11.7, GREY, "none")
+        p.box(x - 16, y - 75, 32, 40, line=INK)
+        for side in (-10, 10):
+            disk(p, x + side, y - 65, 1.8, INK)
+        p.box(x - 3.2, y - 45.2, 6.4, 8.4, line=ACCENT)
+        p.line(x, y - 41, x, y + 4, ACCENT, 0.16)
+        p.line(x - 4, y, x + 4, y, ACCENT, 0.16)
+        p.txt(x + 4, y - 20, "41", 3.0, ACCENT)
+        p.txt(x, y + 22, "받침 외경 68", 3.15, GREY, False, "center")
+        p.txt(98, 130, "지지대부터 고정합니다", 3.95, INK, True)
+        for i, s in enumerate(
+            [
+                "비전도성 판을 깎거나 도안대로 출력합니다.",
+                "팔을 끼워 바닥과 맞추고 수직으로 고정합니다.",
+                "두 판 사이 1 mm, 실이 내려오는 위치는",
+                "고리 회전축과 일치해야 합니다.",
+                "높이판은 지지대 밑에만 넣습니다.",
+                "뒤쪽을 집게나 비전도성 나사 두 개로 고정하고",
+                "손을 떼어도 흔들리거나 들리지 않는지 봅니다.",
+            ]
+        ):
+            p.txt(98, 142 + 7 * i, s, 3.2, GREY)
+        p.txt(98, 199, "고리 중심은 원형 받침 윗면에서 잽니다", 3.7, INK, True)
+        for j, n in enumerate(["판 수", "높이", "판독 오차", "보정 평균"]):
+            p.txt(108 + 24 * j, 209, n, 3.0, GREY, True, "center")
+        for i in range(4):
+            yy = 218 + i * 10
+            p.txt(108, yy, str(i), 3.35, INK, True, "center")
+            p.txt(132, yy, f"{12.1 + 4 * i:.1f}", 3.35, INK, True, "center")
+            for c in (156, 180):
+                p.line(c - 9, yy + 2, c + 9, yy + 2, GREY, 0.14)
+        p.txt(
+            13,
+            263,
+            "전원을 분리하고 판 수를 바꿉니다. 실 길이와 고리, 전류, 출발 방향은 유지합니다.",
+            3.35,
+            INK,
+            True,
+        )
+        p.txt(
+            13,
+            270,
+            "매번 고리가 자유롭게 도는지 확인합니다. 표식과 실이 비틀리거나 고리가 코일에 닿으면 중단합니다.",
+            3.1,
+            GREY,
+        )
+        p.footer("이 도면은 구리 고리와 외부 지지대 전용입니다. 유리관을 끼우거나 감압하지 마세요.")
+
+
 if __name__ == "__main__":
     layout()
     log()
+    lift()

@@ -2,20 +2,21 @@ import loop from "../data/witness.json"
 export const actions = ["f", "r", "s", "a", "b", "열린 고리"] as const
 export type Action = (typeof actions)[number]
 const rad = Math.PI / 180
-export function linkage(theta: number) {
+export function linkage(theta: number, level = 0) {
+  const series = loop.byHeight[level]
   let M = 0,
     D = 0
-  for (let j = 1; j < loop.M.length; j++) {
-    M += 2 * loop.M[j] * Math.cos(j * theta)
-    D -= 2 * loop.M[j] * j * Math.sin(j * theta)
+  for (let j = 1; j < series.length; j++) {
+    M += 2 * series[j] * Math.cos(j * theta)
+    D -= 2 * series[j] * j * Math.sin(j * theta)
   }
   return [M, D]
 }
 
-export function torque(angle: number, mode: Action, current = 0.32, contact = 0.01, period = 0) {
+export function torque(angle: number, mode: Action, current = 0.32, contact = 0.01, level = 0) {
   // exp(-iwt), RMS. M and dM/dtheta are in microhenry, angle in degrees.
-  const [a, da] = linkage(angle * rad),
-    [b, db] = linkage(angle * rad - Math.PI / 2)
+  const [a, da] = linkage(angle * rad, level),
+    [b, db] = linkage(angle * rad - Math.PI / 2, level)
   const sign = mode === "f" ? 1 : mode === "r" ? -1 : 0
   const I = mode === "b" || mode === "열린 고리" ? 0 : current
   const J = mode === "s" || mode === "b" ? current : 0
@@ -28,11 +29,53 @@ export function torque(angle: number, mode: Action, current = 0.32, contact = 0.
   const u = (real * R - imag * L) / (L * L + R * R)
   const v = (imag * R + real * L) / (L * L + R * R)
   const nm = u * (da * I + db * J) + v * db * K
-  const dt = 0.2
-  const resp =
-    period > 0 ? (1 - Math.cos((dt * 2 * Math.PI) / period)) / ((2 * Math.PI) / period) ** 2 : (dt * dt) / 2
-  const deg = (((nm * 1e3) / loop.J) * resp) / rad
-  return { nm, deg, induced: Math.hypot(u, v), loss: (u * u + v * v) * R }
+  return { nm, induced: Math.hypot(u, v), loss: (u * u + v * v) * R }
+}
+
+export const lifts = [0, 4, 8, 12] as const
+
+// Integrate angular acceleration with the moving coupling. Times are in s.
+// ratio is the peak-to-peak amplitude ratio one whole damped period apart.
+export function travel(
+  start: number,
+  mode: Action,
+  amps: number,
+  contact: number,
+  level: number,
+  period = 0,
+  ratio = 1,
+  duration = 0.2,
+) {
+  const decay = period ? -Math.log(ratio) / period : 0
+  const stiffness = period ? ((2 * Math.PI) / period) ** 2 + decay ** 2 : 0
+  const a = (x: number, v: number) =>
+    (torque(start + x, mode, amps, contact, level).nm * 1000) / (loop.J * rad) -
+    2 * decay * v -
+    stiffness * x
+  let x = 0,
+    v = 0
+  const steps = 64,
+    h = duration / steps
+  for (let j = 0; j < steps; j++) {
+    const k1 = a(x, v),
+      v2 = v + 0.5 * h * k1
+    const k2 = a(x + 0.5 * h * v, v2),
+      v3 = v + 0.5 * h * k2
+    const k3 = a(x + 0.5 * h * v2, v3),
+      v4 = v + h * k3
+    const k4 = a(x + h * v3, v4)
+    x += (h / 6) * (v + 2 * (v2 + v3) + v4)
+    v += (h / 6) * (k1 + 2 * (k2 + k3) + k4)
+  }
+  return x
+}
+
+export function requiredRadius(angle: number, pixelError: number) {
+  // 3 times the worst absolute reading error must be strictly smaller.
+  const value = Math.abs(angle)
+  return value < 1e-6 || value >= 180
+    ? null
+    : Math.floor((2 * pixelError) / Math.sin((value * rad) / 6)) + 1
 }
 
 export function parseBlocks(v: string) {

@@ -1,0 +1,60 @@
+.heightLab svg {
+  width: 100%;
+  display: block;
+  font-size: 18px;
+  font-weight: 520;
+  font-variant-numeric: tabular-nums;
+}
+.heightLab .pad > small {
+  display: block;
+}
+.heightLab .choices button {
+  padding-inline: 10px;
+}
+.heightLab .numbers dd {
+  overflow-wrap: anywhere;
+}
+.pressureTrial {
+  font-variant-numeric: tabular-nums;
+}
+.pressureTrial [role="table"] {
+  margin-block: 21px;
+}
+.pressureTrial .pRow {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr 0.9fr;
+  align-items: center;
+  padding: 10px 0 13px;
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+.pressureTrial .pRow > :first-child {
+  text-align: left;
+}
+.pressureTrial .pRow span {
+  position: relative;
+}
+.pressureTrial i {
+  position: absolute;
+  right: 0;
+  bottom: -4px;
+  height: 4px;
+  border-radius: 3px;
+  background: #1b776d;
+}
+.pressureTrial :nth-child(3) i {
+  background: #c05d28;
+}
+@media (max-width: 600px) {
+  .pressureTrial .pRow {
+    gap: 9px;
+    font-size: 15px;
+  }
+  .heightLab .stage.pad {
+    padding: 18px 12px;
+  }
+  .heightLab svg {
+    font-size: 20px;
+  }
+}

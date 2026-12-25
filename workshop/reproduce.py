@@ -84,6 +84,10 @@ def column(path):
     film(path)
 
 
+def flow(path):
+    compute("flowreport", path / "flow")
+
+
 def optics(path):
     compute("ribbon", path)
     compute("optcheck", path)
@@ -96,7 +100,7 @@ def waves(path):
 
 
 if __name__ == "__main__":
-    stages = {fn.__name__: fn for fn in [geometry, gas, column, optics, waves]}
+    stages = {fn.__name__: fn for fn in [geometry, gas, column, flow, optics, waves]}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=stages)
     parser.add_argument("work", type=Path, help="Scratch directory for this particular experiment")

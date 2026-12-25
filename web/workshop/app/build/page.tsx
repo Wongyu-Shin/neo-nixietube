@@ -146,6 +146,34 @@ export default function Build() {
               확인합니다. 용기와 합금만 구매해도 별도의 봉입과 방호, 시험 비용이 남습니다.
             </p>
           </Notes>
+          <Notes title="10 g씩 세 개를 사면 해결될까요?">
+            <p>
+              부피 4.58 mL에 밀도 6.44 g/mL를 곱하면 약 29.5 g입니다. 30 g을 사면 옮기는 과정에서 잃을 수
+              있는 양은 0.5 g 정도입니다. 유리에 남는 양과 실제 내경부터 확인해야 합니다.
+            </p>
+            <p>
+              <Out href="https://shsigma.co.kr/shop/ALFA00000005114">국내 판매처의 014634.09</Out>는 10 g에
+              251,900원으로 표시됩니다. 세 팩이면 755,700원이지만{" "}
+              <Out href="https://www.thermofisher.com/order/catalog/product/014634.09">
+                제조사의 10 g 상품 설명
+              </Out>
+              과{" "}
+              <Out href="https://documents.thermofisher.com/TFS-Assets/GC/certificate/Certificate-of-Analysis/014634-E20X024.pdf#page=1">
+                과거 제조분의 분석 성적서
+              </Out>
+              에는 질량비 62 / 22 / 16으로 나옵니다. 이번 물성 기준과 달라 견적에서 뺐습니다. 실제 공급분의
+              성적서를 확인하세요.
+            </p>
+            <p>
+              먼저{" "}
+              <Out href="https://hanarotr.co.kr/shop/high-purity-materials/high-purity-materials-alloys/high-purity-materials-alloys-lump/gallium-indium-tinga68-5-in21-5-sn10-lump/">
+                하나로티알 GA056100
+              </Out>
+              에 같은 질량비 68.5 / 21.5 / 10의 소분이 가능한지 확인할 수 있습니다. 최소량, 부가세, 배송료,
+              액체 상태를 유지하는 온도와 산소 노출 이력, 봉입 가능 여부를 함께 확인합니다. 위 계산기에서
+              ‘소분 문의’를 선택해 실제 견적을 넣습니다. 금액란을 비워 두면 미정으로 남습니다.
+            </p>
+          </Notes>
         </div>
       </Part>
       <Part tag="03　/　다음 실험" id="test" title="무엇을 확인하면 다음 단계로 갈까">

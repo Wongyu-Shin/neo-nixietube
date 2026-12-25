@@ -48,6 +48,7 @@ python -m workshop.reproduce gas "$D"
 
 ```sh
 python -m workshop.reproduce column "$D"
+python -m workshop.reproduce flow "$D"
 python -m workshop.reproduce optics "$D"
 python -m workshop.reproduce waves "$D"
 ```
@@ -56,10 +57,13 @@ python -m workshop.reproduce waves "$D"
 | --- | --- |
 | [회전 자기장](swirl.py)과 [전력](winding.py) | 구형 도체의 해석해, 직교 좌표의 코일 적분, 유도 전류 보존, 입력 유효전력과 구리 손실·금속 발열·기계적 일의 합 |
 | [회전](column.py)과 [자유 표면](meniscus.py) | [폐쇄 용기의 실험값](https://www.mdpi.com/2075-4701/14/3/368#tab2) 중 5점으로 마찰을 맞추고 8점으로 비교합니다. 자유 표면에는 별도 접촉각과 부피 보존 조건을 적용합니다. `cycles.csv`에 벽과 중앙의 높이가 따로 나옵니다. |
+| [힘의 분포](transfer.py)와 [회전 전달](circulate.py) | 전류가 만드는 자기장을 구한 뒤 전체 토크와 칸마다 구한 토크 합을 비교합니다. [보존식](current.cpp)은 각운동량을 면을 통해 교환하고 압력으로 속도의 발산을 제거합니다. [표 3의 지름 2 mm 측정 구멍](https://www.mdpi.com/2075-4701/14/3/368#tab3) 위치를 반영한 24초 계산값과 측정값이 `drive-pressure.csv`에 있습니다. |
 | [유리의 전하](charge.py) | 물러난 벽에 +Q, 외부와 절연된 금속에 −Q를 둡니다. 장 에너지와 전하에서 계산한 에너지를 대조합니다. 이 입력은 측정할 대상입니다. |
 | [반사광](ribbon.py)과 [정렬](optcheck.py) | 24 Hz의 216개 액면에서 시점당 광선 262,144개를 보냅니다. 축을 지나는 광선은 별도 굴절식과 비교합니다. 빛의 중심 좌표와 수광량은 `optics.csv`에 있습니다. |
 | [표면파](ripple.py)와 [접촉선](release.py) | 평평한 원통의 베셀 함수 해, 물 실험의 공진주파수, 에너지 보존을 대조합니다. `oscillation-grid.csv`로 공간·시간 분할의 영향을 봅니다. |
-| [시험대](cradle.py)와 [구리 고리](witness.py) | STEP, 5종 STL, 153쌍의 부품 간격, 회전 궤적과 위상 반전 결과를 비교합니다. 이 시험대에는 진공 부품이 없습니다. |
+| [시험대](cradle.py)와 [구리 고리](witness.py) | 기본 조립체 153쌍과 높인 조립체 253쌍, 8종 STL과 STEP를 검사합니다. `loop-height.csv`로 네 높이에서 초기 토크와 0.2초 뒤 각도를 비교합니다. 이 시험대에는 진공 부품이 없습니다. |
+
+[유동 재계산](flowreport.py)은 별도 단계이며 수십 분 이상 걸릴 수 있습니다. 바닥에서 16 mm 이상인 영역을 기준으로 `drive-height.csv`와 `drive-slices.csv`에서 정지·곡면별 토크와 열을, `drive-time.csv`와 `drive-transport.csv`에서 두 번째 구동 때의 속도와 각운동량을 읽습니다. 3초 구동과 6초 정지를 두 번 반복합니다. 높이별 유동 계산은 수평 윗면을 고정합니다. 폐쇄 용기의 압력 오차가 해상도와 벽 처리에 따라 달라지므로 이 속도에 곧바로 자유 표면 계산을 적용하지 않습니다.
 
 전자기장·파동·광학의 대조는 계산 방법을 검사합니다. 실제 합금의 산화막, 접촉각, 마찰, 전하의 부호와 크기, 반복 후 잔류물과 용기 안전은 별도 검증 항목입니다. [용기 검증](https://wongyu-shin.github.io/neo-nixietube/fountain/light/#qc)에 필요한 제조사 문서와 중단 조건을 적었습니다.
 

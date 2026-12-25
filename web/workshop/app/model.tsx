@@ -36,6 +36,7 @@ export function Model({
   amount = 0,
   mode = "",
   turn = 0,
+  lift = 0,
   pixels,
   surface,
 }: {
@@ -44,6 +45,7 @@ export function Model({
   amount?: number
   mode?: string
   turn?: number
+  lift?: number
   pixels?: boolean[]
   surface?: Surface
 }) {
@@ -51,11 +53,11 @@ export function Model({
     api = useRef<API | null>(null)
   const [pose, change] = useState(0),
     [state, set] = useState("wait")
-  const settings = useRef<Settings>({ digit, amount, mode, pose, turn, pixels, surface })
+  const settings = useRef<Settings>({ digit, amount, mode, pose, turn, lift, pixels, surface })
   useEffect(() => {
-    settings.current = { digit, amount, mode, pose, turn, pixels, surface }
+    settings.current = { digit, amount, mode, pose, turn, lift, pixels, surface }
     api.current?.update(settings.current)
-  }, [digit, amount, mode, pose, turn, pixels, surface])
+  }, [digit, amount, mode, pose, turn, lift, pixels, surface])
   useEffect(() => {
     const ac = new AbortController()
     const h = div.current!

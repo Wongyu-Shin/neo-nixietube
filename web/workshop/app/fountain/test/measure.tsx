@@ -205,6 +205,7 @@ export function Measure() {
               items={[
                 ["회전각", signed(result.value, 2) + "°"],
                 ["점 선택 오차 상한", "±" + n(result.uncertainty, 2) + "°"],
+                ["짧은 쪽 반지름", n(result.radius, 1) + " px"],
                 ["반지름 변화", n(result.shift, 1) + " px"],
                 ["무늬 일치도", automatic ? n(automatic.peak, 3) : "직접 선택"],
               ]}
@@ -220,8 +221,10 @@ export function Measure() {
         )}
         {end && !result && <p>중심과 표식이 너무 가깝습니다. 확대해 다시 선택하세요.</p>}
         <small>
-          오차는 표시용 사진 좌표에서 각 점을 지정할 때의 값입니다. 긴 변을 최대 1,700 px로 줄입니다. 카메라
-          기울기, 촬영 시점 차이와 잘못 짝지은 표식은 별도로 확인합니다.
+          오차는 표시용 사진 좌표에서 각 점을 지정할 때의 값입니다. 긴 변을 최대 1,700 px로 줄입니다. 중심과
+          표식을 한 점당 e px까지 잘못 고르면 두 점 사이의 오차는 최대 2e입니다. 두 장 중 짧은 반지름을 r로
+          놓고 각도 오차를 최대 2 × arcsin(2e/r)로 봅니다. 카메라 기울기, 촬영 시점 차이와 잘못 짝지은
+          표식은 별도로 확인합니다.
         </small>
       </div>
     </div>

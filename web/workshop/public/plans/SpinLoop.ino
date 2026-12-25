@@ -6,6 +6,8 @@
 // AOUT1 -- R -- east start ... east finish -- west finish ... west start -- AOUT2
 // BOUT1 -- R -- north start ... north finish -- south finish ... south start -- BOUT2
 // No output pin may be grounded. Check both currents independently.
+// Built-in L (D13) marks the first 0.200 s only. It is NOT an indication
+// that the outputs are off. Always release the button to stop the pulse.
 // Test time is bounded in the interrupt. These are open-loop PWM estimates.
 #include <Arduino.h>
 #include <avr/pgmspace.h>
@@ -18,6 +20,8 @@
 constexpr uint8_t HOLD_PIN=2, FAULT_PIN=4, WAKE_PIN=7;
 // F_CPU / 510 / 32 = 980.392 Hz. Exactly 245 cycles per 249.9 ms pulse.
 constexpr uint16_t PULSE=32U*245U;
+constexpr uint16_t FRAME=6275U; // 200.015625 ms at 16 MHz.
+static_assert(LED_BUILTIN==13 && FRAME<PULSE, "Uno timing mark");
 const int8_t sineTable[32] PROGMEM={
   0, 25, 49, 71, 90, 106, 117, 125, 127, 125, 117, 106, 90, 71, 49, 25,
   0, -25, -49, -71, -90, -106, -117, -125, -127, -125, -117, -106, -90, -71, -49, -25
@@ -34,6 +38,7 @@ static inline void neutral() {
 
 static inline void park(char cause) {
   PORTD &= ~_BV(PD7); // sleep before changing PWM
+  PORTB &= ~_BV(PB5);
   neutral();
   running=false;
   reason=cause;
@@ -47,6 +52,8 @@ ISR(TIMER1_OVF_vect) {
   if (port&_BV(PD2)) { park('R'); return; }
   if (!(port&_BV(PD4))) { park('F'); return; }
   if (!remaining) { park('T'); return; }
+  if (remaining==PULSE) PORTB |= _BV(PB5);
+  if (remaining==PULSE-FRAME) PORTB &= ~_BV(PB5);
   remaining--;
   uint8_t i=phase;
   phase=(i+1)&31;
@@ -65,6 +72,8 @@ bool released=false;
 void setup() {
   digitalWrite(WAKE_PIN,LOW);
   pinMode(WAKE_PIN,OUTPUT);
+  digitalWrite(LED_BUILTIN,LOW);
+  pinMode(LED_BUILTIN,OUTPUT);
   pinMode(FAULT_PIN,INPUT_PULLUP);
   pinMode(HOLD_PIN,INPUT_PULLUP);
   pinMode(9,OUTPUT); pinMode(10,OUTPUT);
@@ -82,6 +91,7 @@ void setup() {
   }
   Serial.begin(115200);
   Serial.println(F("Dry loop only. Release to arm. 1/2/4 = 0.08/0.16/0.32 A est."));
+  Serial.println(F("L = 0.20 s camera mark. Dark does not mean off."));
   Serial.println(F("Hold + f/r/s/a/b = -90/+90/0/A/B, 250ms. Release or x stops."));
 }
 void loop() {

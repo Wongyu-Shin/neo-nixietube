@@ -9,7 +9,14 @@ import { initialize, total, valueOf } from "../app/build/bill"
 import { bits, draw, hex, order, patterns, scan, sketch } from "../app/matrix/scan"
 import wire from "../app/data/wire.json"
 import bank from "../app/data/bank.json"
-import { compareBlocks, parseBlocks, torque, displacement } from "../app/fountain/physics"
+import {
+  compareBlocks,
+  parseBlocks,
+  torque,
+  displacement,
+  travel,
+  requiredRadius,
+} from "../app/fountain/physics"
 import { match } from "../app/fountain/test/match"
 import { inventory, ignition, cases } from "../app/fountain/charge"
 import { areaBudget, decay } from "../app/fountain/waves/frequency"
@@ -91,9 +98,9 @@ test("exported LED sketch and the 64 single-dot states", () => {
   expect(draw("0xFe")).toBeNull()
 })
 test("open circuit, sign reversal, common drift and resolution floor", () => {
-  expect(torque(0, "f").deg).toBeCloseTo(9.755, 2)
-  expect(torque(0, "r").deg).toBeCloseTo(-torque(0, "f").deg)
-  expect(torque(16, "열린 고리").deg).toBe(0)
+  expect(torque(0, "f").nm).toBeCloseTo(0.17085, 5)
+  expect(torque(0, "r").nm).toBeCloseTo(-torque(0, "f").nm)
+  expect(torque(16, "열린 고리").nm).toBe(0)
   expect(parseBlocks("1,2,3")).toBeNull()
   const valid = parseBlocks("10 -10 -10 10 0 0 0 0\n".repeat(3))!
   expect(compareBlocks(valid, 1).clear).toBe(true)
@@ -159,6 +166,7 @@ test("unknown costs remain visible and shared delivery is charged only once", ()
     bench: 35100,
     alloy: 3028310,
     quote: 209230,
+    small: 209230,
   }
   for (const [id, amount] of Object.entries(costs)) {
     const bill = total(initialize(id), {})
@@ -169,4 +177,23 @@ test("unknown costs remain visible and shared delivery is charged only once", ()
   expect(total(parts, {}).ship).toBe(2700)
   const ic = parts.find((x) => x.key === "ic")!
   expect(total(parts, { ic: { ...valueOf(ic), qty: 6 } }).ship).toBe(0)
+})
+
+test("moving loop, both directions and each height match the independent ODE calculation", () => {
+  const rows = readFileSync("workshop/public/plans/loop-height.csv", "utf8").trim().split(/\r?\n/).slice(1)
+  expect(rows).toHaveLength(48)
+  for (const line of rows) {
+    const [lift, center, amps, T, remaining, , start, fwd, rev] = line.split(",").map(Number)
+    expect(center).toBeCloseTo(12.1 + lift)
+    expect(torque(0, "f", amps, 0.01, lift / 4).nm).toBeCloseTo(start, 6)
+    expect(travel(0, "f", amps, 0.01, lift / 4, T, remaining)).toBeCloseTo(fwd, 4)
+    expect(travel(0, "r", amps, 0.01, lift / 4, T, remaining)).toBeCloseTo(rev, 4)
+    const r = requiredRadius(fwd, 2)!
+    expect(3 * displacement([0, 0], [r, 0], [r, 0], 2)!.uncertainty).toBeLessThan(Math.abs(fwd))
+    expect(3 * displacement([0, 0], [r - 1, 0], [r - 1, 0], 2)!.uncertainty).toBeGreaterThanOrEqual(
+      Math.abs(fwd),
+    )
+  }
+  expect(travel(0, "열린 고리", 0.32, 0.01, 0, 1, 0.5)).toBe(0)
+  expect(requiredRadius(0, 2)).toBeNull()
 })

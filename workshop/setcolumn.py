@@ -104,13 +104,20 @@ def mount(s, m):
     circuit(s, "Filament", [(cable, False)], 0.062, m["thread"], "thread", sides=6)
     if s.view == "loop":
         return
-    s.pin("Rear post", (0.0, 41.0, 18.0), 2.7, 57.0, m["resin"], 0.25, "holder")
-    s.box("Cross arm", (0.0, 20.5, 47.0), (7.5, 44.0, 3.8), m["resin"], 0.45, "holder")
-    s.box("Support base", (0.0, 41.0, -8.55), (26.0, 12.0, 4.1), m["resin"], 0.4, "holder")
+    body("arm", m["resin"], "holder")
+    body("foot", m["carbon"], "holder")
     s.pin("Lock", (0.0, 0.0, 49.5), 2.5, 2.7, s.amber, 0.19, "holder")
     for k in range(2):
         o = s.box("Axis", (0, 0, 50.86), (2.75, 0.14, 0.04), m["carbon"], 0.015, "holder")
         o.rotation_euler.z = k * pi * 0.5
+    # The arm and suspended loop move as a unit. The thread stays the same length.
+    lift = s.state if s.view == "lift" else 0
+    for obj in list(s.scene.objects):
+        if obj.get("group") in ("holder", "rotor", "thread"):
+            obj.location.z += lift
+    for j in range(3 if s.view == "glb" else lift // 4):
+        shim = body("shim", m["ochre" if j != 1 else "linen"], "shim", j + 1)
+        shim.location.z = 4 * j
 
 
 def vessel(s, m):
@@ -429,8 +436,10 @@ def gallery(s, dry):
         s.panel((66.0, 64.0, 79.0), 83.0, 96.0, 45000, (1.0, 0.938, 0.84), target=(0.0, 2.0, 0.0))
         if s.view == "measure":
             s.camera((0.0, 235.0, 0.0001), (0.0, 12.95, 0.0), 30.0, 1.0)
+        elif s.view == "lift":
+            s.camera((186.0, 76.0, 33.0), (0.0, 17.5, -18.0), 108.0, 1.33, stop=20.0)
         elif s.view == "rig":
-            s.camera((78.0, 79.0, 108.0), (0.0, 17.0, -3.0), 86.0, 1.205, stop=16.0)
+            s.camera((100.0, 89.0, 117.0), (0.0, 13.0, -12.0), 104.0, 1.205, stop=16.0)
         elif s.view == "loop":
             s.camera((36.0, 92.0, 52.0), (0.0, 6.5, 0.0), 40.0, 1.26)
         elif s.view == "parts" and s.state == 1:

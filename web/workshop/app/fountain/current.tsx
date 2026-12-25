@@ -42,7 +42,7 @@ export function ObjectStudy() {
               ? "한 주기를 천천히 보기"
               : mode === "외관"
                 ? "세로로 세운 한 개의 용기"
-                : "하단에만 힘을 주는 구조"}
+                : "하단에 코일을 숨긴 구조"}
         </h3>
         <p>{hint[mode]}</p>
         {expanded && (
@@ -71,8 +71,8 @@ export function ObjectStudy() {
           ]}
         />
         <p className="small">
-          구동 3초와 감속 6초를 반복한 상태입니다. 본체 치수는 카탈로그, 안지름과 밸브·외장 형상은 배치
-          가정입니다. GLB에는 한 시점의 액면이 담깁니다.
+          금속이 한 각속도로 돈다고 보고 3초 구동과 6초 감속을 반복했습니다. 본체 치수는 카탈로그, 안지름과
+          밸브·외장 형상은 배치 가정입니다. GLB에는 한 시점의 액면이 담깁니다.
         </p>
       </div>
     </div>
@@ -104,7 +104,7 @@ export function Mirror() {
         onTimeUpdate={(ev) => seek(ev.currentTarget.currentTime)}
         onPlay={() => setPlay(true)}
         onPause={() => setPlay(false)}
-        aria-label="고정 카메라에서 본 액체 표면의 아홉 초. 외부 조명의 반사만 있습니다."
+        aria-label="한 각속도로 돌 때의 액체 표면을 계산한 아홉 초. 외부 조명의 반사만 있습니다."
       >
         <source src={url("/views/vortex.mp4")} type="video/mp4" />
         <source src={url("/views/vortex.webm")} type="video/webm" />
