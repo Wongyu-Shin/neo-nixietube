@@ -593,7 +593,10 @@ export default function Vessel() {
               합니다. 그 전에는 그릇 속 빛을 마찰전기 발광으로 부르지 않습니다.
             </p>
             <div className="actions">
-              <Go href="/fountain/poles/">받침과 고리 만들기</Go>
+              <Go href="/fountain/sole/">종이로 외장부터 세우기</Go>
+              <Go href="/fountain/poles/" quiet>
+                받침과 고리 만들기
+              </Go>
               <Go href="/fountain/coin/" quiet>
                 USB와 100원 두 장으로 시작
               </Go>

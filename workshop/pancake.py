@@ -97,12 +97,18 @@ def curvature(line):
     )
 
 
-def min_distance(q):
-    """Minimum on non-neighbouring segments of the polygonal centre line."""
-    dl = np.diff(q, axis=0)
+def min_distance(q, *others):
+    """Separation of nearby, non-neighbouring segments within and across wires."""
+    lines = (q, *others)
+    starts = np.vstack([line[:-1] for line in lines])
+    ends = np.vstack([line[1:] for line in lines])
+    dl = ends - starts
     lengths = np.linalg.norm(dl, axis=1)
     dist = np.cumsum(lengths) - lengths / 2
-    mid = (q[:-1] + q[1:]) / 2.0
+    if others:
+        # Keep both ends of distinct wires in the search even at the join.
+        dist += np.repeat(4.0 * np.arange(len(lines)), [len(line) - 1 for line in lines])
+    mid = (starts + ends) / 2.0
     # Triangle inequality: a pair closer than one pitch has midpoints
     # at most a pitch plus one maximum segment length apart.
     a, b = cKDTree(mid).query_pairs(PITCH + lengths.max() + 0.05, output_type="ndarray").T
@@ -114,7 +120,7 @@ def min_distance(q):
 
     v = dl[a]
     w = dl[b]
-    p = q[a] - q[b]
+    p = starts[a] - starts[b]
     A = dot(v, v)
     B = dot(v, w)
     C = dot(w, w)

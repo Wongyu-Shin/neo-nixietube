@@ -152,6 +152,13 @@ def bottle(path):
     compute("bottleprint")
 
 
+def sole(path):
+    compute("sole", path)
+    compute("solefield", path)
+    compute("solewire")
+    compute("soleprint")
+
+
 def coin(path):
     compute("probeform", path)
     compute("coin")
@@ -200,6 +207,7 @@ if __name__ == "__main__":
             bottle,
             probe,
             coin,
+            sole,
         ]
     }
     parser = argparse.ArgumentParser(description=__doc__)

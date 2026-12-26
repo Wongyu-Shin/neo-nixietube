@@ -137,6 +137,13 @@ export default function Build() {
               부터 합니다. 감압 없이 실온의 물을 씁니다.
             </p>
             <p>
+              <a className="source" href="../fountain/sole/">
+                하단 코일 받침
+              </a>
+              의 비례는 A4 한 장과 테이프로 살필 수 있습니다. 둘을 새로 준비하면 {price("silhouette")}
+              입니다. 선까지 감아 넣을 때는 {price("sole")}에 출력과 공구 실비가 추가됩니다.
+            </p>
+            <p>
               <b>USB로 동전부터 확인.</b>{" "}
               <a className="source" href="../fountain/coin/">
                 100원 두 장과 코일 하나

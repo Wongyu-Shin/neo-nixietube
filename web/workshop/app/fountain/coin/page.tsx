@@ -134,8 +134,12 @@ export default function Coin() {
               </p>
               <p>
                 세 쌍을 같은 방향으로 놓고 아래층부터 시작과 끝을 a와 b로 표시합니다. 첫 b를 둘째 a에, 둘째
-                b를 셋째 a에 잇습니다. 남은 두 끝이 1a와 1b입니다. 선 여섯 개를 앞쪽에 함께 고정합니다.
+                b를 셋째 a에 잇습니다. 첫 a와 셋째 b를 각각 1a와 1b로 부릅니다. 선 여섯 개를 앞쪽에 함께
+                고정합니다.
               </p>
+              <Go href="/fountain/sole/" quiet>
+                같은 선을 원통 아래에 넣어 보기
+              </Go>
               <Go href="/fountain/probe/#wind" quiet>
                 선의 경로와 절연 검사 보기
               </Go>

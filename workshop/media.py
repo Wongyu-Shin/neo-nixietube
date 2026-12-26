@@ -9,6 +9,13 @@ from . import PHOTO, PLANS
 
 # Object, view, image height, sample ceiling, and optional states
 PLATES = [
+    ("sole", "paper", 1290, 156),
+    ("sole", "inside", 1150, 148),
+    ("sole", "detail", 1100, 184),
+    ("sole", "slot", 982, 152),
+    ("sole", "back", 990, 128),
+    ("sole", "stack", 1190, 144),
+    ("sole", "seat", 985, 144),
     ("coin", "main", 1216, 144),
     ("coin", "mark", 828, 160),
     ("coin", "raised", 990, 148),
@@ -95,6 +102,7 @@ PLATES = [
     ("relay", "film", 864, 64, [0]),
 ]
 MODELS = [
+    "sole",
     "coin",
     "probe",
     "pair",

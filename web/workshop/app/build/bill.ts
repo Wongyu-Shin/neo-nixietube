@@ -143,6 +143,13 @@ export const parts: Item[] = [
     free: 300000,
   },
   {
+    key: "soleParts",
+    label: "받침 일곱 부품과 얇은 조각",
+    desc: "3D 출력 비용과 받침 조각, 아래 띠 실비를 합쳐 입력합니다. 빈 원통 모양만 볼 때는 필요 없습니다.",
+    unit: null,
+    ship: null,
+  },
+  {
     key: "divider",
     label: "680 Ω ¼ W 저항",
     desc: "681J · 5% 10개 묶음 한 번, 다섯 개 사용",
@@ -448,6 +455,22 @@ export const budgets = [
     print: 0,
     caption:
       "26 × 60 mm와 22 × 48 mm 두 후보를 대기 중에서 비교합니다. 같은 판매처의 기본 배송비를 한 번 가정했습니다. 병을 다른 병에 넣거나 감압하지 않습니다.",
+  },
+  {
+    key: "silhouette",
+    name: "종이 원통",
+    supply: "print tape",
+    print: 1,
+    caption:
+      "모양만 세워 보는 한 장입니다. 집에 있는 가위와 자를 쓰고 붙일 테이프가 있다면 보유를 누릅니다. 병과 선을 사지 않습니다.",
+  },
+  {
+    key: "sole",
+    name: "한 코일 받침",
+    supply: "print tape enamel soleParts tool",
+    print: 3,
+    caption:
+      "종이 원통, 조립 단면도, W1 도안과 구리선 6.30 m, 테이프입니다. 받침 출력물 일곱 개와 조각, 도구는 실비입니다. 실물 페라이트와 전원을 쓰지 않습니다.",
   },
   {
     key: "coin",

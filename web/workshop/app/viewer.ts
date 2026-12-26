@@ -31,6 +31,7 @@ export type Kind =
   | "bottle"
   | "probe"
   | "coin"
+  | "sole"
 export type Surface = { radii: number[]; line: number[]; ray?: number[][] }
 export type Settings = {
   digit: number
@@ -67,6 +68,7 @@ const centers: Record<Kind, number> = {
   bottle: 0,
   probe: 0,
   coin: 0,
+  sole: 0,
 }
 const wire = (key: Kind) => ["bank", "three", "pair", "cards", "rim"].includes(key)
 function liquid(o: Obj, { radii, line }: Surface) {
@@ -138,7 +140,7 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
     return
   }
   const scene = new THREE.Scene()
-  const dryFixture = kind === "probe" || kind === "coin"
+  const dryFixture = kind === "probe" || kind === "coin" || kind === "sole"
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" })
   const canvas = renderer.domElement
   renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -303,74 +305,85 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
   let swingSide = -1
   function home(pose: number) {
     const angle =
-      kind === "coin"
-        ? detail === "동전 확대"
-          ? [0.2, 0.64, 1]
-          : [0.49, 0.41, 1]
-        : kind === "probe"
-          ? detail === "두 판"
-            ? [0.5, 0.34, 1]
-            : [0.24, 0.92, 1]
-          : kind === "bottle"
-            ? detail === "구멍 확대"
-              ? [-0.18, 1, 0.33]
-              : [0.19, 0.39, 1]
-            : kind === "lateral"
-              ? detail === "표식"
-                ? [0.014, 0.018, 1]
-                : [0.25, 0.28, 1]
-              : freeSurface
-                ? detail === "외관"
-                  ? [0.19, 0.2, 1]
-                  : [0.1, 0.64, 1]
-                : kind === "rod"
+      kind === "sole"
+        ? detail === "원통"
+          ? [0.72, 0.32, 1]
+          : detail === "선 출구"
+            ? [-1, 0.24, 0.45]
+            : detail === "맞물림"
+              ? [0.02, 1, 0.17]
+              : [-0.48, 0.53, 1]
+        : kind === "coin"
+          ? detail === "동전 확대"
+            ? [0.2, 0.64, 1]
+            : [0.49, 0.41, 1]
+          : kind === "probe"
+            ? detail === "두 판"
+              ? [0.5, 0.34, 1]
+              : [0.24, 0.92, 1]
+            : kind === "bottle"
+              ? detail === "구멍 확대"
+                ? [-0.18, 1, 0.33]
+                : [0.19, 0.39, 1]
+              : kind === "lateral"
+                ? detail === "표식"
+                  ? [0.014, 0.018, 1]
+                  : [0.25, 0.28, 1]
+                : freeSurface
                   ? detail === "외관"
-                    ? [0.21, 0.21, 1]
-                    : detail === "시험대"
-                      ? [0.79, 0.49, 1]
-                      : detail === "한 코일"
-                        ? [0.68, 0.47, 1]
-                        : detail === "액면"
-                          ? [0.18, 0.59, 1]
-                          : [0.62, 0.9, 1]
-                  : kind === "scope"
-                    ? detail === "전체 배치"
-                      ? [0.83, 1.13, 1]
-                      : detail === "물과 눈금"
-                        ? [0.18, 0.13, 1]
-                        : [0.32, 0.52, 1]
-                    : kind === "swing"
-                      ? detail === "표식"
-                        ? [0, 0, 1]
-                        : swingSide > 0
-                          ? [-0.67, 0.32, 1]
-                          : [0.67, 0.32, 1]
-                      : detail === "광선"
-                        ? [-1, 0.03, 0.16]
-                        : kind === "paper"
-                          ? [0.29, 0.32, 1]
-                          : kind === "mock"
-                            ? [0.16, 0.5, 1]
-                            : vessel
-                              ? detail === "액면"
-                                ? [0.14, 0.91, 1]
-                                : kind === "beat"
-                                  ? detail === "단면"
-                                    ? [0.105, 0.092, 1]
-                                    : [0.3, 0.34, 1]
-                                  : kind === "wave"
-                                    ? [0.08, 0.26, 1]
-                                    : detail
-                                      ? [0.78, 0.54, 1]
-                                      : [0.29, 0.18, 1]
-                              : kind === "rig"
-                                ? [0.9, 0.72, 1]
-                                : kind === "matrix"
-                                  ? [0.26, 0.32, 1]
-                                  : kind === "liner"
-                                    ? [-0.75, 1.27, 0.64]
-                                    : [0.56, -0.34, 1]
-    const raw = [angle, [0, 0, 1], [1, 0, 0.00001], [0.1, 1, 0.05]][pose % 4]
+                    ? [0.19, 0.2, 1]
+                    : [0.1, 0.64, 1]
+                  : kind === "rod"
+                    ? detail === "외관"
+                      ? [0.21, 0.21, 1]
+                      : detail === "시험대"
+                        ? [0.79, 0.49, 1]
+                        : detail === "한 코일"
+                          ? [0.68, 0.47, 1]
+                          : detail === "액면"
+                            ? [0.18, 0.59, 1]
+                            : [0.62, 0.9, 1]
+                    : kind === "scope"
+                      ? detail === "전체 배치"
+                        ? [0.83, 1.13, 1]
+                        : detail === "물과 눈금"
+                          ? [0.18, 0.13, 1]
+                          : [0.32, 0.52, 1]
+                      : kind === "swing"
+                        ? detail === "표식"
+                          ? [0, 0, 1]
+                          : swingSide > 0
+                            ? [-0.67, 0.32, 1]
+                            : [0.67, 0.32, 1]
+                        : detail === "광선"
+                          ? [-1, 0.03, 0.16]
+                          : kind === "paper"
+                            ? [0.29, 0.32, 1]
+                            : kind === "mock"
+                              ? [0.16, 0.5, 1]
+                              : vessel
+                                ? detail === "액면"
+                                  ? [0.14, 0.91, 1]
+                                  : kind === "beat"
+                                    ? detail === "단면"
+                                      ? [0.105, 0.092, 1]
+                                      : [0.3, 0.34, 1]
+                                    : kind === "wave"
+                                      ? [0.08, 0.26, 1]
+                                      : detail
+                                        ? [0.78, 0.54, 1]
+                                        : [0.29, 0.18, 1]
+                                : kind === "rig"
+                                  ? [0.9, 0.72, 1]
+                                  : kind === "matrix"
+                                    ? [0.26, 0.32, 1]
+                                    : kind === "liner"
+                                      ? [-0.75, 1.27, 0.64]
+                                      : [0.56, -0.34, 1]
+    const raw =
+      kind === "sole"
+        ? [angle, [1, 0, 0.00001], [0, 0, 1], [0.01, 1, 0.01]][pose % 4]
+        : [angle, [0, 0, 1], [1, 0, 0.00001], [0.1, 1, 0.05]][pose % 4]
     camera.position.set(raw[0], raw[1], raw[2]).normalize().multiplyScalar(fov)
     camera.up.set(0, 1, 0)
     orbit.target.set(0, 0, 0)
@@ -416,67 +429,75 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
     if (focus !== detail) {
       detail = focus
       span =
-        kind === "coin"
-          ? detail === "동전 확대"
-            ? 0.03
-            : 0.081
-          : kind === "probe"
-            ? detail === "층 벌리기"
-              ? 0.042
+        kind === "sole"
+          ? detail === "원통"
+            ? 0.085
+            : detail === "층 분리"
+              ? 0.056
+              : 0.047
+          : kind === "coin"
+            ? detail === "동전 확대"
+              ? 0.03
               : 0.081
-            : kind === "bottle"
-              ? detail === "구멍 확대"
-                ? 0.024
-                : 0.093
-              : freeSurface
-                ? detail === "외관"
-                  ? 0.068
-                  : 0.0175
-                : kind === "lateral"
-                  ? detail === "전체 길이"
-                    ? 0.37
-                    : detail === "표식"
-                      ? 0.0087
-                      : 0.052
-                  : kind === "rod"
-                    ? detail === "액면"
-                      ? 0.021
-                      : detail === "외관"
-                        ? 0.069
-                        : detail === "바닥"
-                          ? 0.038
-                          : detail === "한 코일"
-                            ? 0.046
-                            : 0.079
-                    : kind === "scope"
-                      ? detail === "전체 배치"
-                        ? 0.221
-                        : detail === "물과 눈금"
-                          ? 0.044
-                          : 0.092
-                      : kind === "swing"
-                        ? detail === "전체"
-                          ? 0.123
-                          : detail === "표식"
-                            ? 0.03
-                            : 0.057
-                        : kind === "mock"
-                          ? 0.085
-                          : kind === "beat" && detail === "단면"
-                            ? 0.047
-                            : kind === "wave" && detail !== "액면"
-                              ? 0.044
-                              : detail === "광선"
-                                ? kind === "paper"
-                                  ? 0.065
-                                  : 0.058
-                                : detail === "액면"
-                                  ? 0.013
-                                  : kind === "rig"
-                                    ? 0.016
-                                    : 0.051
+            : kind === "probe"
+              ? detail === "층 벌리기"
+                ? 0.042
+                : 0.081
+              : kind === "bottle"
+                ? detail === "구멍 확대"
+                  ? 0.024
+                  : 0.093
+                : freeSurface
+                  ? detail === "외관"
+                    ? 0.068
+                    : 0.0175
+                  : kind === "lateral"
+                    ? detail === "전체 길이"
+                      ? 0.37
+                      : detail === "표식"
+                        ? 0.0087
+                        : 0.052
+                    : kind === "rod"
+                      ? detail === "액면"
+                        ? 0.021
+                        : detail === "외관"
+                          ? 0.069
+                          : detail === "바닥"
+                            ? 0.038
+                            : detail === "한 코일"
+                              ? 0.046
+                              : 0.079
+                      : kind === "scope"
+                        ? detail === "전체 배치"
+                          ? 0.221
+                          : detail === "물과 눈금"
+                            ? 0.044
+                            : 0.092
+                        : kind === "swing"
+                          ? detail === "전체"
+                            ? 0.123
+                            : detail === "표식"
+                              ? 0.03
+                              : 0.057
+                          : kind === "mock"
+                            ? 0.085
+                            : kind === "beat" && detail === "단면"
+                              ? 0.047
+                              : kind === "wave" && detail !== "액면"
+                                ? 0.044
+                                : detail === "광선"
+                                  ? kind === "paper"
+                                    ? 0.065
+                                    : 0.058
+                                  : detail === "액면"
+                                    ? 0.013
+                                    : kind === "rig"
+                                      ? 0.016
+                                      : 0.051
       model.position.copy(center).negate()
-      if (kind === "probe") model.position.y = -0.012
+      if (kind === "sole")
+        model.position.set(0, detail === "원통" ? -0.035 : detail === "층 분리" ? 0.002 : 0.014, 0)
+      else if (kind === "probe") model.position.y = -0.012
       else if (kind === "bottle") model.position.set(0, detail === "구멍 확대" ? -0.1 : -0.05, 0)
       else if (freeSurface) model.position.set(0, detail === "외관" ? -0.021 : -0.009, 0)
       else if (kind === "lateral")
@@ -565,6 +586,27 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
       o.visible = true
       m.emissive.setHex(0)
       m.emissiveIntensity = 1
+      if (kind === "sole") {
+        const open = detail === "층 분리"
+        if (k === "paper") o.visible = detail === "원통"
+        if (k === "shell") o.visible = detail === "원통" || detail === "선 출구" || detail === "맞물림"
+        if (k === "seat") o.visible = detail === "원통" || detail === "선 출구"
+        if (k === "ring-upper") o.visible = detail !== "코일"
+        if (open) {
+          const shift =
+            k === "ring-upper"
+              ? 28
+              : k === "ring-lower"
+                ? 3
+                : k === "post" || k === "wrap"
+                  ? 1
+                  : k === "coils"
+                    ? 4.5 + 6.5 * n
+                    : 0
+          o.position.y += shift * s.amount
+        }
+        continue
+      }
       if (freeSurface && shape) {
         if (k === "rock" || k === "wet") {
           const h = shape(s.turn)
