@@ -594,6 +594,9 @@ export default function Vessel() {
             </p>
             <div className="actions">
               <Go href="/fountain/poles/">받침과 고리 만들기</Go>
+              <Go href="/fountain/probe/" quiet>
+                USB로 코일 위치부터 읽기
+              </Go>
               <Go href="/fountain/poles/#lateral" quiet>
                 좌우 힘 시험
               </Go>

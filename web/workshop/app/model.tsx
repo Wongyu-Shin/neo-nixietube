@@ -26,6 +26,7 @@ const preview: Record<Kind, string> = {
   lateral: "lateral-wide",
   liner: "liner-full",
   bottle: "bottle-full",
+  probe: "probe-main",
 }
 const labels: Record<Kind, string> = {
   bank: "유리 열 층",
@@ -49,6 +50,7 @@ const labels: Record<Kind, string> = {
   lateral: "구리 고리와 눈금",
   liner: "종이 고리와 두 띠",
   bottle: "27 mm 구멍과 세 원통",
+  probe: "아래 코일과 측정 코일",
 }
 export function Model({
   kind,

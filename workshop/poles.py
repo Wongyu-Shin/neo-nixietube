@@ -49,6 +49,20 @@ class Rod:
         )
 
 
+@dataclass(frozen=True)
+class Winding(Rod):
+    # Twelve radial layers, six turns along the axis in each layer.
+    wire: float = 1.0
+    pitch: float = 1.1
+    rows: int = 12
+    layers: int = 6
+    shift: float = 10.0
+
+    @property
+    def offset(self):
+        return self.shift
+
+
 def circular(r, z, a):
     """H_r,H_z in air per ampere in a circular filament, excluding its axis."""
     p = (r + a) ** 2 + z * z
@@ -268,11 +282,11 @@ def cloud(g, density, nq=1):
     return np.vstack(points), np.hstack(charges)
 
 
-def direct(target, source, phase=1):
-    """H at points exterior to the prism. Includes all four cores."""
+def direct(target, source, phase=1, *, ring=True):
+    """H at points exterior to the prism. Optionally include all four cores."""
     pos, charge = source
     result = np.zeros(target.shape, complex)
-    for j in range(4):
+    for j in range(4 if ring else 1):
         loc = rotate(pos, j)
         delta = target[:, None, :] - loc
         result += np.einsum("ijk,ij,j->ik", delta, 1 / norm(delta) ** 3, charge) * 1j ** (j * phase)
@@ -286,15 +300,15 @@ def coil_A(r, z, a):
     return np.where(k2 < 1.0e-5, limit, result) * MU0 / (2 * pi)
 
 
-def potentials(b, c, modes, sites=None, nt=48):
-    """Horizontal vector potential per ampere, including the other 3 quadrants.
+def potentials(b, c, modes, sites=None, nt=48, *, ring=True):
+    """Horizontal vector potential per ampere, for one coil or its fourfold array.
 
     The vector potential of a magnetic charge q has a downward Dirac string.
     This gauge is regular throughout the liquid (above every tip).
     """
-    assert all((m - modes[0]) % 4 == 0 for m in modes)
+    assert not ring or all((m - modes[0]) % 4 == 0 for m in modes)
     phi = (np.arange(nt) + 0.5) * 2 * pi / nt
-    projection = np.exp(-1j * phi[:, None] * modes) * (4 / nt)
+    projection = np.exp(-1j * phi[:, None] * modes) * ((4 if ring else 1) / nt)
     w = np.cos(phi)
     h = np.sin(phi)
     start = 0.001 * c.offset

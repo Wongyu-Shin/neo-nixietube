@@ -157,6 +157,18 @@ python -m workshop.reproduce bottle "$D"
 - [발열을 낮춘 비교](retune.py)도 매번 정지 상태에서 시작합니다. `retune.csv`의 `fixed`는 4 W에서 고른 속도를 유지하고, `detail`은 그 속도와 낮은 열에서 찾은 최고점 ±0.15 Hz를 0.05 Hz 간격으로 비교합니다. `duration`은 그중 하나를 72주기까지 풀어 마지막 두 주기를 봅니다. 두 표 모두 `mean_mm`는 지점별 두 주기 전체 이동 폭의 평균, `all_min_cycle_mm`는 지점과 주기마다 따로 구한 폭의 최솟값입니다. [회귀 시험](tests/test_bottle.py)은 겹치는 조건과 에너지 수지, 젖는 면적, 종이 도안 배치를 대조합니다.
 - [산소 투과](../web/workshop/app/fountain/bottle/permeation.ts)는 공기 시료의 두 기체 보관 계산과 반응성 표면의 산소 유입 계산을 분리합니다. [수치 대조](../web/workshop/tests/bottle.test.ts)는 보관 논문의 이론값과 별도 시간 적분을 검사합니다. 특정 판매 마개의 누설률이나 합금의 수명으로 변환하지 않습니다.
 
+## USB에서 코일 두 개 읽기
+
+Python 환경에 더해 TypeScript를 바로 읽는 Node.js 22.18 이상을 씁니다. 여기서 생성한 `probeform.json`을 아래의 두 장면 명령에 `--only probe`를 붙여 사용합니다.
+
+```sh
+python -m workshop.reproduce probe "$D"
+```
+
+- [도면](probeform.py)은 72회와 24회 권선의 여덟 배치를 검사합니다. [나선 경로](pancake.py)와 [결합 계산](spirals.py)은 세 쌍의 2층 코일을 연결한 실제 길이와 선 사이 여유, 폐곡선의 자속 결합을 계산합니다. [동심 고리 근사](mutual.py)와 차이를 확인합니다.
+- [분포 전류](diffusion.py)는 선 단면마다 20개 셀을 사용합니다. 한 바퀴를 통과하는 총전류가 같도록 제한한 뒤 남는 자유도로 교류 저항과 진동 파형을 계산합니다. [파형 생성기](probereport.py)에서 이를 사용해 네 위치의 `dry-*.txt`를 만듭니다. 실제 측정 기록과 형식만 같습니다.
+- [오차 시험](probetest.py)은 별도로 저항과 인덕턴스를 한 값씩 둔 [간단한 회로](ringbench.py)에 치수·부품·잡음 오차를 줍니다. [웹 판독기](../web/workshop/app/fountain/probe/estimate.ts)를 그대로 실행해 일곱 조건을 각각 160세트씩 비교합니다. `single`과 `copper`는 같은 난수로 자극만 달리합니다. `lead`와 `mimic`은 배선에서 생길 수 있는 오판을 검사하는 반례입니다.
+
 ## 장면과 영상
 
 앞선 계산과 같은 `D`를 사용합니다. [media.py](media.py)에 장면별 해상도와 Cycles 샘플 수를 지정했습니다. Metal을 지원하지 않는 환경에서는 CPU로 렌더링할 수 있습니다.
@@ -176,7 +188,7 @@ Uno R3용으로 컴파일한 뒤 에뮬레이터로 명령 순서와 시간 제�
 
 ```sh
 arduino-cli core install arduino:avr@1.8.8
-for sketch in SpinLoop NeoPixels RodLoop; do
+for sketch in SpinLoop NeoPixels RodLoop RingRead; do
   mkdir -p "$D/$sketch"
   cp "web/workshop/public/plans/$sketch.ino" "$D/$sketch/"
   arduino-cli compile --fqbn arduino:avr:uno --build-path "$D/obj-$sketch" "$D/$sketch"
@@ -184,6 +196,9 @@ done
 npm install --prefix "$D" --no-save avr8js@0.21.0
 NODE_PATH="$D/node_modules" node workshop/tests/avr.cjs \
   "$D/obj-SpinLoop/SpinLoop.ino.hex" "$D/obj-NeoPixels/NeoPixels.ino.hex" "$D/obj-RodLoop/RodLoop.ino.hex"
+NODE_PATH="$D/node_modules" node workshop/tests/ring.cjs "$D/obj-RingRead/RingRead.ino.hex"
 ```
+
+[RingRead 검사](tests/ring.cjs)는 가상 보드의 핀 방향과 변환기 요청을 추적합니다. 명령 하나에 768회 취득, 취득마다 224클록 길이의 펄스 네 개, 한 점마다 16클록씩 변하는 지연을 대조합니다. 가상 변환기에는 계산한 값을 공급합니다.
 
 구리 고리용 코드는 A 출력 명령을 계산기와 대조합니다. 바닥 코일의 RodLoop는 기존 SpinLoop에서 파형과 중단 로직을 가져오며 4단계 설정을 받지 않도록 생성합니다. 버튼 해제·오류 핀·중단 문자·시간 초과 때 출력을 멈추는지 검사합니다. MAX7219는 실제로 전송된 행 주소와 바이트를 확인합니다. 시험대의 전류와 발열은 실측해야 합니다. [웹 측정기와 문서 검사](../web/README.md)는 배포 전에 별도로 실행합니다.

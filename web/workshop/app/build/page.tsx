@@ -137,6 +137,15 @@ export default function Build() {
               부터 합니다. 감압 없이 실온의 물을 씁니다.
             </p>
             <p>
+              <b>USB로 두 자리 비교.</b>{" "}
+              <a className="source" href="../fountain/probe/">
+                코일의 위치를 읽는 시험
+              </a>
+              은 {price("probe")}부터입니다. Uno 보드와 선, 구리선, 저항·축전기 묶음과 인쇄 세 장에
+              판지·테이프를 더했습니다. 틀, 기둥, 단자와 도구를 가진 경우에만 그대로 쓸 수 있는
+              비교액입니다. 병이나 구동 전원을 살 필요가 없습니다.
+            </p>
+            <p>
               <b>실험 장비.</b> 구리 고리 시험의 확인액은 {price("bench")}입니다.{" "}
               <a className="source" href="../fountain/poles/">
                 바닥에 세운 네 코일

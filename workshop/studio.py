@@ -20,6 +20,13 @@ DATA = WEB / "app/data"
 sys.path.insert(0, str(HERE))
 
 
+def bake():
+    rotation = Matrix.Rotation(-pi / 2, 4, "X")
+    for o in list(scene.objects):
+        o.data.transform(rotation @ o.matrix_basis)
+        o.matrix_basis = Matrix.Identity(4)
+
+
 def init():
     global scene
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -320,6 +327,10 @@ def build():
         import setrod
 
         setrod.build(sys.modules[__name__])
+    elif kind == "probe":
+        import setprobe
+
+        setprobe.build(sys.modules[__name__])
     elif kind == "bottle":
         import setbottle
 

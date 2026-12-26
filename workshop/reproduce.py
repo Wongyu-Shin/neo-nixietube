@@ -152,6 +152,14 @@ def bottle(path):
     compute("bottleprint")
 
 
+def probe(path):
+    compute("probereport")
+    compute("probetest", path)
+    compute("probeform", path)
+    compute("spirals")
+    compute("probeprint")
+
+
 def wall(path):
     compute("wallstudy")
     compute("wallplan")
@@ -183,6 +191,7 @@ if __name__ == "__main__":
             liner,
             clearance,
             bottle,
+            probe,
         ]
     }
     parser = argparse.ArgumentParser(description=__doc__)
