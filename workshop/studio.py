@@ -331,6 +331,10 @@ def build():
         import setsole
 
         setsole.build(sys.modules[__name__])
+    elif kind == "single":
+        import setsingle
+
+        setsingle.build(sys.modules[__name__])
     elif kind in ("probe", "coin"):
         import setprobe
 
@@ -412,6 +416,11 @@ def run(job):
                 o.data.clip_end = 10.0
             elif o != root and not o.parent:
                 o.parent = root
+        if kind == "single" and view.startswith("film"):
+            import setsingle
+
+            setsingle.movie(sys.modules[__name__])
+            return
         if view == "film" and kind in ("rock", "orbit"):
             import setrock
 
@@ -421,6 +430,11 @@ def run(job):
             import setcolumn
 
             setcolumn.movie(sys.modules[__name__])
+            return
+        if view == "studio":
+            import setsingle
+
+            setsingle.panorama(sys.modules[__name__])
             return
         scene.render.filepath = str(out / (stem + ".png"))
         bpy.ops.render.render(write_still=True)

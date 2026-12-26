@@ -159,6 +159,20 @@ def sole(path):
     compute("soleprint")
 
 
+def single(path):
+    compute("nozzle")
+    for name in (
+        "singlescan",
+        "singleruns",
+        "singlereport",
+        "singleload",
+        "singlelift",
+        "singleq",
+        "singletiming",
+    ):
+        compute(name, path)
+
+
 def coin(path):
     compute("probeform", path)
     compute("coin")
@@ -208,6 +222,7 @@ if __name__ == "__main__":
             probe,
             coin,
             sole,
+            single,
         ]
     }
     parser = argparse.ArgumentParser(description=__doc__)

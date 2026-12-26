@@ -9,6 +9,12 @@ from . import PHOTO, PLANS
 
 # Object, view, image height, sample ceiling, and optional states
 PLATES = [
+    ("single", "studio", 512, 256, [0]),
+    ("single", "hero", 1640, 264, [12]),
+    ("single", "glass", 1176, 224, [21]),
+    ("single", "side", 920, 224, [8]),
+    ("single", "dark0", 800, 224, [12, 24, 36]),
+    *[("single", f"film{i}", 800, 224, [0]) for i in range(4)],
     ("sole", "paper", 1290, 156),
     ("sole", "inside", 1150, 148),
     ("sole", "detail", 1100, 184),
@@ -102,6 +108,7 @@ PLATES = [
     ("relay", "film", 864, 64, [0]),
 ]
 MODELS = [
+    "single",
     "sole",
     "coin",
     "probe",
@@ -156,7 +163,7 @@ def convert(path, names, models):
 
 
 def movie(path, kind="column", target="vortex"):
-    count = 96 if kind in ("rock", "orbit") else 216
+    count = 96 if kind in ("rock", "orbit") or kind.startswith("single") else 216
     frames = [path / f"{kind}-film-{i}.png" for i in range(count)]
     for frame in frames:
         with Image.open(frame) as img:
@@ -271,10 +278,24 @@ def commands(path, selection, blender):
 
 def publish(path, selection=()):
     tasks = list(jobs(selection))
-    names = [f"{k}-{v}-{i}" for k, v, i, h, n in tasks if v != "glb"]
+    names = [
+        f"{k}{v[-1]}-film-{i}" if k == "single" and v.startswith("film") else f"{k}-{v}-{i}"
+        for k, v, i, h, n in tasks
+        if v not in ("glb", "studio")
+    ]
     models = [k for k, v, *_ in tasks if v == "glb"]
+    if "single" in models:
+        from .singlelight import CONTROL, publish as track
+
+        names.extend(f"single0-film-{j}" for j in CONTROL)
+        track(path)
     convert(path, names, models)
     for k, v, *_ in tasks:
+        if v == "studio":
+            name = k + "-studio.hdr"
+            shutil.copyfile(path / name, PHOTO / name)
+        if k == "single" and v.startswith("film"):
+            movie(path, k + v[-1], k + v[-1])
         if v == "film":
             movie(path, k, "vortex" if k == "column" else k)
 

@@ -1,0 +1,242 @@
+.sgExperiment {
+  margin-block: clamp(45px, 6.75vw, 98px);
+  padding-top: clamp(30px, 4vw, 68px);
+  border-top: 1px solid var(--line);
+}
+.sgExperiment > p:not(.small) {
+  max-width: 54em;
+}
+.sgExperiment .small {
+  color: var(--mute);
+}
+.sgExperiment .notes > div > p + p {
+  margin-top: 1em;
+}
+.sgSeries {
+  margin: 22px 0 25px;
+}
+.sgSeries > div {
+  position: relative;
+}
+.sgSeries img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 6px;
+}
+.sgSeries span {
+  border: 2.2px solid #ff944d;
+  box-shadow: 0 0 0 1px #311e18;
+  position: absolute;
+}
+.sgSeries figcaption {
+  margin-top: 10px;
+  font-size: 15px;
+  color: var(--mute);
+}
+.sgScan {
+  margin: 28px 0 32px;
+}
+.sgScan svg[role="img"] {
+  width: 100%;
+  max-height: 480px;
+  display: block;
+}
+.sgScan .numbers dd {
+  font-size: clamp(18px, 1.9vw, 28px);
+}
+.sgExperiment > p.small {
+  margin-top: 18px;
+}
+.oneCoil .leadSide .plate img {
+  max-height: min(70vh, 674px);
+}
+.oneCoil .lead h1 {
+  letter-spacing: -0.067em;
+}
+.oneCoil .numbers dd {
+  font-size: clamp(20px, 1.98vw, 29px);
+}
+.oneCoil .rkGauge svg {
+  max-height: 355px;
+}
+.oneCoil .part .notes {
+  margin-top: 16px;
+}
+.oneCoil .stack,
+.oneCoil .rkLayout .stack,
+.oneCoil .pair > * {
+  min-width: 0;
+}
+.oneCoil .rkGauge {
+  --line: #555d5d;
+}
+.oneCoil .sgFrequency svg,
+.oneCoil .sgPotential svg {
+  width: 100%;
+  font-size: 14px;
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.sgLift {
+  background: #1c2021;
+  border-radius: 10px;
+  padding: clamp(13px, 2.5vw, 32px);
+  margin: 0;
+}
+.sgLift svg {
+  width: 100%;
+  display: block;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.sgLift figcaption {
+  display: flex;
+  gap: 6px 18px;
+  flex-wrap: wrap;
+  color: #e9e8de;
+  font-weight: 500;
+  font-size: 14px;
+}
+.sgLift figcaption span:before {
+  display: inline-block;
+  content: "";
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 100%;
+  margin-right: 6px;
+  background: #fbae68;
+}
+.sgLift figcaption span + span:before {
+  background: #77d2c8;
+}
+.oneCoil #seal .board {
+  margin-block: 20px;
+}
+.oneCoil #seal .pad .numbers dd {
+  font-size: clamp(17px, 1.7vw, 23px);
+}
+.oneCoil .plan small {
+  white-space: nowrap;
+}
+.oneCoil #seal,
+.oneCoil #lift {
+  scroll-margin-top: 5rem;
+}
+.oneCoil #lift > p {
+  max-width: 48em;
+}
+.oneCoil #lift .pair {
+  margin-block: 28px;
+}
+.sgPotential {
+  background: #1c2021;
+  border: 1px solid #343c3b;
+  border-radius: 10px;
+  padding: clamp(16px, 2.8vw, 38px);
+  --mute: #c9cecc;
+}
+.oneCoil .shutter {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.78;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 9px;
+  background: #28292a;
+}
+.oneCoil .shutter img,
+.oneCoil .shutter svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.oneCoil .shutter > div {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  background: #f7f5eb;
+  box-shadow: 0 0 5px #1613139a;
+}
+.oneCoil .shutter > div:before,
+.oneCoil .shutter > div:after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 12px;
+  left: -3.5px;
+  background: #f7f5eb;
+}
+.oneCoil .shutter > div:after {
+  bottom: 0;
+}
+.sgGap {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  text-align: center;
+  font-size: 15px;
+}
+.sgGap div {
+  padding-block: 13px;
+  background: #96babe;
+  color: #15191a;
+}
+.sgGap div:nth-child(1),
+.sgGap div:nth-child(4) {
+  background: #e6dfd2;
+}
+.sgGap div:nth-child(2) {
+  background: #292d2f;
+  color: white;
+}
+.sgGap div:last-child {
+  background: #efaf70;
+}
+.sgBars {
+  display: grid;
+  gap: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.sgBar {
+  font-size: clamp(13px, 1.05vw, 16px);
+  display: grid;
+  grid-template-columns: minmax(6.5em, auto) minmax(0, 1fr) minmax(6em, auto);
+  gap: 12px;
+  align-items: center;
+}
+.sgBar > div {
+  width: 100%;
+  height: 10px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.sgBar i {
+  height: 100%;
+  display: block;
+  background: var(--accent);
+}
+.sgBar b {
+  text-align: right;
+  font-weight: 550;
+}
+.sgBar:first-child i {
+  background: #489090;
+}
+@media (max-width: 640px) {
+  .sgBar {
+    font-size: 13px;
+    gap: 6px;
+    grid-template-columns: 6.55em minmax(0, 1fr) 6.5em;
+  }
+  .oneCoil .leadSide .plate img {
+    max-height: 450px;
+  }
+  .oneCoil .numbers dd {
+    font-size: clamp(17px, 5.5vw, 23px);
+  }
+  .oneCoil .rkLayout .stack > .row .btn {
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+}

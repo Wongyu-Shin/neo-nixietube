@@ -11,8 +11,9 @@ type Film = {
   exposed: number[][]
   start: number
 }
-type Scene = { kind: "orbit" | "rock"; data: Film; speed: number }
+type Scene = { kind: "orbit" | "rock" | "single"; data: Film; speed: number; variant?: number }
 const alt = ["영상", "액면", "금속만", "외관"] as const
+const fullView = [...alt, "압력 경계", "코일"] as const
 const point = (angle: number, r: number) => [170 + r * Math.cos(angle), 146 - r * Math.sin(angle)]
 function arcs(angle: number, outer: number, inner: number, slots: number) {
   const a = (angle * 2 * Math.PI) / slots,
@@ -51,7 +52,11 @@ function Sector({
   const full = (j: number) => (j < angles ? j : 2 * angles - 1 - j)
   const k = full(i)
   const x = (j: number) => 22 + (j / frames) * 296
-  const y = (h: number) => 344 - (h - data.top.at(-1)!) * 54
+  const scale =
+    kind === "single"
+      ? Math.max(0.05, ...data.exposed.map((row) => Math.abs(row[k] - data.top.at(-1)!)))
+      : 0.8
+  const y = (h: number) => 344 - (h - data.top.at(-1)!) * (43 / scale)
   const path = [...data.exposed, data.exposed[0]].map((a, j) => x(j) + "," + y(a[k])).join(" ")
   const x1 = x(tick)
   const h = data.exposed[tick][k]
@@ -105,7 +110,7 @@ function Sector({
             {n(h, 3)} mm
           </text>
           <text x="170" y="178">
-            이동 폭 {n(data.width[k], 2)} mm
+            이동 폭 {n(data.width[k], kind === "single" ? 3 : 2)} mm
           </text>
         </g>
         <circle cx={mark[0]} cy={mark[1]} r="6" fill="white" stroke="#202222" strokeWidth="2" />
@@ -136,20 +141,30 @@ function Sector({
       />
       <p className="small">
         눈금이 있는 원을 눌러 위치를 바꿔 보세요. 주황은 정지선보다 높은 곳, 청록은 낮은 곳입니다. 아래
-        그래프는 선택한 한 구간의 실제 시간입니다.
+        그래프는 선택한 한 구간의 실제 시간입니다.{" "}
+        {kind === "single" && (
+          <>
+            점선은 정지 높이입니다. 세로 범위는 이 선에서 위아래로 {n(scale, 3)} mm씩입니다. 이동 폭은
+            마지막 두 주기에서 더 작은 왕복 폭입니다.
+          </>
+        )}
       </p>
     </div>
   )
 }
 
-export function Timeline({ kind, data, speed }: Scene) {
+export function Timeline({ kind, data, speed, variant = 0 }: Scene) {
   const { frames, angles } = data
   const orbit = kind === "orbit"
+  const single = kind === "single"
+  const target = (col: number) =>
+    data.exposed.reduce((best, row, j) => (row[col] > data.exposed[best][col] ? j : best), 0)
+  const movie = single ? "single" + variant : kind
   const sec = (t: number) => data.start + (2 * t) / (frames * speed)
   const west = orbit ? Math.floor(angles / 2) : angles - 1
   const [tick, set] = useState(0),
     [i, pick] = useState(0)
-  const [mode, choose] = useState<(typeof alt)[number]>("영상")
+  const [mode, choose] = useState<(typeof fullView)[number]>("영상")
   const [playing, play] = useState(false)
   const [issue, fail] = useState(false)
   const video = useRef<HTMLVideoElement>(null)
@@ -189,7 +204,7 @@ export function Timeline({ kind, data, speed }: Scene) {
       <div className="stack">
         <Choices
           label="원통 안의 장면"
-          items={alt}
+          items={single ? fullView : alt}
           value={mode}
           onChange={(v) => {
             seek(tick)
@@ -206,11 +221,13 @@ export function Timeline({ kind, data, speed }: Scene) {
             muted
             playsInline
             preload="metadata"
-            poster={view(kind + "-film-0")}
+            poster={view(movie + "-film-0")}
             aria-label={
-              orbit
-                ? "유리벽을 따라 파도가 두 바퀴 움직이는 계산 영상"
-                : "계산한 액체금속의 두 주기, 실제 시간의 13분의 1 속도"
+              single
+                ? "세로 원통 아래 단일 코일로 흔든 액면의 마지막 두 주기"
+                : orbit
+                  ? "유리벽을 따라 파도가 두 바퀴 움직이는 계산 영상"
+                  : "계산한 액체금속의 두 주기, 실제 시간의 13분의 1 속도"
             }
             onLoadedMetadata={(e) => {
               e.currentTarget.currentTime = (frame.current + 0.15) / 24
@@ -226,11 +243,11 @@ export function Timeline({ kind, data, speed }: Scene) {
             onPause={() => play(false)}
             onError={() => fail(true)}
           >
-            <source src={url("/views/" + kind + ".mp4")} type="video/mp4" />
-            <source src={url("/views/" + kind + ".webm")} type="video/webm" />
+            <source src={url("/views/" + movie + ".mp4")} type="video/mp4" />
+            <source src={url("/views/" + movie + ".webm")} type="video/webm" />
           </video>
         ) : (
-          <Model kind={kind} mode={mode} turn={tick} />
+          <Model kind={kind} mode={mode} turn={variant * frames + tick} />
         )}
         <div className="row">
           <button className="btn" type="button" onClick={toggle}>
@@ -249,10 +266,10 @@ export function Timeline({ kind, data, speed }: Scene) {
             ))
           ) : (
             <>
-              <button className="btn quiet" type="button" onClick={() => seek(42)}>
+              <button className="btn quiet" type="button" onClick={() => seek(single ? target(west) : 42)}>
                 왼쪽이 높을 때
               </button>
-              <button className="btn quiet" type="button" onClick={() => seek(66)}>
+              <button className="btn quiet" type="button" onClick={() => seek(single ? target(0) : 66)}>
                 오른쪽이 높을 때
               </button>
             </>
@@ -281,7 +298,9 @@ export function Timeline({ kind, data, speed }: Scene) {
         <p className="small">
           위치는 위에서 내려다본 방향입니다. 영상은 남쪽에서 봅니다. 실제 {n(2 / speed, 3)}초를 4초에 걸쳐
           보여줍니다. {orbit && "방향 단추는 높은 쪽이 그 방향에 가까워진 시점입니다."} 3D에서도 같은 높이를
-          씁니다. 저장하는 GLB에는 첫 장면만 들어 있습니다.
+          씁니다. 저장하는 GLB에는 {single ? "유리 1.25 W의 " : ""}첫 장면만 들어 있습니다.
+          {single &&
+            " 액면에서는 바깥병과 덮개를, 압력 경계에서는 받침과 뚜껑을 숨겼습니다. 코일 보기에서는 받침 안을 확인할 수 있습니다."}
         </p>
       </div>
       <Sector tick={tick} i={i} pick={pick} kind={kind} data={data} speed={speed} />

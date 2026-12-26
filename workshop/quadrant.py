@@ -26,7 +26,8 @@ TOP = 71.0
 
 
 class Surface:
-    def __init__(self, n, profile=None):
+    def __init__(self, n, profile=None, *, dt=DT):
+        self.dt = dt
         self.n = n
         self.step = 2 * pi / n
         self.phi = np.arange(n) * self.step
@@ -38,7 +39,8 @@ class Surface:
             self.r = np.linspace(0, R, 121)
         else:
             self.r, self.h = profile
-            assert self.h.shape == (FRAMES, n, len(self.r))
+            assert self.h.shape[1:] == (n, len(self.r)) and len(self.h) % 2 == 0
+        self.period = self.h.shape[0] // 2
         self.wall = self.h[:, :, -1]
         # Contact positions are interpolated from the computed Fourier
         # modes. No sector is assigned a sinusoidal motion.
@@ -48,18 +50,23 @@ class Surface:
         """Most recent withdrawal for each dry layer, scanning backward.
         A rising contact short-circuits all charge it touches. Stop after
         one revolution. Use measured time ordering at the render cadence."""
-        if not 0 <= j < PER:
+        if not 0 <= j < self.period:
             raise ValueError(j)
-        j += PER
+        j += self.period
         current = self.wall[j].copy()
-        for i in range(PER):
+        for i in range(self.period):
             high = self.wall[j - i - 1]
             low = self.wall[j - i]
             mask = high > current
             if np.any(mask):
                 length = np.maximum(high - low, 1.0e-15)
                 start = i + np.maximum(0.0, current - low) / length
-                yield current, np.maximum(current, high), np.where(mask, start, 0) * DT, (i + 1) * DT
+                yield (
+                    current,
+                    np.maximum(current, high),
+                    np.where(mask, start, 0) * self.dt,
+                    (i + 1) * self.dt,
+                )
                 current = np.maximum(high, current)
 
     def coverage(self, j, tau=np.inf):
@@ -159,14 +166,15 @@ class Barrel:
         self.j = j
         self.length = surface.n
         self.eps = eps
-        r, z = axes(scale, reach)
+        R, OUT, WALL, TOP, BASE, r, z = self.geometry(scale, reach)
+        self.radius, self.outer, self.thickness, self.top, self.base = R, OUT, WALL, TOP, BASE
         z = np.union1d(z, levels)
         self.r, self.z = r, z
         dr = np.diff(r)
         zz = z[:-1]
         rr = r[:-1, None]
         inside = (rr < R) & (zz >= 0) & (zz < BASE)
-        glass = (rr < OUT) & (zz >= -WALL) & (zz < TOP + WALL) & ~((rr < R) & (zz >= 0) & (zz < TOP))
+        glass, self.glass_volume = self.dielectric(rr, zz)
         eps_r = np.where(glass, eps, 1.0) * ~inside
         nodes = np.arange(len(r) * len(z)).reshape(len(r), len(z))
         cells = np.stack((nodes[:-1, :-1], nodes[1:, :-1], nodes[1:, 1:], nodes[:-1, 1:]), axis=-1)
@@ -187,7 +195,7 @@ class Barrel:
         # The upright wall is r=R and the outer glass face r=OUT.
         # A straight taper extends the contact displacement through the
         # glass. Outside its outer face the geometry stays fixed.
-        h = surface.h[j + PER]
+        h = surface.h[j + surface.period]
         dz = np.stack([np.interp(r, surface.r, row) for row in h]) - BASE
         dz *= np.clip((OUT - r) / WALL, 0.0, 1.0)
         warp = np.clip(np.minimum(self.Z / BASE, (BASE + 10.0 - self.Z) / 10.0), 0.0, 1.0)
@@ -221,6 +229,14 @@ class Barrel:
         self.A = A + self.collect(samples, K)
         self.A.eliminate_zeros()
 
+    def dielectric(self, rr, zz):
+        R, OUT, WALL, TOP = self.radius, self.outer, self.thickness, self.top
+        glass = (rr < OUT) & (zz >= -WALL) & (zz < TOP + WALL) & ~((rr < R) & (zz >= 0) & (zz < TOP))
+        return glass, pi * (OUT**2 * (TOP + 2 * WALL) - R**2 * TOP)
+
+    def geometry(self, scale, reach):
+        return R, OUT, WALL, TOP, BASE, *axes(scale, reach)
+
     def collect(self, indices, K):
         left, right = np.broadcast_arrays(indices[..., None], indices[..., None, :])
         return sheet_matrix(K, left, right, self.length * self.size)
@@ -230,7 +246,7 @@ class Barrel:
         # For 60° full arcs the endpoints are included on all refinement grids.
         pads = np.zeros(self.y.shape, dtype=np.int8)
         if angle > 0:
-            ring = (self.X == OUT) & (self.Z >= 2.0) & (self.Z <= 7.0)
+            ring = (self.X == self.outer) & (self.Z >= 2.0) & (self.Z <= 7.0)
             for i in range(4):
                 active = np.cos(self.s.phi - i * pi / 2) >= np.cos(np.deg2rad(angle * 0.5)) - 1.0e-12
                 pads[active[:, None] & ring] = i + 1
@@ -261,10 +277,10 @@ class Barrel:
                 keep[:, :-1] += (1 - fraction) * deposit * gradient
                 keep[:, 1:] += fraction * deposit * gradient
         raw = np.zeros_like(self.y)
-        raw[:, self.band] = keep * R * self.s.step
+        raw[:, self.band] = keep * self.radius * self.s.step
         if voltage is not None:
             return raw
-        exact = self.s.coverage(self.j, tau) * R * self.s.step
+        exact = self.s.coverage(self.j, tau) * self.radius * self.s.step
         np.testing.assert_allclose(raw.sum(1), exact, rtol=2.0e-5, atol=1.0e-11)
         return raw
 
@@ -391,7 +407,8 @@ def check_linear(g):
     # Exactly integrate |grad z|² over the dielectric volumes. All dimensions
     # in mm. X and Y use an angular finite difference and converge to 1.
     V = pi * g.r[-1] ** 2 * (g.z[-1] - g.z[0])
-    glass = pi * (OUT**2 * (TOP + 2 * WALL) - R**2 * TOP)
+    R, BASE = g.radius, g.base
+    glass = g.glass_volume
     # Trapezoidal integral of 2πrh(r) on each meridian, with the same
     # piecewise linear radial profile as in the bilinear energy.
     r = g.r[g.r <= R]

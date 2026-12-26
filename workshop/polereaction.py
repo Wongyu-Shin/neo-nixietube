@@ -1,14 +1,15 @@
-"""Magnetic feedback from the current in the liquid through the four rods.
+"""Magnetic feedback from the current in the liquid through one or four rods.
 
 Project the vacuum response onto a small orthonormal basis for each
 azimuthal harmonic. The ferrite breaks continuous rotational symmetry.
-Consequently all retained orders with the same residue mod 4 are coupled.
+For four rods, only orders with the same residue mod 4 are coupled.
+One off-centre rod couples all orders.
 """
 
 from math import pi
 import numpy as np
 from .swirl import MU0, ring
-from .poles import normal_drive, panels, response, potentials, cloud, pair_L
+from .poles import normal_drive, panels, response, potentials, cloud, pair_L, linkage
 
 
 def gradient(r, z, a, m, base):
@@ -61,13 +62,13 @@ def incident(b, geometry, orders):
     return [np.vstack(out) for out in result]
 
 
-def return_map(b, g, modes, nt=40):
+def return_map(b, g, modes, nt=40, *, ring=True):
     """Map rod pole densities to face potentials. Strings run away from liquid."""
     x, y, z = g.xyz.T
     phi = (np.arange(nt) + 0.5) * 2 * pi / nt
     w = np.cos(phi)[:, None]
     h = np.sin(phi)[:, None]
-    weights = np.exp(-1j * np.outer(modes, phi)) * 4 / nt
+    weights = np.exp(-1j * np.outer(modes, phi)) * (4 if ring else 1) / nt
     A = np.zeros((len(b.r), len(modes), len(z)), complex)
     ru = x * w + y * h
     rv = -x * h + y * w
@@ -105,21 +106,30 @@ class DrivenMode:
 
 
 class Feedback:
-    def __init__(self, b, c, orders=(1, -3, 5, -7, 9), res=(12, 12, 3), nt=48, steps=8):
+    def __init__(self, b, c, orders=(1, -3, 5, -7, 9), res=(12, 12, 3), nt=48, steps=8, *, ring=True):
         self.c = c
         self.b = b
         self.orders = orders
         g = self.g = panels(c, *res)
-        self.phase = orders[0] % 4
-        R = response(g, c.mu, phase=self.phase)
-        drive = normal_drive(g, c, phase=self.phase)
+        self.ring = ring
+        # Four-coil impedances are expressed for two coils in series.
+        self.series = 2 if ring else 1
+        self.phase = orders[0] % 4 if ring else 0
+        # At unit relative permeability there is no interface and the
+        # induced pole density vanishes, including the reaction to eddy currents.
+        R = (
+            np.zeros((len(g.area) + 1, len(g.area)), complex)
+            if c.mu == 1
+            else response(g, c.mu, ring=ring, phase=self.phase)
+        )
+        drive = normal_drive(g, c, ring=ring, phase=self.phase)
         x = R @ drive
         self.bias = abs(x[-1]) / abs(drive).max()
         self.charge = x[:-1]
-        self.bare, _ = potentials(b, c, orders, nt=nt)
+        self.bare, _ = potentials(b, c, orders, nt=nt, ring=ring)
         self.P = [b.projection(m) for m in orders]
         self.direct = [b.inductance(m) for m in orders]
-        self.G = return_map(b, g, orders, nt)
+        self.G = return_map(b, g, orders, nt, ring=ring)
         self.H = incident(b, g, orders)
         self.response = R[:-1]
         self.source = [p(a + d @ self.charge) for p, a, d in zip(self.P, self.bare.T, self.G)]
@@ -159,7 +169,7 @@ class Feedback:
         self.normal = np.column_stack([h @ v for h, v in zip(self.H, self.basis)])
         d = np.vstack([v.conj().T @ g for v, g in zip(self.basis, self.G)]) @ self.response @ self.normal
         self.external = d
-        self.reciprocity = np.linalg.norm(d - d.T.conj()) / np.linalg.norm(d)
+        self.reciprocity = np.linalg.norm(d - d.T.conj()) / np.linalg.norm(d) if self.c.mu != 1 else 0.0
         self.input = np.concatenate([v.conj().T @ a for v, a in zip(self.basis, self.source)])
         h = np.zeros_like(d)
         for part, seq, y in zip(self.part, self.basis, op):
@@ -185,7 +195,7 @@ class Feedback:
         weights = abs(j) ** 2 / self.b.c.sigma
         watts = np.add.reduceat(weights, [p.start for p in self.part])
         torque = np.array(self.orders) * watts / (2 * pi * f - np.array(self.orders) * speed)
-        dZ = -1j * pi * f * np.vdot(self.input, j)
+        dZ = -1j * pi * f * np.vdot(self.input, j) * (2 / self.series)
         self._key = key
         self._vals = dict(j=j, torque=torque, watts=watts, added=dZ)
         return self._vals
@@ -201,17 +211,23 @@ class Feedback:
             expected = 1j * slip * self.b.c.sigma * (a + self.P[i](self.direct[i](v[i]) + self.G[i] @ q))
             error += np.linalg.norm(expected - v[i]) ** 2
             sum2 += np.linalg.norm(v[i]) ** 2
-        energy = 2 * u["added"].real - u["watts"].sum() - speed * u["torque"].sum()
+        energy = self.series * u["added"].real - u["watts"].sum() - speed * u["torque"].sum()
         return np.sqrt(error / sum2), energy
 
     @property
     def L(self):
         if self._L is None:
-            self._L = pair_L(self.c, cloud(self.g, self.charge), phase=self.phase)
+            src = cloud(self.g, self.charge)
+            if self.ring:
+                self._L = pair_L(self.c, src, phase=self.phase)
+            else:
+                self._L = linkage(
+                    self.c, *self.c.wind(), offset=self.c.offset * 0.001, core=src, ring=False
+                )
         return self._L
 
     def supply(self, f, watts, speed=0.0):
         q = self.match(f, speed)
-        A = np.sqrt(watts / (4 * self.c.R))
-        voltage = A * abs(2 * self.c.R - 2j * pi * f * self.L + q["added"])
-        return A, voltage, 2 * A * voltage
+        A = np.sqrt(watts / (self.series**2 * self.c.R))
+        voltage = A * abs(self.series * self.c.R - 2j * pi * f * self.L + q["added"])
+        return A, voltage, self.series * A * voltage

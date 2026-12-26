@@ -33,7 +33,7 @@ export default function Fountain() {
                 비교하기 위해, 금속이 한 덩어리로 돌 때와 바닥에서만 빨리 돌 때를 따로 계산했습니다.
               </p>
               <div className="actions">
-                <Go href="/fountain/vessel/">원통 바닥에 코일 숨기기</Go>
+                <Go href="/fountain/single/">바닥 코일 하나로 움직이기</Go>
                 <Go href="/fountain/rock/" quiet>
                   바닥에서 좌우로 밀기
                 </Go>

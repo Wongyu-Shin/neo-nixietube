@@ -6,8 +6,21 @@ export const radial = 121
 export const vertices = 96
 export const glbRadius = 12.996
 
-export function metalHeights(buffer: ArrayBuffer, kind: "rock" | "orbit" = "rock") {
-  const components = kind === "orbit" ? 2 * orders - 1 : orders
+export type WaveKind = "rock" | "orbit" | "single"
+const profiles = {
+  rock: { width: radial, radius: glbRadius, bands: orders, components: orders, count: frames, floor: 5 },
+  orbit: {
+    width: radial,
+    radius: glbRadius,
+    bands: orders,
+    components: 2 * orders - 1,
+    count: frames,
+    floor: 5,
+  },
+  single: { width: 97, radius: 11.496, bands: 24, components: 24, count: 4 * frames, floor: 9 },
+}
+export function metalHeights(buffer: ArrayBuffer, kind: WaveKind = "rock") {
+  const { width: radial, bands: orders, components, count: frames, floor } = profiles[kind]
   const data = new Float32Array(buffer)
   if (data.length !== frames * radial * components || !data.every(Number.isFinite))
     throw Error("액면 좌표에 누락이 있습니다.")
@@ -22,7 +35,7 @@ export function metalHeights(buffer: ArrayBuffer, kind: "rock" | "orbit" = "rock
     if (frame !== previous) {
       if (!Number.isInteger(frame) || frame < 0 || frame >= frames)
         throw RangeError("액면 화면 번호를 확인하세요.")
-      heights.fill(5)
+      heights.fill(floor)
       for (let j = 0; j < vertices; ++j)
         for (let m = 0; m < components; ++m) {
           const weight = angles[j * components + m],
@@ -35,7 +48,8 @@ export function metalHeights(buffer: ArrayBuffer, kind: "rock" | "orbit" = "rock
   }
 }
 
-export function vertex(x: number, z: number) {
+export function vertex(x: number, z: number, kind: WaveKind = "rock") {
+  const { width: radial, radius: glbRadius } = profiles[kind]
   const phi = (Math.round((Math.atan2(z, x) * vertices) / (2 * Math.PI)) + vertices) % vertices
   const r = Math.min(radial - 1, Math.round((Math.hypot(x, z) * (radial - 1)) / glbRadius))
   return phi * radial + r

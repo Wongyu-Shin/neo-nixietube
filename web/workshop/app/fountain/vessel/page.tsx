@@ -47,6 +47,9 @@ export default function Vessel() {
         </p>
         <div className="actions">
           <Go href="/fountain/orbit/">둘레를 도는 파도</Go>
+          <Go href="/fountain/single/" quiet>
+            코일 하나로 줄이면
+          </Go>
           <Go href="#load" quiet>
             압력과 내파 위험
           </Go>

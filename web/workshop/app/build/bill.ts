@@ -314,6 +314,14 @@ export const parts: Item[] = [
     ship: null,
   },
   {
+    key: "sample16",
+    label: "합금 16 g과 이송 여유분",
+    desc: "Ga 68.5 / In 21.5 / Sn 10 · 필요한 실험 횟수와 합금 성적서, 표면 이력, 판매 묶음 확인",
+    unit: null,
+    ship: null,
+    href: "https://hanarotr.co.kr/shop/high-purity-materials/high-purity-materials-alloys/high-purity-materials-alloys-lump/gallium-indium-tinga68-5-in21-5-sn10-lump/",
+  },
+  {
     key: "sample",
     label: "합금 20 g과 이송 여유분",
     desc: "Ga 68.5 / In 21.5 / Sn 10 · GA056100, 필요한 실험 횟수와 판매 묶음 확인",
@@ -513,6 +521,14 @@ export const budgets = [
       "치수와 구리 고리 시험부터 20 g 합금의 시설 내 시험까지 누적 견적입니다. 압력 용기는 비용 비교 후보입니다. 실험실이 용기를 포함해 견적을 주면 해당 행은 보유 처리합니다. 장기 봉입품 제작은 별도입니다.",
   },
   {
+    key: "single",
+    name: "한 코일과 내압병",
+    supply: "enamel rod charges SCV2660 depth sample16 drive shellGlass shellCap seal protected",
+    print: 0,
+    caption:
+      "시험실용 가상 구성입니다. 선 6.30 m를 감을 수 있는 한 묶음, 막대 한 개, 열린 내컵과 외병·마개를 셉니다. 전원, 열 차단과 실제 받침, 합금, 조립체 정격과 방호 비용을 확인하기 전에는 구입하지 않습니다. 무전원 종이 모형이나 네 코일 비교액은 더하지 않습니다.",
+  },
+  {
     key: "shell",
     name: "내압병 가격 비교",
     supply: stator + " rod charges SCV2660 depth sample drive shellGlass shellCap seal protected",
@@ -560,15 +576,17 @@ export function initialize(id: string) {
     .map((a) => ({
       ...a,
       quantity:
-        a.key === "print"
-          ? model.print
-          : a.key === "pin"
-            ? id === "cards"
-              ? 6
-              : id === "pair"
-                ? 9
-                : 11
-            : a.quantity || 1,
+        a.key === "rod" && id === "single"
+          ? 1
+          : a.key === "print"
+            ? model.print
+            : a.key === "pin"
+              ? id === "cards"
+                ? 6
+                : id === "pair"
+                  ? 9
+                  : 11
+              : a.quantity || 1,
     }))
 }
 export function valueOf(item: Item, e?: Input): Input {

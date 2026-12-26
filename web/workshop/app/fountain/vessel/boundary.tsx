@@ -85,14 +85,14 @@ export function Body() {
 }
 
 const configurations = ["열린 컵", "단일 앰플", "컵과 외부 용기"] as const
-export function Pressure() {
-  const [item, pick] = useState<(typeof configurations)[number]>("단일 앰플"),
+export function Pressure({ oneCoil = false }: { oneCoil?: boolean } = {}) {
+  const [item, pick] = useState<(typeof configurations)[number]>(oneCoil ? "컵과 외부 용기" : "단일 앰플"),
     [setting, choose] = useState(4)
   const open = item === configurations[0],
     double = item === configurations[2]
   const p = open ? 760 : setting,
-    d = double ? 60 : 26
-  const cap = double ? Math.PI * 3 * 3 * 10 : 30
+    d = oneCoil ? (double ? 27 : 23) : double ? 60 : 26
+  const cap = oneCoil ? (double ? 100 : 25) : double ? Math.PI * 3 * 3 * 10 : 30
   const a = loadAt(p, d, cap)
   const glass = "#b8d7dc",
     red = "#ff9159",
@@ -183,7 +183,7 @@ export function Pressure() {
               </g>
             ))}
           <rect x="126" y="266" width="226" height="51" rx="8" fill="#3e3d39" />
-          {[189, 289].map((x) => (
+          {(oneCoil ? [277] : [189, 289]).map((x) => (
             <g key={x}>
               <rect x={x - 15} y="271" width="30" height="41" rx="2" fill="#181919" />
               {[280, 286, 292, 298].map((y) => (
@@ -191,7 +191,7 @@ export function Pressure() {
               ))}
             </g>
           ))}
-          <text x="239" y="294" textAnchor="middle" fill="#fff">
+          <text x={oneCoil ? 192 : 239} y="294" textAnchor="middle" fill="#fff">
             공기
           </text>
           <path d="M14 291H120" stroke={blue} strokeDasharray="4 3" />
@@ -204,7 +204,7 @@ export function Pressure() {
           생략했습니다.
         </small>
       </div>
-      <div className="pad">
+      <div className="pad" data-result="pressure">
         <Choices label="압력을 받는 구조" items={configurations} value={item} onChange={pick} />
         {open ? (
           <p>
@@ -224,7 +224,9 @@ export function Pressure() {
             <p>
               {double
                 ? "열어 둔 컵의 안팎이 평형에 이르면 컵 유리에 걸리는 기체 차압은 0에 가깝습니다. 바깥 용기가 차압을 받습니다."
-                : "안지름 26 mm 원통의 바닥과 봉입부, 옆벽이 안팎 차이를 함께 감당합니다."}
+                : oneCoil
+                  ? "바닥과 옆벽, 봉입부가 압력 차를 감당해야 합니다. 23 mm는 가상의 원통 안지름입니다. 일반 내컵에 마개를 달아 감압할 수 있다는 뜻은 아닙니다."
+                  : "안지름 26 mm 원통의 바닥과 봉입부, 옆벽이 안팎 차이를 함께 감당합니다."}
             </p>
           </>
         )}
@@ -238,9 +240,13 @@ export function Pressure() {
         />
         <small>
           힘은 압력 차에 원의 면적을 곱한 값입니다. ΔpV는 빈 용기의 규모를 비교하는 수치입니다.{" "}
-          {double
-            ? "바깥 통의 유효 공간을 내경 60 mm, 높이 100 mm인 원통으로 가정했습니다."
-            : "30 mL는 비교용 용량입니다. 외관 그림의 유리 내부 부피는 별도로 확인합니다."}{" "}
+          {oneCoil
+            ? double
+              ? "27 mm는 병 입구를 기준으로 잡은 지름입니다. 실제 마개에 걸리는 힘은 밀봉선의 지름으로 구합니다. 100 mL는 외병의 공칭 용량입니다."
+              : "25 mL는 크기를 비교하기 위한 가정입니다. 안지름과 용량이 같아도 일반 내컵과 저압용 앰플의 정격은 다릅니다."
+            : double
+              ? "바깥 통의 유효 공간을 내경 60 mm, 높이 100 mm인 원통으로 가정했습니다."
+              : "30 mL는 비교용 용량입니다. 외관 그림의 유리 내부 부피는 별도로 확인합니다."}{" "}
           파편 에너지나 안전 한계로 쓸 수 없습니다.
         </small>
       </div>

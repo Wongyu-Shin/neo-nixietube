@@ -30,6 +30,7 @@ PAGES = (
     "fountain/probe",
     "fountain/coin",
     "fountain/sole",
+    "fountain/single",
     "fountain/light",
     "fountain/atmosphere",
     "fountain/wall",
@@ -127,6 +128,18 @@ def check():
             "내파",
             "발광",
         ),
+        "fountain/single": (
+            "반사광",
+            "내파",
+            "어닐링",
+            "8 mm",
+            "139,902원",
+            "1.25 W",
+            "전위차",
+            "압력 경계",
+            "4 Torr",
+            "192,444원",
+        ),
         "fountain/sole": ("9.20 mm", "10.5 mm", "18,140원", "4,000원", "0.0277 mm", "7.13 mm"),
         "fountain/coin": ("17.2 mm", "47.2 mm", "100원", "USB", "1.6 mm", "33,746원", "9.6 mm"),
         "fountain/probe": ("16.2 mm", "USB", "A0", "D4", "680 Ω", "192", "1.2%", "33,746원", "30 mm"),
@@ -152,8 +165,12 @@ def check():
         assert not re.search(rb"/Users/|/private/tmp/|/home/runner/", raw), target
         if target.suffix == ".glb":
             check_glb(target)
+        if target.suffix == ".hdr":
+            assert raw.startswith(b"#?RADIANCE\n") and b"-Y 512 +X 1024\n" in raw[:100], target
         if target.name == "orbit-surface.f32":
             assert len(raw) == 96 * 63 * 121 * 4
+        if target.name == "single-surface.f32":
+            assert len(raw) == 4 * 96 * 24 * 97 * 4
         if target.name == "rock-surface.f32":
             assert len(raw) == 96 * 32 * 121 * 4
         if target.suffix == ".pdf":

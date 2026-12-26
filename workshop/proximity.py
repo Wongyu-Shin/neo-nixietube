@@ -51,12 +51,14 @@ def locations(c, ntheta):
     return points, tangent, ds
 
 
-def neighbouring(xyz, c, phase):
+def neighbouring(xyz, c, phase, *, ring=True):
     """External H at a turn centre, excluding only that filament."""
     a, h = c.wind()
     x, y, z = xyz.T
     out = np.zeros_like(xyz, dtype=complex)
     for index, (i, j) in enumerate(((1, 0), (0, 1), (-1, 0), (0, -1))):
+        if index and not ring:
+            break
         dx = x - 0.001 * i * c.offset
         dy = y - 0.001 * j * c.offset
         r = np.hypot(dx, dy)
@@ -81,19 +83,21 @@ def reaction(xyz, branch, hz):
             xyz=np.repeat(p, 3, axis=0), N=np.tile(np.eye(3), (len(p), 1)), area=np.ones(len(p) * 3)
         )
         h = sum(mat @ j for mat, j in zip(incident(branch.b, obs, branch.orders), v)).reshape(-1, 3)
-        result.append(h + direct(p, src, phase=branch.phase))
+        result.append(h + direct(p, src, phase=branch.phase, ring=branch.ring))
     return np.vstack(result)
 
 
 def band(branch, hz, n=12):
-    """Four windings. Reflected sideband gives the same integral."""
+    """One winding or a fourfold array. Reflected sideband gives the same integral."""
     c = branch.c
     points, tangent, ds = locations(c, n)
-    B = MU0 * (neighbouring(points, c, branch.phase) + reaction(points, branch, hz))
+    B = MU0 * (neighbouring(points, c, branch.phase, ring=branch.ring) + reaction(points, branch, hz))
     parallel = abs(dot(B, tangent)) ** 2
     transverse = np.sum(np.abs(B) ** 2, axis=1) - parallel
     skin, p = factors(0.0005 * c.wire, hz)
-    return np.array([4 * c.R, 4 * c.R * (skin - 1), 4 * p * (ds @ transverse), 2 * p * (ds @ parallel)])
+    return (4 if branch.ring else 1) * np.array(
+        [c.R, c.R * (skin - 1), p * (ds @ transverse), 0.5 * p * (ds @ parallel)]
+    )
 
 
 def losses(base, signal, ntheta=12):
