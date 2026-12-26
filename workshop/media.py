@@ -47,6 +47,8 @@ PLATES = [
     ("orbit", "night", 1520, 220, [18]),
     ("orbit", "edge", 1120, 220, [18, 42]),
     ("orbit", "film", 800, 224, [0]),
+    ("bottle", "full", 1460, 176),
+    ("bottle", "through", 1110, 160),
     ("liner", "full", 1380, 144),
     ("liner", "seam", 1100, 156),
     ("lateral", "wide", 1050, 156),
@@ -103,6 +105,7 @@ MODELS = [
     "orbit",
     "lateral",
     "liner",
+    "bottle",
 ]
 
 

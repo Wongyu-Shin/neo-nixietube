@@ -1,3 +1,4 @@
+import { baseArea } from "../convection"
 import d from "../../data/liner.json"
 import base from "../../data/orbit.json"
 
@@ -70,26 +71,12 @@ export function drive(index: number) {
 // Reference DC copper loss at 20 °C. h combines natural convection and radiation.
 // Outer area represents the side and top annulus of a simple cylinder in metres.
 export function envelope(index: number, rise: number, h: number, diameter: number, includeGlass: boolean) {
-  if (!(diameter >= 30 && rise > 0 && h > 0)) throw new Error("외장 조건을 확인하세요.")
   const circuit = drive(index)
-  const radius = diameter / 2000,
-    H = 0.03475,
-    g = 0.015
-  const side = 2 * Math.PI * radius * H,
-    top = Math.PI * (radius ** 2 - g ** 2)
+  const g = 0.015
   const glass = includeGlass ? 2 * Math.PI * g * 0.074 + Math.PI * g ** 2 : 0
-  const area = side + top + glass
-  const watts = h * area * rise
-  const required = circuit.power / (area * rise)
-  const targetArea = circuit.power / (h * rise)
-  const targetRadius = Math.sqrt(Math.max(0, H * H + g * g + (targetArea - glass) / Math.PI)) - H
   const mass = circuit.wire * Math.PI * 0.25 ** 2 * 8.89
   return {
-    area,
-    watts,
-    required,
-    target: 2000 * Math.max(g, targetRadius),
-    margin: watts - circuit.power,
+    ...baseArea(diameter, 30, rise, h, circuit.power, glass),
     mass,
     rate: circuit.copper / (mass * 0.385),
     hotCopper: circuit.copper * (1 + 0.00393 * rise),

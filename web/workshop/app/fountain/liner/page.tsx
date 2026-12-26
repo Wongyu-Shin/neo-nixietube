@@ -117,6 +117,9 @@ export default function LinerPage() {
               평판 실험의 접촉각을 안지름 26 mm 전체에 대입한 가상 비교입니다. 합금 20 g, 심 끝에서 합금
               바닥까지 5 mm, 코일당 64회, 중심 주파수 4 kHz입니다. 이음매와 띠 두께는 다음 계산에 넣습니다.
             </p>
+            <Go href="/fountain/bottle/#bore" quiet>
+              컵 지름에 맞춘 비교
+            </Go>
             <Go href="/fountain/orbit/#drive" quiet>
               코일 네 개로 물결을 만드는 원리
             </Go>

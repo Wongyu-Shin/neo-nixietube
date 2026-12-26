@@ -29,6 +29,7 @@ export default function Vessel() {
         trail={[
           ["form", "외관"],
           ["load", "압력과 품질"],
+          ["fit", "병 입구"],
           ["measure", "원통 실측"],
           ["wet", "금속의 폭"],
           ["field", "숨긴 코일"],
@@ -231,6 +232,30 @@ export default function Vessel() {
             <Go href="/fountain/atmosphere/" quiet>
               처음에 압력을 맞춘다면
             </Go>
+          </div>
+        </div>
+        <div className="space pair center" id="fit">
+          <Plate
+            name="bottle-full"
+            alt="27 mm 구멍 아래의 청록색 종이 원통과 양옆의 주황색과 황토색 원통"
+          />
+          <div className="stack">
+            <h3>더 저렴한 바깥 병에 내컵을 넣으면</h3>
+            <p>
+              진공용으로 만든 DURAN pressure plus+ 100 mL의 국내 몸통 가격은 14,690원입니다. 병에 적힌 GL
+              45는 나사 규격입니다. 이 병이 따르는 치수 표준에서 100 mL 병의 목 안지름은 최소 27 mm입니다.
+              30 mm 내컵이 들어간다고 보장할 수 없습니다.
+            </p>
+            <p>
+              입구가 27 mm라면 폭 26 mm인 내컵을 골라도 한쪽에 0.5 mm만 남습니다. 유리끼리 끼워 보지 말고
+              종이 도안에서 걸리는 곳을 확인하세요. 마개와 밸브를 갖춘 완성품의 정격도 필요합니다.
+            </p>
+            <div className="actions">
+              <Go href="/fountain/bottle/">세 크기의 원통 비교</Go>
+              <Go href="/fountain/bottle/#cost" quiet>
+                병과 마개를 따로 계산하기
+              </Go>
+            </div>
           </div>
         </div>
         <Bottle />

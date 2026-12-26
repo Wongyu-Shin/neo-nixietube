@@ -146,6 +146,12 @@ def clearance(path):
     compute("clearance", path)
 
 
+def bottle(path):
+    compute("bore", path)
+    compute("retune", path)
+    compute("bottleprint")
+
+
 def wall(path):
     compute("wallstudy")
     compute("wallplan")
@@ -176,6 +182,7 @@ if __name__ == "__main__":
             orbit,
             liner,
             clearance,
+            bottle,
         ]
     }
     parser = argparse.ArgumentParser(description=__doc__)

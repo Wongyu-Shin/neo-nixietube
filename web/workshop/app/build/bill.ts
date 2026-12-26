@@ -1,3 +1,5 @@
+import { cups, bottle, closure } from "../fountain/bottle/catalog"
+
 export type Item = {
   key: string
   label: string
@@ -196,10 +198,48 @@ export const parts: Item[] = [
     key: "openVial",
     label: "열린 유리병 한 개",
     desc: "삼우과학 SCV3075 · 세진과학 낱개, 캡 제외 사용. 기하 측정용이며 감압 금지",
-    unit: 760,
+    unit: cups[0].price,
     ship: 4000,
     free: 100000,
-    href: "https://sejinscience.com/goods/view?no=10887",
+    group: "sejin",
+    href: cups[0].shop,
+  },
+  ...cups.slice(1).map((s) => ({
+    key: s.id,
+    label: s.id + " 열린 병",
+    desc: "삼우과학 " + s.width + " × " + s.height + " mm · 세진과학 낱개. 캡은 빼고 대기압에서만 측정",
+    unit: s.price,
+    ship: 4000,
+    group: "sejin",
+    free: 100000,
+    href: s.shop,
+  })),
+  {
+    key: "shellGlass",
+    label: "진공용 병 몸통 가격 비교",
+    desc: "DURAN pressure plus+ 100 mL · 코랩샵 DU.21810240 낱개. 218102406과의 대응, 각인과 로트 확인. 일반 GL 45 병 제외",
+    unit: bottle.price,
+    ship: 3500,
+    group: "kolab",
+    free: 100001,
+    href: bottle.shop,
+  },
+  {
+    key: "shellCap",
+    label: "두 구멍 마개 가격 비교",
+    desc: "DURAN 1129750 · 4 Torr 조립체 정격 미확인. 가격 비교용으로만 포함",
+    unit: closure.price,
+    ship: 3500,
+    group: "kolab",
+    free: 100001,
+    href: closure.shop,
+  },
+  {
+    key: "seal",
+    label: "조립체 검증과 연결 부품",
+    desc: "마개와 관, 밀봉, 밸브, 고정·회수 부품의 실제 견적 및 조립체 정격 확인. 마개가 견적에 포함되면 위 비교 행 제외",
+    unit: null,
+    ship: null,
   },
   {
     key: "depth",
@@ -359,6 +399,14 @@ export const budgets = [
       "열린 병에 실온의 물만 사용합니다. 무전원 치수 시험으로 유리 외경과 몸통 안지름, 바닥의 간격을 확인합니다. 비슷한 병이 있다면 구입하지 않고 먼저 재도 됩니다.",
   },
   {
+    key: "vials",
+    name: "열린 병 두 크기",
+    supply: "SCV2660 SCV2248 depth",
+    print: 0,
+    caption:
+      "26 × 60 mm와 22 × 48 mm 두 후보를 대기 중에서 비교합니다. 같은 판매처의 기본 배송비를 한 번 가정했습니다. 병을 다른 병에 넣거나 감압하지 않습니다.",
+  },
+  {
     key: "bench",
     name: "구리 고리 시험",
     supply: stator,
@@ -381,6 +429,14 @@ export const budgets = [
     print: 2,
     caption:
       "치수와 구리 고리 시험부터 20 g 합금의 시설 내 시험까지 누적 견적입니다. 압력 용기는 비용 비교 후보입니다. 실험실이 용기를 포함해 견적을 주면 해당 행은 보유 처리합니다. 장기 봉입품 제작은 별도입니다.",
+  },
+  {
+    key: "shell",
+    name: "내압병 가격 비교",
+    supply: stator + " rod charges SCV2660 depth sample drive shellGlass shellCap seal protected",
+    print: 2,
+    caption:
+      "SCV2660 한 개와 구리 고리 시험, 내압병과 별매 마개를 더한 비교입니다. 병과 마개는 같은 배송으로 가정합니다. 압력과 치수 적합성이 미확인이므로 구매는 보류합니다. 다른 정격 조립체를 견적받으면 중복 품목은 빼고 입력하세요.",
   },
   {
     key: "neon",

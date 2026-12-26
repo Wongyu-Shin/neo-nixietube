@@ -320,6 +320,10 @@ def build():
         import setrod
 
         setrod.build(sys.modules[__name__])
+    elif kind == "bottle":
+        import setbottle
+
+        setbottle.build(sys.modules[__name__])
     elif kind == "liner":
         import setliner
 

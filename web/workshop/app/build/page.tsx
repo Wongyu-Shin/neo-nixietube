@@ -122,7 +122,7 @@ export default function Build() {
               확인합니다.
             </p>
           </Notes>
-          <Notes title="싸 보이지만 전체 비용을 바꾸는 세 가지">
+          <Notes title="작은 부품과 시험 장비를 함께 계산하는 이유">
             <p>
               <b>종이와 유리.</b> 판지와 테이프를 따로 배송받으면 종이 열 장의 확인액도 {price("cards")}
               입니다. 집에 있는 판지와 테이프를 쓸 때 절약 효과가 큽니다.
@@ -164,6 +164,31 @@ export default function Build() {
               </Out>
               는 미국 내 배송으로 제한되어 국내 예산에서 제외했습니다. 합금은 조성 외에 산소에 노출된 이력도
               확인합니다. 용기와 합금만 구매해도 별도의 봉입과 방호, 시험 비용이 남습니다.
+            </p>
+          </Notes>
+          <Notes title="몸통이 14,690원이면 저압 실험을 할 수 있을까요?">
+            <p>
+              실온에서 물을 쓸 열린 병은 26 mm와 22 mm 두 크기를 함께 주문한다고 가정하면 {price("vials")}
+              입니다. 측정 공구는 별도입니다.
+              <a className="source" href="../fountain/bottle/#paper">
+                {" "}
+                종이 도안
+              </a>
+              으로 크기를 먼저 볼 수 있습니다.
+            </p>
+            <p>
+              <Out href="https://www.kolabshop.com/shop/item.php?it_id=1542398039">100 mL 내압병</Out> 한
+              개에 <Out href="https://www.kolabshop.com/shop/item.php?it_id=1542388163">별매 마개</Out>와
+              기본 배송 한 번을 더하면 97,820원입니다. ‘내압병 가격 비교’에는 구리 고리 시험과 26 mm 병 한
+              개를 포함해 {price("shell")}이 잡힙니다. 마개와 밸브를 갖춘 조립체의 허용 차압과 누설률을
+              확인하지 못해 구입을 권하지 않습니다. 위 100형 외부 용기와는 별개로 검토하는 대안입니다.
+            </p>
+            <p>
+              <a className="source" href="../fountain/bottle/#cost">
+                병과 마개를 비교한 근거
+              </a>
+              에서 누락된 비용을 먼저 확인합니다. 이미 시험실에서 정격 조립체를 제공한다면 중복되는 항목은
+              보유로 처리합니다.
             </p>
           </Notes>
           <Notes title="10 g씩 세 개를 사면 해결될까요?">

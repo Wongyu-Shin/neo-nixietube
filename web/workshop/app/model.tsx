@@ -25,6 +25,7 @@ const preview: Record<Kind, string> = {
   orbit: "orbit-film-0",
   lateral: "lateral-wide",
   liner: "liner-full",
+  bottle: "bottle-full",
 }
 const labels: Record<Kind, string> = {
   bank: "유리 열 층",
@@ -47,6 +48,7 @@ const labels: Record<Kind, string> = {
   orbit: "한 바퀴 도는 물결",
   lateral: "구리 고리와 눈금",
   liner: "종이 고리와 두 띠",
+  bottle: "27 mm 구멍과 세 원통",
 }
 export function Model({
   kind,

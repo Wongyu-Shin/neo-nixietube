@@ -531,17 +531,21 @@ export default function OrbitPage() {
               items={[
                 ["열린 병 한 개와 배송", prices("fit")],
                 ["네 코일 시험 확인분", prices("rod")],
-                ["시험실 용기 후보 포함 누적", prices("lab")],
+                ["시험실 100형 포함 누적", prices("lab")],
+                ["내압병·마개 비교 누적", prices("shell")],
                 ["감압 조명 완성 비용", "산정 전"],
               ]}
             />
             <p className="small">
-              국내 구매 단위와 확인된 비용만 합산했습니다. 합금, 네 출력을 만드는 전원, 계측기, 방호와 시설
-              비용은 별도입니다. 인쇄할 종이띠와 실측 도구도 보유 여부에 따라 더합니다. 압력 용기 후보를
-              사더라도 바닥 두께, 열, 가스와의 적합성은 확인해야 합니다.
+              100형과 내압병은 별개 후보입니다. 각각 확인된 비용만 합산했습니다. 합금, 네 출력을 만드는
+              전원, 계측기, 방호와 시설 비용은 별도입니다. 인쇄할 종이띠와 실측 도구도 보유 여부에 따라
+              더합니다. 압력 용기 후보를 사더라도 바닥 두께, 열, 가스와의 적합성은 확인해야 합니다.
             </p>
             <div className="actions">
               <Go href="/fountain/vessel/#load">정격과 품질 검사</Go>
+              <Go href="/fountain/bottle/#bore" quiet>
+                좁은 컵의 이동 폭
+              </Go>
               <Go href="/build/?item=lab#price" quiet>
                 비용표 조정
               </Go>
