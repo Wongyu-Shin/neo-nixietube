@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Choices, Figures, Plans, Plan } from "../../ui"
 import { number as n, signed, plan } from "../../paths"
-import { analyse, judge, matched, type Result } from "./estimate"
+import { analyse, judge, matched, type Reading, type Result } from "./estimate"
 import { files, labels } from "./bench"
 
 type Mode = "도안 예제" | "내 기록"
@@ -11,7 +11,6 @@ type Entry = { error: string; result?: Result }
 const clear: Entry[] = [{ error: "" }, { error: "" }, { error: "" }, { error: "" }]
 const empty = ["", "", "", ""]
 const steps = [0, 1, 2, 3]
-const tags = ["A", "B", "C", "D"]
 const asPercent = (s: number) => n(Math.abs(100 * s), 2) + "%"
 const locations = ["오른쪽 +10", "가운데 0", "왼쪽 −10", "오른쪽 +10"]
 
@@ -23,9 +22,10 @@ function entry(data: string): Entry {
   }
 }
 
-function Trace({ result }: { result: Result }) {
-  const [key, change] = useState("A")
-  const { raw, corr, pair } = result.results[tags.indexOf(key)]
+export function Trace({ results }: { results: Reading[] }) {
+  const names = results.map((q) => q.key)
+  const [key, change] = useState<string>(names[0])
+  const { raw, corr, pair } = results.find((q) => q.key === key) ?? results[0]
   const toY = (value: number) => 112 - (86 * (value - corr.base)) / limit
   const limit = Math.max(
     10,
@@ -35,7 +35,7 @@ function Trace({ result }: { result: Result }) {
   const points = (v: number[]) => v.map((z, i) => toX(i) + "," + toY(z)).join(" ")
   return (
     <div className="stack">
-      <Choices label="볼 파형" items={tags} value={key} onChange={change} />
+      <Choices label="볼 파형" items={names} value={key} onChange={change} />
       <svg
         role="img"
         aria-label={key + " 신호의 네 번 평균을 점으로, 진동 계산을 선으로 그렸습니다."}
@@ -251,7 +251,7 @@ export function Reader() {
       </div>
       {result && (
         <div className="pair space">
-          <Trace result={result} />
+          <Trace results={result.results} />
           <div className="stack">
             <h3>
               {demo ? "예제" : "입력"} · {labels[slot]}

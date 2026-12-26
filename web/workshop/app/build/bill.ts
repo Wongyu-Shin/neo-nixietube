@@ -136,7 +136,7 @@ export const parts: Item[] = [
   {
     key: "enamel",
     label: "에나멜 구리선 1 mm",
-    desc: "UEW 100 g · 순길이 8.28 m 이상, 피복 지름과 굽힘 한계 확인. 옵션값과 최종 배송을 확인합니다.",
+    desc: "UEW 100 g · 동전 시험 6.30 m, 두 코일 8.28 m 이상, 피복 지름과 굽힘 한계 확인. 옵션값과 최종 배송을 확인합니다.",
     href: "https://m.jsenamel.com/goods/goods_view.php?goodsNo=1000000005",
     unit: 10000,
     ship: 4000,
@@ -448,6 +448,14 @@ export const budgets = [
     print: 0,
     caption:
       "26 × 60 mm와 22 × 48 mm 두 후보를 대기 중에서 비교합니다. 같은 판매처의 기본 배송비를 한 번 가정했습니다. 병을 다른 병에 넣거나 감압하지 않습니다.",
+  },
+  {
+    key: "coin",
+    name: "USB 동전 두 장",
+    supply: "print board tape uno usb enamel divider film drySupport dryWires tool tester",
+    print: 3,
+    caption:
+      "100원 두 장은 회수합니다. 큰 코일만 감고 1 mm 선 6.30 m를 사용합니다. 구리선 한 묶음과 인쇄 세 장을 각각 한 번만 셉니다. 절연 턱과 덮개는 판지로 시작합니다. 두 코일 시험을 이미 했다면 공용 부품은 보유로 바꿉니다.",
   },
   {
     key: "probe",

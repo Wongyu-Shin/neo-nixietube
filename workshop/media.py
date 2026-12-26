@@ -9,6 +9,9 @@ from . import PHOTO, PLANS
 
 # Object, view, image height, sample ceiling, and optional states
 PLATES = [
+    ("coin", "main", 1216, 144),
+    ("coin", "mark", 828, 160),
+    ("coin", "raised", 990, 148),
     ("probe", "main", 1320, 172),
     ("probe", "solo", 1130, 128),
     ("probe", "edge", 1050, 168),
@@ -92,6 +95,7 @@ PLATES = [
     ("relay", "film", 864, 64, [0]),
 ]
 MODELS = [
+    "coin",
     "probe",
     "pair",
     "bank",
@@ -216,7 +220,13 @@ def movie(path, kind="column", target="vortex"):
 def commands(path, selection, blender):
     # Bitmap textures are obtained from the exact A4 sheets used in the camera tool.
     path.mkdir(parents=True, exist_ok=True)
-    for kind, sheet in (("jig", "bend"), ("scan", "photo"), ("mock", "pod"), ("probe", "probe")):
+    for kind, sheet in (
+        ("jig", "bend"),
+        ("scan", "photo"),
+        ("mock", "pod"),
+        ("probe", "probe"),
+        ("coin", "coin"),
+    ):
         if not selection or kind in selection:
             subprocess.run(
                 [

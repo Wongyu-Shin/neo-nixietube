@@ -13,7 +13,52 @@ from setrod import materials
 from setcolumn import circuit
 
 
+def mount(s, base, m):
+    # Smooth blanks for the outer dimensions only. The field solver uses
+    # the mass-equivalent thickness instead of the full rim thickness.
+    surface = s.mat("Cupronickel blank", (0.63, 0.60, 0.52), 0.235, metal=1.0, grain=0.007, scale=57)
+    ivory = s.mat("Backing board", (0.72, 0.59, 0.38), 0.63, grain=0.035, scale=8.0)
+    for n in range(4):
+        s.turn(
+            "Card lip",
+            [
+                (12.7, 0.04),
+                (12.76, 0),
+                (15.94, 0),
+                (16, 0.06),
+                (16, 0.94),
+                (15.94, 1),
+                (12.76, 1),
+                (12.7, 0.94),
+            ],
+            ivory,
+            center=(0, 0, base + n),
+            group="lip",
+            smooth=False,
+        )
+    if s.view != "empty":
+        for i in range(2):
+            s.pin(
+                "Blank " + str(i),
+                (0, 0, base + 0.8 + 1.6 * i + (4.0 + 5.0 * i if s.view == "mark" else 0.0)),
+                12.0,
+                1.6,
+                surface,
+                0.105,
+                "blank",
+                i,
+            )
+    # In the assembly view the user can remove the marked cap.
+    if s.view in ("glb", "raised", "closed"):
+        s.pin("Insulating lid", (0, 0, base + 4.42), 16.0, 0.84, m["mark"], 0.10, "lid")
+        for j in (-1, 1):
+            s.box("Tape", (j * 12, 0, base + 4.905), (7.8, 6.0, 0.13), ivory, 0.04, "lid")
+            s.box("Tape", (j * 16, 0, base + 2.49), (0.18, 6.0, 4.9), ivory, 0.04, "lid")
+            s.box("Tape", (j * 19, 0, base + 0.07), (6.0, 6.0, 0.14), ivory, 0.04, "lid")
+
+
 def build(s):
+    coin = s.kind == "coin"
     m = materials(s)
     solid = json.loads((Path(s.out) / "probeform.json").read_text())
     parts = s.read("probeForm")
@@ -25,7 +70,9 @@ def build(s):
             lines[int(i)].append((float(x), float(y), float(z)))
     paper = s.mat("Paper template", (0.79, 0.77, 0.74), 0.79, grain=0.015, scale=13.0)
     ink = paper.node_tree.nodes.new("ShaderNodeTexImage")
-    ink.image = bpy.data.images.load(str(s.out / "sheet-probe.png"), check_existing=True)
+    ink.image = bpy.data.images.load(
+        str(s.out / ("sheet-coin.png" if coin else "sheet-probe.png")), check_existing=True
+    )
     paper.node_tree.links.new(
         ink.outputs["Color"], paper.node_tree.nodes["Principled BSDF"].inputs["Base Color"]
     )
@@ -37,7 +84,7 @@ def build(s):
     solo = s.view == "solo"
     bare = s.view in ("former", "spiral", "turns")
     spread = s.view == "apart"
-    deck = parts["height"] + (30.0 if up else 0.0)
+    deck = parts["height"] + (1.0 if coin else 0.0) + (30.0 if up else 0.0)
     extra = 16.0 if spread else 0.0
     for x, y in parts["legs"]:
         if bare:
@@ -45,12 +92,12 @@ def build(s):
         z = deck - 1.0
         s.box("Riser", (x, y, 0.5 * z), (10.0, 10.0, z), light, 0.18, "risers")
         if up:
-            for h in (15.2, 30.2):
+            for h in [16.2] if coin else [15.2, 30.2]:
                 s.box("Packing line", (x, y, h), (10.002, 10.002, 0.15), m["mark"], 0.02, "risers")
     for i, count in enumerate((72, 24)):
         if (solo or bare) and i:
             continue
-        axis = 10.0 if not i or s.view != "apart" else -10.0
+        axis = 0.0 if coin else 10.0 if not i or s.view != "apart" else -10.0
         base = (deck + extra) * i
         label = "pair" + str(count)
         if not bare:
@@ -69,6 +116,9 @@ def build(s):
             t.offset = -1
             t.thickness = 0.09
             t.material_offset = 1
+            if coin and i:
+                mount(s, base, m)
+                continue
             sign = 1 if i else -1
             s.box("Pair restraint", (axis, sign * 32.0, base + 7.7), (4.4, 4.0, 0.2), tape, 0.05, label)
             for side in (-1, 1):
@@ -131,7 +181,11 @@ def build(s):
         ((-49, 10, 116), 68, 70, 55300, (1.0, 0.91, 0.82)),
     ]:
         s.panel(pos, w, h, 1.3 * p, c, target=(0, 9, 0))
-    if s.view == "solo":
+    if coin and s.view == "mark":
+        s.camera((26.0, 85.0, 127.0), (0.0, 23.0, 1.0), 51.0, 1.50, stop=38)
+    elif coin and s.view == "main":
+        s.camera((81.0, 89.0, 165.0), (0.0, 9.0, 0.0), 126.0, 1.50, stop=30)
+    elif s.view == "solo":
         s.camera((17.0, 174.0, 92.0), (0.0, 3.0, 0.0), 105.0, 1.39, stop=29)
     elif s.view == "former":
         s.camera((64.0, 84.0, 98.0), (33.0, 3.6, 0.0), 67.0, 1.58, stop=36)

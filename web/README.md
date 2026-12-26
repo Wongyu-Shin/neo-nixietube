@@ -21,6 +21,7 @@ npm start
 
 - [paths.ts](workshop/app/paths.ts)가 파일 URL에 경로 접두어를 붙입니다. Next 링크는 설정한 접두어를 자동으로 사용합니다.
 - [app/data](workshop/app/data/)의 표는 계산기 입력입니다. 사용자의 사진과 [네 전극의 CSV](workshop/app/fountain/orbit/readout.ts)는 브라우저 안에서 읽습니다. [측정 도구](workshop/tests/instruments.test.ts), [둘레 방향 구동과 전하 판독](workshop/tests/orbit.test.ts), [좌우 구동과 3D 좌표 검사](workshop/tests/rock.test.ts), [바닥 코일 판독 테스트](workshop/tests/poles.test.ts), [진자 판독 테스트](workshop/tests/swing.test.ts)와 [접촉선 판독 테스트](workshop/tests/wall.test.ts)는 실제 배포에 쓰는 예제 파일을 다시 판독합니다.
+- [동전 시험](workshop/app/fountain/coin/)은 위판과 코일의 실측값, COIN1의 Q부터 U까지 다섯 묶음, 합금과 동전의 비교를 다룹니다. [검사](workshop/tests/coin.test.ts)는 예제와 오판 사례, 순서와 기준 전압 오류, 회로 전체와 시편 각각의 손실을 대조합니다.
 - [USB 코일 시험](workshop/app/fountain/probe/)은 3D 모형과 높이 계산, 네 위치의 자유 진동 기록을 연결합니다. [판독기 검사](workshop/tests/probe.test.ts)는 공개 파일을 처음부터 읽고 위치 뒤바뀜, 신호 누락, 잘못된 단자 연결, 배선에 의한 오판과 미확정 비용을 검사합니다.
 - [외병과 내컵](workshop/app/fountain/bottle/)은 종이 도안과 3D의 치수, 실측값 입력, 작은 컵의 접촉선, 받침 방열, 고무 고리 투과를 구분합니다. [계산기 검사](workshop/tests/bottle.test.ts)에서 종이 모형의 통과·회수 위치, 가격 합산, 기체 보관 실험과 산소 수지식을 대조합니다.
 - [내벽과 권선 손실](workshop/app/fountain/liner/)은 여섯 재료와 접촉선 분포, 종이 맞춤과 열수지를 비교합니다. [수치 대조](workshop/tests/liner.test.ts)는 두 바퀴에서 멎는 위치와 처음 전류에서의 추가 열을 확인합니다.

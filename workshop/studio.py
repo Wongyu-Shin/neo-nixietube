@@ -327,7 +327,7 @@ def build():
         import setrod
 
         setrod.build(sys.modules[__name__])
-    elif kind == "probe":
+    elif kind in ("probe", "coin"):
         import setprobe
 
         setprobe.build(sys.modules[__name__])

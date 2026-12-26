@@ -1,12 +1,13 @@
 // Equivalent-time damped sinusoid. Units are microseconds, kHz and microhenries.
 // Timing origin and gain are intentionally free. Never fit missing ADC points.
 const count = 192
-const order = ["A", "B", "C", "D"] as const
-type Letter = (typeof order)[number]
+const sets = { RING1: ["A", "B", "C", "D"], COIN1: ["Q", "R", "S", "T", "U"] } as const
+type Letter = (typeof sets)[keyof typeof sets][number]
 export type Block = { key: Letter; zero: number; first: number[]; second: number[] }
 
-export function readBlocks(input: string): Block[] {
-  if (input.length > 22000) throw Error("한 배치의 A·B·C·D만 붙여 넣어 주세요.")
+export function readBlocks(input: string, mode: keyof typeof sets = "RING1"): Block[] {
+  const order: readonly Letter[] = sets[mode]
+  if (input.length > 22000) throw Error(order.join("·") + " 묶음을 한 번씩만 붙여 넣어 주세요.")
   const lines = input
     .split(/\r?\n/)
     .map((row) => row.trim())
@@ -14,12 +15,16 @@ export function readBlocks(input: string): Block[] {
   const parsed = new Map<string, Block>()
   let i = 0
   while (i < lines.length) {
-    const head = /^RING1,([A-D]),(\d{3})$/.exec(lines[i++])
-    if (!head)
-      throw Error("첫 줄의 RING1,문자,기준값과 마지막 줄의 END,문자를 확인하세요. 시각 표시는 끕니다.")
-    const key = head[1] as Letter,
-      zero = Number(head[2])
+    const head = /^(RING1|COIN1),([A-DQ-U]),(\d{3})$/.exec(lines[i++])
+    if (!head || head[1] !== mode || !order.includes(head[2] as Letter))
+      throw Error(
+        "첫 줄의 " + mode + ",문자,기준값과 마지막 줄의 END,문자를 확인하세요. 시각 표시는 끕니다.",
+      )
+    const key = head[2] as Letter,
+      zero = Number(head[3])
     if (parsed.has(key)) throw Error(key + " 묶음이 두 번 나왔습니다.")
+    if (mode === "COIN1" && order[parsed.size] !== key)
+      throw Error(order[parsed.size] + "부터 측정 순서대로 넣어 주세요.")
     if (zero < 410 || zero > 614) throw Error(key + "의 전압 기준이 범위를 벗어났습니다.")
     const first: number[] = [],
       second: number[] = []
@@ -55,7 +60,7 @@ export function fit(x: number[]) {
   const slope = x.reduce((s, v, j) => s + (j - mid) * v, 0) / secondMoment
   const y = x.map((v, j) => v - centre - slope * (j - mid))
   const energy = y.reduce((s, v) => s + v * v, 0)
-  if (energy < 1) throw Error("진동이 없습니다. USB를 빼고 두 코일과 접속부를 확인합니다.")
+  if (energy < 1) throw Error("진동이 없습니다. USB를 빼고 코일과 접속부를 확인합니다.")
   const trial = (f: number, a: number) => {
     const dr = Math.exp(-a),
       cr = dr * Math.cos(omega * f),
@@ -140,23 +145,26 @@ export function contrast(a: number, b: number) {
   if (a <= 0 || b <= 0 || !Number.isFinite(a + b)) throw Error("두 값 모두 양수여야 합니다.")
   return (a - b) / (a + b)
 }
+export function measureBlock({ key, first, second, zero }: Block) {
+  const raw = first.map((v, j) => (v + second[j]) / 2)
+  const pair = [fit(first), fit(second)]
+  const corr = fit(raw)
+  const reasons: string[] = []
+  if ([corr, ...pair].some((v) => v.microH < 70 || v.microH > 140 || v.a < 0.0015 || v.a > 0.033))
+    reasons.push("주기 또는 감쇠가 예상 범위 밖입니다.")
+  if (corr.score < 0.86 || pair.some((v) => v.score < 0.78) || corr.amplitude < 6 || corr.worst > 7)
+    reasons.push("진동에 비해 잡음이나 이상치가 큽니다.")
+  if (Math.abs(corr.base - zero) > 8 || Math.abs(corr.tilt) * count > 8)
+    reasons.push("기준 전압이 바뀌었습니다.")
+  if (Math.abs(pair[0].f - pair[1].f) > 0.006 * corr.f)
+    reasons.push("두 번 잰 주파수가 0.6% 넘게 다릅니다.")
+  return { key, raw, pair, corr, reasons }
+}
+export type Reading = ReturnType<typeof measureBlock>
+
 export function analyse(input: string) {
   const parts = readBlocks(input)
-  const results = parts.map(({ key, first, second, zero }) => {
-    const raw = first.map((v, j) => (v + second[j]) / 2)
-    const pair = [fit(first), fit(second)]
-    const corr = fit(raw)
-    const reasons: string[] = []
-    if ([corr, ...pair].some((v) => v.microH < 70 || v.microH > 140 || v.a < 0.0015 || v.a > 0.033))
-      reasons.push("주기 또는 감쇠가 예상 범위 밖입니다.")
-    if (corr.score < 0.86 || pair.some((v) => v.score < 0.78) || corr.amplitude < 6 || corr.worst > 7)
-      reasons.push("진동에 비해 잡음이나 이상치가 큽니다.")
-    if (Math.abs(corr.base - zero) > 8 || Math.abs(corr.tilt) * count > 8)
-      reasons.push("기준 전압이 바뀌었습니다.")
-    if (Math.abs(pair[0].f - pair[1].f) > 0.006 * corr.f)
-      reasons.push("두 번 잰 주파수가 0.6% 넘게 다릅니다.")
-    return { key, raw, pair, corr, reasons }
-  })
+  const results = parts.map(measureBlock)
   const [a, b, c, d] = results.map((q) => q.corr.microH)
   const right = contrast(a, b),
     left = contrast(c, d)

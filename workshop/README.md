@@ -169,6 +169,17 @@ python -m workshop.reproduce probe "$D"
 - [분포 전류](diffusion.py)는 선 단면마다 20개 셀을 사용합니다. 한 바퀴를 통과하는 총전류가 같도록 제한한 뒤 남는 자유도로 교류 저항과 진동 파형을 계산합니다. [파형 생성기](probereport.py)에서 이를 사용해 네 위치의 `dry-*.txt`를 만듭니다. 실제 측정 기록과 형식만 같습니다.
 - [오차 시험](probetest.py)은 별도로 저항과 인덕턴스를 한 값씩 둔 [간단한 회로](ringbench.py)에 치수·부품·잡음 오차를 줍니다. [웹 판독기](../web/workshop/app/fountain/probe/estimate.ts)를 그대로 실행해 일곱 조건을 각각 160세트씩 비교합니다. `single`과 `copper`는 같은 난수로 자극만 달리합니다. `lead`와 `mimic`은 배선에서 생길 수 있는 오판을 검사하는 반례입니다.
 
+## 100원 두 장과 고정 코일
+
+```sh
+python -m workshop.reproduce coin "$D"
+```
+
+같은 버전의 Node.js가 필요합니다. 장면은 앞 단계의 `double-spiral.csv`와 이 단계의 `probeform.json`을 함께 씁니다. 아래 두 장면 명령에 `--only coin`을 붙이세요.
+
+- [시편 계산](coin.py)은 정지한 합금을 0, 동전 한 장부터 여섯 장까지를 1~6으로 저장합니다. 간격은 권선 외곽 윗면에서 동전 더미 또는 액체의 밑면까지입니다. 자유 진동의 변화량과 정현파 4,500 Hz 및 35,000 Hz에서의 힘·손실·단자 임피던스 변화를 따로 구합니다. [동전 검사](tests/test_coin.py)는 같은 행렬을 축소 없이 직접 풀고, 자기력을 상호 인덕턴스의 수치 미분으로도 확인합니다.
+- [판독기 검사](coincases.py)는 일곱 조건에 각각 160세트를 만들고 [웹 판독기](../web/workshop/app/fountain/coin/check.ts)에 넣습니다. 손실과 주파수만으로는 원인이 결정되지 않는 반례도 함께 보관합니다. 동전 시험에서는 `coin.pdf`, `probe-spiral.pdf`의 W1, `coin-circuit.pdf`만 씁니다. `RingRead.ino`의 Q~U를 사용합니다.
+
 ## 장면과 영상
 
 앞선 계산과 같은 `D`를 사용합니다. [media.py](media.py)에 장면별 해상도와 Cycles 샘플 수를 지정했습니다. Metal을 지원하지 않는 환경에서는 CPU로 렌더링할 수 있습니다.

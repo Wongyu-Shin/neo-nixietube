@@ -1,0 +1,83 @@
+.coinSource {
+  padding: 0;
+  min-width: 0;
+  border: 0;
+  margin: 0;
+}
+
+.coinSource[disabled] {
+  opacity: 0.65;
+}
+.coinRuler {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+  font-variant-numeric: tabular-nums;
+}
+.coinRuler h4 {
+  font-size: 0.96rem;
+  margin-bottom: 0.52rem;
+}
+.coinRuler [data-highlight] {
+  display: grid;
+  grid-template-columns: 3em 1fr;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.94rem;
+  min-height: 34px;
+}
+.coinRuler i {
+  display: block;
+  position: relative;
+  background: #e7e5de;
+  height: 13px;
+}
+.coinRuler b {
+  display: block;
+  height: 100%;
+  background: #8d938e;
+}
+.coinRuler em {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 1px;
+  background: #244d54;
+}
+.coinRuler [data-highlight="chosen"] b {
+  background: #d65d26;
+}
+.coinRuler [data-highlight="alloy"] b {
+  background: #22645e;
+}
+.coinRuler [data-highlight="chosen"],
+.coinRuler [data-highlight="alloy"] {
+  font-weight: 780;
+}
+.coinLab .numbers {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.coinLab .numbers dd {
+  font-size: clamp(20px, 1.9vw, 29px);
+}
+.coinLab .numbers dt {
+  line-height: 1.5;
+}
+@media (max-width: 580px) {
+  .coinRuler {
+    gap: 12px;
+  }
+  .coinRuler [data-highlight] {
+    grid-template-columns: 2.5em 1fr;
+    font-size: 0.87rem;
+  }
+  .coinLab .gridtable table {
+    font-size: 13px;
+  }
+  .coinLab .numbers {
+    column-gap: 10px;
+  }
+  .coinLab .numbers dd {
+    font-size: 20px;
+  }
+}

@@ -176,11 +176,14 @@ def spiral():
         )
 
 
-def wiring():
-    with sheet(PLANS / "probe-circuit.pdf", "건식 권선 시험 · USB 측정 회로와 기록") as p:
+def wiring(single=False):
+    name = "coin" if single else "probe"
+    with sheet(PLANS / f"{name}-circuit.pdf", "건식 권선 시험 · USB 측정 회로와 기록") as p:
         p.heading(
-            "02   /   금속 분수   ·   상압 시험   3 / 3",
-            "저항 다섯 개와 코일 두 개",
+            "02   /   금속 분수   ·   동전 시험   3 / 3"
+            if single
+            else "02   /   금속 분수   ·   상압 시험   3 / 3",
+            "저항 다섯 개와 코일 한 개" if single else "저항 다섯 개와 코일 두 개",
             "Uno R3 호환 ATmega328P 16 MHz  /  USB만 사용합니다. 다른 전원과 구동 보드는 모두 분리하고 선을 바꿀 때마다 USB를 뺍니다.",
         )
 
@@ -213,12 +216,19 @@ def wiring():
         for x in [30, 70, 112, 160]:
             node(x, 76, MOSS)
         p.txt(19, 76, "P", 4.2, MOSS, True)
-        p.line(70, 76, 70, 81, w=0.3)
-        coil(70, 90, "W1")
-        p.line(70, 99, 70, 103, w=0.3)
-        node(70, 101)
-        coil(70, 112, "W2")
-        p.line(70, 121, 70, 126, w=0.3)
+        if single:
+            p.line(70, 76, 70, 92, w=0.3)
+            coil(70, 101, "W1")
+            p.line(70, 110, 70, 126, w=0.3)
+            p.txt(73, 86, "1a", 3.2, MOSS, True)
+            p.txt(73, 116, "1b", 3.2, COPPER, True)
+        else:
+            p.line(70, 76, 70, 81, w=0.3)
+            coil(70, 90, "W1")
+            p.line(70, 99, 70, 103, w=0.3)
+            node(70, 101)
+            coil(70, 112, "W2")
+            p.line(70, 121, 70, 126, w=0.3)
         p.line(112, 76, 112, 99, w=0.3)
         p.line(112, 103, 112, 126, w=0.3)
         for y in (99, 103):
@@ -238,6 +248,9 @@ def wiring():
         p.txt(118, 143, "두 핀 모두 저항을 거칩니다.", 3.1, GREY, True, "center")
         p.txt(14, 115, "아래 첫 선에 a,", 3.0, INK)
         p.txt(14, 121, "맨 위 끝선에 b를 붙입니다.", 3.0, INK)
+        if single:
+            coin_log(p)
+            return
         p.txt(
             14, 165, "P에 1a를 둔 채 W2의 두 선만 판에서 멀리 떨어진 단자에서 바꿉니다.", 3.5, NAVY, True
         )
@@ -280,6 +293,35 @@ def wiring():
         p.footer(
             "저항과 배선 확인 전에는 USB를 꽂지 않습니다. BIAS, RANGE, STOP이 나오면 USB를 분리하고 원인을 확인하세요."
         )
+
+
+def coin_log(p):
+    p.txt(14, 165, "Q부터 U까지  /  선과 코일은 고정하고 동전과 기둥만 바꿉니다.", 3.75, NAVY, True)
+    cols = [15, 38, 76, 123, 171]
+    for x, v in zip(cols, ["명령", "100원", "윗면 사이 높이", "실측 높이", "저장"]):
+        p.txt(x, 176, v, 3.15, GREY, True)
+    for j, k in enumerate("QRSTU"):
+        y = 186 + j * 10
+        p.line(14, y - 5, 196, y - 5, GREY, 0.12)
+        p.txt(15, y, k, 3.4, NAVY, True)
+        p.txt(38, y, "두 장" if k in "RS" else "비움", 3.3, INK)
+        p.txt(76, y, "47.2 mm" if k in "ST" else "17.2 mm", 3.3, INK)
+        p.line(123, y + 2, 146, y + 2, GREY, 0.16)
+        p.txt(148, y, "mm", 3.1, GREY)
+        p.box(172, y - 1.6, 3.2, 3.2)
+    p.line(14, 231, 196, 231, GREY, 0.12)
+    for j, v in enumerate(
+        [
+            "동전은 위판의 원 안에만 둡니다. 절연 고정 덮개를 닫고, 선과 단자는 판에서 멀리 둡니다.",
+            "먼저 회로를 확인합니다. USB를 꽂고 READY가 뜨면 해당 영문 한 글자를 보냅니다. 통신 속도는 115200입니다.",
+            "COIN1부터 END까지 저장합니다. USB를 빼고 다음 행으로 옮깁니다. 선, 단자, 코일은 건드리지 않습니다.",
+            "기록 다섯 개를 동전 시험의 판독기에 차례로 붙여 넣습니다. 위치와 높이를 바꾸지 않고 한 번 더 검사합니다.",
+        ]
+    ):
+        p.txt(14, 240 + 8 * j, v, 3.16, INK, j == 0)
+    p.footer(
+        "BIAS, RANGE, STOP이 나오거나 냄새·발열이 있으면 즉시 분리합니다. 동전은 검사 직후 회수합니다."
+    )
 
 
 if __name__ == "__main__":

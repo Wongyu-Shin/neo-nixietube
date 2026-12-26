@@ -38,8 +38,8 @@ test("do not interpolate a missing block, broken sample, early stop, or foreign 
     a + a,
     a.replace("END,B", "END,C"),
     a.replace("RING1,C", "COIN1,Q"),
-    a.replace(",A,512", ",A,409"),
-    a.replace("0,1033,1035", "0,409,1035"),
+    a.replace(/,A,\d{3}/, ",A,409"),
+    a.replace(/\n0,\d+,\d+/, "\n0,409,1035"),
     a.replace(/\n25,.+\n/, "\n"),
     a.slice(0, a.indexOf("RING1,D")),
   ]) {

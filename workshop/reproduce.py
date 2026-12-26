@@ -152,6 +152,13 @@ def bottle(path):
     compute("bottleprint")
 
 
+def coin(path):
+    compute("probeform", path)
+    compute("coin")
+    compute("coincases", path)
+    compute("coinprint")
+
+
 def probe(path):
     compute("probereport")
     compute("probetest", path)
@@ -192,6 +199,7 @@ if __name__ == "__main__":
             clearance,
             bottle,
             probe,
+            coin,
         ]
     }
     parser = argparse.ArgumentParser(description=__doc__)
