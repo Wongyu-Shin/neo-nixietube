@@ -29,7 +29,10 @@ const preview: Record<Kind, string> = {
   probe: "probe-main",
   coin: "coin-main",
   sole: "sole-inside",
+  gauge: "gauge-hero-1",
   single: "single-hero-12",
+  sectors: "sectors-film-0",
+  cup: "cup-hero-0",
 }
 const labels: Record<Kind, string> = {
   bank: "유리 열 층",
@@ -56,7 +59,10 @@ const labels: Record<Kind, string> = {
   probe: "아래 코일과 측정 코일",
   coin: "고정 코일과 동전 받침",
   sole: "한 코일과 원통 받침",
+  gauge: "상압 치수 검사와 수면",
   single: "두 겹 원통과 액체금속",
+  sectors: "두 띠와 바닥 코일의 액면",
+  cup: "대기압에서 열린 컵 한 개와 받침",
 }
 export function Model({
   kind,

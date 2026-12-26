@@ -1,0 +1,81 @@
+.cupPage .ccPlot,
+.cupPage .ccCharge {
+  background: #1e2222;
+  color: #eef0ed;
+  padding: clamp(12px, 2.1vw, 30px);
+  border-radius: 12px;
+}
+.cupPage .ccPlot svg,
+.cupPage .ccShape,
+.cupPage .ccCharge svg {
+  color: #babfbd;
+  fill: currentColor;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cupPage .ccPlot i,
+.cupPage .ccChart i {
+  width: 10px;
+  height: 10px;
+  display: inline-block;
+  border-radius: 50%;
+  margin-inline-end: 0.4em;
+}
+.cupPage .ccShape {
+  max-width: 510px;
+}
+.cupPage .ccChart > div > div:not(.ccBar) {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.cupPage .ccChart > div > div:nth-child(2) {
+  font-size: 0.84em;
+  color: #b0b8b6;
+  padding: 0.22em 0 0.52em;
+}
+.cupPage .ccBar {
+  height: 10px;
+  overflow: hidden;
+  background: #455050;
+  border-radius: 2px;
+}
+.cupPage .ccBar > div {
+  height: 100%;
+}
+.cupPage .ccValues {
+  padding: clamp(15px, 3vw, 32px);
+  border: 1px solid #505655;
+  border-radius: 12px;
+  min-width: 0;
+}
+.cupPage .ccForm {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.cupPage .ccTiny {
+  font-size: 0.82em;
+}
+.cupPage .ccTurn {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.cupPage .ccTurn button {
+  border: 1px solid currentColor;
+  font-size: 0.88em;
+  color: inherit;
+  padding: 0.32em 0.8em;
+  border-radius: 5px;
+  cursor: pointer;
+  background: none;
+}
+.cupPage .ccTurn button:hover {
+  background: #354242;
+}

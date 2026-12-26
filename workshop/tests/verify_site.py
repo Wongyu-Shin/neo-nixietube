@@ -31,6 +31,9 @@ PAGES = (
     "fountain/coin",
     "fountain/sole",
     "fountain/single",
+    "fountain/measure",
+    "fountain/cup",
+    "fountain/sectors",
     "fountain/light",
     "fountain/atmosphere",
     "fountain/wall",
@@ -128,6 +131,9 @@ def check():
             "내파",
             "발광",
         ),
+        "fountain/sectors": ("한 코일", "두 띠", "무게중심", "광원", "판정", "타원", "전하"),
+        "fountain/measure": ("안지름", "0.1 mm", "같은 컵", "접촉각", "16 g", "겹침", "기밀"),
+        "fountain/cup": ("4 mm", "12 V", "3 A", "9.2 µm", "42,082원", "97,820원", "시험실"),
         "fountain/single": (
             "반사광",
             "내파",
@@ -169,6 +175,10 @@ def check():
             assert raw.startswith(b"#?RADIANCE\n") and b"-Y 512 +X 1024\n" in raw[:100], target
         if target.name == "orbit-surface.f32":
             assert len(raw) == 96 * 63 * 121 * 4
+        if target.name == "sectors-surface.f32":
+            assert len(raw) == 5 * 96 * 47 * 97 * 4
+        if target.name == "cup-surface.f32":
+            assert len(raw) == 96 * 24 * 97 * 4
         if target.name == "single-surface.f32":
             assert len(raw) == 4 * 96 * 24 * 97 * 4
         if target.name == "rock-surface.f32":

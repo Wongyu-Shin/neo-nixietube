@@ -14,7 +14,8 @@ export const example = {
   guard: 0,
 }
 export type Sample = typeof example
-export const equivalent = (grams: number, mm: number) => Math.sqrt((4000 * grams) / (water * Math.PI * mm))
+export const equivalent = (grams: number, mm: number, density = water) =>
+  Math.sqrt((4000 * grams) / (density * Math.PI * mm))
 export function measure(a: Sample) {
   if (Object.values(a).some((q) => !Number.isFinite(q) || q < 0))
     return "음수가 없는 측정값을 모두 채우세요."

@@ -25,5 +25,6 @@ npm start
 - [USB 코일 시험](workshop/app/fountain/probe/)은 3D 모형과 높이 계산, 네 위치의 자유 진동 기록을 연결합니다. [판독기 검사](workshop/tests/probe.test.ts)는 공개 파일을 처음부터 읽고 위치 뒤바뀜, 신호 누락, 잘못된 단자 연결, 배선에 의한 오판과 미확정 비용을 검사합니다.
 - [외병과 내컵](workshop/app/fountain/bottle/)은 종이 도안과 3D의 치수, 실측값 입력, 작은 컵의 접촉선, 받침 방열, 고무 고리 투과를 구분합니다. [계산기 검사](workshop/tests/bottle.test.ts)에서 종이 모형의 통과·회수 위치, 가격 합산, 기체 보관 실험과 산소 수지식을 대조합니다.
 - [내벽과 권선 손실](workshop/app/fountain/liner/)은 여섯 재료와 접촉선 분포, 종이 맞춤과 열수지를 비교합니다. [수치 대조](workshop/tests/liner.test.ts)는 두 바퀴에서 멎는 위치와 처음 전류에서의 추가 열을 확인합니다.
+- 세로 원통의 [안지름](workshop/tests/gauge.test.ts)은 세 수위와 반복 측정에서 한 단면이 가능한지 확인합니다. [한 겹](workshop/tests/cup.test.ts)과 [두 겹](workshop/tests/single.test.ts)은 바닥 위치, 전력과 견적을 따로 검사합니다. [두 띠](workshop/tests/sectors.test.ts)는 표면의 사인 성분까지 읽어 거울 방향을 대조합니다. [광원 위치](workshop/tests/studio.test.ts)는 두 HDR 환경에서 확인합니다.
 - [viewer.ts](workshop/app/viewer.ts)는 GLB를 불러와 층을 벌리고, 계산한 높이로 액면을 갱신합니다. 영상을 다시 만들 때는 [광선 추적 절차](../workshop/README.md#장면과-영상)를 따릅니다.
 - GitHub Actions는 [배포 설정](../.github/workflows/deploy.yml)에 따라 `main`에서 정적 파일과 링크를 검사하고 `web/workshop/out`만 내보냅니다. 이전 `web/app`과 `web/public` 전체를 섞지 않습니다. 기존 폴더에서 가져오는 글꼴은 별도로 사용권을 포함합니다.

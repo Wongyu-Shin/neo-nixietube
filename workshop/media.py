@@ -9,7 +9,17 @@ from . import PHOTO, PLANS
 
 # Object, view, image height, sample ceiling, and optional states
 PLATES = [
+    ("gauge", "hero", 1380, 224, [1]),
+    ("gauge", "front", 840, 192, [0, 1, 2]),
+    ("gauge", "probe", 960, 176),
+    ("gauge", "mark", 920, 192),
+    ("cup", "hero", 1480, 224, [0]),
+    ("cup", "rim", 1000, 208, [12]),
+    ("cup", "aperture", 1160, 208, [24]),
+    ("sectors", "film", 800, 224, [0]),
+    ("sectors", "dark0", 800, 224, [12, 24, 36]),
     ("single", "studio", 512, 256, [0]),
+    ("cup", "studio", 512, 256, [0]),
     ("single", "hero", 1640, 264, [12]),
     ("single", "glass", 1176, 224, [21]),
     ("single", "side", 920, 224, [8]),
@@ -108,6 +118,9 @@ PLATES = [
     ("relay", "film", 864, 64, [0]),
 ]
 MODELS = [
+    "gauge",
+    "cup",
+    "sectors",
     "single",
     "sole",
     "coin",
@@ -163,7 +176,7 @@ def convert(path, names, models):
 
 
 def movie(path, kind="column", target="vortex"):
-    count = 96 if kind in ("rock", "orbit") or kind.startswith("single") else 216
+    count = 96 if kind in ("rock", "orbit", "sectors") or kind.startswith("single") else 216
     frames = [path / f"{kind}-film-{i}.png" for i in range(count)]
     for frame in frames:
         with Image.open(frame) as img:
@@ -239,6 +252,7 @@ def commands(path, selection, blender):
         ("jig", "bend"),
         ("scan", "photo"),
         ("mock", "pod"),
+        ("gauge", "gauge"),
         ("probe", "probe"),
         ("coin", "coin"),
     ):
@@ -289,6 +303,11 @@ def publish(path, selection=()):
 
         names.extend(f"single0-film-{j}" for j in CONTROL)
         track(path)
+    if "sectors" in models:
+        from .sectorlight import CONTROL, publish as measure_sectors
+
+        names.extend(f"sectors-film-{j}" for j in CONTROL)
+        measure_sectors(path)
     convert(path, names, models)
     for k, v, *_ in tasks:
         if v == "studio":

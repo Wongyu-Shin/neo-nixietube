@@ -208,7 +208,11 @@ export default function Build() {
                 한 코일과 내압병
               </a>
               은 별도 견적입니다. 네 코일 시험대와 측정 회로를 빼고 1 mm 선 한 묶음, 막대 하나와 배송비를
-              넣어 {price("single")}입니다. 두 액수를 합산하지 마세요.
+              넣어 {price("single")}입니다. 외병과 마개를 뺀{" "}
+              <a className="source" href="../fountain/cup/#price">
+                한 겹의 상압 비교
+              </a>
+              는 {price("cup")}입니다. 같은 부품을 공유하므로 각 견적을 더하지 마세요.
             </p>
             <p>
               <a className="source" href="../fountain/bottle/#cost">
@@ -292,6 +296,9 @@ export default function Build() {
             </p>
             <p>
               열린 원통에 실온의 물을 담아{" "}
+              <a className="source" href="../fountain/measure/">
+                눈금 세 곳에서 안지름을 재고
+              </a>{" "}
               <a className="source" href="../fountain/wall/#read">
                 사진에서 1 mm 이동을 구별하는지
               </a>{" "}

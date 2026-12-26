@@ -211,6 +211,50 @@ python -m workshop.media publish "$D" --only single
 - 브라우저 3D의 금속은 `single:studio:0:512:256`에서 얻은 1024 × 512 선형 HDR 환경을 공유합니다. 첫 장면의 자유 표면에서 가장 높은 점보다 0.25 mm 위, 원통 중심에서 유리와 외부 광원을 바라봅니다. 수평 중앙은 +X, 오른쪽은 +Z, 북극은 +Y입니다. 3D에서는 금속이 기울어지는 각을 매번 다시 구하고 이 환경에서 반사될 빛을 읽습니다. 카메라가 움직일 때 유리를 통과하는 모든 광선을 다시 계산하는 작업은 Cycles 영상에 한합니다.
 - [반사광 판독](singlelight.py)은 첫 조건의 원본 영상에서 밝기 기준 세 개를 비교합니다. 같은 형상에서 원형 광원만 끈 12·24·36번 장면과 대조합니다. 픽셀로 측정한 반사광 이동과 mm로 계산한 접촉선 이동은 서로 다른 값입니다.
 
+## 빈 컵의 치수와 접촉 조건
+
+```sh
+python -m workshop.reproduce gauge "$D"
+python -m workshop.media render "$D" --only gauge
+python -m workshop.media publish "$D" --only gauge
+```
+
+[실온의 물과 빈 컵](https://wongyu-shin.github.io/neo-nixietube/fountain/measure/)으로 몸통과 바닥을 재는 과정입니다. 수온이 같은 회차만 모읍니다. 컵에 압력을 걸거나 코일 위에 올리지 않습니다.
+
+- [A4 눈금](gaugeprint.py)과 [3D에 두른 종이](setgauge.py)는 같은 PDF에서 가져옵니다. 100%로 인쇄하고 가로·세로 검사선을 확인합니다. [계산기](../web/workshop/app/fountain/measure/method.ts)는 각 수위와 무게에 허용한 오차 안에서 모든 회차를 지나는 직선의 기울기 범위를 구합니다. 바깥 높이와 가운데 깊이의 차이에 받침 높이를 더해 간격을 구합니다. 수위 사이에서 물과 벽의 접촉각이 달라지거나 바닥에 기포가 붙으면 지름이 다르게 나옵니다.
+- [정지한 금속](contact.py)의 표면을 꼭대기부터 따라가며 반지름, 깊이, 기울기와 부피를 적분합니다. 가장 넓은 위치의 지름이 컵 안지름과 같은 경우를 찾은 뒤, 바닥까지 이어서 질량을 구합니다. [독립 검사](tests/test_gauge.py)는 그 질량을 다른 [평판 위 계산](sessile.py)에 넣어 지름을 복원합니다. 유리벽에 닿은 상태에서는 부피, 압력과 표면장력의 합, 부피에 따른 에너지 변화율을 대조합니다.
+- [밑면 모서리](gauge.py)의 두 가정은 따로 봅니다. 모서리가 둥글고 합금이 틈 없이 찼을 때는 유리가 차지한 부피를 단면적으로 나눕니다. 직각 모서리에 기체가 남는 예에서는 그 압력이 위의 기체 압력과 같다고 두고 아래쪽 자유 표면을 따로 구합니다. 표의 높이 변화는 정지한 상태의 차이입니다. 그만큼 매번 벽을 적시지는 않습니다.
+
+## 한 겹 원통과 전력
+
+```sh
+python -m workshop.reproduce sole "$D"
+python -m workshop.reproduce cup "$D"
+python -m workshop.media render "$D" --only cup
+python -m workshop.media publish "$D" --only cup
+```
+
+[열린 컵](https://wongyu-shin.github.io/neo-nixietube/fountain/cup/)은 외병과 지지부를 빼고 원래 컵 바닥을 유지한 대조 조건입니다. 수치 표만 필요하면 두 번째 명령으로 충분합니다. 장면은 `sole.json`을 함께 사용합니다.
+
+- [전류 파형](basepulse.py)은 3,750 Hz 주변 성분의 부호와 위상을 유지합니다. 4,096개 시점에서 얻은 최댓값에 그 사이에 가능한 변화량을 더해 전압·전류 한도를 적용합니다. 같은 순간 한도와 같은 손실 한도는 다릅니다. `cup-drive.csv`의 `matched` 세 행은 손실도 0.32 W로 제한합니다. 전체 118행에는 같은 조건의 재계산 두 쌍이 있습니다. `main`과 `near8150`, `far`와 `outer8150`은 각각 일치해야 합니다.
+- `cup-surface.f32`는 두 주기 96개 시점, 코사인 계수 24개, 반지름 97점 순서의 리틀 엔디언 32비트 실수입니다. 바닥 기준 높이(mm)에 장면의 바닥 높이 5 mm를 더합니다. `cup-wall.csv`에는 대칭인 두 반원 중 한쪽 24곳을 담았습니다. [전하 계산](cupcharge.py)에서 한 주기를 48번 나눈 경우와 288번 나눈 경우를 대조합니다. 전하밀도 1 µC/m² 기준으로 전압은 밀도에 비례하고 에너지는 밀도의 제곱에 비례합니다. 시간상수 0은 누설을 끄는 표기입니다.
+- [느린 교류와 고정 자석](worklimit.py)은 8.20 Hz 단일 주파수만 따로 봅니다. 절연된 고정 영역, 선형 투자율, 주기 평균에서 전류가 유체에 하는 일의 상한을 계산합니다. 코어 없이 중심에 놓은 경우에는 각 권선의 벡터 퍼텐셜을 직접 적분한 값과 대조합니다. 이 상한을 위의 빠른 교류에 적용하지 않습니다.
+
+## 한 코일과 두 띠
+
+```sh
+python -m workshop.reproduce sole "$D"
+python -m workshop.reproduce sectors "$D"
+python -m workshop.media render "$D" --only sectors
+python -m workshop.media publish "$D" --only sectors
+```
+
+[두 띠의 방향](https://wongyu-shin.github.io/neo-nixietube/fountain/sectors/)을 바꿔 표면이 두 방향에서 다르게 움직이는지 계산합니다. 수치 비교만 하려면 두 번째 명령을 씁니다. 장면을 만들 때는 받침과 두 겹 원통의 HDR 환경도 사용합니다. 별도의 광원 환경이 필요하면 위의 `single` 장면을 다시 만듭니다.
+
+- [벽 조건](sectors.py)은 접촉선이 멈출 수 있는 각도 범위가 겹치는 두 재료에서 출발합니다. 띠가 한 칸의 일부만 덮으면 덮은 길이로 힘을 나눕니다. 앞뒤 한계가 다른 힘은 일정한 항과 방향에 따라 바뀌는 항으로 나누고 에너지 수지에도 양쪽을 넣습니다. [방향 검사](tests/test_sectors.py)는 재료를 통일하거나 두 띠를 거울처럼 뒤집은 결과와 비교합니다.
+- [표면 좌표](sectorstudy.py)를 담은 `sectors-surface.f32`는 조건 5개, 시간 96개, 각도 계수 47개, 반지름 97점 순서입니다. 첫 항은 둘레 평균, 다음 23항은 1~23차 코사인, 마지막 23항은 같은 차수의 사인 계수입니다. 단위는 mm, 리틀 엔디언 32비트 실수입니다. `sectors-wall.csv`에서 무게중심과 둘레의 높이를 같은 시간에 대조할 수 있습니다.
+- [전하 분리](sectorcharge.py)는 유리와 띠의 전하를 따로 놓아 같은 부호와 반대 부호를 비교합니다. `sectors-charge.csv`에서 시간상수 0은 누설을 끈 경우입니다. [반사광](sectorlight.py)은 계산한 무게중심을 참조해 점을 찾지 않습니다. 영상의 세 밝기 기준과 원형 광원을 끈 세 장으로 확인합니다. 영상 속 회전 방향은 가로를 오른쪽, 세로를 위로 두고 셉니다.
+
 ## 장면과 영상
 
 앞선 계산과 같은 `D`를 사용합니다. [media.py](media.py)에 장면별 해상도와 Cycles 샘플 수를 지정했습니다. Metal을 지원하지 않는 환경에서는 CPU로 렌더링할 수 있습니다.

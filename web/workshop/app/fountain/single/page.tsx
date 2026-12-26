@@ -328,6 +328,14 @@ export default function Single() {
               </p>
             </div>
           </div>
+          <p className="space">
+            코일을 하나만 두고 물결의 방향을 바꿀 수도 있을까요?{" "}
+            <a className="source" href="../sectors/">
+              서로 마주 본 두 띠
+            </a>
+            에서 금속을 붙잡는 힘이 달라지면 무게중심이 작은 타원을 그리는 계산이 나옵니다. 띠를 뒤집었을
+            때의 회전과 카메라에 보이는 반사점을 따로 비교합니다.
+          </p>
           <Plans>
             <Plan file="single.csv">형상과 파형을 바꾼 139회 계산</Plan>
             <Plan file="single-surface.f32">영상과 3D에 쓴 표면 높이 계수</Plan>
@@ -421,7 +429,11 @@ function Home() {
                 동전과 코일 시험
               </a>
               으로 확인합니다. 열린 컵의 실온 물로 유리의 왜곡과 조명 위치를 살핍니다. 이때 코일이 있는
-              받침에는 물을 올리지 않습니다.
+              받침에는 물을 올리지 않습니다.{" "}
+              <a className="source" href="../measure/">
+                A4 눈금과 저울
+              </a>
+              로 컵의 안지름과 바닥 높이를 재고, 16 g의 금속이 실제로 벽까지 퍼질 수 있을지 계산합니다.
             </p>
           </Step>
           <Step n="3" title="시험실로 넘어갈 조건">
@@ -433,8 +445,8 @@ function Home() {
           </Step>
           <div className="actions">
             <Go href="/fountain/sole/#paper">종이 한 장부터</Go>
-            <Go quiet href="/fountain/coin/">
-              동전 두 장 시험
+            <Go quiet href="/fountain/measure/">
+              물로 치수 재기
             </Go>
           </div>
         </div>
@@ -458,6 +470,14 @@ function Home() {
           <div>
             <Go href="/build/?item=single#price">부품별 견적 바꾸기</Go>
           </div>
+          <p>
+            감압 전에 벽에서 움직임부터 확인하려면{" "}
+            <a className="source" href="../cup/">
+              외병을 뺀 한 겹의 원통
+            </a>
+            을 비교하세요. 합금까지의 간격이 8 mm에서 4 mm로 줄고 확인한 금액은 {won(amount("cup").known)}
+            입니다. 시험실에서 산소를 관리하는 비용과 구동기 등은 별도입니다.
+          </p>
           <Notes title="밸브가 달린 유리관 하나로 줄이면">
             <p>
               <Out href="https://www.bkscience.co.kr/product/goods_detail.asp?g_no=5889&t_no=">

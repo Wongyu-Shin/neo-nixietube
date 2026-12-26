@@ -327,11 +327,15 @@ def build():
         import setrod
 
         setrod.build(sys.modules[__name__])
+    elif kind == "gauge":
+        import setgauge
+
+        setgauge.build(sys.modules[__name__])
     elif kind == "sole":
         import setsole
 
         setsole.build(sys.modules[__name__])
-    elif kind == "single":
+    elif kind in ("single", "sectors", "cup"):
         import setsingle
 
         setsingle.build(sys.modules[__name__])
@@ -416,7 +420,7 @@ def run(job):
                 o.data.clip_end = 10.0
             elif o != root and not o.parent:
                 o.parent = root
-        if kind == "single" and view.startswith("film"):
+        if kind in ("single", "sectors") and view.startswith("film"):
             import setsingle
 
             setsingle.movie(sys.modules[__name__])

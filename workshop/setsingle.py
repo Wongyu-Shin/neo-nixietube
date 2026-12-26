@@ -224,8 +224,16 @@ def bottle(s, m, res):
 
 
 def heights(s, j, count):
-    v = np.fromfile(s.PUBLIC / "plans" / "single-surface.f32", dtype="<f4").reshape(4, 96, 24, 97)
-    basis = np.cos(np.outer(2 * pi * np.arange(count) / count, np.arange(24)))
+    t = np.outer(2 * pi * np.arange(count) / count, np.arange(24))
+    if s.kind == "cup":
+        v = np.fromfile(s.PUBLIC / "plans" / "cup-surface.f32", dtype="<f4").reshape(1, 96, 24, 97)
+        basis = np.cos(t)
+    elif s.kind == "sectors":
+        v = np.fromfile(s.PUBLIC / "plans" / "sectors-surface.f32", dtype="<f4").reshape(5, 96, 47, 97)
+        basis = np.column_stack((np.cos(t), np.sin(t[:, 1:])))
+    else:
+        v = np.fromfile(s.PUBLIC / "plans" / "single-surface.f32", dtype="<f4").reshape(4, 96, 24, 97)
+        basis = np.cos(t)
     h = FLOOR + np.einsum("aj,jk->ak", basis, v[s.variant, j].astype(np.float64))
     assert h.min() > 11.0 and h.max() < 20.0
     return h
@@ -233,7 +241,7 @@ def heights(s, j, count):
 
 def vial(s, m, res):
     glb = s.view == "glb"
-    mica = s.variant >= 2
+    mica = s.kind == "single" and s.variant >= 2
     h = heights(s, max(0, s.state), res)
     # Approximate a clear, low-scatter foil optically by a perfectly bonded
     # transparent wall. Use its displaced inner radius in the wave calculation.
@@ -317,7 +325,13 @@ def light(s, m):
                 src.data.energy = 0.0
     s.panel((-68, 136, 190), 24, 200, 74500, (1.0, 0.72, 0.43), target=(0, 76, 0))
     s.panel((57, 86, 138), 100, 144, 56800, (0.63, 0.78, 1.0), target=(0, 78, 0))
-    if s.view == "hero":
+    if s.kind == "cup" and s.view == "hero":
+        s.camera((119.0, 72.0, 108.0), (0, 14, 0), 119, 0.91, stop=22)
+    elif s.view == "rim":
+        s.camera((47.0, 65.0, 108.0), (0.0, 11.0, 0.0), 32.0, 1.56, stop=56)
+    elif s.view == "aperture":
+        s.camera((34.0, 184.0, 20.0), (0.0, 19.0, 0.0), 65.0, 1.35, stop=38)
+    elif s.view == "hero":
         s.camera((184.0, 131.0, 158.0), (0, 38, 0), 174, 0.86, stop=26)
     elif s.view == "pan":
         s.camera((159.0, 76.0, 150.0), (0, 37.0, 0), 166.0, 1.27, stop=26)
@@ -337,15 +351,21 @@ def build(s):
     s.variant = int(s.view[-1]) if s.view[-1].isdigit() else 0
     m = materials(s)
     res = RINGS if s.view == "glb" else SAMPLES
-    if s.view in ("glb", "hero", "pan"):
+    if s.kind == "cup" or s.view in ("glb", "hero", "pan"):
         from setsole import assembly
 
         assembly(s, m, study=True)
     else:
         drive(s, m, res)
     if s.view != "open":
-        bottle(s, m, res)
+        if s.kind != "cup":
+            bottle(s, m, res)
         vial(s, m, res)
+        if s.kind == "cup":
+            # Remove the outer floor (3.5) and the standoffs (0.5). The
+            # open vial retains its own 2 mm floor. No pressure boundary.
+            for label in ("Open vial", "Wetted wall", "Free surface"):
+                bpy.data.objects[label].location.z -= 4.0
     s.bake()
     if s.view != "glb":
         light(s, m)
@@ -393,5 +413,6 @@ def movie(s):
                 v[:, -1, 1] = h[:, -1]
             mesh.vertices.foreach_set("co", vals)
             mesh.update()
-        s.scene.render.filepath = str(s.out / f"single{s.variant}-film-{j}.png")
+        prefix = "sectors" if s.kind == "sectors" else f"single{s.variant}"
+        s.scene.render.filepath = str(s.out / f"{prefix}-film-{j}.png")
         bpy.ops.render.render(write_still=True)

@@ -521,6 +521,14 @@ export const budgets = [
       "치수와 구리 고리 시험부터 20 g 합금의 시설 내 시험까지 누적 견적입니다. 압력 용기는 비용 비교 후보입니다. 실험실이 용기를 포함해 견적을 주면 해당 행은 보유 처리합니다. 장기 봉입품 제작은 별도입니다.",
   },
   {
+    key: "cup",
+    name: "한 코일과 열린 컵",
+    supply: "enamel rod charges SCV2660 depth sample16 drive protected",
+    print: 0,
+    caption:
+      "산소를 관리하는 상압 시험실용 비교입니다. 외병, 마개와 감압 검증을 제외합니다. 합금, 제어 전원과 전용 받침, 유출 회수와 방호, 측정 장비와 시험실 비용은 보유 여부에 따라 견적을 더합니다. 일반 가정에서 합금을 열어 놓는 실험에 쓰지 않습니다.",
+  },
+  {
     key: "single",
     name: "한 코일과 내압병",
     supply: "enamel rod charges SCV2660 depth sample16 drive shellGlass shellCap seal protected",
@@ -576,7 +584,7 @@ export function initialize(id: string) {
     .map((a) => ({
       ...a,
       quantity:
-        a.key === "rod" && id === "single"
+        a.key === "rod" && (id === "single" || id === "cup")
           ? 1
           : a.key === "print"
             ? model.print

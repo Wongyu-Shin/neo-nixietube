@@ -173,6 +173,21 @@ def single(path):
         compute(name, path)
 
 
+def sectors(path):
+    compute("sectorstudy", path)
+    compute("sectorcharge", path)
+
+
+def cup(path):
+    compute("worklimit", path)
+    compute("basepulse", path)
+    compute("cupcharge", path)
+
+
+def gauge(path):
+    compute("gauge", path)
+
+
 def coin(path):
     compute("probeform", path)
     compute("coin")
@@ -223,6 +238,9 @@ if __name__ == "__main__":
             coin,
             sole,
             single,
+            gauge,
+            cup,
+            sectors,
         ]
     }
     parser = argparse.ArgumentParser(description=__doc__)

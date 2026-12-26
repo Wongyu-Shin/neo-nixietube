@@ -6,7 +6,7 @@ export const radial = 121
 export const vertices = 96
 export const glbRadius = 12.996
 
-export type WaveKind = "rock" | "orbit" | "single"
+export type WaveKind = "rock" | "orbit" | "single" | "sectors" | "cup"
 const profiles = {
   rock: { width: radial, radius: glbRadius, bands: orders, components: orders, count: frames, floor: 5 },
   orbit: {
@@ -17,6 +17,8 @@ const profiles = {
     count: frames,
     floor: 5,
   },
+  cup: { width: 97, radius: 11.496, bands: 24, components: 24, count: frames, floor: 5 },
+  sectors: { width: 97, radius: 11.496, bands: 24, components: 47, count: 5 * frames, floor: 9 },
   single: { width: 97, radius: 11.496, bands: 24, components: 24, count: 4 * frames, floor: 9 },
 }
 export function metalHeights(buffer: ArrayBuffer, kind: WaveKind = "rock") {
