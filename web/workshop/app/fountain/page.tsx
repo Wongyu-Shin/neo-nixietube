@@ -23,17 +23,18 @@ export default function Fountain() {
         <div className="wrap">
           <div>
             <div className="heroCopy">
-              <div className="tag">02　/　옆면 코일의 회전 시험</div>
+              <div className="tag">02　/　이전 구동 연구 · 보류</div>
               <h1>
                 유리 안에서
                 <br />숨 쉬는 거울
               </h1>
               <p className="intro">
-                옆면에 코일을 바짝 붙여 금속을 회전시키는 구조입니다. 원통 아래에 코일을 숨기는 설계와
-                비교하기 위해, 금속이 한 덩어리로 돌 때와 바닥에서만 빨리 돌 때를 따로 계산했습니다.
+                유리의 전하와 발광을 확인할 때까지 구동 설계를 보류했습니다. 이 페이지는 옆면 코일의 회전
+                시험 기록입니다. 원통 아래에 코일을 숨기는 설계와 비교하기 위해, 금속이 한 덩어리로 돌 때와
+                바닥에서만 빨리 돌 때를 따로 계산했습니다.
               </p>
               <div className="actions">
-                <Go href="/fountain/single/">바닥 코일 하나로 움직이기</Go>
+                <Go href="/fountain/contact/">현재 실험 · 맨유리와 갈륨 합금</Go>
                 <Go href="/fountain/rock/" quiet>
                   바닥에서 좌우로 밀기
                 </Go>

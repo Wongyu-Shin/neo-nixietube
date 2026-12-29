@@ -25,14 +25,14 @@ export function Top() {
         <nav aria-label="주요 메뉴">
           {[
             ["nixie", "적층 닉시관"],
-            ["fountain", "금속 분수"],
+            ["fountain", "액체금속"],
             ["matrix", "점 배열"],
             ["build", "제작 순서"],
           ].map(([p, n]) => (
             <Link
               key={p}
               aria-current={path?.startsWith("/" + p) ? "page" : undefined}
-              href={p === "fountain" ? "/fountain/single/" : "/" + p + "/"}
+              href={p === "fountain" ? "/fountain/contact/" : "/" + p + "/"}
             >
               {n}
             </Link>

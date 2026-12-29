@@ -1,0 +1,453 @@
+.ctPage {
+  --green: #006560;
+  --amber: #af410b;
+}
+.ctPage .dark,
+.ctPage .stage {
+  --green: #8ed5d3;
+  --amber: #ffab74;
+}
+.ctPage .plate + h3 {
+  margin-top: 22px;
+}
+.ctPage .plate img {
+  width: 100%;
+}
+.ctPage .trio .plate img {
+  height: auto;
+  aspect-ratio: 1.15;
+  object-fit: cover;
+}
+.ctPage .trio > div:first-child .plate img {
+  object-position: center 50%;
+}
+.ctPage code,
+.ctFormula {
+  font: 0.93em/1.8 var(--mono);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.ctFormula {
+  padding: 18px 24px;
+  border-radius: 9px;
+  background: #e8eeea;
+  color: #184847;
+}
+.ctPage code {
+  color: var(--green);
+}
+.ctTable {
+  overflow: auto;
+  scrollbar-width: thin;
+  max-width: 100%;
+}
+.ctTable table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.94em;
+  line-height: 1.58;
+}
+.ctTable caption {
+  text-align: left;
+  padding: 0 0 16px;
+  color: var(--mute);
+}
+.ctTable th,
+.ctTable td {
+  text-align: left;
+  padding: 17px 20px 17px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.ctTable td:last-child,
+.ctTable th:last-child {
+  padding-right: 0;
+}
+.ctTable thead th {
+  font-size: 0.91em;
+  border-block: 1px solid var(--line);
+  color: var(--mute);
+  font-weight: 530;
+}
+.ctPage > .part > .wrap > .ctTable th {
+  width: 24%;
+}
+.ctEvidence td:nth-child(2) {
+  width: 27%;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.ctEvidence .ctQuestion {
+  color: var(--green);
+  font-weight: 600;
+}
+.ctPage .board .ctTable table,
+.ctPage .notes .ctTable table {
+  font: 14px/1.4 var(--mono);
+  min-width: 285px;
+  font-variant-numeric: tabular-nums;
+}
+.ctPage .board .ctTable td,
+.ctPage .board .ctTable th,
+.ctPage .notes .ctTable th,
+.ctPage .notes .ctTable td {
+  padding: 11px 4px;
+  letter-spacing: -0.02em;
+  text-align: right;
+  white-space: nowrap;
+}
+.ctPage .board .ctTable :is(td, th):first-child,
+.ctPage .notes .ctTable :is(td, th):first-child {
+  text-align: left;
+}
+.ctChartRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-weight: 450;
+  line-height: 1.55;
+}
+.ctChartRow span {
+  color: var(--mute);
+  font-size: 14px;
+}
+.ctChartRow strong {
+  color: var(--green);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.ctTrackGauge {
+  height: 8px;
+  background: #343839;
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 10px 0 6px;
+}
+.ctTrackGauge i {
+  display: block;
+  height: 100%;
+  background: var(--green);
+  border-radius: inherit;
+}
+.ctTrackGauge i,
+.ctBars i {
+  transition:
+    width 0.22s ease,
+    height 0.2s ease;
+}
+.ctSpeed {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+}
+.ctSpeed button {
+  border: 1px solid var(--line);
+  text-align: center;
+  border-radius: 9px;
+  background: #efebe4;
+  line-height: 1.5;
+  color: var(--amber);
+  padding: 11px 4px;
+  cursor: pointer;
+}
+.ctSpeed button.clean {
+  background: #e3eeeb;
+  color: var(--green);
+}
+.ctSpeed button:hover,
+.ctSpeed button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.ctSpeed span {
+  display: block;
+  font-weight: 500;
+  font-size: 14px;
+}
+.ctSpeed b {
+  font: 600 17px var(--mono);
+}
+.ctRetention {
+  background: #e3ece8;
+  border-radius: 10px;
+  padding: 22px;
+  color: #125c57;
+}
+.ctRetention strong {
+  font-size: 32px;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  margin-right: 16px;
+}
+.ctBars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 76px;
+  border-bottom: 1px solid #aecbc4;
+  margin: 22px 0 5px;
+}
+.ctBars i {
+  flex: 1;
+  background: #147872;
+  border-radius: 3px 3px 0 0;
+}
+.ctDrawing {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.ctPage .board h4 + .choices {
+  margin-top: 8px;
+}
+.ctObject .object {
+  border: 0;
+}
+.ctPage .ctThreshold {
+  padding: 10px 13px;
+  opacity: 0.78;
+}
+.ctThreshold[data-focus="true"] {
+  background: #25282a;
+  border-radius: 8px;
+  opacity: 1;
+}
+.ctThreshold[data-focus="true"] .ctTrackGauge i {
+  background: var(--accent);
+}
+.ctPage .stage:has(.ctThreshold) {
+  gap: 12px;
+}
+.ctInput,
+.ctCircuit,
+.ctOutcome {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--unit);
+}
+.ctInput .actions {
+  margin-top: 0;
+}
+.ctInput .plans {
+  margin-top: 0;
+}
+.ctInput .btn {
+  max-width: 100%;
+}
+.ctCheck {
+  display: flex;
+  align-items: baseline;
+  gap: 13px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--mute);
+}
+.ctCheck input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--amber);
+}
+.ctParams {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.ctParams label,
+.ctSelect {
+  font-size: 14px;
+  color: var(--mute);
+}
+.ctParams input,
+.ctSelect select {
+  display: block;
+  margin-top: 5px;
+  width: 100%;
+  border-radius: 6px;
+  font-size: 16px;
+  padding: 9px 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.ctOutcome {
+  align-items: center;
+  padding: 24px 0;
+  line-height: 1.65;
+}
+.ctOutcome .numbers {
+  padding: 14px 0;
+  margin-bottom: 10px;
+}
+.ctOutcome b {
+  color: var(--green);
+}
+.ctCircuit {
+  color: #f6f4ed;
+  background: #151819;
+  border-radius: 12px;
+  align-items: center;
+  padding: clamp(22px, 3vw, 44px);
+  font-size: 0.94em;
+}
+.ctCircuit .source {
+  color: #ffad7a;
+}
+.ctMap {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: 1fr repeat(5, minmax(0, 1fr));
+  font: 16px/1.4 var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.ctMap b,
+.ctMap span {
+  align-self: center;
+  color: #cfcdca;
+}
+.ctMap span {
+  font-size: 13px;
+  line-height: 1.4;
+}
+.ctMap button {
+  border-radius: 5px;
+  border: 1px solid transparent;
+  color: #fff;
+  min-height: 52px;
+  padding: 2px;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: -0.04em;
+}
+.ctMap button:hover,
+.ctMap button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px #ffdaa0;
+}
+.ctMapRow {
+  display: contents;
+}
+.ctPage .stage .tag {
+  color: var(--accent);
+}
+.ctPage .notes p {
+  max-width: 56em;
+}
+.ctPage .go {
+  justify-self: start;
+}
+.ctPage .note p {
+  margin-top: 0.55em;
+}
+.ctPage .notes {
+  scroll-margin-top: 30px;
+}
+.ctPage [id] {
+  scroll-margin-top: 1rem;
+}
+@media (max-width: 910px) {
+  .ctInput,
+  .ctCircuit,
+  .ctOutcome {
+    grid-template-columns: 1fr;
+  }
+  .ctCircuit svg {
+    max-width: 490px;
+    margin: auto;
+  }
+  .ctPage .trio .plate img {
+    max-height: 390px;
+    object-fit: contain;
+    background: #0a0b0c;
+  }
+  .ctSpeed {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .ctPage > .part > .wrap > .ctTable table,
+  .ctPage > .part > .wrap > .ctTable :is(tbody, tr, th, td, caption) {
+    display: block;
+    width: auto;
+    text-align: left;
+  }
+  .ctPage > .part > .wrap > .ctTable thead {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(100%);
+    width: 1px;
+    height: 1px;
+  }
+  .ctPage > .part > .wrap > .ctTable tr {
+    border-top: 1px solid var(--line);
+    padding: 15px 0;
+  }
+  .ctPage > .part > .wrap > .ctTable tr :is(th, td) {
+    padding: 0 0 7px;
+    border: none;
+  }
+  .ctPage > .part > .wrap > .ctTable tr th {
+    font-size: 18px;
+  }
+  .ctPage > .part > .wrap > .ctTable td:last-child {
+    color: var(--mute);
+    font-weight: 400;
+  }
+  .ctMap {
+    gap: 4px;
+    font-size: clamp(11px, 3.45vw, 16px);
+  }
+  .ctMap button {
+    min-height: 43px;
+  }
+  .ctPage .board .ctTable table,
+  .ctPage .notes .ctTable table {
+    font-size: 12px;
+    min-width: 236px;
+  }
+  .ctPage .pad {
+    padding: 20px 16px;
+  }
+  .ctPage .numbers dd {
+    font-size: 19px;
+  }
+  .ctSpeed b {
+    font-size: 14px;
+  }
+  .ctFormula {
+    font-size: 14px;
+    padding: 14px 12px;
+  }
+  .ctInput .btn {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ctTrackGauge i,
+  .ctBars i {
+    transition: none;
+  }
+}
+.cbPictures figcaption {
+  line-height: 1.65;
+  margin-top: 10px;
+  color: var(--mute);
+  font-size: 0.91em;
+}
+.cbPictures img {
+  border-radius: 10px;
+}
+#path .stage .ctChartRow strong {
+  font-size: 15px;
+}
+#path .note p {
+  margin-top: 6px;
+}
+#path .pad .note {
+  padding: 16px 17px;
+}
+#path .stage .small {
+  margin-top: 3px;
+}

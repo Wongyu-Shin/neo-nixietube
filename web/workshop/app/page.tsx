@@ -31,26 +31,23 @@ export default function Home() {
       </div>
       <section className="wrap doors" aria-label="다른 두 가지 실험">
         <div>
-          <Link className="door" href="/fountain/single/">
+          <Link className="door" href="/fountain/contact/">
             <div className="doorImage">
-              <img
-                src={view("single-glass-21")}
-                alt="한쪽으로 올라온 액체금속에 실내 조명이 길게 비치는 모습"
-              />
+              <img src={view("coupon-hero")} alt="두 유리판 사이에 놓인 은빛 합금과 바깥 구리 전극" />
             </div>
-            <div className="tag">02　/　액체금속 분수</div>
+            <div className="tag">02　/　액체금속 조명</div>
             <h2>
-              은빛 물결과 반사광
+              유리에 남는 전하
               <Arrow />
             </h2>
             <p>
-              세로 유리병 아래에 코일 하나를 숨기면 은빛 금속은 얼마나 움직일까요? 빛이 비친 자리와 유리벽을
-              적신 높이를 비교합니다.
+              갈륨 합금이 유리에서 떨어질 때 빛을 낼 만큼 전하가 남을까요? 새 유리 세 쌍에서 자국과 전하를
+              비교하는 시험부터 시작합니다.
             </p>
           </Link>
           <div className="actions">
-            <Go quiet href="/fountain/fiber/">
-              물결이 유리봉을 스치는 순간
+            <Go quiet href="/fountain/contact/pail/">
+              전하 상자로 시작하기
             </Go>
           </div>
         </div>
@@ -74,8 +71,8 @@ export default function Home() {
             <div className="tag">작업대에서</div>
             <h2>먼저 무엇을 만들까요?</h2>
             <p>
-              철선으로 6과 9를 겹치고, 종이 원통 아래에 코일을 숨겨 봅니다. 집에서 확인할 치수와 다음 단계에
-              필요한 비용을 살펴보세요.
+              철선으로 6과 9를 겹치고, 예제 파형에서 전하량을 읽어 봅니다. 집에서 할 수 있는 일과 시험실에
+              필요한 장비를 나눠 비용을 계산하세요.
             </p>
           </div>
           <Go href="/build/">제작 순서와 비용</Go>

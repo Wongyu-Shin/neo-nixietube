@@ -51,8 +51,8 @@ export default function Single() {
         ]}
       >
         <p>
-          유리 원통 아래에 고정한 코일 하나로 금속 한쪽을 밀었다 놓습니다. 모터와 회전축 없이 저절로
-          움직이는 조명을 만들 수 있을까요?
+          이 구동안은 재료 시험이 끝날 때까지 보류합니다. 유리 원통 아래에 고정한 코일 하나가 금속 한쪽을
+          밀었다 놓을 때의 계산입니다.
         </p>
         <p>
           계산에서 가장 눈에 띄는 것은 은빛 물결 위를 가로지르는 흰 점입니다. 광원을 하나 끄면 그 점이
@@ -64,8 +64,8 @@ export default function Single() {
         </p>
         <div className="actions">
           <Go href="#pool">물결 두 주기 보기</Go>
-          <Go quiet href="/fountain/fiber/">
-            유리봉으로 접촉 늘리기
+          <Go quiet href="/fountain/contact/">
+            먼저 맨유리의 전하 확인하기
           </Go>
           <Go quiet href="#lift">
             방울 한 개의 조건
@@ -378,7 +378,7 @@ export default function Single() {
             전하밀도와 누설을 재기 전에는 자체 발광을 목표로 감압 비용을 쓰지 않습니다.
           </p>
           <div className="actions">
-            <Go href="/fountain/fiber/">물결 한가운데 유리봉을 세우면</Go>
+            <Go href="/fountain/contact/#read">유리에서 남는 전하를 읽는 법</Go>
             <Go quiet href="/fountain/light/#history">
               재료별 대전 실험
             </Go>

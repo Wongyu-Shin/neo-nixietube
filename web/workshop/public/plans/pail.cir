@@ -1,0 +1,62 @@
+Dry pail readout, bench model for ngspice 47
+* SI units. This is a one-pole sensitivity model, NOT the vendor macro.
+* 3 separate runs: action=0 sample, +1 high step, -1 low step.
+* qin is the induced charge at the inner pail, after the geometric factor.
+.param action=0 qin=100p bat=4.5 cf=1n ck=1n leak=1t rck=1t ib=1p parasitic=80p
+Vbat cell 0 {bat}
+R0 cell vdd 220
+C0 vdd 0 100n
+R1 vdd mid 10k
+R2 mid 0 10k
+* X pin order is non-inverting, inverting, positive supply, negative, output.
+* Dual PDIP pin numbers: A 3 2 8 4 1 / B 5 6 8 4 7.
+XB mid ref vdd 0 ref simple
+XA ref sense vdd 0 out simple
+R3 ref guard 1k
+Cscreen guard 0 250p
+R4 collector sense 1meg
+Cfoil collector guard {parasitic}
+Cin sense ref 10p
+Cf out sense {cf}
+Rloss out sense {leak}
+Ierror ref sense {ib}
+Szero sense out reset 0 moment
+Vreset reset 0 PWL(0 1 .1 1 .10001 0)
+.model moment SW(Ron=.5 Roff=1e15 Vt=.5 Vh=.05)
+* At rest, leave the far end of R6 open. One connection at a time.
+R5 ref cal 1k
+R6 cal select 22k
+Splus select vdd up 0 moment
+Sminus select 0 down 0 moment
+Vup up 0 PULSE(0 {max(0,action)} .905 10u 10u 1.99999 9)
+Vdn down 0 PULSE(0 {max(0,-action)} .905 10u 10u 1.99999 9)
+Ccal cal collector {ck}
+RcalLeak cal collector {rck}
+* Integrate a trapezoid of effective width 200 ms on entry and removal.
+.param ipeak='qin*(1-abs(action))/.2'
+Islide guard collector PWL(0 0 .8 0 .81 {ipeak} 1 {ipeak} 1.01 0 2.8 0 2.81 {-ipeak} 3 {-ipeak} 3.01 0)
+Rdmm out ref 10meg
+Cdmm out ref 50p
+.subckt simple plus minus high low output
+Iq high low 100u
+Gamp low internal plus minus 1m
+Rdc internal low 100meg
+Cdom internal low 159.155p
+Bclip drive low V=min(max(V(internal,low),.05),V(high,low)-.05)
+Rdrive drive output 55
+.ends simple
+* Ideal high-impedance differential probes only for SPICE reporting.
+Eread measurement 0 out ref 1
+Ecal drivecal 0 cal ref 1
+.options reltol=1e-6 abstol=1e-16 vntol=1e-9
+.tran 1m 4.6 0 1m
+.meas tran v0 avg v(measurement) from=.45 to=.55
+.meas tran v1 avg v(measurement) from=2.45 to=2.55
+.meas tran half avg v(measurement) from=1.45 to=1.55
+.meas tran v2 avg v(measurement) from=4.45 to=4.55
+.meas tran z0 avg v(drivecal) from=.45 to=.55
+.meas tran z1 avg v(drivecal) from=2.45 to=2.55
+.meas tran vcc avg v(vdd) from=.45 to=.55
+.meas tran head min v(out) from=.1 to=4.6
+.meas tran peak max v(out) from=.1 to=4.6
+.end

@@ -15,6 +15,18 @@ def compute(name, *args):
     subprocess.run([sys.executable, "-m", "workshop." + name, *map(str, args)], cwd=ROOT, check=True)
 
 
+def contact(path):
+    compute("releasetraces", path)
+    compute("contactpath")
+    compute("interface")
+    compute("contactforce")
+    compute("contactsignal")
+    compute("contactprint")
+    compute("icepail")
+    compute("pailcircuit")
+    compute("pailprint")
+
+
 def geometry(path):
     compute("choose", path)
     compute("choose", path / "tilt", "--tilt")
@@ -246,6 +258,7 @@ if __name__ == "__main__":
     stages = {
         fn.__name__: fn
         for fn in [
+            contact,
             geometry,
             gas,
             column,

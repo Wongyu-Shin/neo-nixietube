@@ -13,7 +13,126 @@ export type Item = {
 }
 export type Input = { qty: number | string; price: number | string; fee: number | string; own: boolean }
 export type Ledger = Record<string, Input>
+function localPart(
+  key: string,
+  label: string,
+  desc: string,
+  goods: number,
+  unit: number,
+  quantity = 1,
+): Item {
+  return {
+    key,
+    label,
+    desc,
+    unit,
+    quantity,
+    ship: 2700,
+    free: 66000,
+    group: "device",
+    href: "https://www.devicemart.co.kr/goods/view?no=" + goods,
+  }
+}
 export const parts: Item[] = [
+  localPart(
+    "signalCap",
+    "교정·읽기용 축전기",
+    "FA18C0G2A102JNU06 · 1 nF C0G ±5%. 한 채널에 두 개, 교정용은 실측",
+    16126119,
+    682,
+    4,
+  ),
+  localPart("pailAmp", "듀얼 증폭기", "MCP6002-I/P · PDIP 8핀", 6738384, 748),
+  localPart("pailSupply", "전원 220 Ω", "R0 · 1% 저항 열 개 묶음, 한 개 사용", 2001, 330),
+  localPart("pailDivider", "기준점 10 kΩ", "R1 · R2 · 1% 저항 열 개 묶음, 두 개 사용", 2034, 440),
+  localPart("pailGuard", "차폐·교정 1 kΩ", "R3 · R5 · 1% 저항 열 개 묶음, 두 개 사용", 2014, 440),
+  localPart("pailInput", "입력 1 MΩ", "R4 · 1% 저항 열 개 묶음, 한 개 사용", 2074, 330),
+  localPart("pailCal", "교정 22 kΩ", "R6 · 1% 저항 열 개 묶음, 한 개 사용", 2040, 330),
+  localPart("pailBypass", "전원용 100 nF", "K104K10X7RF5UH5 · 전원 핀에 가깝게", 7089039, 495),
+  localPart("pailHolder", "AA 세 칸 홀더", "T-BHAA3 · 전지 별도", 15520913, 550),
+  localPart("pailBoard", "시험용 보드", "400핀 · 누설이 크면 입력 주변을 별도로 절연", 1328148, 935),
+  {
+    key: "pailBox",
+    label: "금속박과 받침",
+    desc: "도통되는 박 두 장과 이음재, 절연 지지대, 두꺼운 종이와 고정재",
+    unit: null,
+    ship: null,
+  },
+  {
+    key: "pailPower",
+    label: "건전지와 배선",
+    desc: "AA 알카라인 세 개, 절연선, 영점용 접점과 전환선",
+    unit: null,
+    ship: null,
+  },
+  {
+    key: "pailMeter",
+    label: "멀티미터와 교정",
+    desc: "독립 전지식 직류 전압계와 기준 축전기의 용량 확인 비용",
+    unit: null,
+    ship: null,
+  },
+  {
+    key: "signalGear",
+    label: "두 채널 전압 기록 장비",
+    desc: "DC 결합, 프로브 두 개와 입력 저항 확인. 전압 한계와 한 눈금도 기록",
+    unit: null,
+    ship: null,
+  },
+  {
+    key: "signalRef",
+    label: "저전압 교정 신호와 배선",
+    desc: "절연된 신호원과 축전기 실측, 차폐·고정 배선 포함",
+    unit: null,
+    ship: null,
+  },
+  {
+    key: "sodaSlide",
+    label: "소다석회 유리 슬라이드",
+    desc: "Marienfeld 1000412 · 76 × 26 × 1 mm 연마형 50장. 판매처 견적 재확인",
+    unit: 8800,
+    ship: 4400,
+    free: 100000,
+    href: "https://4science.net/shop/goods/1588",
+  },
+  {
+    key: "egain",
+    label: "시험실용 갈륨·인듐",
+    desc: "Aldrich 495425-5G · EGaIn 5 g 판매 단위, 부가세 포함. 기관 보유분과 공급 조건부터 확인",
+    unit: 224974,
+    ship: null,
+    href: "https://www.kolabshop.com/shop/item.php?it_id=495425",
+  },
+  {
+    key: "recovery",
+    label: "시료대와 회수",
+    desc: "시료 고정구, 접촉면 영상, 이중 회수 용기와 폐기물 처리",
+    unit: null,
+    ship: null,
+  },
+  {
+    key: "signalGlass",
+    label: "무코팅 붕규산 유리",
+    desc: "Ø25 × 3.3 mm 두 장이 한 쌍 · 세금 별도. 독립 시료 수와 단가 구간을 다시 확인",
+    unit: 40600,
+    quantity: 2,
+    ship: null,
+    href: "https://www.edmundoptics.co.kr/p/25mm-diameter-x-33mm-thickness-uncoated-borofloatreg-window/5376/",
+  },
+  {
+    key: "signalAlloy",
+    label: "갈륨·인듐·주석과 회수",
+    desc: "원판 모형은 GaInSn 1 g 기준. 조성과 산화 이력, 시험실 제공분과 구매 단위를 확인",
+    unit: null,
+    ship: null,
+  },
+  {
+    key: "signalStage",
+    label: "시료대와 관찰 장비",
+    desc: "바깥 구리박 두 장, 고정구, 변위·영상·힘 측정과 이중 회수 용기",
+    unit: null,
+    ship: null,
+  },
   {
     key: "wire",
     label: "연질 스테인리스선",
@@ -433,6 +552,8 @@ export const parts: Item[] = [
 ]
 const wire = "wire pin push glass print base tool tester"
 const stator = "wind ic resistor print uno usb holder sense tool tester"
+const pailSupply =
+  "signalCap pailAmp pailSupply pailDivider pailGuard pailInput pailCal pailBypass pailHolder pailBoard pailBox pailPower pailMeter print"
 export const budgets = [
   {
     key: "pair",
@@ -440,6 +561,46 @@ export const budgets = [
     supply: wire,
     print: 2,
     caption: "두 숫자와 복원각·사진 검사 본입니다. 유리 네 장, 선 두 가닥을 씁니다.",
+  },
+  {
+    key: "pail",
+    name: "전하 상자",
+    supply: pailSupply,
+    print: 2,
+    caption:
+      "멀티미터로 종이 모형과 교정 신호를 확인합니다. 저항은 최소 구매 묶음, 인쇄는 실척 도안 두 쪽입니다. 시료와 시험실 비용은 포함하지 않습니다.",
+  },
+  {
+    key: "pailGlass",
+    name: "상자와 슬라이드",
+    supply: pailSupply + " sodaSlide",
+    print: 2,
+    caption:
+      "상자용 건식 회로와 별도 주문하는 유리 한 팩입니다. 시험실의 같은 제품이 있으면 보유로 돌립니다. 합금과 시험실 비용은 별도입니다.",
+  },
+  {
+    key: "egain",
+    name: "시험실 첫 접촉",
+    supply: pailSupply + " sodaSlide egain protected recovery",
+    print: 2,
+    caption:
+      "전하 상자, 소다석회 슬라이드 한 팩과 연구용 EGaIn 한 병의 비교 견적입니다. 5 g은 판매 단위입니다. 기관에서 시료를 제공하면 보유로 표시하세요. 배송과 보호·회수 비용은 별도 확인합니다.",
+  },
+  {
+    key: "signal",
+    name: "전하 계측 교정",
+    supply: "signalCap signalGear signalRef",
+    print: 0,
+    caption:
+      "온라인 예제는 무료입니다. 실물은 신호만 교정하는 회로로, 장비가 있으면 보유를 누르세요. 시험용 합금과 유리는 포함하지 않습니다.",
+  },
+  {
+    key: "contact",
+    name: "원판 두 채널",
+    supply: "signalGlass signalAlloy signalStage protected signalGear signalRef signalCap",
+    print: 0,
+    caption:
+      "시험실용 시료 한 쌍과 계측 장비의 견적입니다. 독립 유리 여러 장은 수량을 변경하고 6장부터 유리 단가를 재확인합니다. 공동 장비·전극·재료가 시설료에 포함되면 중복 항목은 보유로 바꿉니다.",
   },
   {
     key: "twin",
@@ -623,17 +784,19 @@ export function initialize(id: string) {
     .map((a) => ({
       ...a,
       quantity:
-        a.key === "rod" && (id === "single" || id === "cup" || id === "fiber")
-          ? 1
-          : a.key === "print"
-            ? model.print
-            : a.key === "pin"
-              ? id === "cards"
-                ? 6
-                : id === "pair"
-                  ? 9
-                  : 11
-              : a.quantity || 1,
+        a.key === "signalCap" && ["pail", "pailGlass", "egain"].includes(id)
+          ? 2
+          : a.key === "rod" && (id === "single" || id === "cup" || id === "fiber")
+            ? 1
+            : a.key === "print"
+              ? model.print
+              : a.key === "pin"
+                ? id === "cards"
+                  ? 6
+                  : id === "pair"
+                    ? 9
+                    : 11
+                : a.quantity || 1,
     }))
 }
 export function valueOf(item: Item, e?: Input): Input {

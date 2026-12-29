@@ -9,6 +9,14 @@ from . import PHOTO, PLANS
 
 # Object, view, image height, sample ceiling, and optional states
 PLATES = [
+    ("pail", "hero", 1280, 224),
+    ("pail", "open", 1012, 208),
+    ("coupon", "hero", 1232, 256),
+    ("coupon", "aperture", 1040, 192),
+    ("coupon", "open", 1120, 224),
+    ("coupon", "gap", 1060, 256),
+    ("coupon", "pressed", 872, 224),
+    ("coupon", "leaving", 872, 224),
     ("fiber", "hero", 1620, 256, [0]),
     ("fiber", "mount", 1000, 224, [0]),
     ("fiber", "side", 1020, 256, [75]),
@@ -125,6 +133,8 @@ PLATES = [
     ("relay", "film", 864, 64, [0]),
 ]
 MODELS = [
+    "pail",
+    "coupon",
     "fiber",
     "gauge",
     "cup",

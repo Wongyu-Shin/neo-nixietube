@@ -4,7 +4,7 @@
 
 ## 준비
 
-저장소 루트에서 실행합니다. 재생성할 때 같은 이름의 표와 도면을 덮어쓰므로 비교할 때는 별도 복제본에서 실행합니다. Python 3.13, C++17 컴파일러, [과학 계산 패키지](requirements.txt)를 사용했습니다. Gmsh와 OpenCascade의 동적 라이브러리도 로드할 수 있어야 합니다. 영상 단계에서만 Blender 5.0, Poppler의 `pdftoppm`, FFmpeg가 필요합니다.
+저장소 루트에서 실행합니다. 재생성할 때 같은 이름의 표와 도면을 덮어쓰므로 비교할 때는 별도 복제본에서 실행합니다. Python 3.13, C++17 컴파일러, [과학 계산 패키지](requirements.txt)를 사용했습니다. Gmsh와 OpenCascade의 동적 라이브러리도 로드할 수 있어야 합니다. 그림과 영상 생성에는 Blender 5.0, Poppler의 `pdftoppm`, FFmpeg가 필요합니다. 유리 접촉 시험의 추가 도구는 아래에 적었습니다.
 
 ```sh
 python3 -m venv .venv
@@ -44,7 +44,30 @@ python -m workshop.reproduce gas "$D"
 - `neon-map.bin`은 `neon.json`의 main 순서대로 가로 64 × 세로 80칸을 묶은 168개 화면입니다. 각 칸은 리틀엔디언 16비트 부호 없는 정수로 기록한 직접 들뜸 수입니다. 각 화면의 합계를 계산 기록과 대조합니다.
 - 결정에 필요한 실측값은 같은 표면에서의 방전 시작·소멸 전압, 전류, 구간별 발광과 비선택 숫자 잔광입니다. 초기 전자 계산에는 실제 발광 상태에서 생기는 공간전하 피드백을 넣지 않았습니다. [검증 순서](https://wongyu-shin.github.io/neo-nixietube/nixie/gas/)를 따릅니다.
 
+## 맨유리와 갈륨 합금
+
+[재료 시험](https://wongyu-shin.github.io/neo-nixietube/fountain/contact/)과 [전하 상자](https://wongyu-shin.github.io/neo-nixietube/fountain/contact/pail/)의 파일을 만듭니다. 위의 임시 폴더 `D`를 씁니다. Poppler의 `pdfimages`와 [ngspice](https://ngspice.sourceforge.io/) 47을 실행할 수 있어야 합니다. ngspice가 PATH 밖에 있다면 환경 변수 `NGSPICE`에 실행 파일의 절대 경로를 지정합니다.
+
+```sh
+curl -fLsS https://pmc-oa-opendata.s3.amazonaws.com/PMC13509053.1/SMLL-22-e74609-s001.pdf -o "$D/S5.pdf"
+curl -fLsS https://pmc-oa-opendata.s3.amazonaws.com/PMC12749640.1/41467_2025_66383_MOESM10_ESM.xlsx -o "$D/angles.xlsx"
+python -m workshop.reproduce contact "$D"
+```
+
+- [releasetraces.py](releasetraces.py)는 두 파일의 SHA-256을 대조하고, [Kim 등](https://pmc.ncbi.nlm.nih.gov/articles/PMC13509053/)의 그림 S5 중간 경로에서 밝기 차를, [Jung 등](https://www.nature.com/articles/s41467-025-66383-7)의 보충 그림 1에서 속도별 분리 결과를 읽습니다. 사진의 명암은 산화막 두께나 대전량으로 환산하지 않습니다.
+- [icepail.py](icepail.py)는 소다석회 슬라이드에 한 부호의 전하가 남는다고 가정하고 열린 입구의 영향을 계산합니다. [pailcircuit.py](pailcircuit.py)는 [회로](../web/workshop/public/plans/pail.cir)의 교정과 시료 조건을 바꿔 과도 응답을 비교합니다. [pailprint.py](pailprint.py)가 상자 도안과 배선 기록지를 만듭니다. [contactprint.py](contactprint.py)가 만드는 [세 쌍 기록지](../web/workshop/public/plans/contact-pairs.pdf) 한 장은 새 유리 여섯 장에 해당합니다. 첫 재료 후보는 갈륨·인듐 합금입니다.
+- 두 채널 모형은 갈륨·인듐·주석 1 g과 무코팅 붕규산 원판을 가정합니다. [contactpath.py](contactpath.py)가 유리 간격에 따른 정적 형상을 계산하고, [interface.py](interface.py)와 [contactforce.py](contactforce.py)가 전극 신호와 인력, 질소 방전 조건을 구합니다. [contactsignal.py](contactsignal.py)는 계측기 연습용 전압을 합성합니다. 이 파일로 실제 재료의 대전량이나 빛을 입증할 수 없습니다.
+
+장면만 다시 만들 때는 계산 후 Blender 5.0.1로 아래 두 명령을 실행합니다. `render`에는 `--blender`로 실행 파일을 지정할 수 있습니다. [원판과 합금](setcoupon.py), [두 겹 상자](setpail.py)의 정지 화면과 회전용 모델을 같은 형상에서 내보냅니다.
+
+```sh
+python -m workshop.media render "$D" --only coupon pail
+python -m workshop.media publish "$D" --only coupon pail
+```
+
 ## 세로 원통과 받침
+
+아래 구동 연구는 보류했습니다. 재료와 빛을 확인하는 첫 시험에는 구동부가 필요 없습니다.
 
 ```sh
 python -m workshop.reproduce column "$D"
@@ -256,6 +279,8 @@ python -m workshop.media publish "$D" --only sectors
 - [전하 분리](sectorcharge.py)는 유리와 띠의 전하를 따로 놓아 같은 부호와 반대 부호를 비교합니다. `sectors-charge.csv`에서 시간상수 0은 누설을 끈 경우입니다. [반사광](sectorlight.py)은 계산한 무게중심을 참조해 점을 찾지 않습니다. 영상의 세 밝기 기준과 원형 광원을 끈 세 장으로 확인합니다. 영상 속 회전 방향은 가로를 오른쪽, 세로를 위로 두고 셉니다.
 
 ## 유리봉과 금속의 접촉선
+
+종료한 설계의 재현 기록입니다. 현재 재료 실험에 유리봉을 추가하지 않습니다.
 
 [물결 속에 유리 한 가닥](https://wongyu-shin.github.io/neo-nixietube/fountain/fiber/)은 열린 컵에 고정한 봉과 액체금속이 만나는 선을 추적합니다. 이 선이 움직이는지, 유리 밖에서 볼 수 있는지, 전하가 남았다고 가정하면 기체 속 전자가 늘 수 있는지를 차례로 계산합니다.
 

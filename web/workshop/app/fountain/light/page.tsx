@@ -29,7 +29,10 @@ export default function Light() {
           자리에서 나온 빛을 외부 조명과 구별하는 일입니다.
         </p>
         <div className="actions">
-          <Go href="#charge">발광 조건 계산</Go>
+          <Go href="/fountain/contact/">맨유리에 남는 전하부터 확인</Go>
+          <Go quiet href="#charge">
+            발광 조건 계산
+          </Go>
           <Go href="/fountain/#glass" quiet>
             앰플 구조
           </Go>

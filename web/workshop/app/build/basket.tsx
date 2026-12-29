@@ -82,9 +82,23 @@ function record(name: string, items: Item[], edits: Ledger, limit: string) {
 }
 export function Basket() {
   const [id, pick] = useState("pair")
+  const active = [
+    "pair",
+    "twin",
+    "cards",
+    "paper",
+    "led",
+    "neon",
+    "pail",
+    "pailGlass",
+    "egain",
+    "signal",
+    "contact",
+  ]
   useEffect(() => {
     const key = new URLSearchParams(window.location.search).get("item")
-    if (key && budgets.some((x) => x.key === key)) pick(key)
+    if (key && key !== "fiber" && budgets.some((x) => x.key === key)) pick(key)
+    if (key === "fiber") pick("signal")
   }, [])
   const [sheets, set] = useState<Record<string, Ledger>>({})
   const [budget, change] = useState("30000")
@@ -99,7 +113,7 @@ export function Basket() {
       <div className="stack">
         <Choices
           label="제작할 대상"
-          items={budgets.map((t) => t.key)}
+          items={budgets.filter((t) => active.includes(t.key) || t.key === id).map((t) => t.key)}
           value={id}
           onChange={pick}
           format={(x) => budgets.find((t) => t.key === x)?.name}

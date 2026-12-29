@@ -13,7 +13,7 @@ const sans = localFont({
 export const metadata = {
   title: { default: "네오 닉시 · 집에서 만드는 빛", template: "%s · 네오 닉시" },
   description:
-    "철선을 구부려 겹치는 닉시관, 세로 유리관 안에서 회전하는 액체금속 분수, 점으로 글자를 그리는 가스 디스플레이를 직접 설계하고 검증합니다.",
+    "철선을 구부려 겹치는 닉시관, 맨유리와 갈륨 합금의 접촉대전을 이용한 조명, 점으로 글자를 그리는 가스 디스플레이를 직접 설계하고 검증합니다.",
 }
 export default function Root({ children }: { children: React.ReactNode }) {
   return (

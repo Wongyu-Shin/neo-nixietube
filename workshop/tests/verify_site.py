@@ -33,6 +33,8 @@ PAGES = (
     "fountain/single",
     "fountain/measure",
     "fountain/cup",
+    "fountain/contact",
+    "fountain/contact/pail",
     "fountain/fiber",
     "fountain/sectors",
     "fountain/light",
@@ -119,7 +121,8 @@ def check():
             checked += 1
             linked.add(dst)
     for part, words in {
-        "fountain": ("방울", "가정", "정격", "어닐링"),
+        "fountain": ("방울", "가정", "정격", "어닐링", "보류"),
+        "build": ("22,002원", "246,976원", "86,628원"),
         "fountain/atmosphere": ("헬륨", "차압", "투과", "산소", "이온", "검증"),
         "fountain/wall": ("눈금", "전반사", "열린 원통", "주황색", "브라우저", "1.060 mm", "0.081 mm"),
         "fountain/orbit": (
@@ -134,6 +137,11 @@ def check():
         ),
         "fountain/sectors": ("한 코일", "두 띠", "무게중심", "광원", "판정", "타원", "전하"),
         "fountain/measure": ("안지름", "0.1 mm", "같은 컵", "접촉각", "16 g", "겹침", "기밀"),
+        "fountain/contact/pail": ("전하", "패러데이", "순전하", "교정", "멀티미터", "가정", "8,802원", "모의실험"),
+        "fountain/contact": (
+            "맨유리", "3.3 mm", "전하", "산소", "비접촉", "기준", "5.97", "기압계",
+            "접촉선", "아래판", "교정", "잔사", "소다석회", "세 쌍", "H372", "미확인",
+        ),
         "fountain/fiber": (
             "유리봉",
             "0.719 mm",
@@ -180,6 +188,12 @@ def check():
         combined = "".join(documents[OUT / part / "index.html"].text)
         for word in words:
             assert word in combined, (part, word)
+    # Keep the discontinued internal rod off the current user journeys.
+    for part in ("", "build", "fountain", "fountain/cup", "fountain/single", "fountain/contact", "fountain/contact/pail"):
+        page = documents[OUT / part / "index.html"]
+        assert "유리봉" not in "".join(page.text), part
+        assert all("fiber/" not in link for link in page.links), part
+        assert any("/fountain/contact/" in link for link in page.links), part
     assets = [p for p in (WEB / "public").rglob("*") if p.is_file()]
     for file in assets:
         target = OUT / file.relative_to(WEB / "public")

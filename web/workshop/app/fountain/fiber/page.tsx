@@ -11,7 +11,7 @@ import { Gas } from "./gas"
 import { d } from "./values"
 import "./fiber.css"
 
-export const metadata = { title: "봉을 스치는 물결 · 유리봉, 전하와 빛" }
+export const metadata = { title: "이전 설계 기록 · 유리봉과 접촉선" }
 const body = total(initialize("fiber"), {})
 const cost = total(initialize("cup"), {})
 const path = repo + "/blob/main/workshop/"
@@ -23,7 +23,7 @@ export default function Fiber() {
   return (
     <div className="fiberPage">
       <Lead
-        tag="02　/　액체금속　·　유리봉 실험"
+        tag="이전 설계 기록　/　검토 종료"
         title={
           <>
             물결 속에
@@ -52,22 +52,11 @@ export default function Fiber() {
         ]}
       >
         <p>
-          벽 가까이에서는 액체금속이 거의 움직이지 않습니다. 그렇다면 물결이 이미 크게 움직이는 안쪽에
-          유리를 가져다 놓으면 어떨까요?
-        </p>
-        <p>
-          세로로 선 컵에 가는 유리봉을 하나 고정합니다. 금속이 내려갈 때마다 봉에 새로 드러나는 띠가
-          생깁니다. 그 띠에 전하가 남아 기체가 빛날 조건을 만들 수 있는지 차례로 살펴봅니다.
-        </p>
-        <p>
-          먼저 산소와 수분을 관리한 상압 시험실을 가정합니다. 외병을 씌워 저압으로 바꿀 때는 높이와 구동력이
-          동시에 문제가 됩니다.
+          이 구상은 종료했습니다. 접점을 하나 더 늘려도 맨유리와 합금에서 생기는 전하량을 알 수 없고 고정과
+          밀봉이 어려워집니다. 아래에는 이전 계산을 보존했습니다.
         </p>
         <div className="actions">
-          <Go href="#view">물결을 멈춰 보기</Go>
-          <Go quiet href="#fit">
-            집에서는 종이로 맞춰 보기
-          </Go>
+          <Go href="/fountain/contact/">현재 재료 시험으로</Go>
         </div>
       </Lead>
 
@@ -615,7 +604,7 @@ export default function Fiber() {
               </p>
               <p className="fSmall">{body.unknown.join(" · ")}</p>
               <div className="actions">
-                <Go href="/build/?item=fiber#price">품목과 배송비 조정</Go>
+                <Go href="/fountain/contact/#cost">현재 시험 예산</Go>
               </div>
             </div>
             <p>

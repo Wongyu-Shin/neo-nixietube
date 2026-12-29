@@ -335,6 +335,14 @@ def build():
         import setsole
 
         setsole.build(sys.modules[__name__])
+    elif kind == "pail":
+        import setpail
+
+        setpail.build(sys.modules[__name__])
+    elif kind == "coupon":
+        import setcoupon
+
+        setcoupon.build(sys.modules[__name__])
     elif kind == "fiber":
         import setstem
 

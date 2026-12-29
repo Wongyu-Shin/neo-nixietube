@@ -38,6 +38,8 @@ export type Kind =
   | "single"
   | "sectors"
   | "cup"
+  | "coupon"
+  | "pail"
   | "fiber"
 export type Surface = { radii: number[]; line: number[]; ray?: number[][] }
 export type Settings = {
@@ -80,6 +82,8 @@ const centers: Record<Kind, number> = {
   single: 0,
   sectors: 0,
   cup: 0,
+  coupon: 0,
+  pail: 0,
   fiber: 0,
 }
 const wire = (key: Kind) => ["bank", "three", "pair", "cards", "rim"].includes(key)
@@ -453,16 +457,30 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
                                             ? [-0.75, 1.27, 0.64]
                                             : [0.56, -0.34, 1]
     const raw =
-      kind === "gauge"
+      kind === "pail"
         ? [
-            [0.35, 0.33, 1],
+            [0.38, 0.49, 1],
             [0, 0, 1],
-            [1, 0, 0.00001],
-            [0.02, 1, 0.02],
+            [1, 0, 0.0001],
+            [0.0001, 1, 0.0001],
           ][pose % 4]
-        : kind === "sole"
-          ? [angle, [1, 0, 0.00001], [0, 0, 1], [0.01, 1, 0.01]][pose % 4]
-          : [angle, [0, 0, 1], [1, 0, 0.00001], [0.1, 1, 0.05]][pose % 4]
+        : kind === "coupon"
+          ? [
+              [0.31, 0.16, 1],
+              [0, 0, 1],
+              [1, 0, 0.00001],
+              [0.001, 1, 0.001],
+            ][pose % 4]
+          : kind === "gauge"
+            ? [
+                [0.35, 0.33, 1],
+                [0, 0, 1],
+                [1, 0, 0.00001],
+                [0.02, 1, 0.02],
+              ][pose % 4]
+            : kind === "sole"
+              ? [angle, [1, 0, 0.00001], [0, 0, 1], [0.01, 1, 0.01]][pose % 4]
+              : [angle, [0, 0, 1], [1, 0, 0.00001], [0.1, 1, 0.05]][pose % 4]
     camera.position.set(raw[0], raw[1], raw[2]).normalize().multiplyScalar(fov)
     camera.up.set(0, 1, 0)
     orbit.target.set(0, 0, 0)
@@ -490,7 +508,12 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
       view = -1
     }
     const focus =
-      freeSurface || kind === "lateral" || kind === "bottle" || dryFixture
+      freeSurface ||
+      kind === "lateral" ||
+      kind === "bottle" ||
+      kind === "coupon" ||
+      kind === "pail" ||
+      dryFixture
         ? s.mode
         : kind === "rod"
           ? s.mode || "외관"
@@ -583,7 +606,13 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
                                       ? 0.016
                                       : 0.051
       model.position.copy(center).negate()
-      if (kind === "gauge") {
+      if (kind === "pail") {
+        span = detail === "펼치기" ? 0.076 : 0.071
+        model.position.set(0, -0.063, 0)
+      } else if (kind === "coupon") {
+        span = detail === "접점 확대" ? 0.0056 : 0.0175
+        model.position.set(0, detail === "층 분리" ? -0.0054 : -0.0025, 0)
+      } else if (kind === "gauge") {
         span = detail === "바닥 깊이" ? 0.047 : detail === "눈금 확대" ? 0.02 : 0.036
         model.position.set(0, detail === "바닥 깊이" ? -0.041 : detail === "눈금 확대" ? -0.018 : -0.03, 0)
       } else if (kind === "sole")
@@ -699,6 +728,33 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
       o.visible = true
       m.emissive.setHex(0)
       m.emissiveIntensity = 1
+      if (kind === "pail") {
+        if (k === "slide" || k === "target") o.position.y += 40 - s.lift
+        if (detail === "앞면 열기" && (k.endsWith("Front") || k.endsWith("Side"))) o.visible = false
+        if (detail === "펼치기") {
+          o.position.x += k.startsWith("guard") ? -43 : k.startsWith("pail") ? 17 : 60
+        }
+        if (k === "target") {
+          m.emissive.setHex(0xff730b)
+          m.emissiveIntensity = 0.38
+        }
+        continue
+      }
+      if (kind === "coupon") {
+        const separated = detail === "층 분리"
+        if (k.startsWith("jaw")) o.visible = detail === "조립"
+        if (k === "head" || k === "base") o.visible = detail !== "전극 제거" && detail !== "접점 확대"
+        if (["upper", "head", "jawhead"].includes(k))
+          o.position.y += s.lift - 2 + (separated ? s.amount * 6 : 0)
+        if (separated && (k === "head" || k === "base"))
+          o.position.y += s.amount * (k === "head" ? 3.5 : -3.5)
+        if (k === "alloy") {
+          m.metalness = 1
+          m.roughness = 0.16
+          m.envMapIntensity = 1.5
+        }
+        continue
+      }
       if (kind === "gauge") {
         const depth = detail === "바닥 깊이"
         if (k === "measure") {

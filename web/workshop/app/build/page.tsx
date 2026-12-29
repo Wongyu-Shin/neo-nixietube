@@ -122,145 +122,34 @@ export default function Build() {
               확인합니다.
             </p>
           </Notes>
-          <Notes title="작은 부품과 시험 장비를 함께 계산하는 이유">
+          <Notes title="전하량을 확인하려면 무엇을 사야 하나요?">
             <p>
-              <b>종이와 유리.</b> 판지와 테이프를 따로 배송받으면 종이 열 장의 확인액도 {price("cards")}
-              입니다. 집에 있는 판지와 테이프를 쓸 때 절약 효과가 큽니다.
+              화면에서 연습할 때는 구매할 항목이 없습니다. 예제에는 교정 네 번과 비접촉 여섯 번, 서로 다른
+              시료 세 번의 합성 신호가 들어 있습니다. 집에 두 채널 계측기가 있다면 합금 없이 신호만
+              확인합니다. 축전기 네 개와 별도 배송비로 {price("signal")}입니다.
             </p>
             <p>
-              <b>열린 원통.</b>{" "}
-              <Out href="https://sejinscience.com/goods/view?no=10887">삼우 SCV3075 낱개</Out>와 기본
-              배송비를 더하면 {price("fit")}입니다. 집에 비슷한 유리병이 있다면{" "}
-              <a className="source" href="../fountain/vessel/#measure">
-                원통 치수 확인
+              멀티미터를 쓰는{" "}
+              <a className="source" href="../fountain/contact/pail/">
+                전하 상자
               </a>
-              부터 합니다. 감압 없이 실온의 물을 씁니다.
+              는 확인한 항목을 모으면 {price("pail")}입니다. 상자 두 장의 도안만 인쇄한 경우입니다. 금속박,
+              건전지, 배선, 계측기 등은 보유 여부에 따라 더 듭니다.
             </p>
             <p>
-              <a className="source" href="../fountain/sole/">
-                하단 코일 받침
+              소다석회 슬라이드 한 팩을 더하면 {price("pailGlass")}입니다. 시험실에서 갈륨·인듐 합금(EGaIn)
+              한 병까지 새로 사면 확인액만 {price("egain")}입니다. 배송, 취급과 회수 비용은 따로 확인해야
+              합니다. 먼저 시험실에 시료가 있는지 확인하세요.
+            </p>
+            <p>
+              두 채널로 측정하는 원판은 별도 실험입니다. {price("contact")}은 교정 부품과 유리 한 쌍의
+              확인액입니다. 합금과 보호 장비, 세금, 유리 배송료, 추가 시료와 장비 사용 비용이 더 필요합니다.
+              기체와 시료의 조건을 갖춘 실험실에서 제공하는 범위를 먼저 확인하세요.
+            </p>
+            <p>
+              <a className="source" href="../fountain/contact/#next">
+                시험 순서와 수량 기준
               </a>
-              의 비례는 A4 한 장과 테이프로 살필 수 있습니다. 둘을 새로 준비하면 {price("silhouette")}
-              입니다. 선까지 감아 넣을 때는 {price("sole")}에 출력과 공구 실비가 추가됩니다.
-            </p>
-            <p>
-              <b>USB로 동전부터 확인.</b>{" "}
-              <a className="source" href="../fountain/coin/">
-                100원 두 장과 코일 하나
-              </a>
-              에 필요한 부품은 {price("coin")}까지 확인했습니다. 여기에 작은 코일을 하나 더 감으면{" "}
-              <a className="source" href="../fountain/probe/">
-                코일의 위치를 읽는 시험
-              </a>
-              도 시작할 수 있습니다. 두 도안 가운데 하나를 기준으로 Uno 보드와 선, 구리선, 저항·축전기
-              묶음과 인쇄 세 장에 판지·테이프를 더했습니다. 틀, 기둥, 단자와 도구를 가진 경우에만 그대로 쓸
-              수 있는 비교액입니다. 병이나 구동 전원을 살 필요가 없습니다.
-            </p>
-            <p>
-              <b>실험 장비.</b> 구리 고리 시험의 확인액은 {price("bench")}입니다.{" "}
-              <a className="source" href="../fountain/poles/">
-                바닥에 세운 네 코일
-              </a>
-              에 페라이트 심과 해당 배송비를 더하면 {price("rod")}입니다. 수입 관련 비용, 계측기와 전원은
-              별도입니다. 이 단계의 목적은 비싼 합금을 사기 전에 자기장으로 힘을 전달할 수 있는지 확인하는
-              것입니다.
-            </p>
-            <p>
-              <b>바닥 구동과 저압 시험.</b> 실제 합금을 다루는 시험실에서 쓸 외부 용기 후보{" "}
-              <Out href="https://panilab.co.kr/m/goods/view.php?gidx=50469">2-4920-13</Out>은 336,000원에
-              부가세 별도입니다. 부가세 10%를 가정하면 369,600원입니다. 치수 시험과 고리 시험을 합친 누적
-              확인액은 {price("lab")}입니다. 여기에도 합금과 구동 전원, 방호와 시설 사용료 등이 빠져
-              있습니다.
-            </p>
-            <p>
-              <b>합금의 조성과 묶음.</b> 바닥 코일 한 개를 쓰는 내컵은 16 g, 네 코일 기준 원통은 20 g, 옆면
-              코일 비교안은 약 29.5 g입니다. 국내에서 같은 조성으로 확인한 판매 단위는 250 g입니다.{" "}
-              <Out href="https://www.goodfellow.co.kr/en/product/gallium-indium-tin-lump-GA05-LP-000100.htm">
-                100 g 규격
-              </Out>
-              은 견적이 필요합니다.{" "}
-              <Out href="https://unitednuclear.com/chemicals-metals-c-69/liquid-metal-alloy-gallium-indium-tin-p-1354.html?language=en">
-                미국 20 g과 10 g을 합친 63달러
-              </Out>
-              는 미국 내 배송으로 제한되어 국내 예산에서 제외했습니다. 합금은 조성 외에 산소에 노출된 이력도
-              확인합니다. 용기와 합금만 구매해도 별도의 봉입과 방호, 시험 비용이 남습니다.
-            </p>
-          </Notes>
-          <Notes title="몸통이 14,690원이면 저압 실험을 할 수 있을까요?">
-            <p>
-              실온에서 물을 쓸 열린 병은 26 mm와 22 mm 두 크기를 함께 주문한다고 가정하면 {price("vials")}
-              입니다. 측정 공구는 별도입니다.
-              <a className="source" href="../fountain/bottle/#paper">
-                {" "}
-                종이 도안
-              </a>
-              으로 크기를 먼저 볼 수 있습니다.
-            </p>
-            <p>
-              <Out href="https://www.kolabshop.com/shop/item.php?it_id=1542398039">100 mL 내압병</Out> 한
-              개에 <Out href="https://www.kolabshop.com/shop/item.php?it_id=1542388163">별매 마개</Out>와
-              기본 배송 한 번을 더하면 97,820원입니다. ‘내압병 가격 비교’에는 구리 고리 시험과 26 mm 병 한
-              개를 포함해 {price("shell")}이 잡힙니다. 마개와 밸브를 갖춘 조립체의 허용 차압과 누설률을
-              확인하지 못해 구입을 권하지 않습니다. 위 100형 외부 용기와는 별개로 검토하는 대안입니다.
-            </p>
-            <p>
-              <a className="source" href="../fountain/single/#home">
-                한 코일과 내압병
-              </a>
-              은 별도 견적입니다. 네 코일 시험대와 측정 회로를 빼고 1 mm 선 한 묶음, 막대 하나와 배송비를
-              넣어 {price("single")}입니다. 외병과 마개를 뺀{" "}
-              <a className="source" href="../fountain/cup/#price">
-                한 겹의 상압 비교
-              </a>
-              는 {price("cup")}입니다.{" "}
-              <a className="source" href="../fountain/fiber/#price">
-                긴 봉을 넣을 250 mL 비교안
-              </a>
-              은 국내에서 확인한 부품만 {price("fiber")}입니다. 유리봉 비용은 따로 확인해야 합니다. 같은
-              부품을 공유하므로 각 견적을 더하지 마세요.
-            </p>
-            <p>
-              <a className="source" href="../fountain/bottle/#cost">
-                병과 마개를 비교한 근거
-              </a>
-              에서 누락된 비용을 먼저 확인합니다. 이미 시험실에서 정격 조립체를 제공한다면 중복되는 항목은
-              보유로 처리합니다.
-            </p>
-          </Notes>
-          <Notes title="10 g씩 세 개를 사면 해결될까요?">
-            <p>
-              16 g 내컵에서는 10 g 두 팩으로 4 g의 여유가 생깁니다. 20 g 원통에서는 이송 손실분이 남지
-              않습니다. 옆면 구동의 부피 4.58 mL에 밀도 6.44 g/mL를 곱하면 약 29.5 g입니다. 30 g을 사면
-              옮기는 과정에서 잃을 수 있는 양은 0.5 g 정도입니다. 유리에 남는 양과 실제 내경부터 확인해야
-              합니다.
-            </p>
-            <p>
-              <Out href="https://shsigma.co.kr/shop/ALFA00000005114">국내 판매처의 014634.09</Out>는 10 g에
-              251,900원으로 표시됩니다. 세 팩이면 755,700원이지만{" "}
-              <Out href="https://www.thermofisher.com/order/catalog/product/014634.09">
-                제조사의 10 g 상품 설명
-              </Out>
-              과{" "}
-              <Out href="https://documents.thermofisher.com/TFS-Assets/GC/certificate/Certificate-of-Analysis/014634-E20X024.pdf#page=1">
-                과거 제조분의 분석 성적서
-              </Out>
-              에는 질량비 62 / 22 / 16으로 나옵니다. 같은 번호의{" "}
-              <Out href="https://assets.thermofisher.com/chem-specs-pdf/retrievePdf?countryCode=kr&erp_type=KR_E1_LCD&rootSku=014634&sku=014634.09">
-                한국용 10 g 규격서
-              </Out>
-              에는 66 / 20.5 / 13.5로 나옵니다. 어느 쪽도 기준 조성과 같지 않습니다. 제품 이름과 순도만 보고
-              대체하지 말고 실제 제조분의 분석 성적서를 확인하세요. 다른 합금으로 바꾸면 밀도와 녹는 온도,
-              전기전도도와 젖음성부터 다시 재야 합니다.
-            </p>
-            <p>
-              먼저{" "}
-              <Out href="https://hanarotr.co.kr/shop/high-purity-materials/high-purity-materials-alloys/high-purity-materials-alloys-lump/gallium-indium-tinga68-5-in21-5-sn10-lump/">
-                하나로티알 GA056100
-              </Out>
-              에 같은 질량비 68.5 / 21.5 / 10의 소분이 가능한지 확인할 수 있습니다. 최소량, 부가세, 배송료,
-              액체 상태를 유지하는 온도와 산소 노출 이력, 봉입 가능 여부를 함께 확인합니다. 위 계산기에서 한
-              코일과 내컵은 ‘한 코일과 내압병’, 네 코일은 ‘바닥 구동 실증’, 옆면 구동은 ‘소분 문의’를 골라
-              실비를 넣습니다. 금액란을 비워 두면 미정으로 남습니다.
             </p>
           </Notes>
         </div>
@@ -282,40 +171,20 @@ export default function Build() {
         </div>
         <div className="pair space">
           <div className="stack">
-            <Plate
-              name="sole-inside"
-              alt="종이 원통 아래 받침의 윗판을 열고 한쪽으로 치우친 코일을 드러낸 단면"
-            />
-            <h3>분수　받침에 숨기는 코일 하나</h3>
+            <Plate name="coupon-hero" alt="금속이 유리에서 떨어진 뒤의 틈을 살피는 두 유리판과 외부 전극" />
+            <h3>액체금속　전하량부터 확인</h3>
             <p>
-              A4 한 장으로 원통의 크기를 정합니다. 구리선 세 가닥을 감으면 받침을 평평하게 닫을 수 있는지
-              살핍니다. 이 모형에는 전원을 연결하거나 실제 유리병을 얹지 않습니다.
+              예제에서 비접촉과 시료를 번갈아 보세요. 전압이 크게 변해도 한 번의 왕복 뒤에는 신호가 지워질
+              수 있습니다. 두 채널을 함께 읽어 무엇이 남았는지 확인합니다.
             </p>
             <p>
-              전기 반응은 별도의 USB 회로에 동전 두 장을 올려 확인합니다.{" "}
-              <a className="source" href="../fountain/poles/#lateral">
-                힘의 방향
-              </a>
-              은 실에 매단 구리 고리와 네 코일로 비교합니다. 신호가 변해도 금속이 분리되거나 빛을 낸다는
-              보장은 없습니다.
-            </p>
-            <p>
-              열린 원통에 실온의 물을 담아{" "}
-              <a className="source" href="../fountain/measure/">
-                눈금 세 곳에서 안지름을 재고
-              </a>{" "}
-              <a className="source" href="../fountain/wall/#read">
-                사진에서 1 mm 이동을 구별하는지
-              </a>{" "}
-              확인합니다. 물을 쓰는 곳과 전기 시험대는 따로 둡니다.
+              실물 계측은 합금을 넣지 않은 교정 회로부터 시작합니다. 유리와 합금의 전하가 검증될 때까지 구동
+              부품은 구입하지 않습니다.
             </p>
             <div className="actions">
-              <Go href="/fountain/sole/">받침 조립 도면</Go>
-              <Go href="/fountain/coin/" quiet>
-                동전 두 장
-              </Go>
-              <Go href="/fountain/single/#lift" quiet>
-                방울의 에너지
+              <Go href="/fountain/contact/#meter">파형 분석</Go>
+              <Go href="/fountain/contact/#fixture" quiet>
+                시험편 3D
               </Go>
             </div>
           </div>
@@ -346,7 +215,7 @@ export default function Build() {
             <Step n="2" title="집에서는 대기압에서 시험합니다">
               <p>
                 철선·유리 조립과 종이판은 무전원입니다. 저전압 시험도 합선, 발열, 움직이는 선을 막아야
-                합니다. 고리에 작용한 힘은 합금의 움직임이나 발광을 입증하지 않습니다.
+                합니다. 합금 없이 회로만 확인하고 실제 시료는 시험실에서 다룹니다.
               </p>
             </Step>
           </div>
@@ -371,7 +240,7 @@ export default function Build() {
       <End
         paths={[
           ["/nixie/bend/", "첫 번째 작업", "철선과 핀을 놓는 순서"],
-          ["/fountain/single/", "액체금속 분수", "관 속에서 금속만 움직이는 구조"],
+          ["/fountain/contact/", "액체금속 조명", "맨유리에 남는 전하"],
         ]}
       />
     </>
