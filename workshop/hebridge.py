@@ -31,7 +31,7 @@ def compile_kernel(work):
 class Transport:
     def __init__(self, folder, tables=None, atom="He"):
         assert atom in ("He", "Ne")
-        reader = ct.CDLL(str(folder.resolve() / "heflight.so")).families
+        reader = ct.CDLL(str(folder.resolve() / "heflight.so")).sector_arrivals
         V, integer, F = ct.c_void_p, ct.c_int, ct.c_double
         reader.argtypes = [
             V,
@@ -48,6 +48,12 @@ class Transport:
             F,
             integer,
             ct.c_uint64,
+            V,
+            V,
+            ct.c_uint,
+            V,
+            V,
+            integer,
             V,
             V,
         ]
@@ -69,8 +75,11 @@ class Transport:
         gap=0.0,
         cells=None,
         start=None,
+        sides=0,
+        flux_lines=None,
     ):
         """C = V/µm between plane electrodes or µC/m² at the wet edge."""
+        assert 0 <= sides <= 4096 and (cells is not None or sides == 0)
         if cells is None:
             assert gap > 0 and C > 0
             cells = np.zeros((1, 16))
@@ -83,6 +92,23 @@ class Transport:
         assert mode in [0, 1] and min(n, energy, density, excitation) > 0
         score = np.zeros((n, len(FIELDS)))
         loc = np.zeros(len(cells))
+        if flux_lines is not None:
+            assert sides > 2
+            gradient, lines = (np.ascontiguousarray(v, dtype=np.float64) for v in flux_lines)
+            assert gradient.shape == (len(polys), 3) and np.all(np.isfinite(gradient))
+            assert lines.ndim == 1 and len(lines) >= 2 and np.all(np.diff(lines) >= 0)
+            # One row per family. The final column holds all off-band returns.
+            landing = np.zeros((n, len(lines)), dtype=np.uint32)
+            image = np.zeros((80, 80), dtype=np.uint32)
+            extra = (
+                gradient.ctypes.data,
+                lines.ctypes.data,
+                len(lines) - 1,
+                landing.ctypes.data,
+                image.ctypes.data,
+            )
+        else:
+            extra = (None, None, 0, None, None)
         status = self.execute(
             self.gas.ctypes.data,
             polys.ctypes.data,
@@ -100,10 +126,15 @@ class Transport:
             seed,
             score.ctypes.data,
             loc.ctypes.data,
+            sides,
+            *extra,
         )
         if status:
             raise ArithmeticError(("flight failed", status, score[status - 1]))
         assert loc.sum() == score[:, 0].sum()
+        if flux_lines is not None:
+            np.testing.assert_array_equal(landing.sum(1), score[:, 0])
+            return score, loc, landing, image
         return score, loc
 
 
@@ -120,6 +151,14 @@ def wedge(scale=0.28, index=2):
     pts = (d["pos"] - [9.0, st.low]) * [-1000.0, 1000.0]
     phi = u["pot"]
     tri = d["tri"][: d["ng"]].copy()
+    return meridian(pts, tri, phi, d["metal"], st.delta, st.low, u["pC"], u["ener"] * 1.0e-12)
+
+
+def meridian(pts, tri, phi, conductor, width, level, charge, energy, radius=0.0):
+    """Pack clockwise linear triangles and inward normals for analytic flights.
+    A non-zero radius places the glass at r=radius, with gas on the outside.
+    Coordinates and radius in µm. Width and level in mm.
+    """
     assert phi[tri].min() >= 0  # cold-electron stopping in either polarity
     p = pts[tri]
     d1 = p[:, 1] - p[:, 0]
@@ -131,8 +170,8 @@ def wedge(scale=0.28, index=2):
     offset = phi[tri[:, 0]] - (vel * p[:, 0]).sum(1)
     adjacent = np.full((len(tri), 3), -3)
     ids = np.zeros(len(pts), dtype=bool)
-    ids[d["metal"]] = True
-    lid = abs(pts[:, 0]) < 1.0e-7
+    ids[conductor] = True
+    lid = abs(pts[:, 0] - radius) < 1.0e-7
     face = np.zeros((len(tri), 3, 4))
     seg = np.stack([tri, np.roll(tri, -1, axis=1)], axis=2)
     low = ids[seg].all(axis=2)
@@ -172,10 +211,11 @@ def wedge(scale=0.28, index=2):
         pts=pts,
         tri=tri,
         phi=phi,
-        delta=st.delta,
-        low=st.low,
-        pC=u["pC"],
-        joules=u["ener"] * 1.0e-12,
+        delta=width,
+        low=level,
+        pC=charge,
+        joules=energy,
+        radius=radius,
     )
 
 
@@ -199,7 +239,15 @@ def from_glass(d, z):
     order = np.argsort(high)
     take = order[np.searchsorted(high[order], z)]
     assert np.all(edge[take].min(axis=1) <= z)
-    return np.column_stack([np.full(z.shape, 1.0e-7), z, np.ones_like(z), np.zeros_like(z), cell[take]])
+    return np.column_stack(
+        [
+            np.full(z.shape, float(d.get("radius", 0)) + 1.0e-7),
+            z,
+            np.ones_like(z),
+            np.zeros_like(z),
+            cell[take],
+        ]
+    )
 
 
 def flux(d):
@@ -218,7 +266,10 @@ def flux(d):
     # Check sign and units against the gradient of the electron potential.
     grad = d["cells"][:, :2]
     np.testing.assert_allclose(np.einsum("nij,ni->nj", g, d["phi"][tri]), grad, atol=1e-9)
-    v = grad[:, [1, 0]] * np.array([1.0, -1.0]) * (1.0 - p[:, :, 0].mean(axis=1) / 9000)[:, None]
+    r = float(d.get("radius", 0))
+    x = p[:, :, 0].mean(axis=1)
+    weight = x / r if r else 1.0 - x / 9000
+    v = grad[:, [1, 0]] * np.array([1.0, -1.0]) * weight[:, None]
     a = (g @ g.transpose(0, 2, 1)) * abs(area)[:, None, None]
     b = (g @ v[:, :, None])[:, :, 0] * abs(area)[:, None]
     ids = np.unique(tri)
@@ -248,7 +299,7 @@ def borders(d, psi):
     return side(-1, 0), side(-2, 1)
 
 
-def ion_map(d, sign):
+def profile(d, sign):
     a = d["surface"] if sign == 1 else d["glass"]
     if sign < 0:
         # Stop at the end of the exposed band. Field lines do not pass
@@ -258,7 +309,11 @@ def ion_map(d, sign):
     stop = v.argmax() + 1
     a = a[:stop]
     take = np.r_[True, np.diff(np.maximum.accumulate(a[:, 1])) > 0]
-    a = a[take]
+    return a[take]
+
+
+def ion_map(d, sign):
+    a = profile(d, sign)
     x = d["psi"][d["tri"]].mean(axis=1)
     return np.interp(x, a[:, 1], a[:, 0], left=-1.0, right=-1.0)
 

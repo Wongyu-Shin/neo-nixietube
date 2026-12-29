@@ -30,23 +30,30 @@ export default function Home() {
         </div>
       </div>
       <section className="wrap doors" aria-label="다른 두 가지 실험">
-        <Link className="door" href="/fountain/single/">
-          <div className="doorImage">
-            <img
-              src={view("single-glass-21")}
-              alt="한쪽으로 올라온 액체금속에 실내 조명이 길게 비치는 모습"
-            />
+        <div>
+          <Link className="door" href="/fountain/single/">
+            <div className="doorImage">
+              <img
+                src={view("single-glass-21")}
+                alt="한쪽으로 올라온 액체금속에 실내 조명이 길게 비치는 모습"
+              />
+            </div>
+            <div className="tag">02　/　액체금속 분수</div>
+            <h2>
+              은빛 물결과 반사광
+              <Arrow />
+            </h2>
+            <p>
+              세로 유리병 아래에 코일 하나를 숨기면 은빛 금속은 얼마나 움직일까요? 빛이 비친 자리와 유리벽을
+              적신 높이를 비교합니다.
+            </p>
+          </Link>
+          <div className="actions">
+            <Go quiet href="/fountain/fiber/">
+              물결이 유리봉을 스치는 순간
+            </Go>
           </div>
-          <div className="tag">02　/　액체금속 분수</div>
-          <h2>
-            은빛 물결과 반사광
-            <Arrow />
-          </h2>
-          <p>
-            세로 유리병 아래에 코일 하나를 숨기면 은빛 금속은 얼마나 움직일까요? 빛이 비친 자리와 유리벽을
-            적신 높이를 비교합니다.
-          </p>
-        </Link>
+        </div>
         <Link className="door" href="/matrix/">
           <div className="doorImage">
             <img src={view("matrix-array")} alt="작은 방전 칸을 조합한 문자 표시판" />

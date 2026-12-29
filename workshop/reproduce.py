@@ -173,6 +173,34 @@ def single(path):
         compute(name, path)
 
 
+def fiber(path):
+    from concurrent.futures import ThreadPoolExecutor
+    import os
+
+    from sim.neon_data import CHECK
+    from .helium import source, REF
+    from .stemtrials import GROUPS
+    from .wetcharge import TRACES
+
+    source(path / "nx-gassource.txt", CHECK["nx-gassource.txt"])
+    source(path / "he-ref.txt", REF)
+    # Each group has distinct output files. Finish all motion runs before
+    # reading the trajectories used by the surface-charge histories.
+    with ThreadPoolExecutor(max_workers=int(os.environ.get("STEM_WORKERS", "3"))) as pool:
+        for task, parts in (("stemtrials", GROUPS), ("wetcharge", TRACES)):
+            jobs = [pool.submit(compute, task, path, part) for part in parts]
+            for job in jobs:
+                job.result()
+    compute("stemvolume", path)
+    compute("stemreport", path)
+    compute("stemreport", path, "fields")
+    compute("stemoptics")
+    compute("stemgas", path)
+    compute("stemavalanche", path)
+    compute("stemchance", path)
+    compute("fiberprint")
+
+
 def sectors(path):
     compute("sectorstudy", path)
     compute("sectorcharge", path)
@@ -241,6 +269,7 @@ if __name__ == "__main__":
             gauge,
             cup,
             sectors,
+            fiber,
         ]
     }
     parser = argparse.ArgumentParser(description=__doc__)

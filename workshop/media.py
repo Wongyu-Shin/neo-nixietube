@@ -9,6 +9,13 @@ from . import PHOTO, PLANS
 
 # Object, view, image height, sample ceiling, and optional states
 PLATES = [
+    ("fiber", "hero", 1620, 256, [0]),
+    ("fiber", "mount", 1000, 224, [0]),
+    ("fiber", "side", 1020, 256, [75]),
+    ("fiber", "studio", 512, 256, [0]),
+    ("fiber", "film", 780, 208, [0]),
+    *[("fiber", f"check{a}", 840, 32, [25, 73]) for a in (8, 24, 42, 62)],
+    *[("fiber", f"scope{a}", 840, 224, [25, 73]) for a in (8, 24, 42, 62)],
     ("gauge", "hero", 1380, 224, [1]),
     ("gauge", "front", 840, 192, [0, 1, 2]),
     ("gauge", "probe", 960, 176),
@@ -118,6 +125,7 @@ PLATES = [
     ("relay", "film", 864, 64, [0]),
 ]
 MODELS = [
+    "fiber",
     "gauge",
     "cup",
     "sectors",
@@ -167,7 +175,7 @@ def convert(path, names, models):
             target = PHOTO / (stem.replace("--1", "") + ".webp")
             q = (
                 96
-                if stem.startswith(("scan-", "scope-eye", "rod-eye", "lateral-track"))
+                if stem.startswith(("scan-", "scope-eye", "rod-eye", "lateral-track", "fiber-check"))
                 else (85 if stem.startswith("jig-press") else 91)
             )
             img.convert("RGB").save(target, quality=q, method=6)
@@ -176,7 +184,7 @@ def convert(path, names, models):
 
 
 def movie(path, kind="column", target="vortex"):
-    count = 96 if kind in ("rock", "orbit", "sectors") or kind.startswith("single") else 216
+    count = 96 if kind in ("rock", "orbit", "sectors", "fiber") or kind.startswith("single") else 216
     frames = [path / f"{kind}-film-{i}.png" for i in range(count)]
     for frame in frames:
         with Image.open(frame) as img:
@@ -308,7 +316,13 @@ def publish(path, selection=()):
 
         names.extend(f"sectors-film-{j}" for j in CONTROL)
         measure_sectors(path)
+    if "fiber" in models:
+        names.extend(f"fiber-film-{j}" for j in (25, 73))
     convert(path, names, models)
+    if "fiber" in models:
+        from .stemoptics import calibrate
+
+        calibrate(path)
     for k, v, *_ in tasks:
         if v == "studio":
             name = k + "-studio.hdr"

@@ -335,6 +335,10 @@ def build():
         import setsole
 
         setsole.build(sys.modules[__name__])
+    elif kind == "fiber":
+        import setstem
+
+        setstem.build(sys.modules[__name__])
     elif kind in ("single", "sectors", "cup"):
         import setsingle
 
@@ -420,6 +424,11 @@ def run(job):
                 o.data.clip_end = 10.0
             elif o != root and not o.parent:
                 o.parent = root
+        if kind == "fiber" and view == "film":
+            import setstem
+
+            setstem.movie(sys.modules[__name__])
+            return
         if kind in ("single", "sectors") and view.startswith("film"):
             import setsingle
 

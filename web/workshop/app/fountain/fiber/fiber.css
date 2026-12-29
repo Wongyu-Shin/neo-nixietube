@@ -1,0 +1,371 @@
+.fPicks {
+  display: flex;
+  column-gap: 22px;
+  row-gap: 10px;
+  flex-wrap: wrap;
+}
+.fCamera {
+  width: 100%;
+  position: relative;
+  aspect-ratio: 1360/840;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #101112;
+}
+.fCamera img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.fAim {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 21%;
+  height: 2px;
+  background: linear-gradient(to right, #ffc778 37%, transparent 37%, transparent 63%, #ffc778 63%);
+  filter: drop-shadow(0 1px 1px #23170b);
+  pointer-events: none;
+}
+.fCamera.mono img {
+  aspect-ratio: 1360/840;
+  object-fit: cover;
+}
+.fiberPage #lens {
+  padding-top: clamp(25px, 4vw, 64px);
+  border-top: 1px solid var(--line);
+}
+.fiberPage .fMini > div:has(b) {
+  grid-template-columns: 5em minmax(0, 1fr) auto;
+}
+.fiberPage .fMini b {
+  overflow-wrap: normal;
+}
+.fiberPage .fPanel .fMini b {
+  white-space: nowrap;
+}
+.fiberPage .fTwin {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(22px, 4vw, 68px);
+}
+.fiberPage .fTwin > * {
+  min-width: 0;
+}
+.fiberPage .fNumber {
+  font-size: clamp(29px, 3.8vw, 55px);
+  letter-spacing: -0.04em;
+  line-height: 1.32;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.fiberPage .fNumber small {
+  font-size: 0.57em;
+  color: inherit;
+}
+.fPanel,
+.fBox {
+  padding: clamp(18px, 2.4vw, 40px);
+  border-radius: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+.fPanel {
+  background: #191f22;
+  color: #faf8f2;
+  --line: #3d4549;
+  --mute: #bec4c3;
+  --ink: #faf8f2;
+  --accent: #ffbf80;
+}
+.fPanel p,
+.fSmall,
+.fLabel {
+  font-size: 0.88em;
+  color: var(--mute);
+}
+.fPanel .fNumber {
+  color: #ffc784;
+}
+.fPanel svg,
+.fDrawing {
+  display: block;
+  width: 100%;
+  max-width: 540px;
+  height: auto;
+  margin: auto;
+  overflow: visible;
+}
+.fPanel svg text,
+.fDrawing text,
+.fRadial text {
+  font: 13px var(--mono);
+  letter-spacing: 0;
+}
+.fPanel svg text,
+.fDrawing text:not([fill]),
+.fRadial text {
+  fill: currentColor;
+}
+.fBox {
+  border: 1px solid var(--line);
+}
+.fBox h3 {
+  margin: 0;
+}
+.fiberPlayer {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+.fiberPlayer .fFilm {
+  display: block;
+  aspect-ratio: 1.62;
+  width: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+  background: #141517;
+}
+.fTransport {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.fTransport .btn {
+  font-size: 0.94em;
+  padding: 10px 15px;
+}
+.fiberPage .fTwin .numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+.fiberPage .numbers dd {
+  font-size: clamp(18px, 1.8vw, 27px);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.fKey {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 0.83em;
+}
+.fKey span::before {
+  content: "";
+  width: 15px;
+  height: 9px;
+  margin-right: 7px;
+  border-radius: 1px;
+  display: inline-block;
+  background: #b54718;
+}
+.fKey span + span::before {
+  background: #187569;
+}
+.fBars,
+.fGain {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.fBars button,
+.fGain button {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr) 4.5em;
+  align-items: center;
+  text-align: right;
+  gap: 10px;
+  padding: 6px 9px 6px 3px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-size: clamp(14px, 1.18vw, 17px);
+  line-height: 1.35;
+  min-height: 40px;
+}
+.fGain button {
+  grid-template-columns: 5.4em minmax(0, 1fr) 4.8em;
+}
+.fBars button[aria-pressed="true"],
+.fGain button[aria-pressed="true"] {
+  border-color: var(--ink);
+}
+.fBars button:hover,
+.fGain button:hover {
+  background: #eae9e6;
+}
+.fBarBase,
+.fGain button > span + span {
+  display: block;
+  border-inline: 1px solid var(--line);
+}
+.fBarBase span,
+.fGain button > span + span span {
+  display: block;
+  background: #b54718;
+  height: 11px;
+}
+.fBarBase span + span {
+  margin-top: 3px;
+  background: #187569;
+}
+.fGain button > span + span span {
+  background: #177462;
+}
+.fLegend > div,
+.fMini > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(14px, 1.2vw, 18px);
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.fLegend b,
+.fMini b {
+  font-family: var(--mono);
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.fMini > div {
+  display: grid;
+  grid-template-columns: 6em 1fr 4.4em;
+}
+.fMini > div span + span {
+  background: #8eded6;
+  height: 10px;
+}
+.fMini b {
+  text-align: right;
+}
+.fRadial {
+  display: grid;
+  grid-template-columns: minmax(0, 200px) minmax(130px, 1fr);
+  align-items: center;
+  gap: 24px;
+}
+.fRadial svg {
+  display: block;
+  width: 100%;
+}
+.fRadial text {
+  font-size: 11px;
+}
+.fMapFrame {
+  margin: auto;
+  width: 100%;
+}
+.fMap {
+  position: relative;
+  width: 90%;
+  max-width: 360px;
+  margin: auto;
+}
+.fMap canvas {
+  width: 100%;
+  display: block;
+  image-rendering: pixelated;
+  aspect-ratio: 1;
+  background: #13181c;
+  border-left: 3px solid #b6aaa0;
+  border-bottom: 1px solid #605449;
+}
+.fMap b,
+.fMap span,
+.fMapFrame p {
+  font-size: 0.83em;
+  font-weight: 470;
+  display: block;
+  color: var(--mute);
+}
+.fMap b {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg) translateX(105%);
+}
+.fMap span {
+  padding-bottom: 8px;
+}
+.fMapFrame p {
+  text-align: center;
+  padding: 8px 0;
+}
+.fiberPage .fWide {
+  max-width: 77ch;
+}
+.fiberPage .stack .notes {
+  margin-top: 0;
+}
+.fiberPage .fGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--unit);
+}
+.fiberPage .fGrid h3,
+.fiberPage .fGrid p {
+  margin-top: 0;
+}
+.fiberPage .fGrid p + p {
+  margin-top: 1em;
+}
+.fiberPage :where(.fTransport, .choices) button:focus-visible,
+.fBars button:focus-visible,
+.fGain button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+@media (max-width: 870px) {
+  .fiberPage .fTwin,
+  .fiberPage .fGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fPanel svg,
+  .fDrawing {
+    max-width: 480px;
+  }
+  .fTransport .btn {
+    font-size: 15px;
+    padding: 10px 12px;
+  }
+}
+@media (max-width: 520px) {
+  .fPanel,
+  .fBox {
+    padding: 16px;
+  }
+  .fiberPage .fTwin .numbers {
+    gap: 10px;
+  }
+  .fRadial {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .fRadial svg {
+    max-width: 184px;
+    margin: auto;
+  }
+  .fBars button,
+  .fGain button {
+    gap: 6px;
+  }
+  .fTransport .btn {
+    padding-inline: 9px;
+    font-size: 14px;
+  }
+  .fLegend > div {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .fPanel svg text,
+  .fDrawing text {
+    font-size: 14px;
+  }
+}

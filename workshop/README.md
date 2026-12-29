@@ -255,6 +255,35 @@ python -m workshop.media publish "$D" --only sectors
 - [표면 좌표](sectorstudy.py)를 담은 `sectors-surface.f32`는 조건 5개, 시간 96개, 각도 계수 47개, 반지름 97점 순서입니다. 첫 항은 둘레 평균, 다음 23항은 1~23차 코사인, 마지막 23항은 같은 차수의 사인 계수입니다. 단위는 mm, 리틀 엔디언 32비트 실수입니다. `sectors-wall.csv`에서 무게중심과 둘레의 높이를 같은 시간에 대조할 수 있습니다.
 - [전하 분리](sectorcharge.py)는 유리와 띠의 전하를 따로 놓아 같은 부호와 반대 부호를 비교합니다. `sectors-charge.csv`에서 시간상수 0은 누설을 끈 경우입니다. [반사광](sectorlight.py)은 계산한 무게중심을 참조해 점을 찾지 않습니다. 영상의 세 밝기 기준과 원형 광원을 끈 세 장으로 확인합니다. 영상 속 회전 방향은 가로를 오른쪽, 세로를 위로 두고 셉니다.
 
+## 유리봉과 금속의 접촉선
+
+[물결 속에 유리 한 가닥](https://wongyu-shin.github.io/neo-nixietube/fountain/fiber/)은 열린 컵에 고정한 봉과 액체금속이 만나는 선을 추적합니다. 이 선이 움직이는지, 유리 밖에서 볼 수 있는지, 전하가 남았다고 가정하면 기체 속 전자가 늘 수 있는지를 차례로 계산합니다.
+
+```sh
+SRC="$(python -c 'import json; print(json.load(open("scripts/sources.json"))["nx-gassource.txt"])')"
+curl -fLsS "$SRC" -o "$D/nx-gassource.txt"
+curl -fLsS "${SRC%/*}/HELIUM4.pyx" -o "$D/he-ref.txt"
+STEM_WORKERS=3 GAS_WORKERS=5 python -m workshop.reproduce fiber "$D"
+```
+
+입력 두 개는 [출처 목록](../scripts/sources.json)에서 지정한 네온 자료와 같은 버전의 헬륨 자료입니다. [재현 스크립트](reproduce.py)는 해시를 대조한 뒤 수치표를 읽습니다. 앞의 두 설정은 물결과 전자 계산에 쓸 병렬 작업 수입니다. 메모리가 부족하면 각각 1로 줄입니다. A4 높이 도안은 저장소의 [글꼴](../web/public/fonts/PretendardVariable.woff2)을 사용합니다.
+
+1. [115개 조건](stemtrials.py)의 지름, 봉 위치, 구동과 바닥 간격을 `fiber-cases.csv`에 기록합니다. `a_mm`는 봉의 반지름입니다. `line_mm`를 구할 때는 봉의 둘레를 나누고 각 구간에서 최고 높이와 최저 높이의 차이를 잽니다. 마지막 두 주기 중 작은 차이를 구간마다 선택한 뒤 평균합니다. [표면 재구성](stemmesh.py)은 양쪽 경계와 부피를 유지합니다. `fiber-surface.f32`에는 대칭면 한쪽의 x, y, 이어서 96개 시점의 z가 mm 단위로 들어갑니다. `fiber-mesh.u32`에는 점 수, 안쪽과 바깥쪽 경계의 점 수, 두 경계의 점 번호와 삼각형의 세 꼭짓점 번호가 차례로 들어갑니다. 둘 다 리틀 엔디언 32비트입니다.
+2. [굴절 계산](stemoptics.py)은 카메라를 네 각도로 옮기며 봉 앞면의 실제 높이와 앞쪽 금속에 가린 경계를 따로 찾습니다. `fiber-visibility.csv`의 384행을 통해 같은 한 점을 비교합니다. 아래 영상 명령은 두 시점과 네 각도의 흑백 장면에서 PNG와 WebP의 경계를 각각 찾아 예상 위치에서 한 픽셀 이내인지 검사합니다.
+3. [표면이 드러난 시간](wetcharge.py)과 [전기장](stemfield.py)에서 `fiber-voltage.csv`를 만듭니다. 단위 전하밀도는 1 µC/m²이고 누설 시간 0은 누설을 끈 경우입니다. [3차원 대조](stemvolume.py)에서 봉 둘레를 평균할 때 생기는 차이를 확인합니다. [공기 중 경로](stempaths.py)는 전자가 충돌하면서 생기는 이온의 수를 추정합니다.
+4. [네온·헬륨 충돌](stemgas.py)은 122개 조건을 422묶음으로 나눕니다. 같은 코드와 입력으로 다시 실행하면 같은 임시 폴더에서 끝난 묶음을 재사용합니다. [귀환 표](stemavalanche.py)에서 `fiber-flight.csv`의 `id`를 기준으로 `fiber-return.csv`와 `fiber-events.csv`를 연결합니다. `image`는 `fiber-impact.u32`의 80 × 80칸 지도 번호입니다.
+5. [세대별 확률](stemchance.py)은 전자 하나가 만든 이온이 어디에 몇 개씩 돌아왔는지 묶어서 계산합니다. `fiber-chance.f32`는 지도 순서대로 이온 하나당 전자 방출 확률 0~10%를 0.1%p 간격으로 바꿔 읽습니다. 각 행은 1·4·8·16세대까지 이어질 확률, 마지막 세대의 출발 구역별 최솟값과 최댓값입니다. CSV는 네 확률에서 표본 묶음과 방출 모형을 바꿔 대조합니다. 이 값은 처음 전자가 있고 전기장이 고정됐을 때의 결과입니다. 실제로 빛이 보일 확률을 구하려면 초기 전자 발생과 방전 중 전하 소모도 측정해야 합니다.
+
+저장된 수치표에서 [장면](setstem.py)만 다시 만들려면 다음 세 명령을 사용합니다. `sole.json`이 이미 있으면 첫 줄을 생략합니다. `fiberCheck.json`은 마지막 줄에서 생성됩니다.
+
+```sh
+python -m workshop.sole "$D"
+python -m workshop.media render "$D" --only fiber
+python -m workshop.media publish "$D" --only fiber
+```
+
+[계산과 도면 검사](tests/test_fiber.py), [웹에서 다시 읽는 검사](../web/workshop/tests/fiber.test.ts)를 함께 실행합니다. 영상에서 가장 낮은 위치와 높은 위치는 0부터 셌을 때 25번째와 73번째 프레임입니다.
+
 ## 장면과 영상
 
 앞선 계산과 같은 `D`를 사용합니다. [media.py](media.py)에 장면별 해상도와 Cycles 샘플 수를 지정했습니다. Metal을 지원하지 않는 환경에서는 CPU로 렌더링할 수 있습니다.

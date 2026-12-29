@@ -4,6 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
 import { OrbitControls } from "three/addons/controls/OrbitControls.js"
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js"
 import { metalHeights, vertex } from "./fountain/rock/mesh"
+import { fiberSurface } from "./fountain/fiber/mesh"
 import { plan, url } from "./paths"
 import { offset as paperOffset } from "./fountain/bottle/fitting"
 import dry from "./data/dry.json"
@@ -37,6 +38,7 @@ export type Kind =
   | "single"
   | "sectors"
   | "cup"
+  | "fiber"
 export type Surface = { radii: number[]; line: number[]; ray?: number[][] }
 export type Settings = {
   digit: number
@@ -78,6 +80,7 @@ const centers: Record<Kind, number> = {
   single: 0,
   sectors: 0,
   cup: 0,
+  fiber: 0,
 }
 const wire = (key: Kind) => ["bank", "three", "pair", "cards", "rim"].includes(key)
 function liquid(o: Obj, { radii, line }: Surface) {
@@ -153,15 +156,20 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
   const file = url("/views/" + kind + ".glb")
   const buffer = await (await fetch(file, { signal })).arrayBuffer()
   signal.throwIfAborted()
-  const oneCoil = kind === "single" || kind === "sectors" || kind === "cup"
+  const oneCoil = kind === "single" || kind === "sectors" || kind === "cup" || kind === "fiber"
   const freeSurface = kind === "rock" || kind === "orbit" || oneCoil
-  const shape = freeSurface
-    ? metalHeights(await (await fetch(plan(kind + "-surface.f32"), { signal })).arrayBuffer(), kind)
+  const mesh = freeSurface
+    ? await (await fetch(plan(kind + "-surface.f32"), { signal })).arrayBuffer()
     : null
+  const fiber = kind === "fiber" && mesh ? fiberSurface(mesh) : null
+  const shape = freeSurface && mesh ? (kind === "fiber" ? fiber!.at : metalHeights(mesh, kind)) : null
   const studio = oneCoil
     ? new HDRLoader().parse(
         await (
-          await fetch(url("/views/" + (kind === "cup" ? "cup" : "single") + "-studio.hdr"), { signal })
+          await fetch(
+            url("/views/" + (kind === "cup" || kind === "fiber" ? kind : "single") + "-studio.hdr"),
+            { signal },
+          )
         ).arrayBuffer(),
       )
     : null
@@ -294,7 +302,10 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
       )
       o.add(outline)
     }
-    if (["lower", "upper", "window", "glass", "vial", "dome", "water"].includes(k)) {
+    if (
+      ["lower", "upper", "window", "glass", "vial", "dome", "water"].includes(k) ||
+      (kind === "fiber" && ["fiber", "guard"].includes(k))
+    ) {
       if ("transmission" in mat) mat.transmission = 0
       mat.transparent = true
       mat.depthWrite = false
@@ -303,6 +314,17 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
       if (k === "water") mat.opacity = 0.8
       mat.roughness = 0.2
       mat.metalness = 0.48
+    }
+    if (fiber && k === "fiber") {
+      mat.color.set(0x92f6ed)
+      mat.metalness = 0.28
+      mat.opacity = 0.83
+    }
+    if (fiber && (k === "rock" || k === "wet")) {
+      const p = o.geometry.getAttribute("position")
+      o.userData.sample = Int32Array.from({ length: p.count }, (_, i) =>
+        k === "wet" && p.getY(i) < 6 ? -1 : fiber.vertex(p.getX(i), p.getZ(i)),
+      )
     }
     entries.push({
       o,
@@ -342,89 +364,94 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
     span = 0
   let swingSide = -1
   function home(pose: number) {
-    const angle = oneCoil
-      ? detail === "외관"
-        ? [0.71, 0.34, 1]
-        : detail === "코일"
-          ? [0.48, 0.56, 1]
-          : detail === "압력 경계"
-            ? [0.26, 0.24, 1]
-            : [0.04, 0.65, 1]
-      : kind === "sole"
-        ? detail === "원통"
-          ? [0.72, 0.32, 1]
-          : detail === "선 출구"
-            ? [-1, 0.24, 0.45]
-            : detail === "맞물림"
-              ? [0.02, 1, 0.17]
-              : [-0.48, 0.53, 1]
-        : kind === "coin"
-          ? detail === "동전 확대"
-            ? [0.2, 0.64, 1]
-            : [0.49, 0.41, 1]
-          : kind === "probe"
-            ? detail === "두 판"
-              ? [0.5, 0.34, 1]
-              : [0.24, 0.92, 1]
-            : kind === "bottle"
-              ? detail === "구멍 확대"
-                ? [-0.18, 1, 0.33]
-                : [0.19, 0.39, 1]
-              : kind === "lateral"
-                ? detail === "표식"
-                  ? [0.014, 0.018, 1]
-                  : [0.25, 0.28, 1]
-                : freeSurface
-                  ? detail === "외관"
-                    ? [0.19, 0.2, 1]
-                    : [0.1, 0.64, 1]
-                  : kind === "rod"
-                    ? detail === "외관"
-                      ? [0.21, 0.21, 1]
-                      : detail === "시험대"
-                        ? [0.79, 0.49, 1]
-                        : detail === "한 코일"
-                          ? [0.68, 0.47, 1]
-                          : detail === "액면"
-                            ? [0.18, 0.59, 1]
-                            : [0.62, 0.9, 1]
-                    : kind === "scope"
-                      ? detail === "전체 배치"
-                        ? [0.83, 1.13, 1]
-                        : detail === "물과 눈금"
-                          ? [0.18, 0.13, 1]
-                          : [0.32, 0.52, 1]
-                      : kind === "swing"
-                        ? detail === "표식"
-                          ? [0, 0, 1]
-                          : swingSide > 0
-                            ? [-0.67, 0.32, 1]
-                            : [0.67, 0.32, 1]
-                        : detail === "광선"
-                          ? [-1, 0.03, 0.16]
-                          : kind === "paper"
-                            ? [0.29, 0.32, 1]
-                            : kind === "mock"
-                              ? [0.16, 0.5, 1]
-                              : vessel
-                                ? detail === "액면"
-                                  ? [0.14, 0.91, 1]
-                                  : kind === "beat"
-                                    ? detail === "단면"
-                                      ? [0.105, 0.092, 1]
-                                      : [0.3, 0.34, 1]
-                                    : kind === "wave"
-                                      ? [0.08, 0.26, 1]
-                                      : detail
-                                        ? [0.78, 0.54, 1]
-                                        : [0.29, 0.18, 1]
-                                : kind === "rig"
-                                  ? [0.9, 0.72, 1]
-                                  : kind === "matrix"
-                                    ? [0.26, 0.32, 1]
-                                    : kind === "liner"
-                                      ? [-0.75, 1.27, 0.64]
-                                      : [0.56, -0.34, 1]
+    const angle =
+      kind === "fiber" && detail === "봉 확대"
+        ? [-0.48, 0.48, 1]
+        : kind === "fiber" && detail === "고정부"
+          ? [0.45, 1, 0.44]
+          : oneCoil
+            ? detail === "외관"
+              ? [0.71, 0.34, 1]
+              : detail === "코일"
+                ? [0.48, 0.56, 1]
+                : detail === "압력 경계"
+                  ? [0.26, 0.24, 1]
+                  : [0.04, 0.65, 1]
+            : kind === "sole"
+              ? detail === "원통"
+                ? [0.72, 0.32, 1]
+                : detail === "선 출구"
+                  ? [-1, 0.24, 0.45]
+                  : detail === "맞물림"
+                    ? [0.02, 1, 0.17]
+                    : [-0.48, 0.53, 1]
+              : kind === "coin"
+                ? detail === "동전 확대"
+                  ? [0.2, 0.64, 1]
+                  : [0.49, 0.41, 1]
+                : kind === "probe"
+                  ? detail === "두 판"
+                    ? [0.5, 0.34, 1]
+                    : [0.24, 0.92, 1]
+                  : kind === "bottle"
+                    ? detail === "구멍 확대"
+                      ? [-0.18, 1, 0.33]
+                      : [0.19, 0.39, 1]
+                    : kind === "lateral"
+                      ? detail === "표식"
+                        ? [0.014, 0.018, 1]
+                        : [0.25, 0.28, 1]
+                      : freeSurface
+                        ? detail === "외관"
+                          ? [0.19, 0.2, 1]
+                          : [0.1, 0.64, 1]
+                        : kind === "rod"
+                          ? detail === "외관"
+                            ? [0.21, 0.21, 1]
+                            : detail === "시험대"
+                              ? [0.79, 0.49, 1]
+                              : detail === "한 코일"
+                                ? [0.68, 0.47, 1]
+                                : detail === "액면"
+                                  ? [0.18, 0.59, 1]
+                                  : [0.62, 0.9, 1]
+                          : kind === "scope"
+                            ? detail === "전체 배치"
+                              ? [0.83, 1.13, 1]
+                              : detail === "물과 눈금"
+                                ? [0.18, 0.13, 1]
+                                : [0.32, 0.52, 1]
+                            : kind === "swing"
+                              ? detail === "표식"
+                                ? [0, 0, 1]
+                                : swingSide > 0
+                                  ? [-0.67, 0.32, 1]
+                                  : [0.67, 0.32, 1]
+                              : detail === "광선"
+                                ? [-1, 0.03, 0.16]
+                                : kind === "paper"
+                                  ? [0.29, 0.32, 1]
+                                  : kind === "mock"
+                                    ? [0.16, 0.5, 1]
+                                    : vessel
+                                      ? detail === "액면"
+                                        ? [0.14, 0.91, 1]
+                                        : kind === "beat"
+                                          ? detail === "단면"
+                                            ? [0.105, 0.092, 1]
+                                            : [0.3, 0.34, 1]
+                                          : kind === "wave"
+                                            ? [0.08, 0.26, 1]
+                                            : detail
+                                              ? [0.78, 0.54, 1]
+                                              : [0.29, 0.18, 1]
+                                      : kind === "rig"
+                                        ? [0.9, 0.72, 1]
+                                        : kind === "matrix"
+                                          ? [0.26, 0.32, 1]
+                                          : kind === "liner"
+                                            ? [-0.75, 1.27, 0.64]
+                                            : [0.56, -0.34, 1]
     const raw =
       kind === "gauge"
         ? [
@@ -563,7 +590,13 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
         model.position.set(0, detail === "원통" ? -0.035 : detail === "층 분리" ? 0.002 : 0.014, 0)
       else if (kind === "probe") model.position.y = -0.012
       else if (kind === "bottle") model.position.set(0, detail === "구멍 확대" ? -0.1 : -0.05, 0)
-      else if (oneCoil)
+      else if (kind === "fiber" && detail === "봉 확대") {
+        span = 0.00245
+        model.position.set(-0.006, -0.0112, 0)
+      } else if (kind === "fiber" && detail === "고정부") {
+        span = 0.017
+        model.position.set(0, -0.064, 0)
+      } else if (oneCoil)
         model.position.set(
           0,
           detail === "외관"
@@ -574,7 +607,7 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
               ? 0.014
               : detail === "압력 경계"
                 ? -0.052
-                : kind === "cup"
+                : kind === "cup" || kind === "fiber"
                   ? -0.01
                   : -0.014,
           0,
@@ -719,8 +752,13 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
           const h = shape(s.turn)
           const p = o.geometry.getAttribute("position")
           for (let i = 0; i < p.count; ++i) {
-            if (k === "wet" && p.getY(i) < (kind === "cup" ? 6 : oneCoil ? 10 : 7)) continue
-            p.setY(i, h[vertex(p.getX(i), p.getZ(i), kind)])
+            if (kind === "fiber") {
+              const j = o.userData.sample[i]
+              if (j >= 0) p.setY(i, h[j])
+            } else {
+              if (k === "wet" && p.getY(i) < (kind === "cup" ? 6 : oneCoil ? 10 : 7)) continue
+              p.setY(i, h[vertex(p.getX(i), p.getZ(i), kind)])
+            }
           }
           p.needsUpdate = true
           o.geometry.computeVertexNormals()
@@ -737,6 +775,11 @@ export async function createViewer(host: HTMLElement, kind: Kind, signal: AbortS
             if (k === "vial") m.color.set(0xfdb35e)
           }
           if (detail === "액면") o.visible = ["vial", "wet", "rock"].includes(k)
+          if (fiber) {
+            if (detail === "액면") o.visible ||= k === "fiber"
+            if (detail === "봉 확대") o.visible = ["rock", "wet", "fiber"].includes(k)
+            if (detail === "고정부") o.visible = ["vial", "fiber", "latch", "grip"].includes(k)
+          }
           continue
         }
       }

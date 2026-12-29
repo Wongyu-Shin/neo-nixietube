@@ -39,6 +39,21 @@ export const bottle = {
     "https://cdn.standards.iteh.ai/samples/iso/iso-4796-1-2016/604c27efcf7144a8bed19cf256d4eab4/iso-4796-1-2016.pdf#page=5",
   minNeck: 27,
 }
+export const tallBottle = {
+  id: "1092234",
+  width: 70,
+  height: 138,
+  price: 21560,
+  spec: "https://www.dwk.com/duran-pressure-plus-gl-45-laboratory-bottle-clear-without-screw-cap-and-pouring-ring-250-ml-1092234",
+  shop: "https://www.panilab.co.kr/m/goods/view.php?gidx=5525",
+}
+export const fiberRod = {
+  id: "7347705",
+  width: 0.3,
+  height: 100,
+  spec: "https://www.hilgenberg-gmbh.de/en/products/glass-rods-fibers/round-profiles",
+  shop: "https://www.axel-gl.com/en/asone/d/3-9341-03/",
+}
 export const closure = {
   id: "1129750",
   price: 79630,

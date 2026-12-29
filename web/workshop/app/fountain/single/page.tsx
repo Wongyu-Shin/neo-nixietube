@@ -64,6 +64,9 @@ export default function Single() {
         </p>
         <div className="actions">
           <Go href="#pool">물결 두 주기 보기</Go>
+          <Go quiet href="/fountain/fiber/">
+            유리봉으로 접촉 늘리기
+          </Go>
           <Go quiet href="#lift">
             방울 한 개의 조건
           </Go>
@@ -375,7 +378,10 @@ export default function Single() {
             전하밀도와 누설을 재기 전에는 자체 발광을 목표로 감압 비용을 쓰지 않습니다.
           </p>
           <div className="actions">
-            <Go href="/fountain/light/#history">재료별 대전 실험</Go>
+            <Go href="/fountain/fiber/">물결 한가운데 유리봉을 세우면</Go>
+            <Go quiet href="/fountain/light/#history">
+              재료별 대전 실험
+            </Go>
             <Go quiet href="/fountain/light/#test">
               반사와 섬광 구별법
             </Go>

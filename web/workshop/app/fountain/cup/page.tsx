@@ -192,6 +192,14 @@ export default function Cup() {
             확인해야 합니다.
           </p>
         </Notes>
+        <p className="space">
+          벽이 거의 젖지 않아도 컵 안쪽은 움직입니다.{" "}
+          <a className="source" href="../fiber/">
+            물결이 지나는 곳에 가는 유리봉을 세워
+          </a>{" "}
+          봉에 닿는 높이와 그 자리에 남을 전하를 다시 계산했습니다. 유리봉은 고정되어 있고 코일은 바깥에
+          둡니다.
+        </p>
         <Plans>
           <Plan file="cup-charge.csv">48점과 공간 격자 비교</Plan>
           <Plan file="cup-timing.csv">288점 × 누설 세 조건</Plan>

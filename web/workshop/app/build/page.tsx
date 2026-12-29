@@ -212,7 +212,12 @@ export default function Build() {
               <a className="source" href="../fountain/cup/#price">
                 한 겹의 상압 비교
               </a>
-              는 {price("cup")}입니다. 같은 부품을 공유하므로 각 견적을 더하지 마세요.
+              는 {price("cup")}입니다.{" "}
+              <a className="source" href="../fountain/fiber/#price">
+                긴 봉을 넣을 250 mL 비교안
+              </a>
+              은 국내에서 확인한 부품만 {price("fiber")}입니다. 유리봉 비용은 따로 확인해야 합니다. 같은
+              부품을 공유하므로 각 견적을 더하지 마세요.
             </p>
             <p>
               <a className="source" href="../fountain/bottle/#cost">

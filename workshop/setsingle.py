@@ -239,15 +239,9 @@ def heights(s, j, count):
     return h
 
 
-def vial(s, m, res):
-    glb = s.view == "glb"
-    mica = s.kind == "single" and s.variant >= 2
-    h = heights(s, max(0, s.state), res)
-    # Approximate a clear, low-scatter foil optically by a perfectly bonded
-    # transparent wall. Use its displaced inner radius in the wave calculation.
-    r = 11.475 if mica else 11.5
+def inside_profile(r):
     arc, inner = shoulder(13.0, 9.0, 53.0, 3.35, 1.45, 1.5)
-    top = [
+    return [
         (0.0, 7.0),
         (10.0, 7.0),
         *ring_arc(10.9, 9.1, 2.1, -90, 0),
@@ -263,6 +257,16 @@ def vial(s, m, res):
         (r, 46.0),
         (r, 25.0),
     ]
+
+
+def vial(s, m, res):
+    glb = s.view == "glb"
+    mica = s.kind == "single" and s.variant >= 2
+    h = heights(s, max(0, s.state), res)
+    # Approximate a clear, low-scatter foil optically by a perfectly bonded
+    # transparent wall. Use its displaced inner radius in the wave calculation.
+    r = 11.475 if mica else 11.5
+    top = inside_profile(r)
     a = top + ([(r, 13.0), (r, 9.0), (0.0, 9.0)] if glb else [(r, 13.0)])
     glass = s.turn("Open vial", a, m["glass"], steps=res, group="vial", close=False)
     rd = r - 0.004 if glb else r
@@ -325,7 +329,11 @@ def light(s, m):
                 src.data.energy = 0.0
     s.panel((-68, 136, 190), 24, 200, 74500, (1.0, 0.72, 0.43), target=(0, 76, 0))
     s.panel((57, 86, 138), 100, 144, 56800, (0.63, 0.78, 1.0), target=(0, 78, 0))
-    if s.kind == "cup" and s.view == "hero":
+    if s.kind == "fiber":
+        from setstem import camera
+
+        camera(s)
+    elif s.kind == "cup" and s.view == "hero":
         s.camera((119.0, 72.0, 108.0), (0, 14, 0), 119, 0.91, stop=22)
     elif s.view == "rim":
         s.camera((47.0, 65.0, 108.0), (0.0, 11.0, 0.0), 32.0, 1.56, stop=56)

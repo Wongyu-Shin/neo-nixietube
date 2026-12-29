@@ -33,6 +33,7 @@ PAGES = (
     "fountain/single",
     "fountain/measure",
     "fountain/cup",
+    "fountain/fiber",
     "fountain/sectors",
     "fountain/light",
     "fountain/atmosphere",
@@ -133,6 +134,22 @@ def check():
         ),
         "fountain/sectors": ("한 코일", "두 띠", "무게중심", "광원", "판정", "타원", "전하"),
         "fountain/measure": ("안지름", "0.1 mm", "같은 컵", "접촉각", "16 g", "겹침", "기밀"),
+        "fountain/fiber": (
+            "유리봉",
+            "0.719 mm",
+            "0.751 mm",
+            "100.79 kPa",
+            "87.99 kPa",
+            "받침",
+            "어닐링",
+            "전기력선",
+            "30 µC/m²",
+            "실험실",
+            "1,785,472",
+            "150,772원",
+            "고정",
+            "510 nm",
+        ),
         "fountain/cup": ("4 mm", "12 V", "3 A", "9.2 µm", "42,082원", "97,820원", "시험실"),
         "fountain/single": (
             "반사광",
@@ -177,6 +194,12 @@ def check():
             assert len(raw) == 96 * 63 * 121 * 4
         if target.name == "sectors-surface.f32":
             assert len(raw) == 5 * 96 * 47 * 97 * 4
+        if target.name == "fiber-surface.f32":
+            assert len(raw) == 98 * 4211 * 4
+        if target.name == "fiber-chance.f32":
+            assert len(raw) == 102 * 101 * 6 * 4
+        if target.name == "fiber-impact.u32":
+            assert len(raw) == 102 * 80 * 80 * 4
         if target.name == "cup-surface.f32":
             assert len(raw) == 96 * 24 * 97 * 4
         if target.name == "single-surface.f32":

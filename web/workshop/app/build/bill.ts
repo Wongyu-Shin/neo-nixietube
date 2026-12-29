@@ -1,4 +1,4 @@
-import { cups, bottle, closure } from "../fountain/bottle/catalog"
+import { cups, bottle, closure, tallBottle, fiberRod } from "../fountain/bottle/catalog"
 
 export type Item = {
   key: string
@@ -275,6 +275,29 @@ export const parts: Item[] = [
     href: bottle.shop,
   },
   {
+    key: "tallGlass",
+    label: "진공용 병 250 mL 몸통",
+    desc: "DURAN pressure plus+ 1092234 한 개. 파니랩 표시가 19,600원에 부가세 10%를 더했습니다. 배송은 기본 운임을 가정합니다.",
+    unit: tallBottle.price,
+    ship: 4000,
+    href: tallBottle.shop,
+  },
+  {
+    key: "strand",
+    label: "붕규산 유리봉 구매분",
+    desc: "Hilgenberg 7347705. 일본 판매표는 100개 한 상자에 19,200엔입니다. 필요한 수는 한 개입니다. 실제 구매 가능한 묶음의 원화 가격과 운임을 넣으세요.",
+    unit: null,
+    ship: null,
+    href: fiberRod.shop,
+  },
+  {
+    key: "clip",
+    label: "고정부와 넓은 받침",
+    desc: "유리봉을 잡을 턱과 보호 덮개, 내컵 정렬 부품과 지름 70 mm 외병을 받칠 지지대만 셉니다. 밀봉과 회수 부품은 별도 항목입니다.",
+    unit: null,
+    ship: null,
+  },
+  {
     key: "shellCap",
     label: "두 구멍 마개 가격 비교",
     desc: "DURAN 1129750 · 4 Torr 조립체 정격 미확인. 가격 비교용으로만 포함",
@@ -328,6 +351,13 @@ export const parts: Item[] = [
     unit: null,
     ship: null,
     href: "https://hanarotr.co.kr/shop/high-purity-materials/high-purity-materials-alloys/high-purity-materials-alloys-lump/gallium-indium-tinga68-5-in21-5-sn10-lump/",
+  },
+  {
+    key: "coilPower",
+    label: "합금용 구동기와 열 차단",
+    desc: "코일 한 개의 전류 제어, 전원, 방열과 독립 차단 장치의 견적을 넣습니다. 받침은 고정부와 함께 셉니다.",
+    unit: null,
+    ship: null,
   },
   {
     key: "drive",
@@ -537,6 +567,15 @@ export const budgets = [
       "시험실용 가상 구성입니다. 선 6.30 m를 감을 수 있는 한 묶음, 막대 한 개, 열린 내컵과 외병·마개를 셉니다. 전원, 열 차단과 실제 받침, 합금, 조립체 정격과 방호 비용을 확인하기 전에는 구입하지 않습니다. 무전원 종이 모형이나 네 코일 비교액은 더하지 않습니다.",
   },
   {
+    key: "fiber",
+    name: "유리봉과 250 mL 외병",
+    supply:
+      "enamel rod charges SCV2660 depth sample16 coilPower tallGlass strand clip shellCap seal protected",
+    print: 0,
+    caption:
+      "시험실 비교용입니다. 국내에서 가격을 확인한 몸통과 참고용 마개는 판매처가 달라 배송비를 따로 셉니다. 봉, 고정부, 넓은 받침과 정격 밀봉의 견적은 비워 두었습니다. 지름 68 mm 받침에는 이 외병을 올리지 마세요.",
+  },
+  {
     key: "shell",
     name: "내압병 가격 비교",
     supply: stator + " rod charges SCV2660 depth sample drive shellGlass shellCap seal protected",
@@ -584,7 +623,7 @@ export function initialize(id: string) {
     .map((a) => ({
       ...a,
       quantity:
-        a.key === "rod" && (id === "single" || id === "cup")
+        a.key === "rod" && (id === "single" || id === "cup" || id === "fiber")
           ? 1
           : a.key === "print"
             ? model.print

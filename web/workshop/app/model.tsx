@@ -33,6 +33,7 @@ const preview: Record<Kind, string> = {
   single: "single-hero-12",
   sectors: "sectors-film-0",
   cup: "cup-hero-0",
+  fiber: "fiber-hero-0",
 }
 const labels: Record<Kind, string> = {
   bank: "유리 열 층",
@@ -63,6 +64,7 @@ const labels: Record<Kind, string> = {
   single: "두 겹 원통과 액체금속",
   sectors: "두 띠와 바닥 코일의 액면",
   cup: "대기압에서 열린 컵 한 개와 받침",
+  fiber: "열린 컵과 고정한 유리봉",
 }
 export function Model({
   kind,
